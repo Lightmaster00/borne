@@ -780,7 +780,10 @@ mod tests {
         // Borne's theme module, copied among Qt's QML modules, belongs to the interface.
         let theme = if cfg!(target_os = "macos") { "Contents/Resources/qml/Borne/Theme/Theme.qml" } else { "qml/Borne/Theme/Theme.qml" };
         assert_eq!(part_of(theme), "ui");
-        assert_eq!(part_of(if cfg!(target_os = "macos") { "Contents/Resources/qml/QtQuick/qmldir" } else { "qml/QtQuick/qmldir" }), "runtime");
+        assert_eq!(
+            part_of(if cfg!(target_os = "macos") { "Contents/Resources/qml/QtQuick/qmldir" } else { "qml/QtQuick/qmldir" }),
+            "runtime"
+        );
         let a = tree_hashes(&root).unwrap();
         std::fs::write(root.join(ui), "ui 2").unwrap();
         let b = tree_hashes(&root).unwrap();
