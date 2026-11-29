@@ -349,9 +349,15 @@ fn cover_ratio(path: &str) -> Option<f64> {
 
 /// The art kinds RomM has for these versions of a game.
 fn art_kinds(app: &Shared, ids: &[i64]) -> Vec<String> {
+    let extras: Vec<String> = ids.iter().filter_map(|id| app.db.game_extra(*id)).collect();
+    art_kinds_of(extras.iter().map(String::as_str))
+}
+
+/// The same from the versions' metadata already read (the library has them all).
+fn art_kinds_of<'a>(extras: impl Iterator<Item = &'a str>) -> Vec<String> {
     let mut out: Vec<String> = vec![];
-    for e in ids.iter().filter_map(|id| app.db.game_extra(*id)) {
-        let extra: Value = serde_json::from_str(&e).unwrap_or(Value::Null);
+    for e in extras {
+        let extra: Value = serde_json::from_str(e).unwrap_or(Value::Null);
         if let Some(o) = extra["art"].as_object() {
             // Case faces, cartridge and logo are listed once on disk (media::summary).
             out.extend(o.keys().filter(|k| !crate::media::KINDS.contains(&k.as_str())).cloned());
@@ -832,24 +838,28 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                 Some("time") => list.sort_by_key(|v| std::cmp::Reverse(v["play_seconds"].as_i64().unwrap_or(0))),
                 _ => {}
             }
-            // Which scans exist (spine, backdrop…), so the UI asks only for those.
+            // Which scans exist (spine, backdrop…), so the UI asks only for those. Every game's
+            // versions and media read in two queries, not a few per game.
+            let mut all_groups = app.db.groups_all();
+            let mut all_media = app.db.media_all();
+            let mut all_extras = app.db.extras_all();
             for v in list.iter_mut() {
                 if let Some(k) = v["group_key"].as_str() {
                     v["alt_names"] = json!(crate::screenscraper::all_titles(app, k).join(" | "));
                 }
                 // Every version of the game counts, even those filtered out (Installed, search).
-                let mut ids = vec![v["rom_id"].as_i64().unwrap_or(0)];
                 let mut kinds = vec![];
+                let mut extras: Vec<String> = vec![];
                 if let Some(k) = v["group_key"].as_str().map(String::from) {
-                    let group = app.db.group(&k);
-                    ids.extend(group.iter().map(|g| g.rom_id));
+                    let group = all_groups.remove(&k).unwrap_or_default();
+                    extras.extend(group.iter().filter_map(|g| all_extras.remove(&g.rom_id)));
                     library::fill_media(v, &group);
-                    let m = crate::media::summary(app, &k);
+                    let m = crate::media::summary_of(all_media.remove(&k).unwrap_or_default());
                     kinds.extend(m["kinds"].as_array().cloned().unwrap_or_default());
                     v["media_sizes"] = m["sizes"].clone();
                     v["spine_color"] = m["spine_color"].clone();
                 }
-                kinds.extend(art_kinds(app, &ids).into_iter().map(Value::String));
+                kinds.extend(art_kinds_of(extras.iter().map(String::as_str)).into_iter().map(Value::String));
                 v["art_kinds"] = json!(kinds);
                 if let Some(r) = v["cover_local"].as_str().and_then(cover_ratio) {
                     v["cover_ar"] = json!(r);

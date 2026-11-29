@@ -348,10 +348,15 @@ pub fn prefetch(app: &Shared, client: &crate::romm::Client) {
 
 /// What the interface needs for a game: the kinds on disk and the pixel size of the case faces.
 pub fn summary(app: &Shared, group_key: &str) -> Value {
+    summary_of(app.db.media_of(group_key))
+}
+
+/// The same from the group's media rows already read (the library reads them all at once).
+pub fn summary_of(rows: Vec<crate::db::MediaRow>) -> Value {
     let mut kinds = vec![];
     let mut sizes = serde_json::Map::new();
     let mut spine = Value::Null;
-    for m in app.db.media_of(group_key) {
+    for m in rows {
         if std::path::Path::new(&m.path).is_file() {
             sizes.insert(m.kind.clone(), json!([m.w, m.h]));
             if m.kind == "side" {

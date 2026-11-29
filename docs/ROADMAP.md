@@ -30,4 +30,3 @@ What is left to build or to check. Done work is described in [`SPEC.md`](SPEC.md
 
 - A real ScreenScraper run in CI (secret-gated, a handful of known games), once the developer
   credentials are granted.
-- A performance test with a generated 2 000-game library.

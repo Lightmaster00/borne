@@ -48,6 +48,10 @@ jobs:
         run: |
           LD_LIBRARY_PATH="$PWD/qt-ess/PySide6/Qt/lib" scripts/i18n/update.sh "$PWD/qt-ess/PySide6/lupdate"
           git diff --exit-code -- ui/i18n || { echo "::error::ui/i18n is stale: run scripts/i18n/update.sh and commit"; exit 1; }
+      - name: Library speed with 2 000 games
+        run: |
+          cargo build --release --manifest-path core/Cargo.toml
+          python3 tests/perf_library.py core/target/release/borne 400
       - name: Every message of the core translated
         run: python3 scripts/ci/core_texts.py
       - name: Scripts

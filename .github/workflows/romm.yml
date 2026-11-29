@@ -1,0 +1,89 @@
+# End to end against a real RomM: the official RomM image with MariaDB, the generated test
+# library (dummy files), two accounts, a scan, then tests/integration_romm.py (pairing, sync,
+# downloads, versions, saves, mount, offline…). Separate from the release: a RomM hiccup never
+# holds a build back.
+name: RomM integration
+
+on:
+  push:
+    branches: [main]
+    paths: ["core/**", "tests/integration_romm.py", "scripts/romm-dev/**", ".github/workflows/romm.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: romm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  romm:
+    name: Against RomM 5.4.1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: rootdev
+          MARIADB_DATABASE: romm
+          MARIADB_USER: romm
+          MARIADB_PASSWORD: rommdev
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - uses: actions/cache@v6
+        with:
+          path: ~/apt-cache
+          key: apt-${{ runner.os }}-${{ hashFiles('scripts/ci/linux-deps.sh') }}
+          restore-keys: apt-${{ runner.os }}-
+      - name: System packages
+        timeout-minutes: 20
+        run: scripts/ci/linux-deps.sh libudev-dev fuse3
+      - name: Borne's core
+        run: cargo build --release --manifest-path core/Cargo.toml
+      - name: Test library (dummy games)
+        run: python3 scripts/romm-dev/make_test_library.py "$RUNNER_TEMP/romm"
+      - name: RomM
+        run: |
+          mkdir -p "$RUNNER_TEMP/romm/resources" "$RUNNER_TEMP/romm/assets" "$RUNNER_TEMP/romm/config"
+          docker run -d --name romm --network host \
+            -e DB_HOST=127.0.0.1 -e DB_PORT=3306 -e DB_NAME=romm -e DB_USER=romm -e DB_PASSWD=rommdev \
+            -e ROMM_AUTH_SECRET_KEY="$(openssl rand -hex 32)" \
+            -v "$RUNNER_TEMP/romm/library:/romm/library" \
+            -v "$RUNNER_TEMP/romm/resources:/romm/resources" \
+            -v "$RUNNER_TEMP/romm/assets:/romm/assets" \
+            -v "$RUNNER_TEMP/romm/config:/romm/config" \
+            rommapp/romm:5.4.1
+          for i in $(seq 1 90); do
+            curl -sf -o /dev/null http://127.0.0.1:8080/api/heartbeat && { echo "RomM is up"; break; }
+            sleep 2
+          done
+          curl -sf -o /dev/null http://127.0.0.1:8080/api/heartbeat || { docker logs romm | tail -80; exit 1; }
+      - name: Accounts and scan
+        run: |
+          set -e
+          J='Content-Type: application/json'
+          curl -sf -X POST http://127.0.0.1:8080/api/users -H "$J" \
+            -d '{"username":"light","email":"light@example.test","password":"borne-dev","role":"admin"}' >/dev/null
+          curl -sf -u light:borne-dev -X POST http://127.0.0.1:8080/api/users -H "$J" \
+            -d '{"username":"guest","email":"guest@example.test","password":"borne-dev","role":"editor"}' >/dev/null
+          curl -sf -u light:borne-dev -X POST http://127.0.0.1:8080/api/tasks/scan -H "$J" -d '{}' >/dev/null
+          for i in $(seq 1 120); do
+            n=$(curl -s -u light:borne-dev "http://127.0.0.1:8080/api/roms?limit=1" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total', 0))" 2>/dev/null || echo 0)
+            [ "$n" -ge 33 ] && { echo "scanned: $n ROMs"; break; }
+            sleep 3
+          done
+          [ "${n:-0}" -ge 33 ] || { echo "::error::RomM scanned $n ROMs, 33 expected"; docker logs romm | tail -80; exit 1; }
+      - name: Borne against RomM
+        env:
+          BORNE_IT_ROMM_LIBRARY: ${{ runner.temp }}/romm/library/roms
+        run: python3 tests/integration_romm.py core/target/release/borne http://127.0.0.1:8080 light borne-dev guest borne-dev
+      - name: RomM's log
+        if: failure()
+        run: docker logs romm 2>&1 | tail -150

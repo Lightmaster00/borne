@@ -3,6 +3,7 @@
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
@@ -647,7 +648,36 @@ impl Db {
         st.query_map([group_key], game_from_row).unwrap().filter_map(Result::ok).collect()
     }
 
+    /// Every game's versions, by group, in one query: the library lists two thousand games
+    /// without a query per game (`group` for one).
+    pub fn groups_all(&self) -> HashMap<String, Vec<GameRow>> {
+        let c = self.r();
+        let mut st = c.prepare(&format!("{GAME_SELECT} ORDER BY g.rom_id")).unwrap();
+        let mut out: HashMap<String, Vec<GameRow>> = HashMap::new();
+        for g in st.query_map([], game_from_row).unwrap().filter_map(Result::ok) {
+            out.entry(g.group_key.clone()).or_default().push(g);
+        }
+        out
+    }
+
+    /// Every game's metadata for the game page (`game_extra` for one), in one query.
+    pub fn extras_all(&self) -> HashMap<i64, String> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT rom_id, extra FROM games WHERE extra IS NOT NULL").unwrap();
+        st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))).unwrap().filter_map(Result::ok).collect()
+    }
+
     // ---------- game media (case scans, cartridge, logo) ----------
+    /// Every group's media, in one query (the library; `media_of` for one).
+    pub fn media_all(&self) -> HashMap<String, Vec<MediaRow>> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT kind, path, w, h, stamp, group_key FROM media ORDER BY group_key, kind").unwrap();
+        let mut out: HashMap<String, Vec<MediaRow>> = HashMap::new();
+        for (k, m) in st.query_map([], |r| Ok((r.get::<_, String>(5)?, media_from_row(r)?))).unwrap().filter_map(Result::ok) {
+            out.entry(k).or_default().push(m);
+        }
+        out
+    }
     pub fn media(&self, group_key: &str, kind: &str) -> Option<MediaRow> {
         self.r()
             .query_row("SELECT kind, path, w, h, stamp FROM media WHERE group_key = ?1 AND kind = ?2", [group_key, kind], media_from_row)
