@@ -418,6 +418,13 @@ Window {
         }, 60000, sentTag ? { "If-None-Match": sentTag } : null)
     }
     property string libEtag: ""
+    // Startup time: the core is told of the first frame, then of the first frame with the library
+    // (or the server, profile or pairing screen) shown; it logs both and puts them in the diagnostic report.
+    property int startupStage: 0
+    onFrameSwapped: {
+        if (startupStage === 0 && apiBase) { startupStage = 1; api("POST", "/api/v1/ui/ready?stage=frame", null, function () {}) }
+        else if (startupStage === 1 && (screen === "library" ? ready : screen !== "boot")) { startupStage = 2; api("POST", "/api/v1/ui/ready?stage=library", null, function () {}) }
+    }
     Timer { id: libReload; interval: 300; onTriggered: { win.loadPlatforms(); win.loadLibrary(false) } }
     // Images arriving while a game's page is open: the page refreshed once they settle.
     Timer { id: pageMediaReload; interval: 2500; onTriggered: if (win.page && win.overlay === "game") win.reloadGame() }
@@ -1574,6 +1581,11 @@ Window {
             else if (m.type === "platforms") win.loadPlatforms()
             else if (m.type === "session") win.onSession(m.session)
             else if (m.type === "capture") win.endCapture(m.button)
+            // Automated tests: a picture of the window, saved where the core says.
+            else if (m.type === "shot") {
+                if (typeof shooter !== "undefined" && shooter) shooter.save(win, m.path)
+                else win.contentItem.grabToImage(r => r.saveToFile(m.path))
+            }
             // A game that waited for its file or its emulator could not start: told, nothing else.
             else if (m.type === "play_failed") { if (!win.gameMode) toasts.show(CoreText.tr(m.error), "error") }
             // The save of the game just ended, sent after it (another game can start meanwhile).

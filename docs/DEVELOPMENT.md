@@ -26,7 +26,7 @@ scripts/
   install-linux.sh    shipped as Borne/install.sh in the Linux archive
   release/            parts.py (package split for updates), manifest.py (latest.json, notes)
   check-qml.sh        qmllint on every view
-  smoke-test.sh       a package starts and loads every view
+  smoke-test.sh       a package starts and loads every view, timed, with a picture of its first screen
   i18n/               translation refresh and fill
   ci/                 CI helpers
   romm-dev/           a development RomM with a generated test library
@@ -35,6 +35,8 @@ scripts/
 tests/
   integration_romm.py end-to-end against a real RomM (pairing, sync, downloads, mount, settings…)
   ui_tour.sh          walks every screen of a running Borne, fails on any QML error
+  ui_shots.py         a paired Borne with its interface: a picture per main screen, checked, then ui_tour.sh
+  shot_check.py       a picture of the window is the right size and not blank
   api_fuzz.py         every API route with odd ids and bodies: no crash, no 5xx/409, no panic
   update_test.sh      in-app updates: full archive, then by parts
 docs/                 specification, this guide, roadmap; assets/ holds the README logos
@@ -77,16 +79,22 @@ scripts/smoke-test.sh out/Borne/bin/borne            # BORNE_LANG=fr for French
 tests/update_test.sh out/Borne
 ```
 
+On Linux, run the interface's tests under a display (`xvfb-run`, drawn with OpenGL by Mesa):
+offscreen, Qt's software renderer draws no shader effect, so pictures miss whole screens (the
+home is behind one).
+
 End to end, against the development RomM ([`scripts/romm-dev/`](../scripts/romm-dev/README.md)):
 
 ```bash
 python3 tests/integration_romm.py core/target/release/borne http://127.0.0.1:8080 <admin> <password> <user> <password>
+xvfb-run -a -s "-screen 0 1920x1080x24" python3 tests/ui_shots.py out/Borne/bin/borne http://127.0.0.1:8080 <admin> <password> <pictures dir>
 tests/ui_tour.sh <log of a running Borne started with BORNE_DEBUG_INPUT=1>
 python3 tests/api_fuzz.py core/target/release/borne http://127.0.0.1:8080 <user> <password>
 ```
 
 Useful variables: `BORNE_DATA_DIR` (data folder), `BORNE_LANG` (UI language),
-`BORNE_DEBUG_INPUT=1` (`POST /api/v1/debug/pad?action=` and `/debug/stick?x=&y=` drive the UI),
+`BORNE_DEBUG_INPUT=1` (`POST /api/v1/debug/pad?action=` and `/debug/stick?x=&y=` drive the UI,
+`/debug/shot?name=` saves a picture of the window in `reports/shots/`),
 `BORNE_DEBUG_DL_KBPS` (download rate limit), `BORNE_UPDATE_URL` (another release server),
 `BORNE_DISCOVER_NET=a.b.c` (the network searched for RomM, e.g. `127.0.0` in tests).
 

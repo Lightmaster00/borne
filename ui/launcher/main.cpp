@@ -15,6 +15,7 @@
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickWindow>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTranslator>
@@ -24,6 +25,19 @@
 #ifdef Q_OS_MACOS
 #include <Carbon/Carbon.h>
 #endif
+
+// Automated tests: a picture of the window as it is on screen (the frame drawn, effects included).
+class Shooter : public QObject
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE bool save(QObject *window, const QString &path) const
+    {
+        auto *w = qobject_cast<QQuickWindow *>(window);
+        return w && w->grabWindow().save(path, "PNG");
+    }
+};
 
 // Borne is played with a gamepad or a keyboard only: the pointer stays hidden and mouse,
 // wheel and touch input never reach the interface.
@@ -225,6 +239,8 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QuitKey quitKey;
     engine.rootContext()->setContextProperty(QStringLiteral("quitKey"), &quitKey);
+    Shooter shooter;
+    engine.rootContext()->setContextProperty(QStringLiteral("shooter"), &shooter);
     UiLanguage uiLanguage(&translator, ui + QStringLiteral("/i18n"));
     uiLanguage.engine = &engine;
     engine.rootContext()->setContextProperty(QStringLiteral("uiLanguage"), &uiLanguage);

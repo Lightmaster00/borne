@@ -5,13 +5,21 @@
 #   scripts/smoke-test.sh <core executable>     (out/Borne/bin/borne or Borne.app/Contents/MacOS/borne)
 #
 # BORNE_LANG (e.g. fr) runs the UI in another language, to check the translations load.
+# It also times the start (core started → first frame of the UI; fails beyond BORNE_START_MAX_MS,
+# 15 000 by default) and takes a picture of the first screen, checked not to be blank; with
+# BORNE_SHOTS_DIR set, the picture is copied there (CI keeps it with the run).
 set -uo pipefail
 CORE="$1"
 DATA="$(mktemp -d)"
 LOG="$DATA/borne.log"
 export BORNE_DATA_DIR="$DATA/data"
-# Headless Linux: offscreen rendering. macOS: native display (CI machines have a graphical session).
-[ "$(uname)" = "Linux" ] && export QT_QPA_PLATFORM=offscreen
+export BORNE_DEBUG_INPUT=1
+# Linux: the display given (CI: xvfb-run, drawn with OpenGL by Mesa as on a desktop), else
+# offscreen (Qt's software renderer: no shader effect drawn, so pictures miss parts of the
+# screens). macOS: native display (CI machines have a graphical session).
+if [ "$(uname)" = "Linux" ]; then
+  if [ -n "${DISPLAY:-}" ]; then export QT_QPA_PLATFORM=xcb; else export QT_QPA_PLATFORM=offscreen; fi
+fi
 
 "$CORE" > "$LOG" 2>&1 &
 PID=$!
@@ -26,8 +34,23 @@ fail() { echo "FAILED: $1"; echo "--- log ---"; cat "$LOG"; kill "$PID" 2>/dev/n
 curl -sf "$API/api/v1/hello" | grep -q '"api":1' || fail "the API does not answer"
 curl -sf "$API/api/v1/settings" | grep -q install_mode || fail "settings unavailable"
 
+# The first frame: timed by the core, from its own start.
+for _ in $(seq 1 120); do grep -aq "frame shown" "$LOG" && break; sleep 0.25; done
+FRAME_MS=$(grep -ao 'frame shown [0-9]* ms' "$LOG" | head -1 | awk '{print $3}')
+[ -n "$FRAME_MS" ] || fail "the UI never showed a frame"
 sleep 6   # let the UI start and load its views
 kill -0 "$PID" 2>/dev/null || fail "the core stopped"
+LIB_MS=$(grep -ao 'library shown [0-9]* ms' "$LOG" | head -1 | awk '{print $3}')
+echo "Startup: first frame ${FRAME_MS} ms, first screen ready ${LIB_MS:-?} ms after the core started"
+[ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "Startup${BORNE_LANG:+ ($BORNE_LANG)}: first frame **${FRAME_MS} ms**, first screen ready **${LIB_MS:-?} ms**" >> "$GITHUB_STEP_SUMMARY"
+[ "$FRAME_MS" -le "${BORNE_START_MAX_MS:-15000}" ] || fail "the first frame took ${FRAME_MS} ms (limit ${BORNE_START_MAX_MS:-15000})"
+# A picture of the first screen: something is drawn on it.
+SHOT=$(curl -sf -X POST "$API/api/v1/debug/shot?name=start${BORNE_LANG:+-$BORNE_LANG}" | sed -n 's/.*"path":"\([^"]*\)".*/\1/p')
+[ -n "$SHOT" ] || fail "no picture asked"
+for _ in $(seq 1 40); do [ -s "$SHOT" ] && break; sleep 0.25; done
+sleep 0.5
+python3 "$(dirname "$0")/../tests/shot_check.py" "$SHOT" || fail "the first screen looks blank"
+[ -n "${BORNE_SHOTS_DIR:-}" ] && mkdir -p "$BORNE_SHOTS_DIR" && cp "$SHOT" "$BORNE_SHOTS_DIR/"
 if grep -aE "qml: |\.qml:[0-9]+|module .* is not installed|TypeError|ReferenceError|cannot launch the UI|the UI stopped" "$LOG"; then
   fail "errors in the UI"
 fi

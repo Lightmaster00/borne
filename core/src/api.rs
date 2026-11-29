@@ -101,7 +101,9 @@
 //! Misc
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
+//!   POST   /api/v1/ui/ready?stage=frame|library  the interface's first frame / library shown (startup time)
 //!   POST   /api/v1/debug/pad?action=…            automated tests (BORNE_DEBUG_INPUT=1)
+//!   POST   /api/v1/debug/shot?name=…             automated tests: a picture of the window (reports/shots/)
 //!   POST   /api/v1/debug/stick?x=…&y=…           automated tests: the right stick
 
 use crate::state::Shared;
@@ -1572,6 +1574,36 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                 Ok(()) => ok(req, json!({ "path": path })),
                 Err(e) => err(req, 500, &e.to_string()),
             }
+        }
+        // The interface's first frame, then its library shown: timed from the core's start.
+        (Method::Post, ["api", "v1", "ui", "ready"]) => {
+            let stage = query(&q, "stage").unwrap_or_default();
+            let slot = match stage.as_str() {
+                "frame" => &crate::state::UI_FRAME_MS,
+                "library" => &crate::state::UI_LIBRARY_MS,
+                _ => return err(req, 400, "unknown stage"),
+            };
+            let ms = crate::state::since_start_ms().max(1);
+            // A restarted interface keeps the first launch's times (the ones a start costs).
+            if slot.compare_exchange(0, ms, std::sync::atomic::Ordering::Relaxed, std::sync::atomic::Ordering::Relaxed).is_ok() {
+                crate::logfile::write("startup", &format!("{stage} shown {ms} ms after the core started"));
+            }
+            ok(req, json!({ "ms": ms }))
+        }
+        // Automated tests: the interface saves a picture of its window (reports/shots/<name>.png).
+        (Method::Post, ["api", "v1", "debug", "shot"]) if app.debug_input => {
+            let name = query(&q, "name").unwrap_or_default();
+            if name.is_empty() || name.len() > 40 || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+                return err(req, 400, "a name of letters, digits and dashes");
+            }
+            let dir = app.paths.reports().join("shots");
+            if let Err(e) = std::fs::create_dir_all(&dir) {
+                return err(req, 500, &e.to_string());
+            }
+            let path = dir.join(format!("{name}.png"));
+            let _ = std::fs::remove_file(&path);
+            app.emit(json!({ "type": "shot", "path": path }));
+            ok(req, json!({ "path": path }))
         }
         (Method::Post, ["api", "v1", "debug", "stick"]) if app.debug_input => {
             let f = |k: &str| query(&q, k).and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0).clamp(-1.0, 1.0);

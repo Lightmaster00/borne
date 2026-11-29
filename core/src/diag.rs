@@ -215,6 +215,11 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
     let _ = writeln!(r, "mount: {}", crate::stream::status(app));
     let _ = writeln!(r, "sync: {}", serde_json::to_string(&*app.sync.lock().unwrap_or_else(|e| e.into_inner())).unwrap_or_default());
     let _ = writeln!(r, "free space: {:?} bytes", crate::paths::free_space(&app.paths.root));
+    let ms = |a: &std::sync::atomic::AtomicU64| match a.load(std::sync::atomic::Ordering::Relaxed) {
+        0 => "not yet".to_string(),
+        v => format!("{v} ms"),
+    };
+    let _ = writeln!(r, "startup: first frame {}, library shown {}", ms(&crate::state::UI_FRAME_MS), ms(&crate::state::UI_LIBRARY_MS));
     let _ = writeln!(r, "\n--- recent downloads ---");
     for d in app.db.downloads() {
         let _ =

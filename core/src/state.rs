@@ -54,6 +54,19 @@ pub struct App {
 
 pub type Shared = Arc<App>;
 
+/// When the core started, and how long the interface took to show its first frame and the
+/// library (milliseconds since that start; 0 = not yet). Logged and put in the diagnostic report.
+static STARTED: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+pub static UI_FRAME_MS: AtomicU64 = AtomicU64::new(0);
+pub static UI_LIBRARY_MS: AtomicU64 = AtomicU64::new(0);
+
+pub fn mark_start() {
+    let _ = STARTED.set(std::time::Instant::now());
+}
+pub fn since_start_ms() -> u64 {
+    STARTED.get().map(|t| t.elapsed().as_millis() as u64).unwrap_or(0)
+}
+
 impl App {
     pub fn emit(&self, v: Value) {
         self.hub.send(v.to_string());

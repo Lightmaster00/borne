@@ -49,14 +49,23 @@ jobs:
           restore-keys: apt-${{ runner.os }}-
       - name: System packages
         timeout-minutes: 20
-        run: scripts/ci/linux-deps.sh cmake g++ qt6-base-dev qt6-declarative-dev qt6-l10n-tools libudev-dev libxcb-cursor0 libgl-dev libpulse0
+        run: scripts/ci/linux-deps.sh cmake g++ qt6-base-dev qt6-declarative-dev qt6-l10n-tools libudev-dev libxcb-cursor0 libgl-dev libpulse0 xvfb libgl1-mesa-dri libegl1
       - uses: ./.github/actions/qt-linux
       - name: Package
         run: LRELEASE=/usr/lib/qt6/bin/lrelease scripts/package.sh "$PWD/qt" "$PWD/out/Borne"
+      # Under a virtual display drawn with OpenGL (Mesa), as on a desktop: timed, and a picture
+      # of the first screen checked and kept with the run.
       - name: Startup test
-        run: scripts/smoke-test.sh out/Borne/bin/borne
+        run: BORNE_SHOTS_DIR="$RUNNER_TEMP/shots" xvfb-run -a -s "-screen 0 1920x1080x24" scripts/smoke-test.sh out/Borne/bin/borne
       - name: Startup test (French)
-        run: BORNE_LANG=fr scripts/smoke-test.sh out/Borne/bin/borne
+        run: BORNE_LANG=fr BORNE_SHOTS_DIR="$RUNNER_TEMP/shots" xvfb-run -a -s "-screen 0 1920x1080x24" scripts/smoke-test.sh out/Borne/bin/borne
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: first-screen-linux
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14
       - name: In-app update test (full archive, then by parts)
         run: tests/update_test.sh out/Borne
       - name: Archive and parts

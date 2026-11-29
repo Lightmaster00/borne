@@ -86,6 +86,7 @@ fn random_token() -> String {
 }
 
 fn main() {
+    state::mark_start();
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--version") {
         println!("Borne {} (build {}, {})", update::VERSION, update::build(), update::COMMIT);

@@ -1,13 +1,14 @@
 # End to end against a real RomM: the official RomM image with MariaDB, the generated test
 # library (dummy files), two accounts, a scan, then tests/integration_romm.py (pairing, sync,
-# downloads, versions, saves, mount, offline…). Separate from the release: a RomM hiccup never
+# downloads, versions, saves, mount, offline…), then Borne with its interface (xvfb, OpenGL by
+# Mesa): a picture of each main screen, checked and kept with the run, and the whole tour. Separate from the release: a RomM hiccup never
 # holds a build back.
 name: RomM integration
 
 on:
   push:
     branches: [main]
-    paths: ["core/**", "tests/integration_romm.py", "scripts/romm-dev/**", ".github/workflows/romm.yml"]
+    paths: ["core/**", "ui/**", "tests/integration_romm.py", "tests/ui_shots.py", "tests/ui_tour.sh", "tests/shot_check.py", "scripts/romm-dev/**", ".github/workflows/romm.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -44,9 +45,10 @@ jobs:
           restore-keys: apt-${{ runner.os }}-
       - name: System packages
         timeout-minutes: 20
-        run: scripts/ci/linux-deps.sh libudev-dev fuse3
-      - name: Borne's core
-        run: cargo build --release --manifest-path core/Cargo.toml
+        run: scripts/ci/linux-deps.sh cmake g++ qt6-base-dev qt6-declarative-dev qt6-l10n-tools libudev-dev libxcb-cursor0 libgl-dev libpulse0 fuse3 xvfb libgl1-mesa-dri libegl1
+      - uses: ./.github/actions/qt-linux
+      - name: Borne (core and interface)
+        run: LRELEASE=/usr/lib/qt6/bin/lrelease scripts/package.sh "$PWD/qt" "$PWD/out/Borne"
       - name: Test library (dummy games)
         run: python3 scripts/romm-dev/make_test_library.py "$RUNNER_TEMP/romm"
       - name: RomM
@@ -99,6 +101,17 @@ jobs:
           # RomM's web server logs inside its container: followed into a file the test reads.
           docker logs -f romm > "$BORNE_IT_NGINX_LOG" 2>&1 &
           python3 tests/integration_romm.py core/target/release/borne http://127.0.0.1:8080 light borne-dev guest borne-dev
+      - name: Borne's screens (pictures and the whole tour)
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" \
+            python3 tests/ui_shots.py out/Borne/bin/borne http://127.0.0.1:8080 light borne-dev "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14
       - name: RomM's log
         if: failure()
         run: |
