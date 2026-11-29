@@ -438,11 +438,13 @@ impl Client {
 
     /// What RomM's library looks like now, cheaply: how many games, and the last one changed
     /// (one game asked for). Equal to the last sync's, nothing changed since.
-    pub fn roms_fingerprint(&self) -> Result<String> {
-        let v = self.get_json_with(&self.list, "/api/roms?limit=1&offset=0&order_by=updated_at&order_dir=desc")?;
-        let (items, total) = parse_roms_page(v, 0, 1)?;
-        let last = items.first().map(|r| format!("{}@{}", r["id"], r["updated_at"].as_str().unwrap_or(""))).unwrap_or_default();
-        Ok(format!("{total}|{last}"))
+    /// How many games RomM holds, and how many changed after a time (ISO 8601): a new manual,
+    /// cover or summary changes a game. A RomM that does not know the filter counts them all.
+    pub fn roms_changed(&self, since: &str) -> Result<(usize, usize)> {
+        let all = parse_roms_page(self.get_json_with(&self.list, "/api/roms?limit=1&offset=0")?, 0, 1)?.1;
+        let path = format!("/api/roms?limit=1&offset=0&updated_after={since}");
+        let changed = parse_roms_page(self.get_json_with(&self.list, &path)?, 0, 1)?.1;
+        Ok((all, changed))
     }
 
     pub fn rom(&self, id: i64) -> Result<RomDetail> {

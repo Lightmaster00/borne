@@ -151,6 +151,26 @@ pub fn now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
+/// A time (seconds since 1970) as its UTC date and second of the day (H. Hinnant's civil-from-days).
+pub fn civil_utc(t: i64) -> (i64, i64, i64, i64) {
+    let (days, secs) = (t.div_euclid(86_400), t.rem_euclid(86_400));
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (yoe + era * 400 + i64::from(m <= 2), m, d, secs)
+}
+
+/// A time (seconds since 1970) in ISO 8601, UTC: `2026-11-29T21:40:05Z`.
+pub fn iso_utc(t: i64) -> String {
+    let (y, m, d, s) = civil_utc(t);
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", s / 3600, s % 3600 / 60, s % 60)
+}
+
 /// The state database: one connection that writes, one that only reads. With SQLite in WAL mode
 /// a read never waits for a write: the library, a game's page or the status answer while a sync
 /// writes its thousands of games.
@@ -957,6 +977,13 @@ impl Db {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn times_in_iso_8601() {
+        assert_eq!(iso_utc(0), "1970-01-01T00:00:00Z");
+        assert_eq!(iso_utc(1_798_573_205), "2026-12-29T19:40:05Z");
+        assert_eq!(iso_utc(951_782_400), "2000-02-29T00:00:00Z");
+    }
 
     fn sample(id: i64, name: &str) -> GameUpsert {
         GameUpsert {

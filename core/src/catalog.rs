@@ -99,6 +99,16 @@ pub fn map_rom(v: &Value) -> Option<GameUpsert> {
     })
 }
 
+/// The version of what Borne reads of a game (`extra_of`…): raised with each field added, so the
+/// library is read again once (see the fingerprint in `sync`).
+const FIELDS: u32 = 1;
+
+/// What the catalog was listed from: the fields read, RomM's number of games, its consoles.
+fn listing_fingerprint(total: usize, consoles: &[(i64, String, String, String, i64)]) -> String {
+    let consoles: Vec<String> = consoles.iter().map(|(id, slug, _, name, count)| format!("{id}:{slug}:{name}:{count}")).collect();
+    format!("fields {FIELDS}|{total}|{}", consoles.join(","))
+}
+
 /// What the game page shows beyond the library row: studios, series, modes, age ratings, rating,
 /// screenshots, ids.
 pub fn extra_of(v: &Value) -> Value {
@@ -232,13 +242,18 @@ fn sync(app: &Shared) -> Result<(), RommError> {
     app.db.set_setting("ss_systems", &Value::Object(ss_systems).to_string());
 
     // Nothing changed on RomM since the last full listing (same consoles, same number of games,
-    // same last change): the catalog Borne has is kept as it is, without reading every game again.
-    let fingerprint = client.roms_fingerprint().ok().map(|f| {
-        let consoles: Vec<String> = list.iter().map(|(id, slug, _, name, count)| format!("{id}:{slug}:{name}:{count}")).collect();
-        format!("{f}|{}", consoles.join(","))
-    });
-    let key = format!("sync.fingerprint.{}", app.server_url().unwrap_or_default());
-    if fingerprint.is_some() && fingerprint == app.db.setting(&key) && app.db.game_count() > 0 {
+    // none updated since): the catalog Borne has is kept as it is, without reading every game
+    // again. The fields Borne reads count too: a Borne that reads one more reads it all once.
+    // Ten minutes back from the last listing, for a RomM whose clock is ahead.
+    let server = app.server_url().unwrap_or_default();
+    let key = format!("sync.fingerprint.{server}");
+    let listed_key = format!("sync.listed_at.{server}");
+    let listing_started = crate::db::now();
+    let since = app.db.setting(&listed_key).and_then(|t| t.parse::<i64>().ok());
+    let counted = since.and_then(|t| client.roms_changed(&crate::db::iso_utc(t - 600)).ok());
+    let fingerprint = counted.map(|(total, _)| listing_fingerprint(total, &list));
+    let unchanged = counted.is_some_and(|(_, changed)| changed == 0);
+    if unchanged && fingerprint == app.db.setting(&key) && app.db.game_count() > 0 {
         app.db.log("sync", "nothing changed on RomM: the library is kept");
         {
             let mut s = app.sync.lock().unwrap_or_else(|e| e.into_inner());
@@ -291,9 +306,9 @@ fn sync(app: &Shared) -> Result<(), RommError> {
         s.total = offset;
     }
     let removed = app.db.prune_games(sync_id);
-    if let Some(f) = &fingerprint {
-        app.db.set_setting(&key, f);
-    }
+    // The next sync asks RomM what changed since this listing began.
+    app.db.set_setting(&key, &listing_fingerprint(offset, &list));
+    app.db.set_setting(&listed_key, &listing_started.to_string());
     merge_groups(app);
     fetch_collections(app, &client);
     app.db.log("sync", &format!("{offset} games synced, {removed} removed"));
