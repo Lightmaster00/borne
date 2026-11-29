@@ -971,7 +971,7 @@ blocks a launch just because a game was not tested or a community database rates
 | Case | Expected checks |
 |---|---|
 | Zelda TotK | Keys, firmware, game version, ASTC profile, VRAM, shader cache. |
-| Pokémon Let's Go | Shown the handheld console, run undocked (`controls::wanted_device`; emulators.rs forces docked off with the handheld). |
+| Pokémon Let's Go | Shown the handheld console, run undocked (`controls::wanted_device`; emulators/launch.rs forces docked off with the handheld). |
 | Guitar Hero | Guitar found by USB id or name (`hardware.rs`); otherwise asked once before playing (`equipment.rs`). |
 | Wii | Detect a Wiimote or emulated configuration; check pointer/motion. |
 | PS3 | Warn about high requirements, firmware and the title's compatibility status. |

@@ -1,0 +1,446 @@
+//! The game being played: its processes, its log followed for a failure, the quit question
+//! (paused, hidden, asked), its end.
+
+use super::*;
+
+/// What is said when an emulator crashed (killed by a signal it raised).
+pub(super) fn crash_message(emulator: &str, program: &str, cause: &str) -> String {
+    let hint = match program {
+        "eden" | "citron" if cfg!(target_os = "macos") => {
+            ": a known problem of this emulator on Mac. Choose Ryubing for this game or for the Switch (Game settings → Emulator)"
+        }
+        "cemu" => ": its log is in the diagnostic report (Settings → Help)",
+        _ => "",
+    };
+    format!("{emulator} crashed ({cause}){hint}")
+}
+
+pub(super) struct Session {
+    pub(super) rom_id: i64,
+    pub(super) name: String,
+    pub(super) emulator: String,
+    /// Its program's id (eden, cemu…).
+    pub(super) program: String,
+    /// The game's group (its versions together) and console, for the emulator stand-in.
+    pub(super) group_key: String,
+    pub(super) system: String,
+    /// What to send to RomM afterwards: (profile, console, program, game file, emulator name).
+    pub(super) sync: Option<(String, String, String, PathBuf, String)>,
+    pub(super) started: Instant,
+    pub(super) child: Child,
+    /// Its processes (Unix: the process group; Windows: a job).
+    pub(super) group: crate::sys::Group,
+    pub(super) stopping: bool,
+    /// The line of the emulator's output that showed the game did not start, if any.
+    pub(super) failure: Option<String>,
+    /// Paused while the player is asked whether to quit (the process group stopped).
+    pub(super) paused: bool,
+    /// The emulator's .app on macOS, brought back to the front after that question.
+    pub(super) bundle: Option<PathBuf>,
+    /// The Flatpak the emulator runs in: its sandbox lives apart from the process group.
+    pub(super) flatpak: Option<String>,
+    /// Started by `open` (macOS): the emulator's processes are found by their bundle.
+    pub(super) via_open: bool,
+    /// The emulator opened on its own interface (developer mode), no game.
+    pub(super) tool: bool,
+}
+
+/// Sends a signal to the game: its processes, and with `open`, the emulator's own processes.
+pub(super) fn signal_session(s: &Session, sig: crate::sys::Signal) {
+    s.group.signal(sig);
+    if s.via_open {
+        if let Some(b) = &s.bundle {
+            let exe_dir = b.join("Contents/MacOS");
+            let out = Command::new("pgrep").arg("-f").arg(exe_dir.as_os_str()).output();
+            for pid in out.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default().split_whitespace() {
+                if let Ok(pid) = pid.parse::<u32>() {
+                    crate::sys::signal_pid(pid, sig);
+                }
+            }
+        }
+    }
+}
+
+/// Ends every sandbox of this Flatpak application.
+pub(super) fn flatpak_kill(id: &str) {
+    let _ = Command::new("flatpak").args(["kill", id]).stdout(Stdio::null()).stderr(Stdio::null()).status();
+}
+
+/// Whether a sandbox of this Flatpak application runs.
+pub(super) fn flatpak_running(id: &str) -> bool {
+    Command::new("flatpak")
+        .args(["ps", "--columns=application"])
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).lines().any(|l| l.trim() == id))
+        .unwrap_or(false)
+}
+
+pub(super) static SESSION: Mutex<Option<Session>> = Mutex::new(None);
+
+pub fn playing() -> bool {
+    SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_some()
+}
+
+/// Whether the game is paused by the quit question.
+pub fn paused() -> bool {
+    SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.paused).unwrap_or(false)
+}
+
+/// The game being played, if any.
+pub fn playing_rom() -> Option<i64> {
+    SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.rom_id)
+}
+
+pub fn session() -> Value {
+    match SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(s) => {
+            json!({ "running": true, "rom_id": s.rom_id, "name": s.name, "emulator": s.emulator, "seconds": s.started.elapsed().as_secs(), "paused": s.paused, "tool": s.tool })
+        }
+        None => json!({ "running": false }),
+    }
+}
+
+pub(super) fn emulator_log(app: &Shared) -> PathBuf {
+    app.paths.reports().join("emulator.log")
+}
+
+/// The last lines that say something: the error lines when there are some (in any language
+/// RetroArch writes, they are tagged ERROR), without RetroArch's tags and banners.
+pub(super) fn log_tail(p: &Path) -> String {
+    let t = std::fs::read_to_string(p).unwrap_or_default();
+    let clean = |l: &str| {
+        let mut l = l.trim();
+        while let Some(rest) = l.strip_prefix('[').and_then(|r| r.split_once(']')).map(|(_, r)| r.trim_start()) {
+            l = rest;
+        }
+        l.to_string()
+    };
+    let lines: Vec<&str> = t.lines().filter(|l| l.chars().any(|c| c.is_alphanumeric())).collect();
+    let errors: Vec<&str> =
+        lines.iter().copied().filter(|l| l.contains("ERROR") || l.contains("<Critical>") || l.contains("<Error>")).collect();
+    let pick = if errors.is_empty() { &lines } else { &errors };
+    let mut out: Vec<String> = pick[pick.len().saturating_sub(2)..].iter().map(|l| clean(l)).filter(|l| !l.is_empty()).collect();
+    out.dedup();
+    out.join(" · ").chars().take(300).collect()
+}
+
+/// How long after the start the emulator's output is watched for a game that did not start.
+pub(super) const WATCH_START: Duration = Duration::from_secs(90);
+
+/// The first line of `text` that contains one of `fails` (lowercase).
+pub(super) fn failure_line(text: &str, fails: &[String]) -> Option<String> {
+    text.lines()
+        .find(|l| {
+            let l = l.to_lowercase();
+            fails.iter().any(|f| l.contains(f.as_str()))
+        })
+        .map(|l| {
+            // Without the time stamp and tags ("[  0.67] Core <Critical> core/core.cpp:308:Load:").
+            let l = l.trim();
+            let l = match l.find('>') {
+                Some(i) if l[..i].contains('<') => l[i..].split_once(": ").map(|(_, t)| t).unwrap_or(l),
+                _ => l,
+            };
+            l.chars().take(200).collect()
+        })
+}
+
+/// What an emulator's error line means for the player, when it is a known one.
+pub(super) fn explain(line: &str) -> String {
+    let l = line.to_lowercase();
+    let known = if l.contains("(error 52)") || l.contains("missing a program-type nca") {
+        "the game cannot be read: the Switch keys (prod.keys) and firmware are older than the game; take them again from an up-to-date Switch"
+    } else if l.contains("(error 13)") || l.contains("missing production key") {
+        "the Switch keys (prod.keys) are missing"
+    } else if l.contains("fatal error type") || l.contains("system archive not found") || l.contains("shared font") {
+        "the game stopped on a 3DS error: it needs the 3DS system files (in Azahar: File → Set Up System Files, from a 3DS), or the game file is damaged or still encrypted"
+    } else if l.contains("firmware is missing") {
+        "the Switch firmware is missing: add it in Settings → Consoles → Switch"
+    } else if l.contains("failed to obtain loader") {
+        "the emulator does not take this file (a .cia must be installed first: a .3ds or .cci copy starts directly)"
+    } else if (l.contains("crc") || l.contains("rom")) && (l.contains("required") || l.contains("missing") || l.contains("not found")) {
+        "this arcade game is not in the version the emulator expects (a ROM is missing or different): use a set made for FinalBurn Neo"
+    } else if l.contains("needs an installed app to run") {
+        "Vita3K could not install the game from this file (its log is in the diagnostic report). A PS Vita game must be a .vpk, a zip of the dumped game, or a .pkg with its license"
+    } else if l.contains("encrypted") {
+        "the game file is encrypted: the emulator needs a decrypted copy"
+    } else {
+        return line.to_string();
+    };
+    known.to_string()
+}
+
+/// A log file as it is now; a folder stands for its newest file. Only what was written since
+/// `since` counts (the emulator's log from an earlier game is not this game's).
+pub(super) fn current_log(path: &Path, since: std::time::SystemTime) -> Option<PathBuf> {
+    let modified = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+    let file = if path.is_dir() {
+        std::fs::read_dir(path).ok()?.flatten().map(|e| e.path()).filter(|p| p.is_file()).max_by_key(|p| modified(p))?
+    } else {
+        path.to_path_buf()
+    };
+    (modified(&file)? >= since).then_some(file)
+}
+
+pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<String>) {
+    let since = std::time::SystemTime::now() - Duration::from_secs(2);
+    // Bytes already read, per file: the emulator's output, then its own logs.
+    let mut read: HashMap<PathBuf, usize> = HashMap::new();
+    loop {
+        std::thread::sleep(Duration::from_millis(250));
+        let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(s) = g.as_mut() else { return };
+        match s.child.try_wait() {
+            Ok(None) => {
+                // A game that did not start leaves the emulator on its own screen (an error
+                // window waiting for a mouse): closed at once, the error shown by Borne.
+                if !fails.is_empty() && !s.stopping && s.failure.is_none() && s.started.elapsed() < WATCH_START {
+                    let files = std::iter::once(Some(log.clone())).chain(own.iter().map(|p| current_log(p, since))).flatten();
+                    for file in files {
+                        let bytes = std::fs::read(&file).unwrap_or_default();
+                        let done = read.entry(file).or_insert(0);
+                        if bytes.len() < *done {
+                            *done = 0; // started again by the emulator
+                        }
+                        if bytes.len() > *done {
+                            let start = done.saturating_sub(256);
+                            *done = bytes.len();
+                            if let Some(line) = failure_line(&String::from_utf8_lossy(&bytes[start..]), &fails) {
+                                s.failure = Some(line);
+                                break;
+                            }
+                        }
+                    }
+                    if s.failure.is_some() {
+                        drop(g);
+                        stop();
+                    }
+                }
+                continue;
+            }
+            Ok(Some(status)) => {
+                // The program started may hand the game to another process and leave (a launcher
+                // script, an AppImage runtime): the game runs as long as its process group does.
+                // Only then is the session over, so that a second game cannot start beside it.
+                {
+                    // Started by `open`: the emulator is gone with it, or made to go.
+                    if s.via_open && s.stopping {
+                        signal_session(s, crate::sys::Signal::Kill);
+                    }
+                    if s.group.alive() {
+                        if s.stopping {
+                            s.group.signal(crate::sys::Signal::Kill);
+                        }
+                        continue;
+                    }
+                    // A Flatpak's sandbox outlives its `flatpak run`: the game runs as long as it.
+                    if let Some(id) = s.flatpak.clone() {
+                        if flatpak_running(&id) {
+                            if s.stopping {
+                                flatpak_kill(&id);
+                            }
+                            drop(g);
+                            std::thread::sleep(Duration::from_millis(700));
+                            continue;
+                        }
+                    }
+                }
+                // An emulator opened on its own interface: nothing to save, time or stand in for.
+                if s.tool {
+                    let (program_id, played) = (s.program.clone(), s.started.elapsed().as_secs());
+                    let _ = std::fs::copy(&log, log.with_file_name(format!("emulator-{}.log", s.program)));
+                    *g = None;
+                    drop(g);
+                    let kept = if program_id == "retroarch" { crate::devmode::retroarch_collect(&app) } else { 0 };
+                    app.db.log("developer", &format!("{program_id} closed after {played} s"));
+                    app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": 0, "tool": true, "seconds": played, "error": null, "kept": kept } }));
+                    app.emit(json!({ "type": "emulators" }));
+                    return;
+                }
+                let quick = s.started.elapsed() < Duration::from_secs(8) && !s.stopping;
+                let failure = s.failure.take().or_else(|| {
+                    // A last look, for an emulator that wrote its error and quit at once.
+                    let text = std::fs::read_to_string(&log).unwrap_or_default();
+                    (!s.stopping && s.started.elapsed() < WATCH_START).then(|| failure_line(&text, &fails)).flatten()
+                });
+                // Killed by a signal it raised itself (abort, segmentation fault): a crash of the
+                // emulator, at any time, said as such rather than by its last log line.
+                let crashed = crate::sys::crash(&status).filter(|_| !s.stopping);
+                let program_id = s.program.clone();
+                let error = failure
+                    .map(|l| format!("{} could not start the game: {}", s.emulator, explain(&l)))
+                    .or_else(|| crashed.map(|c| crash_message(&s.emulator, &program_id, &c)))
+                    .or_else(|| {
+                        (!status.success() && quick).then(|| {
+                            let t = log_tail(&log);
+                            if t.is_empty() {
+                                format!("{} stopped at once ({status})", s.emulator)
+                            } else {
+                                format!("{} stopped at once: {}", s.emulator, explain(&t))
+                            }
+                        })
+                    });
+                // This emulator's output kept apart (the diagnostic report shows each emulator's
+                // last run, not only the last game's).
+                let _ = std::fs::copy(&log, log.with_file_name(format!("emulator-{}.log", s.program)));
+                let played = s.started.elapsed().as_secs();
+                let (rom_id, name, sync) = (s.rom_id, s.name.clone(), s.sync.clone());
+                let (group_key, system) = (s.group_key.clone(), s.system.clone());
+                // A game that does not run on this emulator (it crashed or refused it early)
+                // goes on its partner at once, the player seeing only the game start; noted per
+                // game, so the next time starts there directly. One that ran is noted as running.
+                if error.is_some() && s.started.elapsed() < RUNS_AFTER {
+                    app.db.set_setting(&failed_key(&group_key, &program_id), "1");
+                } else if error.is_none() && s.started.elapsed() >= RUNS_AFTER {
+                    app.db.delete_setting(&failed_key(&group_key, &program_id));
+                }
+                let switch_to = error
+                    .as_ref()
+                    .filter(|_| s.started.elapsed() < RUNS_AFTER)
+                    .and_then(|_| partners(&system, &program_id).into_iter().find(|o| !failed_on(&app, &group_key, &o.program)));
+                if let Some(other) = switch_to {
+                    let _ = std::fs::copy(&log, log.with_file_name(format!("emulator-{}.log", s.program)));
+                    let saving = SAVING.lock().unwrap_or_else(|e| e.into_inner());
+                    *g = None;
+                    drop(g);
+                    app.db.log(
+                        "play",
+                        &format!(
+                            "{name}: {} did not run it ({}); started on {} instead",
+                            program_id,
+                            error.as_deref().unwrap_or(""),
+                            other.name
+                        ),
+                    );
+                    drop(saving);
+                    let app = app.clone();
+                    std::thread::spawn(move || match play(&app, rom_id) {
+                        Ok(r) if r["running"] == true => {}
+                        Ok(r) => {
+                            // Installing or preparing first: it starts by itself once ready.
+                            app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": null, "waiting": r } }));
+                        }
+                        Err(e) => {
+                            app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": e } }));
+                        }
+                    });
+                    return;
+                }
+                // The save is sent while the player already moves on: held by SAVING until done,
+                // so that a game started meanwhile waits for it before taking its saves.
+                let saving = SAVING.lock().unwrap_or_else(|e| e.into_inner());
+                *g = None;
+                drop(g);
+                app.db.log("play", &format!("{name}: session ended after {played} s ({status})"));
+                // Recently played and time played, for the library's "Recent" tab and sorting.
+                if error.is_none() {
+                    if let (Some(p), Some(g)) = (app.active_profile(), app.db.game(rom_id)) {
+                        app.db.record_play(&p.id, &g.group_key, played as i64);
+                    }
+                }
+                app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": error, "saving": sync.is_some() } }));
+                let saved = sync.map(|(profile, system, program, rom, emu)| {
+                    crate::savesync::push(&app, &profile, rom_id, &system, &program, &rom, &emu)
+                });
+                drop(saving);
+                let save_note = match &saved {
+                    Some(Ok(n)) if *n > 0 => Some("save sent to RomM".to_string()),
+                    Some(Err(e)) => Some(e.clone()),
+                    _ => None,
+                };
+                if let Some(n) = &save_note {
+                    app.db.log("saves", &format!("{name}: {n}"));
+                }
+                app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note }));
+                return;
+            }
+            Err(e) => {
+                *g = None;
+                drop(g);
+                app.emit(json!({ "type": "session", "session": { "running": false, "error": e.to_string() } }));
+                return;
+            }
+        }
+    }
+}
+
+/// How long the quit question waits before the game goes on by itself (the question may be hidden
+/// behind the emulator on some desktops).
+pub(super) const ASK_QUIT_FOR: Duration = Duration::from_secs(30);
+
+/// The quit chord during a game: the game pauses (its processes stopped) and Borne asks whether
+/// to quit; the chord again quits at once.
+pub fn ask_quit(app: &Shared) {
+    let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(s) = g.as_mut() else { return };
+    if s.stopping {
+        return;
+    }
+    if s.paused {
+        drop(g);
+        stop();
+        return;
+    }
+    let pid = s.child.id() as i32;
+    signal_session(s, crate::sys::Signal::Pause);
+    s.paused = true;
+    drop(g);
+    crate::quitkey::hide_game(pid);
+    app.emit(json!({ "type": "session", "session": session() }));
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(ASK_QUIT_FOR);
+        let still =
+            SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.paused && s.child.id() as i32 == pid).unwrap_or(false);
+        if still {
+            resume(&app);
+        }
+    });
+}
+
+/// The game goes on after the quit question: its processes run again, and on macOS the emulator
+/// comes back to the front.
+pub fn resume(app: &Shared) {
+    let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(s) = g.as_mut() else { return };
+    if !s.paused {
+        return;
+    }
+    signal_session(s, crate::sys::Signal::Resume);
+    s.paused = false;
+    let bundle = s.bundle.clone();
+    drop(g);
+    crate::quitkey::show_game();
+    if let Some(b) = bundle {
+        let _ = Command::new("open").arg("-a").arg(b).status();
+    }
+    app.emit(json!({ "type": "session", "session": session() }));
+}
+
+/// Ends the running game (the emulator is asked to quit, then stopped).
+pub fn stop() -> bool {
+    let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(s) = g.as_mut() else { return false };
+    s.stopping = true;
+    let pid = s.child.id() as i32;
+    if let Some(id) = s.flatpak.clone() {
+        std::thread::spawn(move || flatpak_kill(&id));
+    }
+    // A game paused by the quit question runs again to receive the request (Windows: a frozen
+    // window would not read it).
+    if s.paused {
+        signal_session(s, crate::sys::Signal::Resume);
+        s.paused = false;
+    }
+    signal_session(s, crate::sys::Signal::Close);
+    drop(g);
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(5));
+        if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+            if s.child.id() as i32 == pid {
+                signal_session(s, crate::sys::Signal::Kill);
+            }
+        }
+    });
+    true
+}

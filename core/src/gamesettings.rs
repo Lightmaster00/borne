@@ -860,7 +860,7 @@ pub fn controllers_as(
         return if players.is_empty() { Ok(()) } else { shadps4_controls(data, src) };
     }
     // Cemu: the GamePad on player 1's pad, Pro Controllers for the others (their GUIDs as SDL 3
-    // gives them, emulators.rs). The settings that skip its first-start wizard come with it.
+    // gives them, emulators/launch.rs). The settings that skip its first-start wizard come with it.
     if program == "cemu" {
         // On macOS Cemu crashes when fullscreen comes while its shaders are still being compiled
         // (cemu-project/Cemu#658): it starts in a window there.

@@ -277,7 +277,7 @@ fn settings(app: &Shared) -> Value {
 }
 
 /// The games' language (Settings → Language, the interface's by default), as the library is
-/// asked with it: the language games are played in when they have it (emulators.rs).
+/// asked with it: the language games are played in when they have it (emulators/launch.rs).
 fn remember_ui_lang(app: &Shared, lang: &str) {
     if crate::library::EMU_LANGUAGES.contains(&lang) && app.db.setting("ui.lang").as_deref() != Some(lang) {
         app.db.set_setting("ui.lang", lang);

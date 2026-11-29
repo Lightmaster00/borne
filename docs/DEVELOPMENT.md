@@ -9,6 +9,9 @@ English. The interface's source language is English too; French comes from `ui/i
 core/                 Rust core: local HTTP + WebSocket API (api.rs documents every route), RomM,
                       SQLite, downloads, sync, emulators, saves, cheats, media, updates
   src/emulators.json  emulators and RetroArch cores: sources, arguments, consoles
+  src/emulators/      the catalog (mod.rs), finding a program (find.rs), its data (data.rs), game
+                      formats to prepare (formats.rs), starting (launch.rs), the session (session.rs)
+  src/sys/            the system's calls: unix.rs and windows.rs, the same functions
   src/systemfiles.json  BIOS, keys and firmware Borne recognizes
 ui/
   Main.qml            the application: screens, input, calls to the core

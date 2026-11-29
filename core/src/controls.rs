@@ -159,7 +159,7 @@ pub fn devices(console: &str) -> &'static [&'static str] {
 /// The controller a game is known to want, when it does not take the console's usual one: the
 /// Pokémon Let's Go games refuse the Pro Controller and, on a TV, want a single Joy-Con shaken to
 /// throw a Poké Ball; in hand (undocked) they play with the buttons alone, so they are shown the
-/// handheld console (and run undocked, emulators.rs). These Wii games are played sideways.
+/// handheld console (and run undocked, emulators/launch.rs). These Wii games are played sideways.
 pub fn wanted_device(console: &str, name: &str) -> Option<&'static str> {
     let n = name.to_lowercase().replace(['’', '‘'], "'").replace("pokémon", "pokemon");
     let squeezed: String = n.chars().filter(|c| c.is_alphanumeric()).collect();
