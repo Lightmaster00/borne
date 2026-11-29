@@ -1,0 +1,54 @@
+import QtQuick
+
+// A text typed with the on-screen keyboard (a profile's name, a path…): `open(title, text,
+// callback, …)`.
+Rectangle {
+    id: nameEntry
+    required property var win
+    readonly property var theme: nameEntry.win.theme
+
+    visible: false
+    anchors.fill: parent
+    color: nameEntry.theme.bg
+    z: 70
+    property string title: ""
+    property var callback: null
+    property string placeholder: qsTr("Profile name")
+    property bool secret: false
+    property int limit: 80
+    function open(t, initial, cb, hint, hidden, limit) {
+        title = t; nameKb.text = initial; callback = cb; nameEntry.limit = limit || 80
+        placeholder = hint || qsTr("Profile name"); secret = !!hidden
+        visible = true
+    }
+    function handle(a) { nameKb.handle(a) }
+    function typeText(t) { nameKb.typeText(t) }
+    function backspace() { nameKb.backspace() }
+    Column {
+        anchors.centerIn: parent
+        // Up to 1.4×, never past the window's edges.
+        scale: Math.min(1.4, (nameEntry.height - 60) / Math.max(1, height), (nameEntry.width - 80) / Math.max(1, width))
+        spacing: 20
+        Text { text: nameEntry.title; color: nameEntry.theme.fg; font { family: nameEntry.theme.displayFont; pixelSize: 28; weight: Font.ExtraBold } }
+        OnScreenKeyboard {
+            id: nameKb
+            width: implicitWidth; height: implicitHeight
+            theme: nameEntry.win.theme
+            maxLength: nameEntry.limit
+            placeholder: nameEntry.placeholder
+            secret: nameEntry.secret
+            onAccepted: (t) => {
+                const name = t.trim()
+                if (!name) return
+                const cb = nameEntry.callback
+                nameEntry.visible = false
+                if (cb) cb(name)
+            }
+            onCancelled: nameEntry.visible = false
+        }
+        HintBar {
+            theme: nameEntry.win.theme
+            hints: [["A", qsTr("Key"), "a", ""], ["B", qsTr("Erase"), "b", "⌫"], ["Start", qsTr("Confirm"), "start", qsTr("Enter")], ["Select", qsTr("Cancel"), "select", qsTr("Esc")]]
+        }
+    }
+}

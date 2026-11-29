@@ -54,12 +54,12 @@ Item {
     // ---------- Game mode test: VRAM before / during / after ----------
     QtObject {
         id: gameModeTest
-        function vram(cb) { win.api("GET", "/api/v1/diagnostics", null, function (d) { cb(d && d.vram_used_mb !== null ? d.vram_used_mb : "n/a") }) }
+        function vram(cb) { tools.win.api("GET", "/api/v1/diagnostics", null, function (d) { cb(d && d.vram_used_mb !== null ? d.vram_used_mb : "n/a") }) }
         function begin() {
-            diag.vramTest = { running: true, before: "…", during: "…", after: "…", freed: "…" }
+            tools.diag.vramTest = { running: true, before: "…", during: "…", after: "…", freed: "…" }
             vram(function (before) {
-                win.gameMode = true
-                Qt.callLater(function () { win.releaseResources() })
+                tools.win.gameMode = true
+                Qt.callLater(function () { tools.win.releaseResources() })
                 gmTimer.step = 1; gmTimer.before = before; gmTimer.restart()
             })
         }
@@ -72,10 +72,10 @@ Item {
         property var during: 0
         onTriggered: {
             if (step === 1) {
-                gameModeTest.vram(function (v) { gmTimer.during = v; win.gameMode = false; gmTimer.step = 2; gmTimer.restart() })
+                gameModeTest.vram(function (v) { gmTimer.during = v; tools.win.gameMode = false; gmTimer.step = 2; gmTimer.restart() })
             } else if (step === 2) {
                 gameModeTest.vram(function (v) {
-                    diag.vramTest = { running: false, before: gmTimer.before, during: gmTimer.during, after: v, freed: typeof gmTimer.before === "number" && typeof gmTimer.during === "number" ? gmTimer.before - gmTimer.during : "n/a" }
+                    tools.diag.vramTest = { running: false, before: gmTimer.before, during: gmTimer.during, after: v, freed: typeof gmTimer.before === "number" && typeof gmTimer.during === "number" ? gmTimer.before - gmTimer.during : "n/a" }
                 })
             }
         }
@@ -89,8 +89,8 @@ Item {
         property int videoStart: 0
         function start() {
             running = true
-            win.overlay = ""
-            win.libTab = "home"; win.loadLibrary(true)
+            tools.win.overlay = ""
+            tools.win.libTab = "home"; tools.win.loadLibrary(true)
             const q = [{ wait: 800 }, { record: true }]
             const add = (a, times, every) => { if (!times) q.push({ wait: every }); for (let i = 0; i < times; i++) q.push({ action: a, wait: every }) }
             add("right", 30, 90); add("down", 60, 85); add("right", 5, 300)
@@ -106,9 +106,9 @@ Item {
         function step() {
             const s = queue.shift()
             if (!s) return
-            if (s.record) { frames.recording = []; videoStart = win.videoFrames }
-            if (s.action === "rb" || s.action === "lb") win.jumpGroup(s.action === "rb" ? 1 : -1)
-            else if (s.action) win.move(s.action)
+            if (s.record) { frames.recording = []; videoStart = tools.win.videoFrames }
+            if (s.action === "rb" || s.action === "lb") tools.win.jumpGroup(s.action === "rb" ? 1 : -1)
+            else if (s.action) tools.win.move(s.action)
             if (s.finish) { finish(); return }
             benchTimer.interval = Math.max(1, s.wait || 1)
             benchTimer.start()
@@ -116,19 +116,19 @@ Item {
         function finish() {
             const f = frames.summarize(frames.recording || [])
             frames.recording = null
-            const videoFrames = win.videoFrames - videoStart
-            win.api("GET", "/api/v1/diagnostics", null, function (d) {
+            const videoFrames = tools.win.videoFrames - videoStart
+            tools.win.api("GET", "/api/v1/diagnostics", null, function (d) {
                 const verdict = f.fps_avg >= 58 && f.ms_p99 <= 25 ? "OK — smooth (NFR-16)" : f.fps_avg >= 50 ? "Watch — a few stutters" : "Insufficient"
-                diag.report = {
-                    when: new Date().toISOString(), frontend: "qml", qt: win.qtVersion, platform: Qt.platform.pluginName,
-                    games: libModel.count, theme: "graphite", trailers: win.anyVideo,
+                tools.diag.report = {
+                    when: new Date().toISOString(), frontend: "qml", qt: tools.win.qtVersion, platform: Qt.platform.pluginName,
+                    games: tools.libModel.count, theme: "graphite", trailers: tools.win.anyVideo,
                     frames: f, video_frames: videoFrames,
                     rss_mb: d ? Math.round(d.rss_mb) : null, vram_used_mb: d ? d.vram_used_mb : null,
-                    verdict: verdict, diagnostics: d, game_mode_test: diag.vramTest
+                    verdict: verdict, diagnostics: d, game_mode_test: tools.diag.vramTest
                 }
-                diag.reportPath = ""
+                tools.diag.reportPath = ""
                 bench.running = false
-                diag.open()
+                tools.diag.open()
             })
         }
     }
