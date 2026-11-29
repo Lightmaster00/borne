@@ -161,10 +161,13 @@ Item {
                         }
                     }
                 }
+                // No game yet: the message beside "See all" (the row's only tile), not over it.
                 Text {
                     visible: root.rowGames.length === 0
-                    x: 24; y: 150
-                    width: Math.min(900, parent.width - 600)
+                    readonly property var tile: rowView.geom[0] || { x: 0, y: 0, w: 0, h: 0 }
+                    x: rowTrack.x + tile.x + tile.w + 48
+                    y: rowTrack.y + tile.y + (tile.h - height) / 2
+                    width: Math.min(760, parent.width - x - 48)
                     wrapMode: Text.WordWrap
                     text: root.emptyText
                     color: theme.fgSoft
@@ -492,8 +495,11 @@ Item {
             anchors.fill: parent
             gradient: Gradient {
                 GradientStop { position: 0; color: "white" }
-                GradientStop { position: 930 / Math.max(1, homeFade.height); color: "white" }
-                GradientStop { position: 985 / Math.max(1, homeFade.height); color: "transparent" }
+                // From the footer's top up: the scene's height follows the screen and the
+                // interface size (about 830 at 130 %), so the fade is placed from the bottom.
+                // Never above the row's bottom (y 690), whose selected cover stays whole.
+                GradientStop { position: Math.max(700, homeFade.height - 150) / Math.max(1, homeFade.height); color: "white" }
+                GradientStop { position: Math.max(755, homeFade.height - 95) / Math.max(1, homeFade.height); color: "transparent" }
                 GradientStop { position: 1; color: "transparent" }
             }
         }

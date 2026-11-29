@@ -2309,7 +2309,8 @@ Window {
         function backspace() { nameKb.backspace() }
         Column {
             anchors.centerIn: parent
-            scale: 1.4
+            // Up to 1.4×, never past the window's edges.
+            scale: Math.min(1.4, (nameEntry.height - 60) / Math.max(1, height), (nameEntry.width - 80) / Math.max(1, width))
             spacing: 20
             Text { text: nameEntry.title; color: theme.fg; font { family: theme.displayFont; pixelSize: 28; weight: Font.ExtraBold } }
             OnScreenKeyboard {

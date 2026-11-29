@@ -24,10 +24,18 @@ Item {
 
     Rectangle { anchors.fill: parent; color: theme.bg }
     // First start: Borne's logo above the server's address.
-    Brand { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 72 } size: 48 }
+    Brand { id: brand; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.min(72, setup.height * 0.06) } size: 48 }
+    // The form below the logo, as large as the room left allows (up to 1.4×): on a small or
+    // 16:10 screen with a large interface size, it shrinks rather than going past the edges.
+    Item {
+        id: room
+        anchors { left: parent.left; right: parent.right; top: brand.bottom; bottom: parent.bottom; topMargin: 16; bottomMargin: 16 }
+    }
     Column {
-        anchors.centerIn: parent
-        scale: 1.4
+        id: form
+        x: (setup.width - width) / 2
+        y: room.y + (room.height - height) / 2
+        scale: Math.min(1.4, (room.height - 8) / Math.max(1, height), (setup.width - 80) / Math.max(1, width))
         spacing: 22
         width: kb.implicitWidth
         Text { text: qsTr("RomM server"); color: theme.fg; font { family: theme.displayFont; pixelSize: 34; weight: Font.ExtraBold } }
