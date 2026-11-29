@@ -1374,6 +1374,14 @@
         <source>the %1 part does not match after the update</source>
         <translation>la parte %1 no coincide tras la actualización</translation>
     </message>
+    <message>
+        <source>this save state is gone</source>
+        <translation>este estado guardado ya no existe</translation>
+    </message>
+    <message>
+        <source>cannot prepare the save state: %1</source>
+        <translation>no se puede preparar el estado guardado: %1</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>

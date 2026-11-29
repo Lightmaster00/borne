@@ -1374,6 +1374,14 @@
         <source>the %1 part does not match after the update</source>
         <translation>更新后 %1 部分不匹配</translation>
     </message>
+    <message>
+        <source>this save state is gone</source>
+        <translation>此即时存档已不存在</translation>
+    </message>
+    <message>
+        <source>cannot prepare the save state: %1</source>
+        <translation>无法准备即时存档：%1</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>

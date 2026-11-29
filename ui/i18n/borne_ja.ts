@@ -1374,6 +1374,14 @@
         <source>the %1 part does not match after the update</source>
         <translation>アップデート後、%1 パーツが一致しません</translation>
     </message>
+    <message>
+        <source>this save state is gone</source>
+        <translation>このステートセーブはもうありません</translation>
+    </message>
+    <message>
+        <source>cannot prepare the save state: %1</source>
+        <translation>ステートセーブを準備できません: %1</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>

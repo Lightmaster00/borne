@@ -1531,5 +1531,7 @@
  "Where you left off · %1": "前回の続き · %1",
  "%n save state(s) on this device": [
   "この端末のステートセーブ %n 件"
- ]
+ ],
+ "this save state is gone": "このステートセーブはもうありません",
+ "cannot prepare the save state: %1": "ステートセーブを準備できません: %1"
 }

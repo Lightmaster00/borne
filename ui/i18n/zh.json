@@ -1531,5 +1531,7 @@
  "Where you left off · %1": "上次停下的地方 · %1",
  "%n save state(s) on this device": [
   "此设备上有 %n 个即时存档"
- ]
+ ],
+ "this save state is gone": "此即时存档已不存在",
+ "cannot prepare the save state: %1": "无法准备即时存档：%1"
 }

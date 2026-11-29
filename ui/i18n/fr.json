@@ -1564,5 +1564,7 @@
  "%n save state(s) on this device": [
   "%n sauvegarde d’état sur cet appareil",
   "%n sauvegardes d’état sur cet appareil"
- ]
+ ],
+ "this save state is gone": "cette sauvegarde d’état n’existe plus",
+ "cannot prepare the save state: %1": "impossible de préparer la sauvegarde d’état : %1"
 }

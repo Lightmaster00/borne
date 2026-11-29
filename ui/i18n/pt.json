@@ -1564,5 +1564,7 @@
  "%n save state(s) on this device": [
   "%n estado guardado neste dispositivo",
   "%n estados guardados neste dispositivo"
- ]
+ ],
+ "this save state is gone": "este estado guardado já não existe",
+ "cannot prepare the save state: %1": "não é possível preparar o estado guardado: %1"
 }
