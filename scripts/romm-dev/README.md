@@ -60,6 +60,8 @@ curl -X POST http://127.0.0.1:8080/api/users -H 'Content-Type: application/json'
 curl -u light:borne-dev -X POST http://127.0.0.1:8080/api/users -H 'Content-Type: application/json' \
   -d '{"username":"guest","email":"guest@example.test","password":"borne-dev","role":"editor"}'
 curl -u light:borne-dev -X POST http://127.0.0.1:8080/api/tasks/scan -H 'Content-Type: application/json' -d '{}'
+# Covers (plain coloured pictures; the test library has no metadata provider)
+python3 scripts/romm-dev/add_covers.py http://127.0.0.1:8080 light borne-dev
 ```
 
 ## End-to-end test

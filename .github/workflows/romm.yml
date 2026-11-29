@@ -89,6 +89,8 @@ jobs:
             sleep 3
           done
           [ "${n:-0}" -ge 33 ] || { echo "::error::RomM scanned $n ROMs, 33 expected"; docker logs romm | tail -80; exit 1; }
+      - name: Covers (plain pictures, the test library has no metadata provider)
+        run: python3 scripts/romm-dev/add_covers.py http://127.0.0.1:8080 light borne-dev
       - name: Borne against RomM
         env:
           BORNE_IT_ROMM_LIBRARY: ${{ runner.temp }}/romm/library/roms
