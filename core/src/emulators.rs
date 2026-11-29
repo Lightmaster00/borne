@@ -158,7 +158,7 @@ pub fn migrate(app: &Shared) {
 }
 
 /// What is said when an emulator crashed (killed by a signal it raised).
-fn crash_message(emulator: &str, program: &str, signal: i32) -> String {
+fn crash_message(emulator: &str, program: &str, cause: &str) -> String {
     let hint = match program {
         "eden" | "citron" if cfg!(target_os = "macos") => {
             ": a known problem of this emulator on Mac. Choose Ryubing for this game or for the Switch (Game settings → Emulator)"
@@ -166,7 +166,7 @@ fn crash_message(emulator: &str, program: &str, signal: i32) -> String {
         "cemu" => ": its log is in the diagnostic report (Settings → Help)",
         _ => "",
     };
-    format!("{emulator} crashed (signal {signal}){hint}")
+    format!("{emulator} crashed ({cause}){hint}")
 }
 
 /// The engine chosen for a console (the user's choice, else the first one).
@@ -303,8 +303,7 @@ pub fn is_program(p: &Path) -> bool {
 }
 
 fn is_executable(p: &Path) -> bool {
-    use std::os::unix::fs::PermissionsExt;
-    p.is_file() && p.metadata().map(|m| m.permissions().mode() & 0o111 != 0).unwrap_or(false)
+    crate::sys::is_executable(p)
 }
 
 fn flatpak_installed(id: &str) -> bool {
@@ -642,6 +641,8 @@ struct Session {
     sync: Option<(String, String, String, PathBuf, String)>,
     started: Instant,
     child: Child,
+    /// Its processes (Unix: the process group; Windows: a job).
+    group: crate::sys::Group,
     stopping: bool,
     /// The line of the emulator's output that showed the game did not start, if any.
     failure: Option<String>,
@@ -657,20 +658,16 @@ struct Session {
     tool: bool,
 }
 
-/// Sends a signal to the game: its process group, and with `open`, the emulator's own processes.
-fn signal_session(s: &Session, sig: i32) {
-    unsafe {
-        libc::kill(-(s.child.id() as i32), sig);
-    }
+/// Sends a signal to the game: its processes, and with `open`, the emulator's own processes.
+fn signal_session(s: &Session, sig: crate::sys::Signal) {
+    s.group.signal(sig);
     if s.via_open {
         if let Some(b) = &s.bundle {
             let exe_dir = b.join("Contents/MacOS");
             let out = Command::new("pgrep").arg("-f").arg(exe_dir.as_os_str()).output();
             for pid in out.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default().split_whitespace() {
-                if let Ok(pid) = pid.parse::<i32>() {
-                    unsafe {
-                        libc::kill(pid, sig);
-                    }
+                if let Ok(pid) = pid.parse::<u32>() {
+                    crate::sys::signal_pid(pid, sig);
                 }
             }
         }
@@ -757,7 +754,7 @@ fn renamed_rom(app: &Shared, p: &Program, rom: &Path) -> Result<Option<PathBuf>,
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let link = dir.join(rom.with_extension(to).file_name().unwrap_or_default());
     let _ = std::fs::remove_file(&link);
-    std::os::unix::fs::symlink(rom, &link).map_err(|e| format!("could not prepare the game file: {e}"))?;
+    crate::sys::link_or_copy(rom, &link).map_err(|e| format!("could not prepare the game file: {e}"))?;
     Ok(Some(link))
 }
 
@@ -2109,13 +2106,14 @@ pub fn play(app: &Shared, rom_id: i64) -> Result<Value, String> {
     cmd.stdin(Stdio::null()).stdout(out).stderr(err);
     // Its own process group, so that stopping the game also stops what the emulator started
     // (Flatpak's sandbox, helper processes).
-    std::os::unix::process::CommandExt::process_group(&mut cmd, 0);
+    crate::sys::isolate(&mut cmd);
     let bundle = if via_open {
         cmd.get_args().nth(3).map(PathBuf::from)
     } else {
         Path::new(cmd.get_program()).ancestors().find(|a| a.extension().map(|e| e == "app").unwrap_or(false)).map(Path::to_path_buf)
     };
     let child = cmd.spawn().map_err(|err| format!("{} could not start: {err}", p.name))?;
+    let group = crate::sys::Group::adopt(&child);
     app.db.log("play", &format!("{} with {} ({})", g.name, e.name, found.describe()));
     *SESSION.lock().unwrap_or_else(|e| e.into_inner()) = Some(Session {
         rom_id,
@@ -2126,6 +2124,7 @@ pub fn play(app: &Shared, rom_id: i64) -> Result<Value, String> {
         system: system.clone(),
         started: Instant::now(),
         child,
+        group,
         stopping: false,
         sync,
         failure: None,
@@ -2235,10 +2234,11 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
     let out = std::fs::File::create(&log).map_err(|e| e.to_string())?;
     let err = out.try_clone().map_err(|e| e.to_string())?;
     cmd.stdin(Stdio::null()).stdout(out).stderr(err);
-    std::os::unix::process::CommandExt::process_group(&mut cmd, 0);
+    crate::sys::isolate(&mut cmd);
     let bundle =
         Path::new(cmd.get_program()).ancestors().find(|a| a.extension().map(|e| e == "app").unwrap_or(false)).map(Path::to_path_buf);
     let child = cmd.spawn().map_err(|err| format!("{} could not start: {err}", p.name))?;
+    let group = crate::sys::Group::adopt(&child);
     app.db.log("developer", &format!("{} opened on its own interface ({})", p.name, found.describe()));
     *SESSION.lock().unwrap_or_else(|e| e.into_inner()) = Some(Session {
         rom_id: 0,
@@ -2249,6 +2249,7 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
         system: String::new(),
         started: Instant::now(),
         child,
+        group,
         stopping: false,
         sync: None,
         failure: None,
@@ -2366,16 +2367,14 @@ fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<String>) {
                 // The program started may hand the game to another process and leave (a launcher
                 // script, an AppImage runtime): the game runs as long as its process group does.
                 // Only then is the session over, so that a second game cannot start beside it.
-                #[cfg(unix)]
                 {
                     // Started by `open`: the emulator is gone with it, or made to go.
                     if s.via_open && s.stopping {
-                        signal_session(s, libc::SIGKILL);
+                        signal_session(s, crate::sys::Signal::Kill);
                     }
-                    let pgid = s.child.id() as i32;
-                    if unsafe { libc::kill(-pgid, 0) } == 0 {
+                    if s.group.alive() {
                         if s.stopping {
-                            unsafe { libc::kill(-pgid, libc::SIGKILL) };
+                            s.group.signal(crate::sys::Signal::Kill);
                         }
                         continue;
                     }
@@ -2411,16 +2410,11 @@ fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<String>) {
                 });
                 // Killed by a signal it raised itself (abort, segmentation fault): a crash of the
                 // emulator, at any time, said as such rather than by its last log line.
-                let crashed = {
-                    use std::os::unix::process::ExitStatusExt;
-                    status.signal().filter(|n| {
-                        !s.stopping && [libc::SIGABRT, libc::SIGSEGV, libc::SIGBUS, libc::SIGILL, libc::SIGFPE, libc::SIGTRAP].contains(n)
-                    })
-                };
+                let crashed = crate::sys::crash(&status).filter(|_| !s.stopping);
                 let program_id = s.program.clone();
                 let error = failure
                     .map(|l| format!("{} could not start the game: {}", s.emulator, explain(&l)))
-                    .or_else(|| crashed.map(|n| crash_message(&s.emulator, &program_id, n)))
+                    .or_else(|| crashed.map(|c| crash_message(&s.emulator, &program_id, &c)))
                     .or_else(|| {
                         (!status.success() && quick).then(|| {
                             let t = log_tail(&log);
@@ -2533,7 +2527,7 @@ pub fn ask_quit(app: &Shared) {
         return;
     }
     let pid = s.child.id() as i32;
-    signal_session(s, libc::SIGSTOP);
+    signal_session(s, crate::sys::Signal::Pause);
     s.paused = true;
     drop(g);
     crate::quitkey::hide_game(pid);
@@ -2557,7 +2551,7 @@ pub fn resume(app: &Shared) {
     if !s.paused {
         return;
     }
-    signal_session(s, libc::SIGCONT);
+    signal_session(s, crate::sys::Signal::Resume);
     s.paused = false;
     let bundle = s.bundle.clone();
     drop(g);
@@ -2577,17 +2571,19 @@ pub fn stop() -> bool {
     if let Some(id) = s.flatpak.clone() {
         std::thread::spawn(move || flatpak_kill(&id));
     }
-    signal_session(s, libc::SIGTERM);
-    // A game paused by the quit question runs again to receive it.
+    // A game paused by the quit question runs again to receive the request (Windows: a frozen
+    // window would not read it).
     if s.paused {
-        signal_session(s, libc::SIGCONT);
+        signal_session(s, crate::sys::Signal::Resume);
+        s.paused = false;
     }
+    signal_session(s, crate::sys::Signal::Close);
     drop(g);
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(5));
         if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
             if s.child.id() as i32 == pid {
-                signal_session(s, libc::SIGKILL);
+                signal_session(s, crate::sys::Signal::Kill);
             }
         }
     });
@@ -2640,6 +2636,7 @@ mod tests {
         assert!(retroarch_pad_profile("?", "0300000000000000ffff000000000000", 0, 0).is_none());
     }
 
+    #[cfg(unix)]
     #[test]
     fn the_users_own_appimages_are_found() {
         use std::os::unix::fs::PermissionsExt;

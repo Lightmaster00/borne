@@ -214,7 +214,7 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
     }
     let _ = writeln!(r, "mount: {}", crate::stream::status(app));
     let _ = writeln!(r, "sync: {}", serde_json::to_string(&*app.sync.lock().unwrap_or_else(|e| e.into_inner())).unwrap_or_default());
-    let _ = writeln!(r, "free space: {:?} bytes", crate::paths::free_space(&app.paths.root));
+    let _ = writeln!(r, "free space: {:?} bytes", crate::sys::free_space(&app.paths.root));
     let ms = |a: &std::sync::atomic::AtomicU64| match a.load(std::sync::atomic::Ordering::Relaxed) {
         0 => "not yet".to_string(),
         v => format!("{v} ms"),

@@ -48,6 +48,7 @@ mod state;
 mod steam;
 mod stream;
 mod switchcheck;
+mod sys;
 mod systemfiles;
 mod update;
 
@@ -76,7 +77,7 @@ fn layout() -> Layout {
         return Layout { ui_bin: exe_dir.join("borne-ui"), resources: res.join("resources") };
     }
     let root = exe_dir.parent().map(PathBuf::from).unwrap_or_else(|| exe_dir.clone());
-    Layout { ui_bin: root.join("bin").join("borne-ui"), resources: root.join("resources") }
+    Layout { ui_bin: root.join("bin").join(sys::exe_name("borne-ui")), resources: root.join("resources") }
 }
 
 fn random_token() -> String {
@@ -293,32 +294,20 @@ fn main() {
     }
 }
 
-/// Set when the system asks Borne to quit (SIGTERM, SIGINT, SIGHUP).
-static QUIT_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-extern "C" fn on_quit_signal(_: libc::c_int) {
-    QUIT_ASKED.store(true, std::sync::atomic::Ordering::SeqCst);
-}
-
 /// Waits for the interface; when the system asks Borne to quit meanwhile, the interface is closed
 /// (it is given two seconds, then stopped) and its end returned.
 fn wait_ui(ui: &mut std::process::Child) -> std::io::Result<std::process::ExitStatus> {
-    static HANDLERS: std::sync::Once = std::sync::Once::new();
-    HANDLERS.call_once(|| unsafe {
-        for sig in [libc::SIGTERM, libc::SIGINT, libc::SIGHUP] {
-            libc::signal(sig, on_quit_signal as *const () as libc::sighandler_t);
-        }
-    });
+    sys::watch_quit_requests();
     let mut asked_at: Option<Instant> = None;
     loop {
         if let Some(s) = ui.try_wait()? {
             return Ok(s);
         }
-        if QUIT_ASKED.load(std::sync::atomic::Ordering::SeqCst) {
+        if sys::quit_asked() {
             match asked_at {
                 None => {
                     asked_at = Some(Instant::now());
-                    unsafe { libc::kill(ui.id() as i32, libc::SIGTERM) };
+                    sys::ask_to_end(ui);
                 }
                 Some(t) if t.elapsed() > Duration::from_secs(2) => {
                     let _ = ui.kill();
@@ -330,11 +319,9 @@ fn wait_ui(ui: &mut std::process::Child) -> std::io::Result<std::process::ExitSt
     }
 }
 
-/// The interface ended by the system's request (a signal to quit), not by a crash.
+/// The interface ended by the system's request (to quit), not by a crash.
 fn stopped_by_system(s: &std::process::ExitStatus) -> bool {
-    use std::os::unix::process::ExitStatusExt;
-    QUIT_ASKED.load(std::sync::atomic::Ordering::SeqCst)
-        || matches!(s.signal(), Some(libc::SIGTERM) | Some(libc::SIGINT) | Some(libc::SIGHUP) | Some(libc::SIGKILL))
+    sys::quit_asked() || sys::ended_by_signal(s)
 }
 
 /// The virtual mount stopped, without waiting more than two seconds for a read still under way

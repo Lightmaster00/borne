@@ -315,7 +315,7 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
     // Margin: an extracted zip can double the space needed during the install.
     let already: u64 = walk_size(&staging);
     let needed = (total as u64).saturating_mul(2).saturating_sub(already) + 64 * 1024 * 1024;
-    if let Some(free) = crate::paths::free_space(&staging) {
+    if let Some(free) = crate::sys::free_space(&staging) {
         if free < needed {
             return Err(format!("not enough disk space: {} MB needed, {} MB free", needed / 1_048_576, free / 1_048_576));
         }

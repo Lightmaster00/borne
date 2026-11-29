@@ -385,7 +385,7 @@ pub fn unpack_into(dir: &Path, cache: &Path, flag: &AtomicBool) -> Result<PathBu
         } else if p.is_file() {
             let link = cache.join(name);
             if std::fs::symlink_metadata(&link).is_err() {
-                let _ = std::os::unix::fs::symlink(&p, &link);
+                let _ = crate::sys::link_or_copy(&p, &link);
             }
         }
     }

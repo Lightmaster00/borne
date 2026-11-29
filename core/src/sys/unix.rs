@@ -1,0 +1,177 @@
+//! Linux and macOS.
+
+use super::Signal;
+use std::io::Write;
+use std::path::Path;
+use std::process::{Child, Command, ExitStatus};
+
+// ---------- the machine ----------
+
+/// Free space (bytes) on the filesystem containing `path`.
+pub fn free_space(path: &Path) -> Option<u64> {
+    use std::os::unix::ffi::OsStrExt;
+    let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+    // SAFETY: `c` is a valid C string and `st` a correctly sized struct.
+    let rc = unsafe { libc::statvfs(c.as_ptr(), &mut st) };
+    #[allow(clippy::unnecessary_cast)] // types differ between Linux and macOS
+    let free = st.f_bavail as u64 * st.f_frsize as u64;
+    (rc == 0).then_some(free)
+}
+
+/// The machine's name (shown in RomM's device list).
+pub fn hostname() -> String {
+    let mut buf = [0u8; 256];
+    // SAFETY: valid 256-byte buffer; gethostname writes a NUL-terminated string.
+    let rc = unsafe { libc::gethostname(buf.as_mut_ptr() as *mut libc::c_char, buf.len()) };
+    if rc == 0 {
+        let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+        let name = String::from_utf8_lossy(&buf[..end]).trim().trim_end_matches(".local").to_string();
+        if !name.is_empty() {
+            return name;
+        }
+    }
+    "computer".into()
+}
+
+// ---------- files ----------
+
+pub fn set_mode(path: &Path, mode: u32) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
+}
+
+/// The mode an archive gives a file (a program stays a program).
+pub fn apply_archive_mode(path: &Path, mode: Option<u32>) {
+    let mode = mode.unwrap_or(0o644);
+    let _ = set_mode(path, mode & 0o777 | 0o600);
+}
+
+pub fn make_executable(path: &Path) {
+    let _ = set_mode(path, 0o755);
+}
+
+/// Whether this file is a program that can be started.
+pub fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    path.is_file() && path.metadata().map(|m| m.permissions().mode() & 0o111 != 0).unwrap_or(false)
+}
+
+/// The executable bit a package's file carries in its part hash (`update::tree_hashes`).
+pub fn exec_bit(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    meta.permissions().mode() & 0o111 != 0
+}
+
+/// A symbolic link (an archive's own links, a game file under another name).
+pub fn symlink(target: &Path, link: &Path) -> std::io::Result<()> {
+    std::os::unix::fs::symlink(target, link)
+}
+
+/// `dst` reads as `src`: a symbolic link here.
+pub fn link_or_copy(src: &Path, dst: &Path) -> std::io::Result<()> {
+    std::os::unix::fs::symlink(src, dst)
+}
+
+/// A file only this user can read (0600, its folder 0700 is the caller's), written atomically.
+pub fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let tmp = path.with_extension("tmp");
+    {
+        let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp)?;
+        f.write_all(data)?;
+        f.sync_all()?;
+    }
+    set_mode(&tmp, 0o600)?;
+    std::fs::rename(tmp, path)
+}
+
+/// What `write_private` wrote, as it was given (the file's mode is its protection here).
+pub fn unprotect(data: &[u8]) -> Option<Vec<u8>> {
+    Some(data.to_vec())
+}
+
+// ---------- the game's processes ----------
+
+/// Started in its own process group: stopping the game also stops what the emulator started
+/// (Flatpak's sandbox, helper processes).
+pub fn isolate(cmd: &mut Command) {
+    std::os::unix::process::CommandExt::process_group(cmd, 0);
+}
+
+/// The processes of a game started with `isolate`: its process group.
+pub struct Group {
+    pgid: i32,
+}
+
+impl Group {
+    pub fn adopt(child: &Child) -> Self {
+        Group { pgid: child.id() as i32 }
+    }
+
+    pub fn signal(&self, s: Signal) {
+        unsafe { libc::kill(-self.pgid, number(s)) };
+    }
+
+    /// Whether a process of the group still runs (a launcher may have handed the game on).
+    pub fn alive(&self) -> bool {
+        unsafe { libc::kill(-self.pgid, 0) == 0 }
+    }
+}
+
+/// One process (macOS: the emulator `open` started, outside the group).
+pub fn signal_pid(pid: u32, s: Signal) {
+    unsafe { libc::kill(pid as i32, number(s)) };
+}
+
+fn number(s: Signal) -> i32 {
+    match s {
+        Signal::Pause => libc::SIGSTOP,
+        Signal::Resume => libc::SIGCONT,
+        Signal::Close => libc::SIGTERM,
+        Signal::Kill => libc::SIGKILL,
+    }
+}
+
+/// Ended by a fault of its own (abort, segmentation fault…), not asked to: "signal 11".
+pub fn crash(status: &ExitStatus) -> Option<String> {
+    use std::os::unix::process::ExitStatusExt;
+    status
+        .signal()
+        .filter(|n| [libc::SIGABRT, libc::SIGSEGV, libc::SIGBUS, libc::SIGILL, libc::SIGFPE, libc::SIGTRAP].contains(n))
+        .map(|n| format!("signal {n}"))
+}
+
+// ---------- Borne's own end ----------
+
+static QUIT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+extern "C" fn on_quit_signal(_: libc::c_int) {
+    QUIT.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// From now on, the system's request to quit (SIGTERM, SIGINT, SIGHUP) is noted, not obeyed at
+/// once: Borne closes its interface first (see `quit_asked`).
+pub fn watch_quit_requests() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        for sig in [libc::SIGTERM, libc::SIGINT, libc::SIGHUP] {
+            unsafe { libc::signal(sig, on_quit_signal as *const () as libc::sighandler_t) };
+        }
+    });
+}
+
+pub fn quit_asked() -> bool {
+    QUIT.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Asks the interface to close (it saves its settings); `Child::kill` ends it.
+pub fn ask_to_end(child: &Child) {
+    unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
+}
+
+/// The interface ended by a signal to quit (the system's), not by a crash.
+pub fn ended_by_signal(status: &ExitStatus) -> bool {
+    use std::os::unix::process::ExitStatusExt;
+    matches!(status.signal(), Some(libc::SIGTERM) | Some(libc::SIGINT) | Some(libc::SIGHUP) | Some(libc::SIGKILL))
+}

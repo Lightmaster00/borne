@@ -108,7 +108,6 @@ fn package_entries(root: &Path) -> Result<Vec<(String, PathBuf)>, String> {
 /// `path \0 f \0 sha256(content) x|-` (executable or not) or `path \0 l \0 link target`.
 /// Same computation as `scripts/release/parts.py`.
 pub fn tree_hashes(root: &Path) -> Result<std::collections::BTreeMap<String, String>, String> {
-    use std::os::unix::fs::PermissionsExt;
     let mut hashers: std::collections::BTreeMap<String, Sha256> =
         ["core", "ui", "runtime"].iter().map(|p| (p.to_string(), Sha256::new())).collect();
     for (rel, path) in package_entries(root)? {
@@ -127,7 +126,7 @@ pub fn tree_hashes(root: &Path) -> Result<std::collections::BTreeMap<String, Str
                 }
                 h.update(&buf[..n]);
             }
-            let exec = if meta.permissions().mode() & 0o111 != 0 { "x" } else { "-" };
+            let exec = if crate::sys::exec_bit(&meta) { "x" } else { "-" };
             format!("{rel}\0f\0{}{exec}\n", hex(&h.finalize()))
         };
         hashers.get_mut(part_of(&rel)).unwrap().update(line.as_bytes());

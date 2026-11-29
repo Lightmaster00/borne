@@ -4,9 +4,10 @@
 //! 2. The user approves it from their phone in RomM's web interface.
 //! 3. Borne polls RomM until it receives the token, bound to a RomM "device".
 
-use crate::paths::{hostname, machine_id};
+use crate::paths::machine_id;
 use crate::romm::TokenPoll;
 use crate::state::{PairingState, Shared};
+use crate::sys::hostname;
 use crate::{db, secrets};
 use std::sync::atomic::Ordering;
 use std::time::Duration;

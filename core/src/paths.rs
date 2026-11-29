@@ -80,7 +80,7 @@ impl Paths {
             std::fs::create_dir_all(d)?;
         }
         std::fs::create_dir_all(self.secrets())?;
-        set_mode(&self.secrets(), 0o700)
+        crate::sys::set_mode(&self.secrets(), 0o700)
     }
 }
 
@@ -112,23 +112,6 @@ pub fn write_atomic(path: impl AsRef<std::path::Path>, contents: impl AsRef<[u8]
     written
 }
 
-pub fn set_mode(path: &std::path::Path, mode: u32) -> std::io::Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
-}
-
-/// Free space (bytes) on the filesystem containing `path`.
-pub fn free_space(path: &std::path::Path) -> Option<u64> {
-    use std::os::unix::ffi::OsStrExt;
-    let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
-    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
-    // SAFETY: `c` is a valid C string and `st` a correctly sized struct.
-    let rc = unsafe { libc::statvfs(c.as_ptr(), &mut st) };
-    #[allow(clippy::unnecessary_cast)] // types differ between Linux and macOS
-    let free = st.f_bavail as u64 * st.f_frsize as u64;
-    (rc == 0).then_some(free)
-}
-
 /// Stable machine identifier (for the RomM device identifier).
 /// Linux: machine-id. Elsewhere (macOS): a random identifier created once and kept
 /// in the data directory.
@@ -154,21 +137,6 @@ pub fn machine_id(paths: &Paths) -> String {
     id
 }
 
-/// Machine name (shown in RomM's device list).
-pub fn hostname() -> String {
-    let mut buf = [0u8; 256];
-    // SAFETY: valid 256-byte buffer; gethostname writes a NUL-terminated string.
-    let rc = unsafe { libc::gethostname(buf.as_mut_ptr() as *mut libc::c_char, buf.len()) };
-    if rc == 0 {
-        let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
-        let name = String::from_utf8_lossy(&buf[..end]).trim().trim_end_matches(".local").to_string();
-        if !name.is_empty() {
-            return name;
-        }
-    }
-    "computer".into()
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
@@ -178,12 +146,15 @@ mod tests {
         super::write_atomic(&f, "a = 1\n").unwrap();
         super::write_atomic(&f, "a = 2\n").unwrap();
         assert_eq!(std::fs::read_to_string(&f).unwrap(), "a = 2\n");
-        // Through a link: the target changes, the link stays.
-        let l = d.path().join("link.cfg");
-        std::os::unix::fs::symlink(&f, &l).unwrap();
-        super::write_atomic(&l, "a = 3\n").unwrap();
-        assert!(std::fs::symlink_metadata(&l).unwrap().file_type().is_symlink());
-        assert_eq!(std::fs::read_to_string(&f).unwrap(), "a = 3\n");
-        assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 2, "no temporary file left");
+        // Through a link: the target changes, the link stays. (Windows: links need rights.)
+        #[cfg(unix)]
+        {
+            let l = d.path().join("link.cfg");
+            crate::sys::symlink(&f, &l).unwrap();
+            super::write_atomic(&l, "a = 3\n").unwrap();
+            assert!(std::fs::symlink_metadata(&l).unwrap().file_type().is_symlink());
+            assert_eq!(std::fs::read_to_string(&f).unwrap(), "a = 3\n");
+            assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 2, "no temporary file left");
+        }
     }
 }

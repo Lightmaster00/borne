@@ -518,7 +518,7 @@ fn download(app: &Shared, program: &str, url: &str, dest: &Path, sha256: Option<
         std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
         // The archive and what it unpacks to (about three times its size), with a margin.
         let needed = total.saturating_mul(4) + 64 * 1024 * 1024;
-        if let Some(free) = crate::paths::free_space(p) {
+        if let Some(free) = crate::sys::free_space(p) {
             if free < needed {
                 return Err(format!("not enough disk space: {} MB needed, {} MB free", needed / 1_048_576, free / 1_048_576));
             }
@@ -614,8 +614,7 @@ fn walk(dir: &Path) -> Vec<PathBuf> {
 }
 
 fn set_exec(p: &Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755));
+    crate::sys::make_executable(p);
 }
 
 /// A zip, with Unix modes and symbolic links kept (application bundles need both); entries that
@@ -625,7 +624,6 @@ fn unzip(zip_path: &Path, out: &Path) -> Result<(), String> {
         let st = std::process::Command::new("ditto").arg("-x").arg("-k").arg(zip_path).arg(out).status().map_err(|e| e.to_string())?;
         return if st.success() { Ok(()) } else { Err("the archive could not be extracted".into()) };
     }
-    use std::os::unix::fs::PermissionsExt;
     let f = std::fs::File::open(zip_path).map_err(|e| e.to_string())?;
     let mut a = zip::ZipArchive::new(f).map_err(|e| format!("unreadable archive: {e}"))?;
     std::fs::create_dir_all(out).map_err(|e| e.to_string())?;
@@ -650,12 +648,12 @@ fn unzip(zip_path: &Path, out: &Path) -> Result<(), String> {
             if target.starts_with('/') || target.split('/').any(|c| c == "..") {
                 return Err(format!("archive link refused: {}", e.name().unwrap_or_default()));
             }
-            let _ = std::os::unix::fs::symlink(&target, &dest);
+            let _ = crate::sys::symlink(Path::new(&target), &dest);
             continue;
         }
         let mut w = std::fs::File::create(&dest).map_err(|e| e.to_string())?;
         std::io::copy(&mut e, &mut w).map_err(|e| e.to_string())?;
-        let _ = std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(mode & 0o777 | 0o600));
+        crate::sys::apply_archive_mode(&dest, Some(mode));
     }
     Ok(())
 }
@@ -758,10 +756,9 @@ fn find_program(out: &Path, hint: Option<&str>) -> Result<PathBuf, String> {
     let items: Vec<PathBuf> = walk(out).into_iter().filter(|p| !is_library(p)).collect();
     if os() == "macos" {
         let Some(app) = items.iter().find(|p| p.extension().map(|x| x == "app").unwrap_or(false)) else {
-            use std::os::unix::fs::PermissionsExt;
             return items
                 .iter()
-                .filter(|p| p.is_file() && p.metadata().map(|m| m.permissions().mode() & 0o111 != 0).unwrap_or(false))
+                .filter(|p| crate::sys::is_executable(p))
                 .max_by_key(|p| p.metadata().map(|m| m.len()).unwrap_or(0))
                 .cloned()
                 .ok_or_else(|| "no application in the download".to_string());
@@ -789,9 +786,7 @@ fn find_program(out: &Path, hint: Option<&str>) -> Result<PathBuf, String> {
     let Some(appimage) = items.iter().find(|p| p.to_string_lossy().to_lowercase().ends_with(".appimage")) else {
         // A plain build (Xenia, Ryubing…): the program named in the manifest, else the largest
         // executable file.
-        use std::os::unix::fs::PermissionsExt;
-        let exec: Vec<&PathBuf> =
-            items.iter().filter(|p| p.is_file() && p.metadata().map(|m| m.permissions().mode() & 0o111 != 0).unwrap_or(false)).collect();
+        let exec: Vec<&PathBuf> = items.iter().filter(|p| crate::sys::is_executable(p)).collect();
         let pick = hint
             .and_then(|h| exec.iter().find(|p| p.file_name().map(|n| n.to_string_lossy().eq_ignore_ascii_case(h)).unwrap_or(false)))
             .or_else(|| exec.iter().max_by_key(|p| p.metadata().map(|m| m.len()).unwrap_or(0)))

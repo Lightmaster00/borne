@@ -114,7 +114,7 @@ impl App {
             "sync": *self.sync.lock().unwrap_or_else(|e| e.into_inner()),
             // Games already in the catalog: a library being filled for the first time has none.
             "games": self.db.game_count(),
-            "free_space": crate::paths::free_space(&self.paths.root),
+            "free_space": crate::sys::free_space(&self.paths.root),
             "data_dir": self.paths.root,
         })
     }
