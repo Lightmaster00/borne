@@ -63,6 +63,16 @@ def romm(method, path, body=None, user=ADMIN, pwd=PWD):
     with opener.open(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
 
+def romm_form(method, path, fields, user=ADMIN, pwd=PWD):
+    """RomM's form endpoints (collections): multipart/form-data."""
+    auth = "Basic " + base64.b64encode(f"{user}:{pwd}".encode()).decode()
+    b = "borne-test-boundary"
+    data = "".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in fields.items()) + f"--{b}--\r\n"
+    req = urllib.request.Request(ROMM + path, data=data.encode(), method=method,
+                                 headers={"Authorization": auth, "Content-Type": f"multipart/form-data; boundary={b}"})
+    with opener.open(req, timeout=30) as r:
+        return json.loads(r.read() or b"null")
+
 def wait(fn, timeout, label):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -132,6 +142,18 @@ try:
     check(len(covers) == 29, "29 covers cached locally")
     plats = call(api, "GET", "/api/v1/platforms")[1]
     check({p["slug"] for p in plats} >= {"nes", "genesis", "ngc", "ps2", "switch"}, "5 platforms")
+
+    # The profile's RomM collections, as Borne's games (the home's collections).
+    picked = [g for g in lib if g["version_count"] >= 1][:2]
+    coll = romm_form("POST", "/api/collections", {"name": "Borne test collection"})
+    romm_form("PUT", f"/api/collections/{coll['id']}", {"rom_ids": json.dumps([g["rom_id"] for g in picked])})
+    before = call(api, "GET", "/api/v1/status")[1]["sync"]["last_sync"]
+    call(api, "POST", "/api/v1/sync", {})
+    wait(lambda: (lambda st: not st["running"] and st["last_sync"] != before)(call(api, "GET", "/api/v1/status")[1]["sync"]), 60, "sync")
+    mine = [c for c in call(api, "GET", "/api/v1/collections")[1] if c["name"] == "Borne test collection"]
+    check(len(mine) == 1 and sorted(mine[0]["groups"]) == sorted(g["group_key"] for g in picked),
+          "a RomM collection shown with its games (groups)")
+    romm("DELETE", f"/api/collections/{coll['id']}")
 
     # The contract with the interface: the fields its screens read (Main.qml toRow, the status
     # bar, the settings' sections). A field renamed or dropped in the core breaks a screen with no

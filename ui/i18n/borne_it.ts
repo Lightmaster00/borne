@@ -5860,6 +5860,14 @@
         <source>Two players</source>
         <translation>Due giocatori</translation>
     </message>
+    <message>
+        <source>To play again</source>
+        <translation>Da rigiocare</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>Sorprendimi</translation>
+    </message>
 </context>
 <context>
     <name>Theme</name>

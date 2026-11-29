@@ -1,6 +1,7 @@
 // The library, as a console's home: over the selected game's art (Ambience), a row of the games
 // played lately (the one selected grows, its name and details under the row) and, below, the
-// collections as folders (Favourites, Two players, one per console). The Store shows the server's
+// collections as folders (Favourites, Two players, Never played, To play again, the RomM ones, one
+// per console, Surprise me). The Store shows the server's
 // consoles as slanted cards: the one selected opens wide on three of its games. A collection, "See
 // all" or a console of the Store opens as a glass panel over the home: a grid of its games.
 //
@@ -620,7 +621,10 @@ Item {
         Behavior on scale { NumberAnimation { duration: 320 * root.motion; easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
         Accessible.role: Accessible.Button
         Accessible.name: c.name
-        readonly property color hue: c.kind === "fav" ? "#C2405E" : c.kind === "multi" ? "#2E8C9A" : Cases.tint(c.slug)
+        // Each kind's sign and colour; a console's are its logo and its tint.
+        readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"],
+                                       again: ["clock", "#B7802A"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["heart", ""]
+        readonly property color hue: c.kind === "console" ? Cases.tint(c.slug) : sign[1]
         FocusGlow { on: fo.on; tint: fo.hue; ringColor: theme.fg; radius: 22; gap: 9; line: 4; motion: root.motion }
         Rectangle {
             anchors.fill: parent
@@ -678,7 +682,7 @@ Item {
                 Icon {
                     visible: fo.c.covers.length === 0
                     anchors.centerIn: parent
-                    name: fo.c.kind === "multi" ? "people" : "heart"
+                    name: fo.sign[0]
                     size: 64
                     stroke: 2
                     color: Qt.rgba(1, 1, 1, 0.5)
@@ -696,7 +700,7 @@ Item {
                 width: fo.c.kind === "console" ? (signLogo.status === Image.Ready ? 0 : 0) : 26
                 height: 26
                 visible: fo.c.kind !== "console"
-                Icon { anchors.centerIn: parent; name: fo.c.kind === "multi" ? "people" : "heart"; size: 22; filled: fo.c.kind === "fav"; stroke: 2; color: "#ffffff" }
+                Icon { anchors.centerIn: parent; name: fo.sign[0]; size: 22; filled: fo.c.kind === "fav"; stroke: 2; color: "#ffffff" }
             }
             Image {
                 id: signLogo

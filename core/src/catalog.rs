@@ -251,6 +251,8 @@ fn sync(app: &Shared) -> Result<(), RommError> {
             crate::systemfiles::fill_from_romm(&a);
             crate::emuinstall::install_for_library(&a);
         });
+        // The collections change on RomM without the games changing.
+        fetch_collections(app, &client);
         crate::media::prefetch(app, &client);
         crate::screenscraper::start(app, false);
         crate::hygiene::after_sync(app);
@@ -293,6 +295,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
         app.db.set_setting(&key, f);
     }
     merge_groups(app);
+    fetch_collections(app, &client);
     app.db.log("sync", &format!("{offset} games synced, {removed} removed"));
     app.emit(serde_json::json!({ "type": "library" }));
     fetch_covers(app, &client, covers);
@@ -307,6 +310,32 @@ fn sync(app: &Shared) -> Result<(), RommError> {
         crate::emuinstall::install_for_library(&a);
     });
     Ok(())
+}
+
+/// The profile's RomM collections, as Borne's games (their groups): kept for the home
+/// (`GET /api/v1/collections`). Not reachable: the last ones known stay.
+pub fn fetch_collections(app: &Shared, client: &crate::romm::Client) {
+    let Some(profile) = app.active_profile() else { return };
+    let Ok(list) = client.collections() else { return };
+    let group_of: std::collections::HashMap<i64, String> = app
+        .db
+        .games(None, None, false)
+        .into_iter()
+        .map(|g| {
+            let key = if g.group_key.is_empty() { format!("rom:{}", g.rom_id) } else { g.group_key };
+            (g.rom_id, key)
+        })
+        .collect();
+    let out: Vec<serde_json::Value> = list
+        .into_iter()
+        .filter_map(|(key, name, roms)| {
+            let mut groups: Vec<&String> = roms.iter().filter_map(|r| group_of.get(r)).collect();
+            groups.sort();
+            groups.dedup();
+            (!groups.is_empty()).then(|| serde_json::json!({ "key": key, "name": name, "groups": groups }))
+        })
+        .collect();
+    app.db.set_setting(&format!("romm_collections.{}", profile.id), &serde_json::Value::Array(out).to_string());
 }
 
 /// Joins the versions of one game that RomM's ids left apart (see library::merge_groups).

@@ -139,7 +139,7 @@ function quickFilters(tab) {
 }
 
 // The shelf. rows: the library (every game); opt: { tab: "home" | "store", console: tab slug or
-// "", quick: { id: true }, genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
+// "", quick: { id: true }, collection (a home collection's { kind, groups }), genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
 // name }] in their order, now, fmtSize, tileH (the covers' height, else from the shelf's size),
 // justify (grid: each line fills the width) }.
 // Returns { tiles: [{ idx, x, cx, y, w, h, row, sub, group, caption }], groups: [{ x, y, w, label,
@@ -155,6 +155,7 @@ function build(rows, opt) {
         if ((tab === "store") === ready(g)) continue
         if (opt.console && tabOf(g.platform_slug) !== opt.console) continue
         if (quick.some(q => !q.test(g))) continue
+        if (opt.collection && !inCollection(opt.collection, g, now)) continue
         if (opt.genre && String(g.genres || "").split(", ").indexOf(opt.genre) < 0) continue
         picked.push(i)
     }
@@ -377,21 +378,56 @@ function recents(rows, n) {
     return list.slice(0, n).map(g => g.rom_id)
 }
 
-// The home's collections: Favourites (always, so it says how to fill it), Two players, then one
-// per console with games ready here, in `consoles`' order.
-// [{ id, kind: "fav" | "multi" | "console", slug, name, count, covers: [up to 4 cover URLs] }]
-function collections(rows, consoles) {
+// Not played for this long, a game played before is to play again (seconds).
+const AGAIN_AFTER = 45 * 86400
+
+// Whether a game of the home is in a collection (c: { kind, groups }; now: ms).
+function inCollection(c, g, now) {
+    switch (c.kind) {
+    case "fav": return !!g.favourite
+    case "multi": return maxPlayers(g) >= 2
+    case "never": return !g.last_played
+    case "again": return !!g.last_played && (now || Date.now()) / 1000 - g.last_played > AGAIN_AFTER
+    case "romm": return (c.groups || []).indexOf(g.group_key) >= 0
+    case "console": return tabOf(g.platform_slug) === c.slug
+    default: return true
+    }
+}
+
+// The home's collections: Favourites (always, so it says how to fill it), Two players, Never
+// played, To play again, the profile's RomM collections (`romm`: [{ key, name, groups }]), one
+// per console with games ready here (in `consoles`' order), then Surprise me (a game at random).
+// [{ id, kind: "fav" | "multi" | "never" | "again" | "romm" | "console" | "random", slug, name,
+//    count, covers: [up to 4 cover URLs], groups (romm) }]
+function collections(rows, consoles, romm, now) {
     const home = (rows || []).filter(ready).sort(compare("played"))
-    const make = (id, kind, slug, name, list, logo) => ({ id, kind, slug, name, logo: logo || "", count: list.length,
-                                                          covers: list.slice(0, 4).map(g => g.cover || "") })
-    const out = [make("fav", "fav", "", qsTr("Favourites"), home.filter(g => !!g.favourite))]
-    const multi = home.filter(g => maxPlayers(g) >= 2)
-    if (multi.length) out.push(make("multi", "multi", "", qsTr("Two players"), multi))
+    const make = (id, kind, slug, name, list, logo, groups) => ({ id, kind, slug, name, logo: logo || "", count: list.length,
+                                                                  covers: list.slice(0, 4).map(g => g.cover || ""), groups: groups || [] })
+    const of = c => home.filter(g => inCollection(c, g, now))
+    const out = [make("fav", "fav", "", qsTr("Favourites"), of({ kind: "fav" }))]
+    for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
+        const list = of({ kind })
+        if (list.length) out.push(make(kind, kind, "", name, list))
+    }
+    for (const r of romm || []) {
+        const list = of({ kind: "romm", groups: r.groups })
+        if (list.length) out.push(make("romm:" + r.key, "romm", "", r.name, list, "", r.groups))
+    }
     for (const c of consoles || []) {
         const list = home.filter(g => tabOf(g.platform_slug) === c.slug)
         if (list.length) out.push(make("c:" + c.slug, "console", c.slug, c.name, list, c.logo))
     }
+    // Two games at least, or there is nothing to be surprised by. Its covers: the least recently
+    // played, the ones a surprise would bring back.
+    if (home.length >= 2) out.push(make("random", "random", "", qsTr("Surprise me"), home.slice().reverse()))
     return out
+}
+
+// A game of the home at random, not the one played last (its rom id), or -1.
+function surprise(rows) {
+    const home = (rows || []).filter(ready).sort(compare("played"))
+    const pool = home.length > 1 ? home.slice(1) : home
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)].rom_id : -1
 }
 
 // The Store's consoles, as cards: those with games to discover, in `consoles`' order.

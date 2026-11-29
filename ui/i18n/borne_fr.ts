@@ -5860,6 +5860,14 @@
         <source>Nintendo, Sony, Sega…, each from A to Z</source>
         <translation>Nintendo, Sony, Sega…, chacun de A à Z</translation>
     </message>
+    <message>
+        <source>To play again</source>
+        <translation>À rejouer</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>Surprends-moi</translation>
+    </message>
 </context>
 <context>
     <name>Theme</name>

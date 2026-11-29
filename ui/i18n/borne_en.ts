@@ -5860,6 +5860,14 @@
         <source>Nintendo, Sony, Sega…, each from A to Z</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>To play again</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Theme</name>

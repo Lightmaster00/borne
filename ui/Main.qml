@@ -86,11 +86,10 @@ Window {
     // { kind: "all" | "fav" | "multi" | "console" | "store", slug, name } or null.
     property var folder: null
     readonly property string consoleFilter: folder && folder.slug ? folder.slug : ""
-    readonly property var quick: {
-        const q = {}
-        if (folder && (folder.kind === "fav" || folder.kind === "multi")) q[folder.kind] = true
-        return q
-    }
+    readonly property var quick: ({})
+    // The collection a folder shows (a home collection: Favourites, Two players, a RomM one…).
+    readonly property var folderCollection: folder && ["all", "console", "store"].indexOf(folder.kind) < 0
+                                            ? { kind: folder.kind, groups: folder.groups || [] } : null
     readonly property string sortId: {
         const ids = Shelf.sortsFor(libTab).map(s => s.id)
         const want = libTab === "store" ? prefs.sortStore : prefs.sortHome
@@ -101,7 +100,7 @@ Window {
     property var layout: ({ tiles: [], groups: [], total: 0, count: 0 })
     readonly property double hourClock: Math.floor(clock / 3600000) * 3600000
     function relayout() {
-        const l = folder ? Shelf.build(rows, { tab: libTab, console: consoleFilter, quick: quick, genre: "", sort: sortId,
+        const l = folder ? Shelf.build(rows, { tab: libTab, console: consoleFilter, quick: quick, collection: folderCollection, genre: "", sort: sortId,
                                                layout: "grid", consoles: orderedConsoles, now: hourClock, fmtSize: fmtSize,
                                                width: home.folderWidth, height: home.folderHeight, tileH: home.folderTileH, justify: true })
                          : { tiles: [], groups: [], total: 0, totalH: 0, vertical: true, count: 0 }
@@ -119,10 +118,13 @@ Window {
     property var recents: []
     property var collections: []
     property var wall: []
+    // The profile's RomM collections (GET /api/v1/collections), loaded with the library.
+    property var rommCollections: []
+    onRommCollectionsChanged: refreshHome()
     function refreshHome() {
         const set = (k, v) => { if (JSON.stringify(v) !== JSON.stringify(win[k])) win[k] = v }
         set("recents", Shelf.recents(rows, 12))
-        set("collections", Shelf.collections(rows, homeConsoles))
+        set("collections", Shelf.collections(rows, homeConsoles, rommCollections, hourClock))
         set("wall", Shelf.storeCards(rows, storeConsoles))
     }
     readonly property bool wallMode: libTab === "store" && !folder
@@ -146,8 +148,11 @@ Window {
         const c = wall.find(x => x.slug === slug)
         if (c) openFolder({ kind: "store", slug: slug, name: c.name })
     }
+    // A collection opens as a folder; Surprise me opens a game of the home at random.
     function openCollection(c) {
-        if (c) openFolder({ kind: c.kind, slug: c.slug, name: c.name })
+        if (!c) return
+        if (c.kind === "random") { const r = Shelf.surprise(rows); if (r >= 0) openGame(r); return }
+        openFolder({ kind: c.kind, slug: c.slug, name: c.name, groups: c.groups })
     }
     onLibTabChanged: relayout()
     onSortIdChanged: relayout()
@@ -166,7 +171,7 @@ Window {
         if (libTab === "store") return wall[wallIndex] ? byRom(wall[wallIndex].first) : null
         if (homeZone === "shelf") {
             const c = collections[shelfIndex]
-            const list = c ? rows.filter(g => Shelf.ready(g) && (c.kind === "fav" ? g.favourite : c.kind === "multi" ? Shelf.maxPlayers(g) >= 2 : Shelf.tabOf(g.platform_slug) === c.slug)) : []
+            const list = c ? rows.filter(g => Shelf.ready(g) && Shelf.inCollection(c, g, hourClock)) : []
             if (list.length) return list.sort((a, b) => (b.last_played || 0) - (a.last_played || 0))[0]
         }
         return rowGame || (recents.length ? byRom(recents[0]) : null)
@@ -375,6 +380,7 @@ Window {
         libInFlight = true
         // The list shown has a fingerprint: unchanged, the core says so without sending it again.
         const sentTag = libModel.count > 0 && !resetFocus ? libEtag : ""
+        api("GET", "/api/v1/collections", null, function (c) { if (Array.isArray(c) && JSON.stringify(c) !== JSON.stringify(rommCollections)) rommCollections = c })
         api("GET", "/api/v1/library?lang=" + uiLang + "&glang=" + gameLang + "&sort=name", null, function (list, err, xhr) {
             if (seq === libSeq) {
                 libInFlight = false

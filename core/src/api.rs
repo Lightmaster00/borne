@@ -101,6 +101,7 @@
 //! Misc
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
+//!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]
 //!   GET    /api/v1/device-check                  the last guided device check (null: never done)
 //!   POST   /api/v1/device-check                  {steps: [{id, result: ok|problem|skipped, note}]}
 //!   POST   /api/v1/ui/ready?stage=frame|library  the interface's first frame / library shown (startup time)
@@ -1573,6 +1574,15 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                 Ok(()) => ok(req, json!({ "path": path })),
                 Err(e) => err(req, 500, &e.to_string()),
             }
+        }
+        // The profile's RomM collections, as Borne's games (groups): shown on the home.
+        (Method::Get, ["api", "v1", "collections"]) => {
+            let list = app
+                .active_profile()
+                .and_then(|p| app.db.setting(&format!("romm_collections.{}", p.id)))
+                .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+                .unwrap_or_else(|| json!([]));
+            ok(req, list)
         }
         // The guided device check (Settings → Help): what the player saw, heard and pressed.
         // Kept for the diagnostic report: its steps, each ok, a problem (with a note) or skipped.

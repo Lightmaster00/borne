@@ -5860,6 +5860,14 @@
         <source>Two players</source>
         <translation>双人</translation>
     </message>
+    <message>
+        <source>To play again</source>
+        <translation>重温一下</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>随便玩一个</translation>
+    </message>
 </context>
 <context>
     <name>Theme</name>

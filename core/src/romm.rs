@@ -371,6 +371,25 @@ impl Client {
         }
     }
 
+    /// The account's collections on RomM (its own and the public ones), then its smart ones:
+    /// (key, name, rom ids). A RomM without smart collections: only the others.
+    pub fn collections(&self) -> Result<Vec<(String, String, Vec<i64>)>> {
+        let read = |v: &Value, prefix: &str| -> Option<(String, String, Vec<i64>)> {
+            let id = v["id"].as_i64().map(|i| i.to_string()).or_else(|| v["id"].as_str().map(String::from))?;
+            let name = v["name"].as_str()?.trim().to_string();
+            let roms: Vec<i64> = v["rom_ids"].as_array()?.iter().filter_map(Value::as_i64).collect();
+            (!name.is_empty()).then(|| (format!("{prefix}{id}"), name, roms))
+        };
+        let mut out: Vec<_> = match self.get_json("/api/collections")? {
+            Value::Array(a) => a.iter().filter_map(|v| read(v, "c")).collect(),
+            other => return Err(RommError::Parse(format!("expected a list of collections, got {other}"))),
+        };
+        if let Ok(Value::Array(a)) = self.get_json("/api/collections/smart") {
+            out.extend(a.iter().filter_map(|v| read(v, "s")));
+        }
+        Ok(out)
+    }
+
     /// The firmware (BIOS, keys…) RomM keeps for a platform.
     pub fn firmware(&self, platform_id: i64) -> Result<Vec<Value>> {
         match self.get_json(&format!("/api/firmware?platform_id={platform_id}"))? {
