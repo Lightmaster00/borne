@@ -102,3 +102,9 @@ jobs:
       - name: RomM's log
         if: failure()
         run: docker logs romm 2>&1 | tail -150
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: romm-logs
+          path: ${{ runner.temp }}/romm-web.log
+          retention-days: 7

@@ -237,7 +237,8 @@ try:
         with open(nginx_log, errors="replace") as f:
             f.seek(log_mark)
             # nginx's combined format ('" 206 ') or the RomM image's (' 206 |').
-            ranged = [l for l in f if "Big%20Download" in l and re.search(r'" 206 | 206 \|', l)]
+            # The path as asked (Big%20Download) or decoded (Big Download), depending on the log.
+            ranged = [l for l in f if ("Big%20Download" in l or "Big Download" in l) and re.search(r'" 206 | 206 \|', l)]
         check(len(ranged) >= 1, "resumed with a Range request (HTTP 206), without downloading everything again")
     check(not os.path.exists(staging), "temporary folder cleaned up")
 
