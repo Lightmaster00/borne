@@ -25,6 +25,8 @@ use std::time::Duration;
 pub fn os() -> &'static str {
     if cfg!(target_os = "macos") {
         "macos"
+    } else if cfg!(windows) {
+        "windows"
     } else {
         "linux"
     }
@@ -322,7 +324,11 @@ pub fn cores_dir(app: &Shared) -> PathBuf {
 }
 
 pub fn core_path(app: &Shared, core: &str) -> PathBuf {
-    let ext = if os() == "macos" { "dylib" } else { "so" };
+    let ext = match os() {
+        "macos" => "dylib",
+        "windows" => "dll",
+        _ => "so",
+    };
     cores_dir(app).join(format!("{core}_libretro.{ext}"))
 }
 
@@ -786,9 +792,17 @@ fn find_program(out: &Path, hint: Option<&str>) -> Result<PathBuf, String> {
     let Some(appimage) = items.iter().find(|p| p.to_string_lossy().to_lowercase().ends_with(".appimage")) else {
         // A plain build (Xenia, Ryubing…): the program named in the manifest, else the largest
         // executable file.
-        let exec: Vec<&PathBuf> = items.iter().filter(|p| crate::sys::is_executable(p)).collect();
+        // (Windows: `.exe` files, never the uninstaller.)
+        let exec: Vec<&PathBuf> = items
+            .iter()
+            .filter(|p| crate::sys::is_executable(p))
+            .filter(|p| !p.file_name().map(|n| n.to_string_lossy().to_ascii_lowercase().starts_with("unins")).unwrap_or(false))
+            .collect();
+        let named = |p: &&&PathBuf, h: &str| {
+            p.file_name().map(|n| n.to_string_lossy().eq_ignore_ascii_case(&crate::sys::exe_name(h))).unwrap_or(false)
+        };
         let pick = hint
-            .and_then(|h| exec.iter().find(|p| p.file_name().map(|n| n.to_string_lossy().eq_ignore_ascii_case(h)).unwrap_or(false)))
+            .and_then(|h| exec.iter().find(|p| named(p, h)))
             .or_else(|| exec.iter().max_by_key(|p| p.metadata().map(|m| m.len()).unwrap_or(0)))
             .ok_or("no program in the download")?;
         return Ok((*pick).clone());

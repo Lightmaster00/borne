@@ -527,24 +527,10 @@ fn replace(d: &Path, tmp: &Path, target: &str) -> Result<(), String> {
     std::fs::rename(tmp, d.join(target)).map_err(|e| e.to_string())
 }
 
-/// Opens the system's file chooser (macOS: AppleScript; Linux: zenity or kdialog).
+/// Opens the system's file chooser.
 pub fn pick_file(title: &str) -> Result<String, String> {
     let title: String = title.chars().filter(|c| c.is_alphanumeric() || " .()-".contains(*c)).collect();
-    let out = if cfg!(target_os = "macos") {
-        std::process::Command::new("osascript").arg("-e").arg(format!("POSIX path of (choose file with prompt \"{title}\")")).output()
-    } else if crate::emulators::which("zenity").is_some() {
-        std::process::Command::new("zenity").args(["--file-selection", "--title", &title]).output()
-    } else if crate::emulators::which("kdialog").is_some() {
-        std::process::Command::new("kdialog").args(["--getopenfilename", ".", "--title", &title]).output()
-    } else {
-        return Err("no file chooser on this system: type the file's path".into());
-    };
-    let out = out.map_err(|e| e.to_string())?;
-    let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if !out.status.success() || path.is_empty() {
-        return Err("no file chosen".into());
-    }
-    Ok(path)
+    crate::sys::choose_file(&title)
 }
 
 // ---------- placing for the emulators ----------

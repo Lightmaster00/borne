@@ -20,9 +20,12 @@ pub struct Paths {
 
 impl Paths {
     pub fn from_env() -> Self {
-        let root = std::env::var_os("BORNE_DATA_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("borne"));
+        // Windows: the local application data (AppData\Local), not the roaming one: games and
+        // caches stay on this machine.
+        let root = std::env::var_os("BORNE_DATA_DIR").map(PathBuf::from).unwrap_or_else(|| {
+            let base = if cfg!(windows) { dirs::data_local_dir() } else { dirs::data_dir() };
+            base.unwrap_or_else(|| PathBuf::from(".")).join("borne")
+        });
         Self { root }
     }
 

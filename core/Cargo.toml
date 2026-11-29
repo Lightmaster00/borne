@@ -32,9 +32,33 @@ sevenz-rust2 = { version = "0.25", default-features = false, features = ["util"]
 quick-xml = "0.42"
 crc32fast = "1"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
-libc = "0.2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+
+# Free space, machine name, modes and the game's process group (src/sys/unix.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The same on Windows (src/sys/windows.rs), the hardware, Steam's folder and Escape during a game.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Devices_Bluetooth",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_JobObjects",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 # Borne virtual mount (games played from RomM without a download). Linux only.
 [target.'cfg(target_os = "linux")'.dependencies]

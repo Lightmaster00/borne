@@ -14,18 +14,25 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 fn home() -> PathBuf {
-    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"))
+    crate::sys::home()
 }
 
 fn data_home() -> PathBuf {
     std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| home().join(".local/share"))
 }
 
-/// Steam's own folder (native install, or the Flatpak's).
+/// Steam's own folder (native install, or the Flatpak's; on Windows, where the registry says).
 fn steam_root() -> Option<PathBuf> {
-    [data_home().join("Steam"), home().join(".steam/steam"), home().join(".var/app/com.valvesoftware.Steam/.local/share/Steam")]
+    #[cfg(windows)]
+    let places: Vec<PathBuf> = crate::sys::user_registry_string("Software\\Valve\\Steam", "SteamPath")
+        .map(PathBuf::from)
         .into_iter()
-        .find(|p| p.join("userdata").is_dir())
+        .chain([PathBuf::from(r"C:\Program Files (x86)\Steam"), PathBuf::from(r"C:\Program Files\Steam")])
+        .collect();
+    #[cfg(not(windows))]
+    let places =
+        vec![data_home().join("Steam"), home().join(".steam/steam"), home().join(".var/app/com.valvesoftware.Steam/.local/share/Steam")];
+    places.into_iter().find(|p| p.join("userdata").is_dir())
 }
 
 fn chimera_dir() -> PathBuf {
@@ -41,17 +48,27 @@ fn chimera_file() -> PathBuf {
     chimera_dir().join("shortcuts/borne.yaml")
 }
 
-/// What starts Borne: the package's `borne` script (next to bin/), else this program.
+/// What starts Borne: the package's `borne` script (next to bin/), else this program (Windows:
+/// always `bin\borne.exe`).
 pub fn launcher() -> PathBuf {
-    let exe = std::env::current_exe().ok().and_then(|p| p.canonicalize().ok()).unwrap_or_else(|| PathBuf::from("borne"));
+    let exe = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.canonicalize().ok())
+        .map(|p| crate::sys::plain_path(&p))
+        .unwrap_or_else(|| PathBuf::from("borne"));
+    if cfg!(windows) {
+        return exe;
+    }
     let root = exe.parent().and_then(|b| b.parent()).map(Path::to_path_buf);
     root.map(|r| r.join("borne")).filter(|s| s.is_file()).unwrap_or(exe)
 }
 
 fn steam_running() -> bool {
-    let Ok(dir) = std::fs::read_dir("/proc") else { return false };
-    dir.flatten()
-        .any(|e| std::fs::read_to_string(e.path().join("comm")).map(|c| matches!(c.trim(), "steam" | "steamwebhelper")).unwrap_or(false))
+    if cfg!(windows) {
+        crate::sys::is_running(&["steam.exe", "steamwebhelper.exe"])
+    } else {
+        crate::sys::is_running(&["steam", "steamwebhelper"])
+    }
 }
 
 /// The id Steam gives a non-Steam game (and its artwork files): CRC-32 of the program and name,
@@ -184,7 +201,10 @@ pub fn with_borne(top: Option<Vec<(String, Vdf)>>, exe: &str, icon: &str) -> Vec
         let ours = list.iter().position(|(_, e)| {
             let Vdf::Map(e) = e else { return false };
             let name = matches!(get(e, "AppName"), Some(Vdf::Str(n)) if n == "Borne");
-            let prog = matches!(get(e, "Exe"), Some(Vdf::Str(x)) if x.trim_matches('"').ends_with("/borne"));
+            let prog = matches!(get(e, "Exe"), Some(Vdf::Str(x)) if {
+                let p = x.trim_matches('"').to_ascii_lowercase();
+                p.ends_with("/borne") || p.ends_with("\\borne.exe")
+            });
             name || prog
         });
         match ours {
@@ -301,7 +321,7 @@ pub fn status() -> Value {
             .unwrap_or(false)
     };
     json!({
-        "available": cfg!(target_os = "linux") && (chimera || steam_root().is_some()),
+        "available": (cfg!(target_os = "linux") || cfg!(windows)) && (chimera || steam_root().is_some()),
         "chimera": chimera,
         "added": added,
         "steam_running": !chimera && steam_running(),

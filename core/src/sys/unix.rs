@@ -2,7 +2,7 @@
 
 use super::Signal;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus};
 
 // ---------- the machine ----------
@@ -32,6 +32,11 @@ pub fn hostname() -> String {
         }
     }
     "computer".into()
+}
+
+/// A path as people write it (nothing to change here).
+pub fn plain_path(p: &Path) -> PathBuf {
+    p.to_path_buf()
 }
 
 // ---------- files ----------
@@ -89,6 +94,31 @@ pub fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
 /// What `write_private` wrote, as it was given (the file's mode is its protection here).
 pub fn unprotect(data: &[u8]) -> Option<Vec<u8>> {
     Some(data.to_vec())
+}
+
+/// The system's file chooser (macOS: AppleScript; Linux: zenity or kdialog).
+pub fn choose_file(title: &str) -> Result<String, String> {
+    let out = if cfg!(target_os = "macos") {
+        Command::new("osascript").arg("-e").arg(format!("POSIX path of (choose file with prompt \"{title}\")")).output()
+    } else if crate::emulators::which("zenity").is_some() {
+        Command::new("zenity").args(["--file-selection", "--title", title]).output()
+    } else if crate::emulators::which("kdialog").is_some() {
+        Command::new("kdialog").args(["--getopenfilename", ".", "--title", title]).output()
+    } else {
+        return Err("no file chooser on this system: type the file's path".into());
+    };
+    let out = out.map_err(|e| e.to_string())?;
+    let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if !out.status.success() || path.is_empty() {
+        return Err("no file chosen".into());
+    }
+    Ok(path)
+}
+
+/// Whether a program of one of these names runs (Linux: `/proc`; macOS: never asked).
+pub fn is_running(names: &[&str]) -> bool {
+    let Ok(dir) = std::fs::read_dir("/proc") else { return false };
+    dir.flatten().any(|e| std::fs::read_to_string(e.path().join("comm")).map(|c| names.contains(&c.trim())).unwrap_or(false))
 }
 
 // ---------- the game's processes ----------
@@ -163,6 +193,14 @@ pub fn watch_quit_requests() {
 
 pub fn quit_asked() -> bool {
     QUIT.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Nothing to do: a console program writes to its terminal.
+pub fn attach_console() {}
+
+/// The user's home.
+pub fn home() -> PathBuf {
+    dirs::home_dir().unwrap_or_else(|| PathBuf::from("/"))
 }
 
 /// Asks the interface to close (it saves its settings); `Child::kill` ends it.

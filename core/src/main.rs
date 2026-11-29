@@ -1,3 +1,7 @@
+// Windows: a windowed program (no console opens with it); `sys::attach_console` gives the
+// command-line options their terminal back.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 //! Borne — core.
 //!
 //! Single entry point: the core opens its database, starts its local API (HTTP + WebSocket)
@@ -89,6 +93,16 @@ fn random_token() -> String {
 fn main() {
     state::mark_start();
     let args: Vec<String> = std::env::args().collect();
+    // Windows: the update's second half, run from a copy of the new core once this one has quit
+    // (its files are locked while it runs).
+    #[cfg(windows)]
+    if args.iter().any(|a| a == "--apply-update") {
+        update::finish_windows_swap(&args);
+        return;
+    }
+    if args.iter().skip(1).any(|a| a.starts_with("--")) {
+        sys::attach_console();
+    }
     if args.iter().any(|a| a == "--version") {
         println!("Borne {} (build {}, {})", update::VERSION, update::build(), update::COMMIT);
         return;

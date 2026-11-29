@@ -4,7 +4,8 @@
 //! Linux: while a game runs, Escape is grabbed on the X server (Xwayland under gamescope or a
 //! Wayland desktop: the emulators are started as X11 clients, see `emulators::command`), so
 //! the key goes to Borne whichever window has the focus. Released after the game, for Borne's own
-//! use. macOS: the UI registers a hotkey (ui/launcher/main.cpp) and asks the core.
+//! use. Windows: a low-level keyboard hook takes Escape while a game runs. macOS: the UI registers
+//! a hotkey (ui/launcher/main.cpp) and asks the core.
 //!
 //! Escape while the question is shown keeps playing (Enter or A quits, in Borne's window).
 
@@ -29,7 +30,51 @@ pub fn spawn(app: Shared) {
         .ok();
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(windows)]
+pub fn spawn(app: Shared) {
+    use std::sync::OnceLock;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CallNextHookEx, DispatchMessageW, GetMessageW, SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, KBDLLHOOKSTRUCT, MSG,
+        WH_KEYBOARD_LL, WM_KEYDOWN, WM_SYSKEYDOWN,
+    };
+    // The hook must answer at once: the question is asked from another thread.
+    static PRESSED: OnceLock<std::sync::mpsc::SyncSender<()>> = OnceLock::new();
+    let (tx, rx) = std::sync::mpsc::sync_channel::<()>(4);
+    let _ = PRESSED.set(tx);
+    let _ = std::thread::Builder::new().name("quitkey-ask".into()).spawn(move || {
+        while rx.recv().is_ok() {
+            pressed(&app);
+        }
+    });
+    unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize {
+        if code >= 0 && (wparam == WM_KEYDOWN as usize || wparam == WM_SYSKEYDOWN as usize) {
+            let kb = unsafe { &*(lparam as *const KBDLLHOOKSTRUCT) };
+            if kb.vkCode == VK_ESCAPE as u32 && crate::emulators::playing() {
+                if let Some(tx) = PRESSED.get() {
+                    let _ = tx.try_send(());
+                }
+                return 1; // the game never sees it
+            }
+        }
+        unsafe { CallNextHookEx(std::ptr::null_mut(), code, wparam, lparam) }
+    }
+    let _ = std::thread::Builder::new().name("quitkey".into()).spawn(|| unsafe {
+        let h = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), std::ptr::null_mut(), 0);
+        if h.is_null() {
+            crate::logfile::write("quitkey", "Escape not caught: the keyboard hook was refused");
+            return;
+        }
+        let mut msg: MSG = std::mem::zeroed();
+        while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        UnhookWindowsHookEx(h);
+    });
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
 pub fn spawn(_app: Shared) {}
 
 #[cfg(target_os = "linux")]
@@ -174,9 +219,37 @@ pub fn show_game() {
     let _ = conn.get_input_focus().ok().and_then(|c| c.reply().ok());
 }
 
-#[cfg(not(target_os = "linux"))]
+// Windows: the game's windows hidden while Borne asks, shown and brought to the front after.
+#[cfg(windows)]
+static HIDDEN_WIN: std::sync::Mutex<Vec<isize>> = std::sync::Mutex::new(Vec::new());
+
+#[cfg(windows)]
+pub fn hide_game(pid: i32) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{IsWindowVisible, ShowWindow, SW_HIDE};
+    let mut hidden = vec![];
+    for w in crate::sys::windows_of(&crate::sys::process_tree(pid as u32)) {
+        if unsafe { IsWindowVisible(w as _) } != 0 {
+            unsafe { ShowWindow(w as _, SW_HIDE) };
+            hidden.push(w);
+        }
+    }
+    *HIDDEN_WIN.lock().unwrap_or_else(|e| e.into_inner()) = hidden;
+}
+
+#[cfg(windows)]
+pub fn show_game() {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SetForegroundWindow, ShowWindow, SW_SHOW};
+    for w in std::mem::take(&mut *HIDDEN_WIN.lock().unwrap_or_else(|e| e.into_inner())) {
+        unsafe {
+            ShowWindow(w as _, SW_SHOW);
+            SetForegroundWindow(w as _);
+        }
+    }
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
 pub fn hide_game(_pgid: i32) {}
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", windows)))]
 pub fn show_game() {}
 
 #[cfg(all(test, target_os = "linux"))]

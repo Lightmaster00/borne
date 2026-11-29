@@ -289,12 +289,18 @@ impl Found {
 }
 
 fn home() -> PathBuf {
-    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"))
+    crate::sys::home()
 }
 
 pub fn which(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
-    std::env::split_paths(&path).map(|d| d.join(name)).find(|p| is_executable(p))
+    // Windows: `cemu` is `cemu.exe` (or a .cmd/.bat script).
+    let names: Vec<String> = if cfg!(windows) && Path::new(name).extension().is_none() {
+        ["exe", "cmd", "bat"].iter().map(|x| format!("{name}.{x}")).collect()
+    } else {
+        vec![name.to_string()]
+    };
+    std::env::split_paths(&path).flat_map(|d| names.iter().map(move |n| d.join(n))).find(|p| is_executable(p))
 }
 
 /// Whether this file is a program that can be started.
@@ -412,7 +418,29 @@ pub fn find(app: &Shared, id: &str) -> Option<Found> {
             }
         }
     }
+    if cfg!(windows) {
+        if let Some(f) = windows_install(&p) {
+            return Some(Found::Program(f));
+        }
+    }
     None
+}
+
+/// Windows: an emulator the user installed themselves, in the usual places (Program Files,
+/// AppData, RetroArch's own folder), under its name or id.
+fn windows_install(p: &Program) -> Option<PathBuf> {
+    let mut dirs: Vec<PathBuf> = vec![];
+    for var in ["LOCALAPPDATA", "APPDATA", "ProgramFiles", "ProgramFiles(x86)"] {
+        if let Some(base) = std::env::var_os(var).map(PathBuf::from) {
+            dirs.push(base.join(&p.name));
+            dirs.push(base.join(&p.id));
+            if let Some(first) = p.name.split([' ', '(']).next().filter(|f| !f.is_empty()) {
+                dirs.push(base.join(first));
+            }
+        }
+    }
+    dirs.push(PathBuf::from(r"C:\RetroArch-Win64"));
+    dirs.iter().flat_map(|d| p.binaries.iter().map(move |b| d.join(crate::sys::exe_name(b)))).find(|f| is_executable(f))
 }
 
 /// A program given by its path: the file itself, or a macOS .app's program.
@@ -431,81 +459,41 @@ pub fn data_dir(app: &Shared, profile: &str, program: &str) -> PathBuf {
     let base = app.paths.profiles().join(profile).join(program);
     let (xdg_data, xdg_config) = (base.join("data"), base.join("config"));
     let mac = home().join("Library/Application Support");
-    let mac_os = cfg!(target_os = "macos");
+    // Windows: where each emulator keeps its own folder (AppData\Roaming, or Documents).
+    let roaming = dirs::config_dir().unwrap_or_else(|| base.clone());
+    let documents = dirs::document_dir().unwrap_or_else(|| base.clone());
+    // macOS, Windows, Linux (Borne's per-profile folder: see `xdg_env`).
+    let per_os = |mac: PathBuf, win: PathBuf, linux: PathBuf| {
+        if cfg!(target_os = "macos") {
+            mac
+        } else if cfg!(windows) {
+            win
+        } else {
+            linux
+        }
+    };
     match program {
-        "eden" => {
-            if mac_os {
-                mac.join("eden")
-            } else {
-                xdg_data.join("eden")
-            }
-        }
-        "citron" => {
-            if mac_os {
-                mac.join("citron")
-            } else {
-                xdg_data.join("citron")
-            }
-        }
-        "ryubing" => {
-            if mac_os {
-                mac.join("Ryujinx")
-            } else {
-                xdg_config.join("Ryujinx")
-            }
-        }
-        "rpcs3" => {
-            if mac_os {
-                mac.join("rpcs3")
-            } else {
-                xdg_config.join("rpcs3")
-            }
-        }
-        "pcsx2" => {
-            if mac_os {
-                mac
-            } else {
-                xdg_config
-            }
-        }
-        "shadps4" => {
-            if mac_os {
-                mac.join("shadPS4")
-            } else {
-                xdg_data.join("shadPS4")
-            }
-        }
+        "eden" => per_os(mac.join("eden"), roaming.join("eden"), xdg_data.join("eden")),
+        "citron" => per_os(mac.join("citron"), roaming.join("citron"), xdg_data.join("citron")),
+        "ryubing" => per_os(mac.join("Ryujinx"), roaming.join("Ryujinx"), xdg_config.join("Ryujinx")),
+        "rpcs3" => per_os(mac.join("rpcs3"), roaming.join("rpcs3"), xdg_config.join("rpcs3")),
+        "pcsx2" => per_os(mac, documents, xdg_config),
+        "duckstation" => per_os(base.clone(), documents.join("DuckStation"), base),
+        "shadps4" => per_os(mac.join("shadPS4"), roaming.join("shadPS4"), xdg_data.join("shadPS4")),
         "xenia" => xdg_data.join("Xenia"),
         // Cemu: its user data (keys.txt, mlc01); its settings are in the config folder next to it.
-        "cemu" => {
-            if mac_os {
-                mac.join("Cemu")
-            } else {
-                xdg_data.join("Cemu")
-            }
-        }
+        "cemu" => per_os(mac.join("Cemu"), roaming.join("Cemu"), xdg_data.join("Cemu")),
         // Its PS Vita file system (ux0, vs0…).
-        "vita3k" => {
-            if mac_os {
-                mac.join("Vita3K/Vita3K/fs")
-            } else {
-                xdg_data.join("Vita3K/Vita3K")
-            }
-        }
-        "azahar" => {
-            if mac_os {
-                mac.join("Azahar")
-            } else {
-                xdg_data.join("azahar-emu")
-            }
-        }
+        "vita3k" => per_os(mac.join("Vita3K/Vita3K/fs"), roaming.join("Vita3K/Vita3K"), xdg_data.join("Vita3K/Vita3K")),
+        "azahar" => per_os(mac.join("Azahar"), roaming.join("Azahar"), xdg_data.join("azahar-emu")),
+        "melonds" if cfg!(windows) => roaming.join("melonDS"),
         _ => base,
     }
 }
 
 /// Linux: the emulator's data and configuration in Borne's per-profile folder.
 pub fn xdg_env(app: &Shared, profile: &str, program: &str) -> Vec<(String, String)> {
-    if cfg!(target_os = "macos") || program == "retroarch" || program == "dolphin" {
+    if !cfg!(target_os = "linux") || program == "retroarch" || program == "dolphin" {
         return vec![];
     }
     let base = app.paths.profiles().join(profile).join(program);

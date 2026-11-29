@@ -2,7 +2,7 @@
 //! file modes and links, private files, the game's processes (started apart, paused, closed,
 //! stopped), a crash told from an ordinary end, and the request to quit.
 //!
-//! The same functions on every system: `unix.rs` (Linux, macOS). The rest of
+//! The same functions on every system: `unix.rs` (Linux, macOS) and `windows.rs`. The rest of
 //! the core holds no system call of its own (but the Linux-only mount and pads, and the macOS
 //! bundle handling, which only exist there).
 
@@ -10,6 +10,11 @@
 mod unix;
 #[cfg(unix)]
 pub use unix::*;
+
+#[cfg(windows)]
+mod windows;
+#[cfg(windows)]
+pub use windows::*;
 
 /// What is asked of the game's processes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -75,9 +75,11 @@ pub fn part_of(rel: &str) -> &'static str {
     } else {
         (&["lib/", "plugins/", "qml/"], &["ui/", "resources/", "qml/Borne/"])
     };
+    // Windows: Qt's libraries sit beside the programs, in bin/.
+    let qt_dll = cfg!(windows) && rel.starts_with("bin/") && rel.to_ascii_lowercase().ends_with(".dll");
     if ui.iter().any(|p| rel.starts_with(p)) {
         "ui"
-    } else if runtime.iter().any(|p| rel.starts_with(p)) {
+    } else if qt_dll || runtime.iter().any(|p| rel.starts_with(p)) {
         "runtime"
     } else {
         "core"
@@ -480,12 +482,20 @@ fn fetch_file(app: &Shared, url: &str, size: u64, sha256: &str, dest: &Path, off
 /// links (Qt frameworks on macOS) intact.
 fn extract(archive: &Path, dir: &Path) -> Result<(), String> {
     let zip = archive.extension().map(|e| e == "zip").unwrap_or(false);
+    if zip && cfg!(windows) {
+        return unzip(archive, dir);
+    }
     let status = if zip {
         std::process::Command::new("ditto").arg("-x").arg("-k").arg(archive).arg(dir).status()
     } else {
         // -m: the files dated now, not the fixed date of the archives (every version has the same):
         // Qt's compiled-QML cache, checked by date, would otherwise keep running the old interface.
-        std::process::Command::new("tar").arg("--no-same-owner").arg("-m").arg("-xzf").arg(archive).arg("-C").arg(dir).status()
+        // (Windows 10 and later have tar, bsdtar's.)
+        let mut tar = std::process::Command::new("tar");
+        if !cfg!(windows) {
+            tar.arg("--no-same-owner");
+        }
+        tar.arg("-m").arg("-xzf").arg(archive).arg("-C").arg(dir).status()
     };
     match status {
         Ok(s) if s.success() => Ok(()),
@@ -493,8 +503,48 @@ fn extract(archive: &Path, dir: &Path) -> Result<(), String> {
     }
 }
 
+/// Windows: the update's zip (the files dated now, as `tar -m` does elsewhere).
+fn unzip(archive: &Path, dir: &Path) -> Result<(), String> {
+    let f = std::fs::File::open(archive).map_err(|e| e.to_string())?;
+    let mut a = zip::ZipArchive::new(f).map_err(|_| "cannot extract the update".to_string())?;
+    for i in 0..a.len() {
+        let mut e = a.by_index(i).map_err(|e| e.to_string())?;
+        let rel =
+            e.enclosed_name().and_then(|p| crate::downloads::safe_relative(&p.to_string_lossy())).ok_or("cannot extract the update")?;
+        let dest = dir.join(rel);
+        if e.is_dir() {
+            std::fs::create_dir_all(&dest).map_err(|e| e.to_string())?;
+            continue;
+        }
+        if let Some(p) = dest.parent() {
+            std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
+        }
+        let mut w = std::fs::File::create(&dest).map_err(|e| e.to_string())?;
+        std::io::copy(&mut e, &mut w).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Copies a folder and all it holds (Windows: no `cp -a`).
+fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)? {
+        let e = e?;
+        let dst = to.join(e.file_name());
+        if e.file_type()?.is_dir() {
+            copy_tree(&e.path(), &dst)?;
+        } else {
+            std::fs::copy(e.path(), dst)?;
+        }
+    }
+    Ok(())
+}
+
 /// Copies the installed package (symbolic links and permissions kept).
 fn copy_package(from: &Path, to: &Path) -> Result<(), String> {
+    if cfg!(windows) {
+        return copy_tree(from, to).map_err(|_| "cannot copy the installed version".into());
+    }
     let status = if cfg!(target_os = "macos") {
         std::process::Command::new("ditto").arg(from).arg(to).status()
     } else {
@@ -619,7 +669,7 @@ fn find_package(staging: &Path) -> Option<PathBuf> {
         if cfg!(target_os = "macos") {
             p.join("Contents/MacOS/borne")
         } else {
-            p.join("bin/borne")
+            p.join("bin").join(crate::sys::exe_name("borne"))
         }
     };
     let entries = |d: &Path| -> Vec<PathBuf> {
@@ -660,6 +710,15 @@ pub fn apply(app: &Shared) -> Result<(), String> {
     let staging = staging_dir(&pkg, m.build);
     let new_pkg = find_package(&staging).ok_or("the update does not contain Borne")?;
     let previous = parent.join(".borne-previous");
+    // Windows: the running programs' files are locked; the folders are swapped once this core has
+    // quit, by a copy of the new one (`exec_new_core`, `finish_windows_swap`).
+    if cfg!(windows) {
+        *PENDING_SWAP.lock().unwrap_or_else(|e| e.into_inner()) = Some([pkg.clone(), new_pkg, previous, staging]);
+        *INSTALLED_AT.lock().unwrap_or_else(|e| e.into_inner()) = Some(pkg);
+        app.db.log("update", &format!("updated to build {} ({}); restarting", m.build, m.version));
+        RESTART.store(true, Ordering::SeqCst);
+        return Ok(());
+    }
     let _ = std::fs::remove_dir_all(&previous);
     std::fs::rename(&pkg, &previous).map_err(|e| format!("cannot move the current version aside ({e})"))?;
     if let Err(e) = std::fs::rename(&new_pkg, &pkg) {
@@ -674,10 +733,13 @@ pub fn apply(app: &Shared) -> Result<(), String> {
     Ok(())
 }
 
+/// Windows: the swap still to do once this core has quit: installed, new, aside, staging.
+static PENDING_SWAP: std::sync::Mutex<Option<[PathBuf; 4]>> = std::sync::Mutex::new(None);
+
 /// Path of the new core after an update was applied.
 pub fn restart_exe() -> Option<PathBuf> {
     let pkg = package_dir_after_swap()?;
-    Some(if cfg!(target_os = "macos") { pkg.join("Contents/MacOS/borne") } else { pkg.join("bin/borne") })
+    Some(if cfg!(target_os = "macos") { pkg.join("Contents/MacOS/borne") } else { pkg.join("bin").join(crate::sys::exe_name("borne")) })
 }
 
 /// The installed package's path, remembered when an update is applied (it may have been renamed,
@@ -710,15 +772,80 @@ fn package_dir_after_swap() -> Option<PathBuf> {
     Some(parent.join(name))
 }
 
-/// Replaces this process with the new core (Unix exec), keeping the arguments.
+/// Replaces this process with the new core, keeping the arguments: Unix, by exec; Windows, a copy
+/// of the new core (outside the folders it swaps) waits for this one to quit, swaps them and starts
+/// the new Borne.
 pub fn exec_new_core() -> ! {
-    use std::os::unix::process::CommandExt;
-    let exe = restart_exe().unwrap_or_else(|| PathBuf::from("borne"));
     let args: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(windows)]
+    if let Some([pkg, new_pkg, previous, staging]) = PENDING_SWAP.lock().unwrap_or_else(|e| e.into_inner()).take() {
+        let helper = std::env::temp_dir().join(format!("borne-update-{}.exe", std::process::id()));
+        let copied = std::fs::copy(new_pkg.join("bin/borne.exe"), &helper);
+        let started = copied.and_then(|_| {
+            std::process::Command::new(&helper)
+                .arg("--apply-update")
+                .arg(std::process::id().to_string())
+                .args([&pkg, &new_pkg, &previous, &staging])
+                .args(&args)
+                .spawn()
+        });
+        match started {
+            Ok(_) => std::process::exit(0),
+            Err(e) => crate::logfile::write("update", &format!("cannot start the update: {e}")),
+        }
+        std::process::exit(1);
+    }
+    let exe = restart_exe().unwrap_or_else(|| PathBuf::from("borne"));
     crate::logfile::write("update", &format!("restarting on {}", exe.display()));
-    let err = std::process::Command::new(&exe).args(args).exec();
-    crate::logfile::write("update", &format!("cannot restart: {err}"));
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        let err = std::process::Command::new(&exe).args(args).exec();
+        crate::logfile::write("update", &format!("cannot restart: {err}"));
+    }
+    #[cfg(not(unix))]
+    if std::process::Command::new(&exe).args(args).spawn().is_ok() {
+        std::process::exit(0);
+    }
     std::process::exit(1);
+}
+
+/// Windows, run from the copy `exec_new_core` made: once the old core has quit (its files are
+/// free), the installed folder goes aside and the new one takes its place (put back if that
+/// fails: Borne is never left without a package), then Borne starts again.
+/// Arguments: `--apply-update <pid> <installed> <new> <aside> <staging> [Borne's own]`.
+#[cfg(windows)]
+pub fn finish_windows_swap(args: &[String]) {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
+    let Some(i) = args.iter().position(|a| a == "--apply-update") else { return };
+    let get = |k: usize| args.get(i + k).map(PathBuf::from);
+    let (Some(pid), Some(pkg), Some(new_pkg), Some(previous), Some(staging)) =
+        (args.get(i + 1).and_then(|p| p.parse::<u32>().ok()), get(2), get(3), get(4), get(5))
+    else {
+        return;
+    };
+    unsafe {
+        let h = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
+        if !h.is_null() {
+            WaitForSingleObject(h, 20_000);
+            CloseHandle(h);
+        }
+    }
+    let _ = std::fs::remove_dir_all(&previous);
+    // An antivirus or the indexer may hold a file a moment longer: a few tries.
+    for _ in 0..40 {
+        if std::fs::rename(&pkg, &previous).is_ok() {
+            if std::fs::rename(&new_pkg, &pkg).is_err() {
+                let _ = std::fs::rename(&previous, &pkg);
+            }
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    let _ = std::fs::remove_dir_all(&staging);
+    let rest = args.get(i + 6..).unwrap_or(&[]);
+    let _ = std::process::Command::new(pkg.join("bin/borne.exe")).args(rest).spawn();
 }
 
 /// Checks at startup, then every 6 hours, when automatic checks are on.
@@ -766,6 +893,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         let (core, ui, lib) = if cfg!(target_os = "macos") {
             ("Contents/MacOS/borne", "Contents/Resources/ui/Main.qml", "Contents/Frameworks/QtCore")
+        } else if cfg!(windows) {
+            ("bin/borne.exe", "ui/Main.qml", "bin/Qt6Core.dll")
         } else {
             ("bin/borne", "ui/Main.qml", "lib/libQt6Core.so.6")
         };
@@ -796,7 +925,13 @@ mod tests {
     fn finds_the_package_whatever_its_name() {
         let root = std::env::temp_dir().join(format!("borne-upd-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let core = if cfg!(target_os = "macos") { "Borne.app/Contents/MacOS/borne" } else { "Borne/bin/borne" };
+        let core = if cfg!(target_os = "macos") {
+            "Borne.app/Contents/MacOS/borne"
+        } else if cfg!(windows) {
+            "Borne/bin/borne.exe"
+        } else {
+            "Borne/bin/borne"
+        };
         let p = root.join("nested").join(core);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(&p, b"").unwrap();
