@@ -424,7 +424,7 @@ Item {
                 width: parent.width
                 text: page.longSummary || qsTr("No summary for this game yet.")
                 wrapMode: Text.WordWrap
-                readonly property real others: titleText.height + facts.height + (note.visible ? note.height + textCol.spacing : 0) + btnRow.height + 3 * textCol.spacing + 10
+                readonly property real others: titleText.height + factLines.height + (note.visible ? note.height + textCol.spacing : 0) + btnRow.height + 3 * textCol.spacing + 10
                 maximumLineCount: Math.max(1, Math.min(5, Math.floor((textCol.room - others) / 29)))
                 elide: Text.ElideRight
                 lineHeight: 1.4
@@ -432,7 +432,7 @@ Item {
                 font { family: theme.fontFamily; pixelSize: 19 }
             }
             Column {
-                id: facts
+                id: factLines
                 visible: !page.infoShown
                 spacing: 4
                 Repeater {
