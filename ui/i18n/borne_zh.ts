@@ -1154,6 +1154,226 @@
         <source>%1 crashed (signal %2): its log is in the diagnostic report (Settings → Help)</source>
         <translation>%1 崩溃（信号 %2）：日志在诊断报告中（设置 → 帮助）</translation>
     </message>
+    <message>
+        <source>no emulator for this console</source>
+        <translation>此主机没有模拟器</translation>
+    </message>
+    <message>
+        <source>user and password are required</source>
+        <translation>需要用户名和密码</translation>
+    </message>
+    <message>
+        <source>invalid profile name</source>
+        <translation>无效的配置文件名称</translation>
+    </message>
+    <message>
+        <source>the DS database is not a cheat list</source>
+        <translation>DS 数据库不是金手指列表</translation>
+    </message>
+    <message>
+        <source>give the emulator a name</source>
+        <translation>请为模拟器命名</translation>
+    </message>
+    <message>
+        <source>a quote is not closed</source>
+        <translation>引号未闭合</translation>
+    </message>
+    <message>
+        <source>no copy of this emulator's settings yet</source>
+        <translation>尚无此模拟器设置的副本</translation>
+    </message>
+    <message>
+        <source>file path refused: %1</source>
+        <translation>已拒绝文件路径：%1</translation>
+    </message>
+    <message>
+        <source>archive entry refused</source>
+        <translation>已拒绝归档条目</translation>
+    </message>
+    <message>
+        <source>archive entry refused: %1</source>
+        <translation>已拒绝归档条目：%1</translation>
+    </message>
+    <message>
+        <source>directory outside the library: deletion refused</source>
+        <translation>文件夹不在游戏库内：已拒绝删除</translation>
+    </message>
+    <message>
+        <source>no download address</source>
+        <translation>没有下载地址</translation>
+    </message>
+    <message>
+        <source>no file</source>
+        <translation>没有文件</translation>
+    </message>
+    <message>
+        <source>no link</source>
+        <translation>没有链接</translation>
+    </message>
+    <message>
+        <source>no download link on the page</source>
+        <translation>页面上没有下载链接</translation>
+    </message>
+    <message>
+        <source>this emulator has no cores</source>
+        <translation>此模拟器没有核心</translation>
+    </message>
+    <message>
+        <source>no core in the archive</source>
+        <translation>归档中没有核心</translation>
+    </message>
+    <message>
+        <source>refused: not an https address</source>
+        <translation>已拒绝：不是 https 地址</translation>
+    </message>
+    <message>
+        <source>archive link refused: %1</source>
+        <translation>已拒绝归档中的链接：%1</translation>
+    </message>
+    <message>
+        <source>the disk image could not be opened</source>
+        <translation>无法打开磁盘映像</translation>
+    </message>
+    <message>
+        <source>the application could not be copied</source>
+        <translation>无法复制应用</translation>
+    </message>
+    <message>
+        <source>no program in the application</source>
+        <translation>应用中没有程序</translation>
+    </message>
+    <message>
+        <source>the AppImage could not be opened: %1</source>
+        <translation>无法打开 AppImage：%1</translation>
+    </message>
+    <message>
+        <source>the .pkg could not be taken out of the zip: %1</source>
+        <translation>无法从 zip 中取出 .pkg：%1</translation>
+    </message>
+    <message>
+        <source>developer mode is off</source>
+        <translation>开发者模式已关闭</translation>
+    </message>
+    <message>
+        <source>%1 is not installed</source>
+        <translation>%1 未安装</translation>
+    </message>
+    <message>
+        <source>%1: unreadable zstd data: %2</source>
+        <translation>%1：zstd 数据无法读取：%2</translation>
+    </message>
+    <message>
+        <source>%1: its compressed data cannot be read (%2)</source>
+        <translation>%1：无法读取其压缩数据（%2）</translation>
+    </message>
+    <message>
+        <source>this is not a Switch package (PFS0 expected)</source>
+        <translation>这不是 Switch 软件包（应为 PFS0）</translation>
+    </message>
+    <message>
+        <source>the package's header is damaged</source>
+        <translation>软件包头部已损坏</translation>
+    </message>
+    <message>
+        <source>the package's header is damaged: %1</source>
+        <translation>软件包头部已损坏：%1</translation>
+    </message>
+    <message>
+        <source>token not saved: %1</source>
+        <translation>令牌未保存：%1</translation>
+    </message>
+    <message>
+        <source>no Escape key on this keyboard map</source>
+        <translation>此键盘布局没有 Escape 键</translation>
+    </message>
+    <message>
+        <source>only http:// and https:// are accepted</source>
+        <translation>仅接受 http:// 和 https://</translation>
+    </message>
+    <message>
+        <source>not found</source>
+        <translation>未找到</translation>
+    </message>
+    <message>
+        <source>request refused (400)</source>
+        <translation>请求被拒绝（400）</translation>
+    </message>
+    <message>
+        <source>image unreachable (network)</source>
+        <translation>无法访问图片（网络）</translation>
+    </message>
+    <message>
+        <source>image download interrupted</source>
+        <translation>图片下载中断</translation>
+    </message>
+    <message>
+        <source>video unreachable (network)</source>
+        <translation>无法访问视频（网络）</translation>
+    </message>
+    <message>
+        <source>video download interrupted</source>
+        <translation>视频下载中断</translation>
+    </message>
+    <message>
+        <source>ScreenScraper did not send the video: %1</source>
+        <translation>ScreenScraper 未发送视频：%1</translation>
+    </message>
+    <message>
+        <source>this path is not a file</source>
+        <translation>此路径不是文件</translation>
+    </message>
+    <message>
+        <source>this picture is too large (30 MB at most)</source>
+        <translation>此图片太大（最大 30 MB）</translation>
+    </message>
+    <message>
+        <source>no picture chosen</source>
+        <translation>未选择图片</translation>
+    </message>
+    <message>
+        <source>this picture is not on ScreenScraper any more</source>
+        <translation>此图片已不在 ScreenScraper 上</translation>
+    </message>
+    <message>
+        <source>no address for this picture</source>
+        <translation>此图片没有地址</translation>
+    </message>
+    <message>
+        <source>connect a ScreenScraper account first (Settings → RomM &amp; images)</source>
+        <translation>请先连接 ScreenScraper 账户（设置 → RomM 与图片）</translation>
+    </message>
+    <message>
+        <source>RomM: %1</source>
+        <translation>RomM：%1</translation>
+    </message>
+    <message>
+        <source>Vita3K could not install the firmware: %1</source>
+        <translation>Vita3K 无法安装固件：%1</translation>
+    </message>
+    <message>
+        <source>Vita3K could not install the PS Vita firmware</source>
+        <translation>Vita3K 无法安装 PS Vita 固件</translation>
+    </message>
+    <message>
+        <source>the update key of this build is unreadable</source>
+        <translation>此版本的更新密钥无法读取</translation>
+    </message>
+    <message>
+        <source>the update points to an unexpected address: refused</source>
+        <translation>更新指向了意外的地址：已拒绝</translation>
+    </message>
+    <message>
+        <source>the downloaded file is larger than announced: refused</source>
+        <translation>下载的文件比声明的大：已拒绝</translation>
+    </message>
+    <message>
+        <source>the update does not contain Borne</source>
+        <translation>更新中不包含 Borne</translation>
+    </message>
+    <message>
+        <source>the %1 part does not match after the update</source>
+        <translation>更新后 %1 部分不匹配</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>

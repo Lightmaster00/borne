@@ -132,6 +132,31 @@ try:
     check(len(covers) == 29, "29 covers cached locally")
     plats = call(api, "GET", "/api/v1/platforms")[1]
     check({p["slug"] for p in plats} >= {"nes", "genesis", "ngc", "ps2", "switch"}, "5 platforms")
+
+    # The contract with the interface: the fields its screens read (Main.qml toRow, the status
+    # bar, the settings' sections). A field renamed or dropped in the core breaks a screen with no
+    # error in QML: it fails here.
+    LIBRARY_FIELDS = {"alt_names", "art_kinds", "cover_local", "cover_stamp", "download_error", "download_received",
+                      "download_state", "download_total", "favourite", "fs_size", "genres", "group_key", "last_played",
+                      "linked", "local_state", "media_sizes", "name", "other_installed", "platform_name", "platform_slug",
+                      "play_seconds", "players", "regions", "rom_id", "spine_color", "summary", "version_count",
+                      "video_remote", "year"}
+    missing = {f for g in lib for f in LIBRARY_FIELDS if f not in g}
+    check(not missing, "library: every field the interface reads" + (f" (missing: {sorted(missing)})" if missing else ""))
+    st = call(api, "GET", "/api/v1/status")[1]
+    missing = {"active_profile", "data_dir", "games", "online", "profiles", "server_url", "sync"} - set(st)
+    check(not missing, "status: every field the interface reads" + (f" (missing: {sorted(missing)})" if missing else ""))
+    missing = {"total", "done", "running", "error", "covers_pending"} - set(st["sync"])
+    check(not missing, "status.sync: every field the interface reads" + (f" (missing: {sorted(missing)})" if missing else ""))
+    sett = call(api, "GET", "/api/v1/settings")[1]
+    missing = {"dev", "display", "emulators", "install_mode", "save_sync", "screenscraper", "stream", "system_files",
+               "system_pics", "update"} - set(sett)
+    check(not missing, "settings: every section the interface reads" + (f" (missing: {sorted(missing)})" if missing else ""))
+    one = call(api, "GET", f"/api/v1/games/{lib[0]['rom_id']}")[1]
+    missing = {"game", "versions", "chosen_version", "emulator", "emu_language", "emu_languages", "languages", "device",
+               "equipment", "warnings", "install_mode"} - set(one)
+    missing |= {"game." + f for f in ("rom_id", "name", "platform_slug", "group_key", "extra", "local_state") if f not in one.get("game", {})}
+    check(not missing, "game page: the fields it reads" + (f" (missing: {sorted(missing)})" if missing else ""))
     nes = call(api, "GET", "/api/v1/library?platform=nes")[1]
     check(len(nes) == 12, "platform filter")
 

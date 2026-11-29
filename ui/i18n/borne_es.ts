@@ -1154,6 +1154,226 @@
         <source>%1 crashed (signal %2): its log is in the diagnostic report (Settings → Help)</source>
         <translation>%1 se cerró inesperadamente (señal %2): su registro está en el informe de diagnóstico (Ajustes → Ayuda)</translation>
     </message>
+    <message>
+        <source>no emulator for this console</source>
+        <translation>ningún emulador para esta consola</translation>
+    </message>
+    <message>
+        <source>user and password are required</source>
+        <translation>se requieren usuario y contraseña</translation>
+    </message>
+    <message>
+        <source>invalid profile name</source>
+        <translation>nombre de perfil no válido</translation>
+    </message>
+    <message>
+        <source>the DS database is not a cheat list</source>
+        <translation>la base de datos de DS no es una lista de trucos</translation>
+    </message>
+    <message>
+        <source>give the emulator a name</source>
+        <translation>ponle un nombre al emulador</translation>
+    </message>
+    <message>
+        <source>a quote is not closed</source>
+        <translation>una comilla no está cerrada</translation>
+    </message>
+    <message>
+        <source>no copy of this emulator's settings yet</source>
+        <translation>aún no hay copia de los ajustes de este emulador</translation>
+    </message>
+    <message>
+        <source>file path refused: %1</source>
+        <translation>ruta de archivo rechazada: %1</translation>
+    </message>
+    <message>
+        <source>archive entry refused</source>
+        <translation>entrada de archivo rechazada</translation>
+    </message>
+    <message>
+        <source>archive entry refused: %1</source>
+        <translation>entrada de archivo rechazada: %1</translation>
+    </message>
+    <message>
+        <source>directory outside the library: deletion refused</source>
+        <translation>carpeta fuera de la biblioteca: eliminación rechazada</translation>
+    </message>
+    <message>
+        <source>no download address</source>
+        <translation>no hay dirección de descarga</translation>
+    </message>
+    <message>
+        <source>no file</source>
+        <translation>ningún archivo</translation>
+    </message>
+    <message>
+        <source>no link</source>
+        <translation>ningún enlace</translation>
+    </message>
+    <message>
+        <source>no download link on the page</source>
+        <translation>no hay enlace de descarga en la página</translation>
+    </message>
+    <message>
+        <source>this emulator has no cores</source>
+        <translation>este emulador no tiene núcleos</translation>
+    </message>
+    <message>
+        <source>no core in the archive</source>
+        <translation>ningún núcleo en el archivo</translation>
+    </message>
+    <message>
+        <source>refused: not an https address</source>
+        <translation>rechazado: no es una dirección https</translation>
+    </message>
+    <message>
+        <source>archive link refused: %1</source>
+        <translation>enlace de archivo rechazado: %1</translation>
+    </message>
+    <message>
+        <source>the disk image could not be opened</source>
+        <translation>no se pudo abrir la imagen de disco</translation>
+    </message>
+    <message>
+        <source>the application could not be copied</source>
+        <translation>no se pudo copiar la aplicación</translation>
+    </message>
+    <message>
+        <source>no program in the application</source>
+        <translation>ningún programa en la aplicación</translation>
+    </message>
+    <message>
+        <source>the AppImage could not be opened: %1</source>
+        <translation>no se pudo abrir la AppImage: %1</translation>
+    </message>
+    <message>
+        <source>the .pkg could not be taken out of the zip: %1</source>
+        <translation>no se pudo extraer el .pkg del zip: %1</translation>
+    </message>
+    <message>
+        <source>developer mode is off</source>
+        <translation>el modo desarrollador está desactivado</translation>
+    </message>
+    <message>
+        <source>%1 is not installed</source>
+        <translation>%1 no está instalado</translation>
+    </message>
+    <message>
+        <source>%1: unreadable zstd data: %2</source>
+        <translation>%1: datos zstd ilegibles: %2</translation>
+    </message>
+    <message>
+        <source>%1: its compressed data cannot be read (%2)</source>
+        <translation>%1: sus datos comprimidos no se pueden leer (%2)</translation>
+    </message>
+    <message>
+        <source>this is not a Switch package (PFS0 expected)</source>
+        <translation>no es un paquete de Switch (se esperaba PFS0)</translation>
+    </message>
+    <message>
+        <source>the package's header is damaged</source>
+        <translation>la cabecera del paquete está dañada</translation>
+    </message>
+    <message>
+        <source>the package's header is damaged: %1</source>
+        <translation>la cabecera del paquete está dañada: %1</translation>
+    </message>
+    <message>
+        <source>token not saved: %1</source>
+        <translation>token no guardado: %1</translation>
+    </message>
+    <message>
+        <source>no Escape key on this keyboard map</source>
+        <translation>no hay tecla Escape en esta distribución de teclado</translation>
+    </message>
+    <message>
+        <source>only http:// and https:// are accepted</source>
+        <translation>solo se aceptan http:// y https://</translation>
+    </message>
+    <message>
+        <source>not found</source>
+        <translation>no encontrado</translation>
+    </message>
+    <message>
+        <source>request refused (400)</source>
+        <translation>solicitud rechazada (400)</translation>
+    </message>
+    <message>
+        <source>image unreachable (network)</source>
+        <translation>imagen inaccesible (red)</translation>
+    </message>
+    <message>
+        <source>image download interrupted</source>
+        <translation>descarga de la imagen interrumpida</translation>
+    </message>
+    <message>
+        <source>video unreachable (network)</source>
+        <translation>vídeo inaccesible (red)</translation>
+    </message>
+    <message>
+        <source>video download interrupted</source>
+        <translation>descarga del vídeo interrumpida</translation>
+    </message>
+    <message>
+        <source>ScreenScraper did not send the video: %1</source>
+        <translation>ScreenScraper no envió el vídeo: %1</translation>
+    </message>
+    <message>
+        <source>this path is not a file</source>
+        <translation>esta ruta no es un archivo</translation>
+    </message>
+    <message>
+        <source>this picture is too large (30 MB at most)</source>
+        <translation>esta imagen es demasiado grande (30 MB como máximo)</translation>
+    </message>
+    <message>
+        <source>no picture chosen</source>
+        <translation>ninguna imagen elegida</translation>
+    </message>
+    <message>
+        <source>this picture is not on ScreenScraper any more</source>
+        <translation>esta imagen ya no está en ScreenScraper</translation>
+    </message>
+    <message>
+        <source>no address for this picture</source>
+        <translation>no hay dirección para esta imagen</translation>
+    </message>
+    <message>
+        <source>connect a ScreenScraper account first (Settings → RomM &amp; images)</source>
+        <translation>conecta primero una cuenta de ScreenScraper (Ajustes → RomM e imágenes)</translation>
+    </message>
+    <message>
+        <source>RomM: %1</source>
+        <translation>RomM: %1</translation>
+    </message>
+    <message>
+        <source>Vita3K could not install the firmware: %1</source>
+        <translation>Vita3K no pudo instalar el firmware: %1</translation>
+    </message>
+    <message>
+        <source>Vita3K could not install the PS Vita firmware</source>
+        <translation>Vita3K no pudo instalar el firmware de PS Vita</translation>
+    </message>
+    <message>
+        <source>the update key of this build is unreadable</source>
+        <translation>la clave de actualización de esta versión es ilegible</translation>
+    </message>
+    <message>
+        <source>the update points to an unexpected address: refused</source>
+        <translation>la actualización apunta a una dirección inesperada: rechazada</translation>
+    </message>
+    <message>
+        <source>the downloaded file is larger than announced: refused</source>
+        <translation>el archivo descargado es mayor de lo anunciado: rechazado</translation>
+    </message>
+    <message>
+        <source>the update does not contain Borne</source>
+        <translation>la actualización no contiene Borne</translation>
+    </message>
+    <message>
+        <source>the %1 part does not match after the update</source>
+        <translation>la parte %1 no coincide tras la actualización</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>

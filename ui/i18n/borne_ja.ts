@@ -1154,6 +1154,226 @@
         <source>%1 crashed (signal %2): its log is in the diagnostic report (Settings → Help)</source>
         <translation>%1 がクラッシュしました（シグナル %2）：ログは診断レポートにあります（設定 → ヘルプ）</translation>
     </message>
+    <message>
+        <source>no emulator for this console</source>
+        <translation>この機種用のエミュレーターがありません</translation>
+    </message>
+    <message>
+        <source>user and password are required</source>
+        <translation>ユーザー名とパスワードが必要です</translation>
+    </message>
+    <message>
+        <source>invalid profile name</source>
+        <translation>無効なプロファイル名です</translation>
+    </message>
+    <message>
+        <source>the DS database is not a cheat list</source>
+        <translation>DS のデータベースはチートリストではありません</translation>
+    </message>
+    <message>
+        <source>give the emulator a name</source>
+        <translation>エミュレーターに名前を付けてください</translation>
+    </message>
+    <message>
+        <source>a quote is not closed</source>
+        <translation>引用符が閉じられていません</translation>
+    </message>
+    <message>
+        <source>no copy of this emulator's settings yet</source>
+        <translation>このエミュレーターの設定のコピーはまだありません</translation>
+    </message>
+    <message>
+        <source>file path refused: %1</source>
+        <translation>ファイルパスが拒否されました：%1</translation>
+    </message>
+    <message>
+        <source>archive entry refused</source>
+        <translation>アーカイブの項目が拒否されました</translation>
+    </message>
+    <message>
+        <source>archive entry refused: %1</source>
+        <translation>アーカイブの項目が拒否されました：%1</translation>
+    </message>
+    <message>
+        <source>directory outside the library: deletion refused</source>
+        <translation>ライブラリ外のフォルダー：削除は拒否されました</translation>
+    </message>
+    <message>
+        <source>no download address</source>
+        <translation>ダウンロードアドレスがありません</translation>
+    </message>
+    <message>
+        <source>no file</source>
+        <translation>ファイルがありません</translation>
+    </message>
+    <message>
+        <source>no link</source>
+        <translation>リンクがありません</translation>
+    </message>
+    <message>
+        <source>no download link on the page</source>
+        <translation>ページにダウンロードリンクがありません</translation>
+    </message>
+    <message>
+        <source>this emulator has no cores</source>
+        <translation>このエミュレーターにはコアがありません</translation>
+    </message>
+    <message>
+        <source>no core in the archive</source>
+        <translation>アーカイブにコアがありません</translation>
+    </message>
+    <message>
+        <source>refused: not an https address</source>
+        <translation>拒否：https アドレスではありません</translation>
+    </message>
+    <message>
+        <source>archive link refused: %1</source>
+        <translation>アーカイブ内のリンクが拒否されました：%1</translation>
+    </message>
+    <message>
+        <source>the disk image could not be opened</source>
+        <translation>ディスクイメージを開けませんでした</translation>
+    </message>
+    <message>
+        <source>the application could not be copied</source>
+        <translation>アプリケーションをコピーできませんでした</translation>
+    </message>
+    <message>
+        <source>no program in the application</source>
+        <translation>アプリケーションにプログラムがありません</translation>
+    </message>
+    <message>
+        <source>the AppImage could not be opened: %1</source>
+        <translation>AppImage を開けませんでした：%1</translation>
+    </message>
+    <message>
+        <source>the .pkg could not be taken out of the zip: %1</source>
+        <translation>zip から .pkg を取り出せませんでした：%1</translation>
+    </message>
+    <message>
+        <source>developer mode is off</source>
+        <translation>開発者モードはオフです</translation>
+    </message>
+    <message>
+        <source>%1 is not installed</source>
+        <translation>%1 はインストールされていません</translation>
+    </message>
+    <message>
+        <source>%1: unreadable zstd data: %2</source>
+        <translation>%1：zstd データを読み取れません：%2</translation>
+    </message>
+    <message>
+        <source>%1: its compressed data cannot be read (%2)</source>
+        <translation>%1：圧縮データを読み取れません（%2）</translation>
+    </message>
+    <message>
+        <source>this is not a Switch package (PFS0 expected)</source>
+        <translation>Switch パッケージではありません（PFS0 が必要です）</translation>
+    </message>
+    <message>
+        <source>the package's header is damaged</source>
+        <translation>パッケージのヘッダーが破損しています</translation>
+    </message>
+    <message>
+        <source>the package's header is damaged: %1</source>
+        <translation>パッケージのヘッダーが破損しています：%1</translation>
+    </message>
+    <message>
+        <source>token not saved: %1</source>
+        <translation>トークンが保存されませんでした：%1</translation>
+    </message>
+    <message>
+        <source>no Escape key on this keyboard map</source>
+        <translation>このキーボード配列には Escape キーがありません</translation>
+    </message>
+    <message>
+        <source>only http:// and https:// are accepted</source>
+        <translation>http:// と https:// のみ使用できます</translation>
+    </message>
+    <message>
+        <source>not found</source>
+        <translation>見つかりません</translation>
+    </message>
+    <message>
+        <source>request refused (400)</source>
+        <translation>リクエストが拒否されました（400）</translation>
+    </message>
+    <message>
+        <source>image unreachable (network)</source>
+        <translation>画像に接続できません（ネットワーク）</translation>
+    </message>
+    <message>
+        <source>image download interrupted</source>
+        <translation>画像のダウンロードが中断されました</translation>
+    </message>
+    <message>
+        <source>video unreachable (network)</source>
+        <translation>動画に接続できません（ネットワーク）</translation>
+    </message>
+    <message>
+        <source>video download interrupted</source>
+        <translation>動画のダウンロードが中断されました</translation>
+    </message>
+    <message>
+        <source>ScreenScraper did not send the video: %1</source>
+        <translation>ScreenScraper が動画を送信しませんでした：%1</translation>
+    </message>
+    <message>
+        <source>this path is not a file</source>
+        <translation>このパスはファイルではありません</translation>
+    </message>
+    <message>
+        <source>this picture is too large (30 MB at most)</source>
+        <translation>この画像は大きすぎます（最大 30 MB）</translation>
+    </message>
+    <message>
+        <source>no picture chosen</source>
+        <translation>画像が選択されていません</translation>
+    </message>
+    <message>
+        <source>this picture is not on ScreenScraper any more</source>
+        <translation>この画像はもう ScreenScraper にありません</translation>
+    </message>
+    <message>
+        <source>no address for this picture</source>
+        <translation>この画像のアドレスがありません</translation>
+    </message>
+    <message>
+        <source>connect a ScreenScraper account first (Settings → RomM &amp; images)</source>
+        <translation>先に ScreenScraper アカウントを接続してください（設定 → RomM と画像）</translation>
+    </message>
+    <message>
+        <source>RomM: %1</source>
+        <translation>RomM：%1</translation>
+    </message>
+    <message>
+        <source>Vita3K could not install the firmware: %1</source>
+        <translation>Vita3K はファームウェアをインストールできませんでした：%1</translation>
+    </message>
+    <message>
+        <source>Vita3K could not install the PS Vita firmware</source>
+        <translation>Vita3K は PS Vita のファームウェアをインストールできませんでした</translation>
+    </message>
+    <message>
+        <source>the update key of this build is unreadable</source>
+        <translation>このビルドのアップデートキーが読み取れません</translation>
+    </message>
+    <message>
+        <source>the update points to an unexpected address: refused</source>
+        <translation>アップデートが予期しないアドレスを指しているため拒否されました</translation>
+    </message>
+    <message>
+        <source>the downloaded file is larger than announced: refused</source>
+        <translation>ダウンロードしたファイルが告知より大きいため拒否されました</translation>
+    </message>
+    <message>
+        <source>the update does not contain Borne</source>
+        <translation>アップデートに Borne が含まれていません</translation>
+    </message>
+    <message>
+        <source>the %1 part does not match after the update</source>
+        <translation>アップデート後、%1 パーツが一致しません</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>

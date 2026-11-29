@@ -1154,6 +1154,226 @@
         <source>%1 crashed (signal %2): its log is in the diagnostic report (Settings → Help)</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>no emulator for this console</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>user and password are required</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>invalid profile name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the DS database is not a cheat list</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>give the emulator a name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>a quote is not closed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no copy of this emulator's settings yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>file path refused: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>archive entry refused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>archive entry refused: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>directory outside the library: deletion refused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no download address</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no link</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no download link on the page</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this emulator has no cores</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no core in the archive</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>refused: not an https address</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>archive link refused: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the disk image could not be opened</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the application could not be copied</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no program in the application</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the AppImage could not be opened: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the .pkg could not be taken out of the zip: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>developer mode is off</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 is not installed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1: unreadable zstd data: %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1: its compressed data cannot be read (%2)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this is not a Switch package (PFS0 expected)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the package's header is damaged</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the package's header is damaged: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>token not saved: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no Escape key on this keyboard map</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>only http:// and https:// are accepted</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>not found</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>request refused (400)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>image unreachable (network)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>image download interrupted</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>video unreachable (network)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>video download interrupted</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>ScreenScraper did not send the video: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this path is not a file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this picture is too large (30 MB at most)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no picture chosen</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this picture is not on ScreenScraper any more</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no address for this picture</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>connect a ScreenScraper account first (Settings → RomM &amp; images)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Vita3K could not install the firmware: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Vita3K could not install the PS Vita firmware</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the update key of this build is unreadable</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the update points to an unexpected address: refused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the downloaded file is larger than announced: refused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the update does not contain Borne</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the %1 part does not match after the update</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>

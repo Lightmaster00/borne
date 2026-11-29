@@ -48,7 +48,9 @@ jobs:
         run: |
           LD_LIBRARY_PATH="$PWD/qt-ess/PySide6/Qt/lib" scripts/i18n/update.sh "$PWD/qt-ess/PySide6/lupdate"
           git diff --exit-code -- ui/i18n || { echo "::error::ui/i18n is stale: run scripts/i18n/update.sh and commit"; exit 1; }
+      - name: Every message of the core translated
+        run: python3 scripts/ci/core_texts.py
       - name: Scripts
         run: |
-          python3 -m py_compile scripts/release/*.py scripts/i18n/*.py tests/*.py
+          python3 -m py_compile scripts/release/*.py scripts/i18n/*.py scripts/ci/*.py tests/*.py
           bash -n scripts/*.sh scripts/ci/*.sh scripts/i18n/*.sh tests/*.sh

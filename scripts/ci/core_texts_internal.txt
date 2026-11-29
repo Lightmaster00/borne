@@ -1,0 +1,37 @@
+# Core messages never shown to the player: answers to a malformed request from the interface
+# (a route, a value it never sends), or plumbing wrapped in another message. core_texts.py
+# leaves them out. One per line, exactly as core_texts.py prints them.
+a path, a link or pick expected
+unknown language
+install_mode: download or stream
+update_channel: stable or dev
+stream_cache_mb: 1024 to 1048576
+unknown action
+unknown route
+no such screenshot
+not an image
+not in RomM
+not stored
+not fetched
+{}; {}
+{}: {}
+invalid identifier
+unknown setting
+unknown value
+unknown button
+unknown option
+unknown file
+asset without id
+no such image for this console
+invalid picture
+no such picture
+unknown or finished download
+this download cannot do that now
+no pairing in progress
+unexpected media address
+unexpected program path
+unknown kind of download: {}
+no repository
+no server
+no project
+no page
