@@ -12,7 +12,11 @@ export DEBIAN_FRONTEND=noninteractive
 # Offline first: the cached packages, when they are all there.
 if [ -f "$CACHE/list" ] && [ "$(cat "$CACHE/list")" = "$*" ] && ls "$CACHE"/*.deb >/dev/null 2>&1; then
   if sudo dpkg -i "$CACHE"/*.deb >/dev/null; then echo "installed from the cache"; exit 0; fi
-  echo "cache unusable, going online"
+  # The runner's image moved on (a newer mesa, say): the cached packages no longer fit and dpkg
+  # left them half installed. They are dropped, and the system repaired before going online.
+  echo "cache unusable (the runner image changed), going online"
+  rm -f "$CACHE"/*.deb "$CACHE/list"
+  REPAIR=1
 fi
 
 # Mirrors tried by apt in priority order (mirror+file sources on ubuntu-24.04 runners); each
@@ -32,6 +36,10 @@ for attempt in 1 2 3 4; do
   echo "attempt $attempt"
   mirrors $((attempt - 1))
   sudo timeout 120 apt-get "${APT[@]}" update || true
+  # Packages left half installed by the cache: put back in order first.
+  if [ "${REPAIR:-0}" = 1 ]; then
+    sudo timeout 240 apt-get "${APT[@]}" -f install -y --no-install-recommends || true
+  fi
   sudo rm -f /var/cache/apt/archives/*.deb
   if sudo timeout 240 apt-get "${APT[@]}" install -y --no-install-recommends "$@"; then
     rm -f "$CACHE"/*.deb
