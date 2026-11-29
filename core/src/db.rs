@@ -150,8 +150,14 @@ pub fn now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
+/// The state database: one connection that writes, one that only reads. With SQLite in WAL mode
+/// a read never waits for a write: the library, a game's page or the status answer while a sync
+/// writes its thousands of games.
 #[derive(Clone)]
-pub struct Db(Arc<Mutex<Connection>>);
+pub struct Db {
+    w: Arc<Mutex<Connection>>,
+    r: Arc<Mutex<Connection>>,
+}
 
 #[derive(Serialize, Clone, Debug)]
 pub struct Profile {
@@ -338,7 +344,10 @@ impl Db {
         )?;
         // The operations log only serves recent history: it must not grow forever.
         let _ = conn.execute("DELETE FROM oplog WHERE rowid <= (SELECT MAX(rowid) FROM oplog) - 5000", []);
-        Ok(Self(Arc::new(Mutex::new(conn))))
+        let reader = Connection::open(path)?;
+        reader.busy_timeout(std::time::Duration::from_secs(5))?;
+        reader.pragma_update(None, "query_only", "ON")?;
+        Ok(Self { w: Arc::new(Mutex::new(conn)), r: Arc::new(Mutex::new(reader)) })
     }
 
     #[cfg(test)]
@@ -346,21 +355,29 @@ impl Db {
         let conn = Connection::open_in_memory().unwrap();
         conn.execute_batch(SCHEMA).unwrap();
         migrate(&conn).unwrap();
-        Self(Arc::new(Mutex::new(conn)))
+        // One connection in memory: reads and writes share it (no Db method holds one while
+        // calling another, so this cannot deadlock).
+        let c = Arc::new(Mutex::new(conn));
+        Self { w: c.clone(), r: c }
     }
 
     fn c(&self) -> std::sync::MutexGuard<'_, Connection> {
-        self.0.lock().unwrap_or_else(|e| e.into_inner())
+        self.w.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// The connection for reads (never waits for a write).
+    fn r(&self) -> std::sync::MutexGuard<'_, Connection> {
+        self.r.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     // ---------- settings ----------
     pub fn settings_with_prefix(&self, prefix: &str) -> Vec<(String, String)> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT key, value FROM settings WHERE substr(key, 1, length(?1)) = ?1").unwrap();
         st.query_map([prefix], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().filter_map(Result::ok).collect()
     }
     pub fn setting(&self, key: &str) -> Option<String> {
-        self.c().query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0)).optional().ok().flatten()
+        self.r().query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0)).optional().ok().flatten()
     }
     pub fn set_setting(&self, key: &str, value: &str) {
         let _ = self.c().execute(
@@ -379,7 +396,7 @@ impl Db {
 
     // ---------- profiles ----------
     pub fn profiles(&self) -> Vec<Profile> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT id, name, romm_user, paired, device_id, last_used_at FROM profiles ORDER BY created_at").unwrap();
         st.query_map([], |r| {
             Ok(Profile {
@@ -424,20 +441,25 @@ impl Db {
     // ---------- catalog ----------
     pub fn replace_platforms(&self, list: &[(i64, String, String, String, i64)]) {
         let mut c = self.c();
-        let tx = c.transaction().unwrap();
-        tx.execute("DELETE FROM platforms", []).unwrap();
-        for (id, slug, fs_slug, name, count) in list {
-            tx.execute(
-                "INSERT INTO platforms(id, slug, fs_slug, name, rom_count) VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![id, slug, fs_slug, name, count],
-            )
-            .unwrap();
+        // A write that fails (disk full, a damaged file) is logged, never a crash of the thread.
+        let r = (|| -> rusqlite::Result<()> {
+            let tx = c.transaction()?;
+            tx.execute("DELETE FROM platforms", [])?;
+            for (id, slug, fs_slug, name, count) in list {
+                tx.execute(
+                    "INSERT INTO platforms(id, slug, fs_slug, name, rom_count) VALUES (?1, ?2, ?3, ?4, ?5)",
+                    params![id, slug, fs_slug, name, count],
+                )?;
+            }
+            tx.commit()
+        })();
+        if let Err(e) = r {
+            crate::logfile::write("db", &format!("consoles not stored: {e}"));
         }
-        tx.commit().unwrap();
     }
 
     pub fn platforms(&self) -> Vec<Platform> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c
             .prepare(
                 "SELECT p.id, p.slug, p.name,
@@ -465,14 +487,16 @@ impl Db {
     pub fn upsert_games(&self, games: &[GameUpsert], sync_id: i64) -> Vec<(i64, String, String)> {
         let mut covers = vec![];
         let mut c = self.c();
-        let tx = c.transaction().unwrap();
-        for g in games {
-            let old: Option<(Option<String>, Option<String>)> = tx
-                .query_row("SELECT cover_stamp, cover_local FROM games WHERE rom_id = ?1", [g.rom_id], |r| Ok((r.get(0)?, r.get(1)?)))
-                .optional()
-                .unwrap();
-            tx.execute(
-                "INSERT INTO games(rom_id, platform_id, platform_slug, platform_name, name, sort_key, fs_name, fs_size, multi_file,
+        // A batch that fails (disk full, a damaged file) is logged and stored by the next sync,
+        // never a crash of the sync's thread.
+        let r = (|| -> rusqlite::Result<()> {
+            let tx = c.transaction()?;
+            for g in games {
+                let old: Option<(Option<String>, Option<String>)> = tx
+                    .query_row("SELECT cover_stamp, cover_local FROM games WHERE rom_id = ?1", [g.rom_id], |r| Ok((r.get(0)?, r.get(1)?)))
+                    .optional()?;
+                tx.execute(
+                    "INSERT INTO games(rom_id, platform_id, platform_slug, platform_name, name, sort_key, fs_name, fs_size, multi_file,
                     summary, year, genres, regions, players, sha1, cover_remote, video_remote, updated_at, seen_sync,
                     languages, revision, group_key, extra)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)
@@ -484,51 +508,55 @@ impl Db {
                     video_remote = excluded.video_remote, updated_at = excluded.updated_at, seen_sync = excluded.seen_sync,
                     languages = excluded.languages, revision = excluded.revision, group_key = excluded.group_key,
                     extra = excluded.extra",
-                params![
-                    g.rom_id,
-                    g.platform_id,
-                    g.platform_slug,
-                    g.platform_name,
-                    g.name,
-                    g.sort_key,
-                    g.fs_name,
-                    g.fs_size,
-                    g.multi_file as i64,
-                    g.summary,
-                    g.year,
-                    g.genres,
-                    g.regions,
-                    g.players,
-                    g.sha1,
-                    g.cover_remote,
-                    g.video_remote,
-                    g.updated_at,
-                    sync_id,
-                    g.languages,
-                    g.revision,
-                    g.group_key,
-                    g.extra
-                ],
-            )
-            .unwrap();
-            if let Some(remote) = &g.cover_remote {
-                // RomM's path contains a timestamp (?ts=…): it serves as a version marker.
-                let stamp = remote.clone();
-                let stale = match &old {
-                    Some((Some(s), Some(local))) => s != &stamp || !Path::new(local).exists(),
-                    _ => true,
-                };
-                if stale {
-                    covers.push((g.rom_id, remote.clone(), stamp));
+                    params![
+                        g.rom_id,
+                        g.platform_id,
+                        g.platform_slug,
+                        g.platform_name,
+                        g.name,
+                        g.sort_key,
+                        g.fs_name,
+                        g.fs_size,
+                        g.multi_file as i64,
+                        g.summary,
+                        g.year,
+                        g.genres,
+                        g.regions,
+                        g.players,
+                        g.sha1,
+                        g.cover_remote,
+                        g.video_remote,
+                        g.updated_at,
+                        sync_id,
+                        g.languages,
+                        g.revision,
+                        g.group_key,
+                        g.extra
+                    ],
+                )?;
+                if let Some(remote) = &g.cover_remote {
+                    // RomM's path contains a timestamp (?ts=…): it serves as a version marker.
+                    let stamp = remote.clone();
+                    let stale = match &old {
+                        Some((Some(s), Some(local))) => s != &stamp || !Path::new(local).exists(),
+                        _ => true,
+                    };
+                    if stale {
+                        covers.push((g.rom_id, remote.clone(), stamp));
+                    }
                 }
             }
+            tx.commit()
+        })();
+        if let Err(e) = r {
+            crate::logfile::write("db", &format!("games not stored: {e}"));
+            covers.clear();
         }
-        tx.commit().unwrap();
         covers
     }
 
     pub fn game_extra(&self, rom_id: i64) -> Option<String> {
-        self.c().query_row("SELECT extra FROM games WHERE rom_id = ?1", [rom_id], |r| r.get(0)).optional().ok().flatten().flatten()
+        self.r().query_row("SELECT extra FROM games WHERE rom_id = ?1", [rom_id], |r| r.get(0)).optional().ok().flatten().flatten()
     }
 
     /// Removes games that disappeared from RomM from the catalog (unless installed locally).
@@ -573,18 +601,18 @@ impl Db {
             sql += " AND (l.status = 'ok' OR g.rom_id IN (SELECT rom_id FROM linked_games))";
         }
         sql += " ORDER BY g.sort_key, g.rom_id";
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare(&sql).unwrap();
         st.query_map(rusqlite::params_from_iter(args.iter()), game_from_row).unwrap().filter_map(Result::ok).collect()
     }
 
     /// The games of the catalog (every console).
     pub fn game_count(&self) -> i64 {
-        self.c().query_row("SELECT COUNT(*) FROM games", [], |r| r.get(0)).unwrap_or(0)
+        self.r().query_row("SELECT COUNT(*) FROM games", [], |r| r.get(0)).unwrap_or(0)
     }
 
     pub fn game(&self, rom_id: i64) -> Option<GameRow> {
-        let c = self.c();
+        let c = self.r();
         c.query_row(&format!("{GAME_SELECT} WHERE g.rom_id = ?1"), [rom_id], game_from_row).optional().ok().flatten()
     }
 
@@ -598,7 +626,7 @@ impl Db {
         );
     }
     pub fn local_games(&self) -> Vec<(i64, String, String, String)> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT rom_id, dir, main_file, status FROM local_games").unwrap();
         st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect()
     }
@@ -614,21 +642,21 @@ impl Db {
     }
 
     pub fn group(&self, group_key: &str) -> Vec<GameRow> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare(&format!("{GAME_SELECT} WHERE g.group_key = ?1 ORDER BY g.rom_id")).unwrap();
         st.query_map([group_key], game_from_row).unwrap().filter_map(Result::ok).collect()
     }
 
     // ---------- game media (case scans, cartridge, logo) ----------
     pub fn media(&self, group_key: &str, kind: &str) -> Option<MediaRow> {
-        self.c()
+        self.r()
             .query_row("SELECT kind, path, w, h, stamp FROM media WHERE group_key = ?1 AND kind = ?2", [group_key, kind], media_from_row)
             .optional()
             .ok()
             .flatten()
     }
     pub fn media_of(&self, group_key: &str) -> Vec<MediaRow> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT kind, path, w, h, stamp FROM media WHERE group_key = ?1").unwrap();
         st.query_map([group_key], media_from_row).unwrap().filter_map(Result::ok).collect()
     }
@@ -642,13 +670,13 @@ impl Db {
         let _ = self.c().execute("DELETE FROM media WHERE group_key = ?1 AND kind = ?2", rusqlite::params![group_key, kind]);
     }
     pub fn ss_record(&self, group_key: &str) -> Option<String> {
-        self.c().query_row("SELECT json FROM ss_records WHERE group_key = ?1", [group_key], |r| r.get(0)).optional().ok().flatten()
+        self.r().query_row("SELECT json FROM ss_records WHERE group_key = ?1", [group_key], |r| r.get(0)).optional().ok().flatten()
     }
     pub fn set_ss_record(&self, group_key: &str, json: &str) {
         let _ = self.c().execute("INSERT OR REPLACE INTO ss_records (group_key, json) VALUES (?1, ?2)", rusqlite::params![group_key, json]);
     }
     pub fn ss_record_keys(&self) -> Vec<String> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT group_key FROM ss_records").unwrap();
         st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
     }
@@ -662,20 +690,20 @@ impl Db {
     }
     /// Games asked to ScreenScraper, and found there.
     pub fn ss_counts(&self) -> (i64, i64) {
-        self.c()
+        self.r()
             .query_row("SELECT COUNT(*), COALESCE(SUM(stamp LIKE 'found|%'), 0) FROM media WHERE kind = 'ss'", [], |r| {
                 Ok((r.get(0)?, r.get(1)?))
             })
             .unwrap_or((0, 0))
     }
     pub fn group_keys(&self) -> Vec<String> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT DISTINCT group_key FROM games").unwrap();
         st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
     }
     /// One row per game (group): its key, console slug and console name.
     pub fn groups_with_platform(&self) -> Vec<(String, String, String)> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT group_key, MIN(platform_slug), MIN(platform_name) FROM games GROUP BY group_key").unwrap();
         st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().filter_map(Result::ok).collect()
     }
@@ -701,7 +729,7 @@ impl Db {
 
     /// group key → (last played, seconds played, favourite), for one profile.
     pub fn play_stats(&self, profile: &str) -> std::collections::HashMap<String, (Option<i64>, i64, bool)> {
-        let c = self.c();
+        let c = self.r();
         let Ok(mut st) = c.prepare("SELECT group_key, last_played, seconds, favourite FROM play_stats WHERE profile_id = ?1") else {
             return Default::default();
         };
@@ -711,7 +739,7 @@ impl Db {
     }
 
     pub fn game_prefs(&self, profile_id: &str) -> std::collections::HashMap<String, (Option<i64>, Option<String>)> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c.prepare("SELECT group_key, rom_id, emu_language FROM game_prefs WHERE profile_id = ?1").unwrap();
         st.query_map([profile_id], |r| Ok((r.get::<_, String>(0)?, (r.get(1)?, r.get(2)?)))).unwrap().filter_map(Result::ok).collect()
     }
@@ -735,21 +763,24 @@ impl Db {
     // ---------- linked games (virtual mount) ----------
     pub fn link_game(&self, rom_id: i64, main_file: &str, files: &[(i64, String, String, i64)]) {
         let mut c = self.c();
-        let tx = c.transaction().unwrap();
-        tx.execute("DELETE FROM linked_files WHERE rom_id = ?1", [rom_id]).unwrap();
-        for (file_id, rel, name, size) in files {
+        let r = (|| -> rusqlite::Result<()> {
+            let tx = c.transaction()?;
+            tx.execute("DELETE FROM linked_files WHERE rom_id = ?1", [rom_id])?;
+            for (file_id, rel, name, size) in files {
+                tx.execute(
+                    "INSERT OR REPLACE INTO linked_files(file_id, rom_id, rel_path, file_name, size) VALUES (?1, ?2, ?3, ?4, ?5)",
+                    params![file_id, rom_id, rel, name, size],
+                )?;
+            }
             tx.execute(
-                "INSERT OR REPLACE INTO linked_files(file_id, rom_id, rel_path, file_name, size) VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![file_id, rom_id, rel, name, size],
-            )
-            .unwrap();
+                "INSERT OR REPLACE INTO linked_games(rom_id, main_file, linked_at) VALUES (?1, ?2, ?3)",
+                params![rom_id, main_file, now()],
+            )?;
+            tx.commit()
+        })();
+        if let Err(e) = r {
+            crate::logfile::write("db", &format!("mounted game {rom_id} not stored: {e}"));
         }
-        tx.execute(
-            "INSERT OR REPLACE INTO linked_games(rom_id, main_file, linked_at) VALUES (?1, ?2, ?3)",
-            params![rom_id, main_file, now()],
-        )
-        .unwrap();
-        tx.commit().unwrap();
     }
     pub fn unlink_game(&self, rom_id: i64) -> bool {
         let c = self.c();
@@ -758,7 +789,7 @@ impl Db {
     }
     /// Files of linked games: (file_id, rom_id, platform_slug, rel_path, file_name, size).
     pub fn linked_files(&self) -> Vec<LinkedFile> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c
             .prepare(
                 "SELECT f.file_id, f.rom_id, COALESCE(g.platform_slug, 'unknown'), f.rel_path, f.file_name, f.size
@@ -801,7 +832,7 @@ impl Db {
         Ok(c.last_insert_rowid())
     }
     pub fn next_queued_download(&self) -> Option<(i64, i64)> {
-        self.c()
+        self.r()
             .query_row("SELECT id, rom_id FROM downloads WHERE state = 'queued' ORDER BY id LIMIT 1", [], |r| Ok((r.get(0)?, r.get(1)?)))
             .optional()
             .ok()
@@ -814,13 +845,13 @@ impl Db {
         );
     }
     pub fn download_state(&self, id: i64) -> Option<String> {
-        self.c().query_row("SELECT state FROM downloads WHERE id = ?1", [id], |r| r.get(0)).optional().ok().flatten()
+        self.r().query_row("SELECT state FROM downloads WHERE id = ?1", [id], |r| r.get(0)).optional().ok().flatten()
     }
     pub fn download_rom(&self, id: i64) -> Option<i64> {
-        self.c().query_row("SELECT rom_id FROM downloads WHERE id = ?1", [id], |r| r.get(0)).optional().ok().flatten()
+        self.r().query_row("SELECT rom_id FROM downloads WHERE id = ?1", [id], |r| r.get(0)).optional().ok().flatten()
     }
     pub fn download_progress(&self, id: i64) -> (i64, i64) {
-        self.c().query_row("SELECT received, total FROM downloads WHERE id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?))).unwrap_or((0, 0))
+        self.r().query_row("SELECT received, total FROM downloads WHERE id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?))).unwrap_or((0, 0))
     }
     /// Removes finished and cancelled downloads from the list; returns how many.
     pub fn clear_finished_downloads(&self) -> usize {
@@ -831,7 +862,7 @@ impl Db {
         self.c().execute("UPDATE downloads SET state = 'queued' WHERE state IN ('downloading','verifying','extracting')", []).unwrap_or(0)
     }
     pub fn downloads(&self) -> Vec<Download> {
-        let c = self.c();
+        let c = self.r();
         let mut st = c
             .prepare(
                 "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error

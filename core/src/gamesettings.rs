@@ -166,7 +166,7 @@ pub fn yaml_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String
     if let Some(p) = path.parent() {
         std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
     }
-    std::fs::write(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
+    crate::paths::write_atomic(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
 }
 
 /// Sets keys of a JSON file that already exists (Ryubing's Config.json is created by Ryubing on
@@ -177,7 +177,7 @@ fn json_patch(path: &Path, values: &[(&str, Value)]) -> Result<(), String> {
     for (k, val) in values {
         v[*k] = val.clone();
     }
-    std::fs::write(path, serde_json::to_string_pretty(&v).unwrap()).map_err(|e| e.to_string())
+    crate::paths::write_atomic(path, serde_json::to_string_pretty(&v).unwrap()).map_err(|e| e.to_string())
 }
 
 /// Writes the values into a standalone emulator's configuration (its Borne-owned folder).
@@ -510,7 +510,7 @@ pub fn cemu_graphic_api(data: &Path, api: &str) -> Result<(), String> {
         }
     }
     std::fs::create_dir_all(file.parent().unwrap()).map_err(|e| e.to_string())?;
-    std::fs::write(&file, text).map_err(|e| e.to_string())
+    crate::paths::write_atomic(&file, text).map_err(|e| e.to_string())
 }
 
 /// Cemu's settings.xml with these values (`<content><key>value</key>…`): written whole the first
@@ -544,7 +544,7 @@ pub fn cemu_settings(data: &Path, values: &[(&str, &str)]) -> Result<(), String>
         }
     }
     std::fs::create_dir_all(file.parent().unwrap()).map_err(|e| e.to_string())?;
-    std::fs::write(&file, text).map_err(|e| e.to_string())
+    crate::paths::write_atomic(&file, text).map_err(|e| e.to_string())
 }
 
 /// SDL 3's GUID of a pad, as Cemu finds it: Borne's (no name check) with the CRC-16 of the
@@ -613,7 +613,7 @@ fn cemu_controller(data: &Path, slot: usize, rank: usize, guid: &str, name: &str
     x.push_str("        </mappings>\n    </controller>\n</emulated_controller>\n");
     let dir = cemu_config(data).join("controllerProfiles");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    std::fs::write(dir.join(format!("controller{slot}.xml")), x).map_err(|e| e.to_string())
+    crate::paths::write_atomic(dir.join(format!("controller{slot}.xml")), x).map_err(|e| e.to_string())
 }
 
 // ---------- Emulator options of one game ----------
@@ -854,7 +854,7 @@ pub fn controllers_as(
         if yml.is_empty() {
             return Ok(());
         }
-        return std::fs::write(&path, yml).map_err(|e| e.to_string());
+        return crate::paths::write_atomic(&path, yml).map_err(|e| e.to_string());
     }
     if program == "shadps4" {
         return if players.is_empty() { Ok(()) } else { shadps4_controls(data, src) };
@@ -941,10 +941,10 @@ fn shadps4_controls(data: &Path, src: &dyn Fn(&str) -> Option<&'static str>) -> 
     for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
         let p = e.path();
         if p.extension().map(|x| x == "ini").unwrap_or(false) && p.file_stem().map(|s| s != "global").unwrap_or(false) {
-            std::fs::write(&p, &t).map_err(|e| e.to_string())?;
+            crate::paths::write_atomic(&p, &t).map_err(|e| e.to_string())?;
         }
     }
-    std::fs::write(dir.join("default.ini"), &t).map_err(|e| e.to_string())
+    crate::paths::write_atomic(dir.join("default.ini"), &t).map_err(|e| e.to_string())
 }
 
 /// RPCS3's settings of one player (`Player N Input`), every control written: one left out stays
@@ -1507,7 +1507,7 @@ fn player(
                 .collect();
             rest.insert(slot.min(rest.len()), pad_cfg);
             cfg["input_config"] = serde_json::Value::Array(rest);
-            std::fs::write(&path, serde_json::to_string_pretty(&cfg).unwrap_or_default()).map_err(|e| e.to_string())
+            crate::paths::write_atomic(&path, serde_json::to_string_pretty(&cfg).unwrap_or_default()).map_err(|e| e.to_string())
         }
         _ => Ok(()),
     }
@@ -1538,7 +1538,7 @@ mod tests {
         let t = std::fs::read_to_string(&file).unwrap();
         assert!(t.contains("<Graphic>") && t.contains("<api>1</api>"), "{t}");
         // A section of its own kept, its api changed.
-        std::fs::write(&file, t.replace("<api>1</api>", "<api>0</api><VSync>1</VSync>")).unwrap();
+        crate::paths::write_atomic(&file, t.replace("<api>1</api>", "<api>0</api><VSync>1</VSync>")).unwrap();
         cemu_graphic_api(&d, "1").unwrap();
         let t = std::fs::read_to_string(&file).unwrap();
         assert!(t.contains("<api>1</api>") && t.contains("<VSync>1</VSync>") && t.matches("<Graphic>").count() == 1, "{t}");
@@ -1586,7 +1586,7 @@ mod tests {
     #[test]
     fn yaml_values_are_set_in_their_section() {
         let p = std::env::temp_dir().join(format!("borne-yaml-{}.yml", std::process::id()));
-        std::fs::write(&p, "Core:\n  PPU Decoder: Recompiler\nVideo:\n  Renderer: Vulkan\n  Resolution Scale: 100\n  Vulkan:\n    Adapter: \"\"\nAudio:\n  Renderer: Cubeb\n").unwrap();
+        crate::paths::write_atomic(&p, "Core:\n  PPU Decoder: Recompiler\nVideo:\n  Renderer: Vulkan\n  Resolution Scale: 100\n  Vulkan:\n    Adapter: \"\"\nAudio:\n  Renderer: Cubeb\n").unwrap();
         yaml_set(&p, &[("Video", "Resolution Scale", "300"), ("Video", "Aspect ratio", "16:9")]).unwrap();
         let t = std::fs::read_to_string(&p).unwrap();
         assert!(
@@ -1603,7 +1603,7 @@ mod tests {
         assert_eq!(dotnet_guid("030000005e0400008e02000014010000").as_deref(), Some("00000003-045e-0000-8e02-000014010000"));
         let d = std::env::temp_dir().join(format!("borne-ryu-pad-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
-        std::fs::write(
+        crate::paths::write_atomic(
             d.join("Config.json"),
             r#"{"version": 50, "input_config": [{"backend": "WindowKeyboard", "player_index": "Player1"}]}"#,
         )
@@ -1684,8 +1684,8 @@ mod tests {
     fn shadps4_gets_the_games_controls() {
         let d = std::env::temp_dir().join(format!("borne-ps4-{}", std::process::id()));
         std::fs::create_dir_all(d.join("input_config")).unwrap();
-        std::fs::write(d.join("input_config/CUSA00001.ini"), "cross = cross\n").unwrap();
-        std::fs::write(d.join("input_config/global.ini"), "# mine\n").unwrap();
+        crate::paths::write_atomic(d.join("input_config/CUSA00001.ini"), "cross = cross\n").unwrap();
+        crate::paths::write_atomic(d.join("input_config/global.ini"), "# mine\n").unwrap();
         let swapped = |b: &str| match b {
             "a" => Some("b"),
             "b" => Some("a"),
@@ -1747,7 +1747,7 @@ mod tests {
         assert!(t.contains("Paths\\external_content_dirs\\1\\path = \"/games/Zelda\""), "{t}");
         assert!(t.contains("Paths\\external_content_dirs\\2\\path = \"/games/Zelda/update\""), "{t}");
         assert!(t.contains("Paths\\external_content_dirs\\size = 2"), "{t}");
-        std::fs::write(d.join("Config.json"), "{\"res_scale\": 2}").unwrap();
+        crate::paths::write_atomic(d.join("Config.json"), "{\"res_scale\": 2}").unwrap();
         switch_content("ryubing", &d, &d, &dirs[..1]).unwrap();
         let j: Value = serde_json::from_str(&std::fs::read_to_string(d.join("Config.json")).unwrap()).unwrap();
         assert_eq!(j["autoload_dirs"], json!(["/games/Zelda"]));
@@ -1759,7 +1759,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("borne-dolphin-seen-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("Logs")).unwrap();
-        std::fs::write(
+        crate::paths::write_atomic(
             d.join("Logs/dolphin.log"),
             "12:00:01:000 ControllerInterface.cpp:333 N[ControllerInterface]: Added device: XInput2/0/Virtual core pointer\n\
              12:00:01:001 ControllerInterface.cpp:333 N[ControllerInterface]: Added device: SDL/0/Some SDL Name\n",
@@ -1851,8 +1851,11 @@ mod tests {
         assert!(t.contains("player_0_type = 4") && t.contains("player_8_connected = true") && t.contains("player_8_button_a = "));
         assert!(qt("").contains("player_0_type = 0") && qt("").contains("player_8_connected = false"));
         // Ryujinx: the handheld slot instead of Player1.
-        std::fs::write(d.join("Config.json"), r#"{"input_config": [{"player_index": "Player1", "controller_type": "ProController"}]}"#)
-            .unwrap();
+        crate::paths::write_atomic(
+            d.join("Config.json"),
+            r#"{"input_config": [{"player_index": "Player1", "controller_type": "ProController"}]}"#,
+        )
+        .unwrap();
         controllers_as("ryubing", &d, &d, &pad, &same, "handheld").unwrap();
         let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(d.join("Config.json")).unwrap()).unwrap();
         let list = v["input_config"].as_array().unwrap();

@@ -686,7 +686,7 @@ pub fn prepare(
                     if !st.success() {
                         return Err("Vita3K could not install the PS Vita firmware".into());
                     }
-                    let _ = std::fs::write(&marker, stamp);
+                    let _ = crate::paths::write_atomic(&marker, stamp);
                 }
             }
             ("ps4-modules", "shadps4") => {
@@ -710,7 +710,7 @@ pub fn prepare(
                         if !st.success() {
                             return Err("RPCS3 could not install the PS3 firmware".into());
                         }
-                        let _ = std::fs::write(&marker, stamp);
+                        let _ = crate::paths::write_atomic(&marker, stamp);
                     }
                 }
             }
@@ -777,9 +777,9 @@ mod tests {
     fn bios_size_and_names_are_checked() {
         let d = tmpdir("bios");
         let it = item("bios", &["scph5501.bin", "scph5502.bin"], Some(16), true);
-        std::fs::write(d.join("a.part"), [0u8; 15]).unwrap();
+        crate::paths::write_atomic(d.join("a.part"), [0u8; 15]).unwrap();
         assert!(check_and_place(&d, &it, "SCPH-5502.BIN", &d.join("a.part"), 15).is_err());
-        std::fs::write(d.join("a.part"), [0u8; 16]).unwrap();
+        crate::paths::write_atomic(d.join("a.part"), [0u8; 16]).unwrap();
         check_and_place(&d, &it, "SCPH-5502.BIN", &d.join("a.part"), 16).unwrap();
         assert!(d.join("scph5502.bin").is_file());
         let _ = std::fs::remove_dir_all(d);
@@ -789,9 +789,9 @@ mod tests {
     fn keys_and_pup_are_recognised() {
         let d = tmpdir("keys");
         let keys = item("keys", &["prod.keys"], None, false);
-        std::fs::write(d.join("k.part"), "hello world").unwrap();
+        crate::paths::write_atomic(d.join("k.part"), "hello world").unwrap();
         assert!(check_and_place(&d, &keys, "x.txt", &d.join("k.part"), 11).is_err());
-        std::fs::write(d.join("k.part"), "header_key = 0123abcd\n").unwrap();
+        crate::paths::write_atomic(d.join("k.part"), "header_key = 0123abcd\n").unwrap();
         check_and_place(&d, &keys, "mykeys.txt", &d.join("k.part"), 22).unwrap();
         assert!(d.join("prod.keys").is_file());
         // Cemu's keys.txt: one 32-digit key a line, a comment after it.
@@ -800,7 +800,7 @@ mod tests {
         assert!(!key_line("# just a comment"));
         assert!(!key_line("0123456789abcdef"));
         let pup = item("pup", &["PS3UPDAT.PUP"], None, false);
-        std::fs::write(d.join("p.part"), b"NOTPUP").unwrap();
+        crate::paths::write_atomic(d.join("p.part"), b"NOTPUP").unwrap();
         assert!(check_and_place(&d, &pup, "f.pup", &d.join("p.part"), 6).is_err());
         let _ = std::fs::remove_dir_all(d);
     }

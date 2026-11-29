@@ -239,7 +239,7 @@ pub fn add(resources: &Path) -> Result<String, String> {
     if chimera() {
         let f = chimera_file();
         std::fs::create_dir_all(f.parent().unwrap()).map_err(|e| e.to_string())?;
-        std::fs::write(&f, chimera_yaml(&exe, resources)).map_err(|e| e.to_string())?;
+        crate::paths::write_atomic(&f, chimera_yaml(&exe, resources)).map_err(|e| e.to_string())?;
         return Ok("chimera".into());
     }
     let root = steam_root().ok_or("Steam is not installed for this user")?;
@@ -263,10 +263,10 @@ pub fn add(resources: &Path) -> Result<String, String> {
         let top = with_borne(parsed, &exe.to_string_lossy(), &icon);
         std::fs::create_dir_all(&config).map_err(|e| e.to_string())?;
         if let Some(b) = &old {
-            let _ = std::fs::write(config.join("shortcuts.vdf.borne-backup"), b);
+            let _ = crate::paths::write_atomic(config.join("shortcuts.vdf.borne-backup"), b);
         }
         let tmp = config.join("shortcuts.vdf.borne-new");
-        std::fs::write(&tmp, write_vdf(&top)).map_err(|e| e.to_string())?;
+        crate::paths::write_atomic(&tmp, write_vdf(&top)).map_err(|e| e.to_string())?;
         std::fs::rename(&tmp, &file).map_err(|e| e.to_string())?;
         let id = shortcut_id(&format!("\"{}\"", exe.to_string_lossy()), "Borne");
         copy_art(resources, &config.join("grid"), id)?;

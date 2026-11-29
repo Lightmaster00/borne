@@ -287,6 +287,7 @@
  "Borne shows in Steam the next time it starts.": "下次启动时 Borne 会出现在 Steam 中。",
  "Borne takes the missing files from RomM's BIOS and firmware for each console, after each sync and when you ask.": "Borne 会在每次同步后及你要求时，从 RomM 的 BIOS 和固件中为每台主机获取缺少的文件。",
  "Borne's choice": "Borne 的选择",
+ "Borne's core did not answer in time": "Borne 核心未及时响应",
  "Borne's emulators": "Borne 的模拟器",
  "Borne's language, and the language games start in: the same, or each its own.": "Borne 的语言，以及游戏启动时使用的语言：相同，或各自不同。",
  "Borne's language, which also picks the version and the language of the games.": "Borne 的语言，也决定游戏的版本和语言。",

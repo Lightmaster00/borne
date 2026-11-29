@@ -287,6 +287,7 @@
  "Borne shows in Steam the next time it starts.": "次回起動時に Borne が Steam に表示されます。",
  "Borne takes the missing files from RomM's BIOS and firmware for each console, after each sync and when you ask.": "Borne は同期のたび、または要求時に、各ゲーム機の不足ファイルを RomM の BIOS とファームウェアから取得します。",
  "Borne's choice": "Borne のおすすめ",
+ "Borne's core did not answer in time": "Borne のコアが時間内に応答しませんでした",
  "Borne's emulators": "Borne のエミュレーター",
  "Borne's language, and the language games start in: the same, or each its own.": "Borne の言語と、ゲームを起動する言語：同じにするか、それぞれ別にするか。",
  "Borne's language, which also picks the version and the language of the games.": "Borne の言語。ゲームのバージョンと言語の選択にも使われます。",

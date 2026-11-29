@@ -200,8 +200,17 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                 }
             };
 
+            // Started from Steam with Steam Input: the pads Steam hides from games also send
+            // their presses here, besides Steam's virtual pad; only the virtual pad is heard,
+            // or every press would count twice. (Steam's list is set once, at start.)
+            let hidden = steam_hidden();
+            // The pads' list is read again only when one comes or goes.
+            let mut pads_changed = true;
+            let mut steam_pad = false;
             loop {
-                {
+                if pads_changed {
+                    pads_changed = false;
+                    steam_pad = gilrs.gamepads().any(|(_, g)| g.vendor_id() == Some(0x28de));
                     let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
                     s.pads = gilrs.gamepads().map(|(_, g)| g.name().to_string()).collect();
                     s.guids = gilrs.gamepads().map(|(_, g)| g.uuid().iter().map(|b| format!("{b:02x}")).collect()).collect();
@@ -210,12 +219,23 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                     *KNOWN.lock().unwrap_or_else(|e| e.into_inner()) =
                         s.pads.iter().zip(&s.os_names).zip(&s.ids).map(|((n, o), i)| (n.clone(), o.clone(), *i)).collect();
                 }
-                // Started from Steam with Steam Input: the pads Steam hides from games also send
-                // their presses here, besides Steam's virtual pad; only the virtual pad is heard,
-                // or every press would count twice.
-                let hidden = steam_hidden();
-                let steam_pad = gilrs.gamepads().any(|(_, g)| g.vendor_id() == Some(0x28de));
-                while let Some(ev) = gilrs.next_event() {
+                // Waits for the pads (no polling): until something happens, or until a held
+                // direction's next repeat is due.
+                let wait = {
+                    let now = Instant::now();
+                    held.values().map(|(next, _)| next.saturating_duration_since(now)).min().unwrap_or(Duration::from_millis(500))
+                };
+                let mut events = Vec::new();
+                if let Some(first) = gilrs.next_event_blocking(Some(wait)) {
+                    events.push(first);
+                    while let Some(ev) = gilrs.next_event() {
+                        events.push(ev);
+                    }
+                }
+                for ev in events {
+                    if matches!(ev.event, EventType::Connected | EventType::Disconnected) {
+                        pads_changed = true;
+                    }
                     let gp = gilrs.gamepad(ev.id);
                     let ids = (gp.vendor_id().unwrap_or(0), gp.product_id().unwrap_or(0));
                     if steam_pad && hidden.contains(&ids) {
@@ -310,7 +330,6 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                         *next = now + NEXT_REPEAT;
                     }
                 }
-                std::thread::sleep(Duration::from_millis(4));
             }
         })
         .expect("gamepad thread");

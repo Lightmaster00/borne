@@ -3572,6 +3572,10 @@
         <source>RomM unreachable</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Borne's core did not answer in time</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>

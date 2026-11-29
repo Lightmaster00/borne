@@ -20,7 +20,8 @@ Item {
     readonly property real br: fg.on && fg.motion > 0.5 ? fg.breath : 1
     SequentialAnimation {
         loops: Animation.Infinite
-        running: fg.on && fg.motion > 0.5
+        // Only while Borne is the active application (no GPU spent behind another window).
+        running: fg.on && fg.motion > 0.5 && Qt.application.state === Qt.ApplicationActive
         NumberAnimation { target: fg; property: "breath"; from: 1; to: 0.7; duration: 1400; easing.type: Easing.InOutSine }
         NumberAnimation { target: fg; property: "breath"; from: 0.7; to: 1; duration: 1400; easing.type: Easing.InOutSine }
     }

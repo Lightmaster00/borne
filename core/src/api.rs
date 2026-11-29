@@ -130,6 +130,21 @@ fn ok(req: Request, body: Value) {
     reply(req, 200, body)
 }
 
+/// A large answer asked again and again (the library, during a sync): with its fingerprint
+/// (ETag). The interface sends back the one it has; unchanged, the answer is "304, nothing new",
+/// with no body to send, parse and compare.
+fn ok_tagged(req: Request, body: Value) {
+    let text = body.to_string();
+    let tag = format!("\"{}\"", sha1_smol::Sha1::from(text.as_bytes()).digest());
+    let has = req.headers().iter().find(|h| h.field.equiv("If-None-Match")).map(|h| h.value.as_str() == tag).unwrap_or(false);
+    let r = if has {
+        Response::from_string(String::new()).with_status_code(StatusCode(304))
+    } else {
+        Response::from_string(text).with_status_code(StatusCode(200)).with_header(header("Content-Type", "application/json; charset=utf-8"))
+    };
+    let _ = req.respond(r.with_header(header("ETag", &tag)).with_header(header("Cache-Control", "no-store")));
+}
+
 /// Only statuses Qt's XMLHttpRequest passes through (400, 401, 403, 404, 405, 5xx): it turns
 /// others, 409 and 410 among them, into a network error with no text ("core unreachable").
 fn err(req: Request, status: u16, message: &str) {
@@ -840,7 +855,7 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                     v["cover_ar"] = json!(r);
                 }
             }
-            ok(req, json!(list))
+            ok_tagged(req, json!(list))
         }
         // A game group in or out of the active profile's favourites: {on}.
         (Method::Post, ["api", "v1", "games", id, "favourite"]) => {
@@ -1589,8 +1604,30 @@ pub fn start(app: Shared, token: String) -> std::io::Result<u16> {
         .filter_map(|r| r.canonicalize().ok())
         .collect();
     let server = std::sync::Arc::new(server);
+    // Files (covers, art, videos read from the disk) come by the hundred when the home opens:
+    // a fixed set of workers serves them. Anything else (a sync started, a video fetched from
+    // RomM, a search on ScreenScraper) can take long: it gets its own thread, so it never holds
+    // the covers back.
+    const FILE_WORKERS: usize = 12;
+    let (tx, rx) = std::sync::mpsc::channel::<Request>();
+    let rx = std::sync::Arc::new(std::sync::Mutex::new(rx));
+    for n in 0..FILE_WORKERS {
+        let (rx, app, token, roots) = (rx.clone(), app.clone(), token.clone(), roots.clone());
+        std::thread::Builder::new().name(format!("borne-files-{n}")).spawn(move || loop {
+            let req = match rx.lock().unwrap_or_else(|e| e.into_inner()).recv() {
+                Ok(r) => r,
+                Err(_) => return,
+            };
+            handle(req, &app, &token, &roots);
+        })?;
+    }
+    let file_prefix = format!("/{token}/file?");
     std::thread::Builder::new().name("borne-http".into()).spawn(move || {
         for req in server.incoming_requests() {
+            if req.url().starts_with(&file_prefix) {
+                let _ = tx.send(req);
+                continue;
+            }
             let (app, token, roots) = (app.clone(), token.clone(), roots.clone());
             std::thread::spawn(move || handle(req, &app, &token, &roots));
         }

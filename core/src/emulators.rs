@@ -544,7 +544,7 @@ pub fn ini_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String>
     if let Some(p) = path.parent() {
         std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
     }
-    std::fs::write(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
+    crate::paths::write_atomic(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
 }
 
 /// Dolphin's GameCube language numbers.
@@ -1131,7 +1131,7 @@ fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats: Vec<(Stri
     }
     let text: String = lines.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
     let path = base.join("retroarch.cfg");
-    std::fs::write(&path, text).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(&path, text).map_err(|e| e.to_string())?;
     Ok(path)
 }
 
@@ -1210,14 +1210,14 @@ fn retroarch_autoconfig(app: &Shared, base: &Path) -> Result<PathBuf, String> {
                 }
             }
         }
-        let _ = std::fs::write(dir.join(".shipped"), "");
+        let _ = crate::paths::write_atomic(dir.join(".shipped"), "");
     }
     let s = app.pads.lock().unwrap_or_else(|e| e.into_inner()).clone();
     for (i, name) in s.pads.iter().enumerate() {
         let (Some(guid), Some((v, p))) = (s.guids.get(i), s.ids.get(i)) else { continue };
         if let Some(text) = retroarch_pad_profile(name, guid, *v, *p) {
             let file: String = name.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-            std::fs::write(udev.join(format!("borne-{file}.cfg")), text).map_err(|e| e.to_string())?;
+            crate::paths::write_atomic(udev.join(format!("borne-{file}.cfg")), text).map_err(|e| e.to_string())?;
         }
     }
     Ok(dir)
@@ -1719,7 +1719,7 @@ fn cemu_disc_keys(data: &Path, rom: &Path) {
     }
     if text.len() != before {
         let _ = std::fs::create_dir_all(data);
-        let _ = std::fs::write(&keys, text);
+        let _ = crate::paths::write_atomic(&keys, text);
     }
 }
 
@@ -2026,7 +2026,7 @@ pub fn play(app: &Shared, rom_id: i64) -> Result<Value, String> {
         for cfg in [data.join("config.yml"), data.parent().map(|d| d.join("config.yml")).unwrap_or_default()] {
             if let Ok(text) = std::fs::read_to_string(&cfg) {
                 if text.contains("discord-rich-presence: true") {
-                    let _ = std::fs::write(&cfg, text.replace("discord-rich-presence: true", "discord-rich-presence: false"));
+                    let _ = crate::paths::write_atomic(&cfg, text.replace("discord-rich-presence: true", "discord-rich-presence: false"));
                 }
             }
         }
@@ -2601,8 +2601,8 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let game = d.path().join("game");
         std::fs::create_dir_all(&game).unwrap();
-        std::fs::write(game.join("Game.wud"), b"x").unwrap();
-        std::fs::write(game.join("Game.key"), [0xabu8; 16]).unwrap();
+        crate::paths::write_atomic(game.join("Game.wud"), b"x").unwrap();
+        crate::paths::write_atomic(game.join("Game.key"), [0xabu8; 16]).unwrap();
         let data = d.path().join("cemu");
         super::cemu_disc_keys(&data, &game.join("Game.wud"));
         super::cemu_disc_keys(&data, &game.join("Game.wud"));
@@ -2646,7 +2646,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("borne-appimg-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         for f in ["pcsx2-Qt.AppImage", "Ryujinx.AppImage", "rpcs3-v0.0.34.AppImage", "duckstation-notes.txt", "Cemu.AppImage"] {
-            std::fs::write(d.join(f), b"x").unwrap();
+            crate::paths::write_atomic(d.join(f), b"x").unwrap();
             std::fs::set_permissions(d.join(f), std::fs::Permissions::from_mode(0o755)).unwrap();
         }
         let dirs = [d.clone()];
@@ -2704,14 +2704,14 @@ mod tests {
         let root = std::env::temp_dir().join(format!("borne-vita-note-{}", std::process::id()));
         let game = root.join("PCSB00001");
         std::fs::create_dir_all(game.join("sce_sys/package")).unwrap();
-        std::fs::write(game.join("sce_sys/param.sfo"), b"\0PSF").unwrap();
-        std::fs::write(game.join("eboot.bin"), b"SCE\0rest").unwrap();
+        crate::paths::write_atomic(game.join("sce_sys/param.sfo"), b"\0PSF").unwrap();
+        crate::paths::write_atomic(game.join("eboot.bin"), b"SCE\0rest").unwrap();
         let sfo = game.join("sce_sys/param.sfo");
         assert_eq!(vita_license_note(&sfo).unwrap()["ok"], json!(false));
-        std::fs::write(game.join("sce_sys/package/work.bin"), b"license").unwrap();
+        crate::paths::write_atomic(game.join("sce_sys/package/work.bin"), b"license").unwrap();
         assert_eq!(vita_license_note(&sfo).unwrap()["ok"], json!(true));
         std::fs::remove_file(game.join("sce_sys/package/work.bin")).unwrap();
-        std::fs::write(game.join("eboot.bin"), b"\x7fELFrest").unwrap();
+        crate::paths::write_atomic(game.join("eboot.bin"), b"\x7fELFrest").unwrap();
         assert_eq!(vita_license_note(&sfo).unwrap()["ok"], json!(true));
         std::fs::remove_dir_all(&root).ok();
     }
@@ -2728,8 +2728,8 @@ mod tests {
             v[0x418F] = flags7;
             v
         };
-        std::fs::write(d.join("enc.3ds"), image(0)).unwrap();
-        std::fs::write(d.join("dec.cci"), image(4)).unwrap();
+        crate::paths::write_atomic(d.join("enc.3ds"), image(0)).unwrap();
+        crate::paths::write_atomic(d.join("dec.cci"), image(4)).unwrap();
         assert!(n3ds_encrypted(&d.join("enc.3ds")));
         assert!(!n3ds_encrypted(&d.join("dec.cci")));
         assert!(!n3ds_encrypted(&d.join("missing.3ds")));
@@ -2762,9 +2762,9 @@ mod tests {
         let dump = d.join("Game (Europe)/PCSE00001");
         std::fs::create_dir_all(dump.join("sce_sys")).unwrap();
         std::fs::create_dir_all(dump.join("sce_module")).unwrap();
-        std::fs::write(dump.join("sce_sys/param.sfo"), &sfo).unwrap();
-        std::fs::write(dump.join("eboot.bin"), b"x").unwrap();
-        std::fs::write(dump.join("sce_module/libc.suprx"), b"x").unwrap();
+        crate::paths::write_atomic(dump.join("sce_sys/param.sfo"), &sfo).unwrap();
+        crate::paths::write_atomic(dump.join("eboot.bin"), b"x").unwrap();
+        crate::paths::write_atomic(dump.join("sce_module/libc.suprx"), b"x").unwrap();
         assert_eq!(vita_content(&dump.join("eboot.bin")).as_deref(), Some(dump.as_path()));
         assert_eq!(vita_content(&dump.join("sce_module/libc.suprx")).as_deref(), Some(dump.as_path()));
         assert_eq!(vita_content(&d.join("Game (Europe)/x.bin")).as_deref(), Some(dump.as_path()), "found below");
@@ -2785,7 +2785,7 @@ mod tests {
         tmd.extend(0x0004_0000_0019_3a00u64.to_be_bytes());
         b.extend(tmd);
         let p = std::env::temp_dir().join(format!("borne-cia-{}.cia", std::process::id()));
-        std::fs::write(&p, &b).unwrap();
+        crate::paths::write_atomic(&p, &b).unwrap();
         assert_eq!(cia_title_id(&p), Some(0x0004_0000_0019_3a00));
         let _ = std::fs::remove_file(&p);
     }
@@ -2819,7 +2819,8 @@ mod tests {
         let l = failure_line("[   0.679377] Core <Critical> core/core.cpp:308:Load: Failed to load ROM (Error 52)!\n", &fails);
         assert_eq!(l.as_deref(), Some("Failed to load ROM (Error 52)!"));
         let d = std::env::temp_dir().join(format!("borne-tail-{}", std::process::id()));
-        std::fs::write(&d, "[INFO] =====\n[libretro ERROR] [BOOT] Unknown game\n[ERROR] [Content] Failed to load content.\n").unwrap();
+        crate::paths::write_atomic(&d, "[INFO] =====\n[libretro ERROR] [BOOT] Unknown game\n[ERROR] [Content] Failed to load content.\n")
+            .unwrap();
         assert_eq!(log_tail(&d), "Unknown game · Failed to load content.");
         let _ = std::fs::remove_file(&d);
     }
@@ -2845,7 +2846,7 @@ mod tests {
     #[test]
     fn ini_values_are_set_in_place() {
         let p = std::env::temp_dir().join(format!("borne-ini-{}.ini", std::process::id()));
-        std::fs::write(&p, "[UI]\nTheme = dark\nSetupWizardIncomplete = true\n\n[Other]\nA = 1\n").unwrap();
+        crate::paths::write_atomic(&p, "[UI]\nTheme = dark\nSetupWizardIncomplete = true\n\n[Other]\nA = 1\n").unwrap();
         ini_set(&p, &[("UI", "SetupWizardIncomplete", "false"), ("Folders", "Bios", "/x")]).unwrap();
         let t = std::fs::read_to_string(&p).unwrap();
         assert!(

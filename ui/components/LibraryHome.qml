@@ -934,7 +934,7 @@ Item {
             property real bob
             SequentialAnimation on bob {
                 loops: Animation.Infinite
-                running: card.on && root.motion > 0.5
+                running: card.on && root.motion > 0.5 && (!root.theme || root.theme.live)
                 NumberAnimation { from: 0; to: -10; duration: 2600; easing.type: Easing.InOutSine }
                 NumberAnimation { from: -10; to: 0; duration: 2600; easing.type: Easing.InOutSine }
             }

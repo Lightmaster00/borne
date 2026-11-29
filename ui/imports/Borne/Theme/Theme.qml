@@ -27,6 +27,10 @@ QtObject {
     // What is drawn into a texture before being scaled (an effect layer, a large picture) is drawn
     // at this density, or it shows blurred once the scene is enlarged. Set by Main.
     property real density: 1
+    // Borne is the active application: the decorative loops (a glow breathing, a case floating,
+    // the background's slow push) run only then, so a window left behind another app costs no
+    // GPU. Set by Main.
+    property bool live: true
     // A layer's texture size for an item of w × h design units (layer.textureSize).
     function tex(w, h) { return Qt.size(Math.max(1, Math.ceil(w * density)), Math.max(1, Math.ceil(h * density))) }
     // A picture's decoded size for d design units, at most cap pixels (Image.sourceSize).

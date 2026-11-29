@@ -97,7 +97,7 @@ fn refresh(app: &Shared) {
                 std::fs::rename(&out, dir.join("libretro")).map_err(|e| e.to_string())
             }) {
                 Ok(()) => {
-                    let _ = std::fs::write(dir.join("libretro.stamp"), "");
+                    let _ = crate::paths::write_atomic(dir.join("libretro.stamp"), "");
                 }
                 Err(e) => errors.push(format!("libretro: {e}")),
             }
@@ -113,7 +113,7 @@ fn refresh(app: &Shared) {
                 std::fs::rename(&part, dir.join("nds-cheats.xml")).map_err(|e| e.to_string())
             }) {
                 Ok(()) => {
-                    let _ = std::fs::write(dir.join("nds.stamp"), "");
+                    let _ = crate::paths::write_atomic(dir.join("nds.stamp"), "");
                 }
                 Err(e) => errors.push(format!("DS: {e}")),
             }
@@ -127,7 +127,7 @@ fn refresh(app: &Shared) {
                 .and_then(|_| std::fs::rename(&part, dir.join("switch-contents.zip")).map_err(|e| e.to_string()))
             {
                 Ok(()) => {
-                    let _ = std::fs::write(dir.join("switch.stamp"), "");
+                    let _ = crate::paths::write_atomic(dir.join("switch.stamp"), "");
                 }
                 Err(e) => errors.push(format!("Switch: {e}")),
             }
@@ -492,7 +492,7 @@ pub fn retroarch_settings(app: &Shared, rom_id: i64, core_name: &str, rom: &Path
             c.code.replace('"', "")
         );
     }
-    if std::fs::create_dir_all(file.parent().unwrap()).is_ok() && std::fs::write(&file, text).is_ok() {
+    if std::fs::create_dir_all(file.parent().unwrap()).is_ok() && crate::paths::write_atomic(&file, text).is_ok() {
         out.push(("apply_cheats_after_load".into(), "true".into()));
         out.push(("cheat_settings_path".into(), dir.to_string_lossy().into_owned()));
     }
@@ -525,7 +525,7 @@ pub fn melonds_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path) -> R
     for c in cheats.iter().filter(|c| on.contains(&c.name)) {
         text += &format!("CHEAT {}\nON\n{}\n\n", c.name, c.code.split('+').collect::<Vec<_>>().join("\n"));
     }
-    std::fs::write(&mch, text).map_err(|e| e.to_string())
+    crate::paths::write_atomic(&mch, text).map_err(|e| e.to_string())
 }
 
 // ---------- PlayStation 2 ----------
@@ -614,7 +614,7 @@ pub fn ps2_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path, group_ke
     }
     let dir = data.join("PCSX2/cheats");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    std::fs::write(dir.join(format!("{crc:08X}.pnach")), out).map_err(|e| e.to_string())
+    crate::paths::write_atomic(dir.join(format!("{crc:08X}.pnach")), out).map_err(|e| e.to_string())
 }
 
 /// PCSX2's CRC of a PS2 disc image: the XOR of the 32-bit words of the program SYSTEM.CNF boots.
@@ -737,11 +737,11 @@ pub fn switch_settings(app: &Shared, rom_id: i64, program: &str, data: &Path, ro
                 enabled += &format!("{bid}-{}\n", c.name);
             }
         }
-        std::fs::write(dir.join(format!("{bid}.txt")), out).map_err(|e| e.to_string())?;
+        crate::paths::write_atomic(dir.join(format!("{bid}.txt")), out).map_err(|e| e.to_string())?;
     }
     // Ryujinx turns on only the cheats listed in enabled.txt.
     if program == "ryubing" {
-        std::fs::write(dir.join("enabled.txt"), enabled).map_err(|e| e.to_string())?;
+        crate::paths::write_atomic(dir.join("enabled.txt"), enabled).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -821,7 +821,7 @@ pub fn dolphin_settings(app: &Shared, rom_id: i64, userdir: &Path, rom: &Path) -
         }
     }
     std::fs::create_dir_all(file.parent().unwrap()).map_err(|e| e.to_string())?;
-    std::fs::write(&file, text).map_err(|e| e.to_string())
+    crate::paths::write_atomic(&file, text).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -855,7 +855,7 @@ mod tests {
             o += rec;
         }
         let p = std::env::temp_dir().join(format!("borne-ps2-{}.iso", std::process::id()));
-        std::fs::write(&p, &iso).unwrap();
+        crate::paths::write_atomic(&p, &iso).unwrap();
         assert_eq!(ps2_crc(&p), Some(0x77777777));
         let _ = std::fs::remove_file(&p);
     }
@@ -888,12 +888,12 @@ mod tests {
     fn dolphin_codes_and_disc_ids() {
         let d = std::env::temp_dir().join(format!("borne-dolphin-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
-        std::fs::write(
+        crate::paths::write_atomic(
             d.join("GALE01.ini"),
             "[OnFrame]\n[ActionReplay]\n$Infinite health\n0000 0000\n[Gecko]\n$Moon jump [someone]\nC2000000 00000000\n",
         )
         .unwrap();
-        std::fs::write(d.join("GAL.ini"), "[ActionReplay]\n$Infinite health\n$All trophies\n").unwrap();
+        crate::paths::write_atomic(d.join("GAL.ini"), "[ActionReplay]\n$Infinite health\n$All trophies\n").unwrap();
         let c = dolphin_cheats(&d, "GALE01");
         assert_eq!(
             c.iter().map(|c| (c.name.as_str(), c.code.as_str())).collect::<Vec<_>>(),
@@ -901,13 +901,13 @@ mod tests {
         );
         let mut iso = b"GALE01".to_vec();
         iso.resize(0x100, 0);
-        std::fs::write(d.join("g.iso"), &iso).unwrap();
+        crate::paths::write_atomic(d.join("g.iso"), &iso).unwrap();
         assert_eq!(disc_id(&d.join("g.iso")).as_deref(), Some("GALE01"));
         let mut rvz = b"RVZ\x01".to_vec();
         rvz.resize(0x58, 0);
         rvz.extend(b"RMCP01");
         rvz.resize(0x200, 0);
-        std::fs::write(d.join("g.rvz"), &rvz).unwrap();
+        crate::paths::write_atomic(d.join("g.rvz"), &rvz).unwrap();
         assert_eq!(disc_id(&d.join("g.rvz")).as_deref(), Some("RMCP01"));
         let _ = std::fs::remove_dir_all(&d);
     }
@@ -959,7 +959,7 @@ mod tests {
         let mut h = vec![0u8; 600];
         h[0x0C..0x10].copy_from_slice(b"IRBF");
         let p = dir.join("g.nds");
-        std::fs::write(&p, &h).unwrap();
+        crate::paths::write_atomic(&p, &h).unwrap();
         let (code, crc) = ds_id(&p).unwrap();
         assert_eq!(code, "IRBF");
         assert_eq!(crc, crc32fast::hash(&h[..512]));

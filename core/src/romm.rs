@@ -181,8 +181,11 @@ pub fn tls() -> ureq::tls::TlsConfig {
     ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build()
 }
 
-impl Client {
-    pub fn new(base: &str, token: Option<String>) -> Self {
+/// The three kinds of connection to RomM, made once and shared by every client: their pools keep
+/// connections (and TLS sessions) open, instead of a handshake per request.
+fn agents() -> &'static (ureq::Agent, ureq::Agent, ureq::Agent) {
+    static AGENTS: std::sync::OnceLock<(ureq::Agent, ureq::Agent, ureq::Agent)> = std::sync::OnceLock::new();
+    AGENTS.get_or_init(|| {
         let api = ureq::Agent::config_builder()
             .http_status_as_error(false)
             .timeout_connect(Some(Duration::from_secs(5)))
@@ -208,6 +211,13 @@ impl Client {
             .tls_config(tls())
             .build()
             .into();
+        (api, list, dl)
+    })
+}
+
+impl Client {
+    pub fn new(base: &str, token: Option<String>) -> Self {
+        let (api, list, dl) = agents().clone();
         Self { base: base.trim_end_matches('/').to_string(), token, api, list, dl }
     }
 

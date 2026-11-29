@@ -515,7 +515,7 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
     for lib in library_names(core, display) {
         let file: PathBuf = remaps.join(&lib).join(format!("{stem}.rmp"));
         if std::fs::create_dir_all(file.parent().unwrap()).is_ok() {
-            let _ = std::fs::write(&file, &text);
+            let _ = crate::paths::write_atomic(&file, &text);
         }
     }
     v

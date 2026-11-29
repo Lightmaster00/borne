@@ -64,6 +64,7 @@ Window {
         motion: prefs.motion === "reduced" ? 0.4 : 1
         // In half steps, so resizing the window does not reload every picture at each pixel.
         density: Math.ceil(scene.k * Screen.devicePixelRatio * 2) / 2
+        live: Qt.application.state === Qt.ApplicationActive
         soundVolume: prefs.soundVolume === "low" ? 0.22 : prefs.soundVolume === "high" ? 0.7 : 0.45
     }
     readonly property QtObject theme: graphite
@@ -209,16 +210,44 @@ Window {
     property var pageGame: null          // its shown version, as a library row
 
     // ---------- Local API ----------
-    function api(method, path, body, cb) {
+    // Calls to the core still waiting, each with its deadline (apiWatch): a core that does not
+    // answer ends the call in an error, never in a screen waiting forever.
+    property var apiPending: []
+    Timer {
+        id: apiWatch
+        interval: 1000; repeat: true
+        running: win.apiPending.length > 0
+        onTriggered: {
+            const now = Date.now()
+            const late = win.apiPending.filter(e => now > e.deadline)
+            if (!late.length) return
+            win.apiPending = win.apiPending.filter(e => now <= e.deadline)
+            for (const e of late) {
+                if (e.done) continue
+                e.done = true
+                e.xhr.abort()
+                if (e.cb) e.cb(null, qsTr("Borne's core did not answer in time"))
+            }
+        }
+    }
+    // cb(data, error, xhr); headers: extra request headers ({name: value}). A 304 ("nothing new",
+    // asked with If-None-Match) comes as a success with no data: the caller reads xhr.status.
+    function api(method, path, body, cb, timeoutMs, headers) {
         const xhr = new XMLHttpRequest()
+        const entry = { xhr: xhr, cb: cb, done: false, deadline: Date.now() + (timeoutMs || 60000) }
+        apiPending = apiPending.concat([entry])
         xhr.onreadystatechange = function () {
             if (xhr.readyState !== XMLHttpRequest.DONE) return
+            if (entry.done) return
+            entry.done = true
+            apiPending = apiPending.filter(e => e !== entry)
             let data = null
             try { data = xhr.responseText ? JSON.parse(xhr.responseText) : null } catch (e) { data = null }
-            if (xhr.status >= 200 && xhr.status < 300) cb && cb(data, null)
-            else cb && cb(null, data && data.error ? CoreText.tr(data.error) : (xhr.status === 0 ? qsTr("core unreachable") : qsTr("error %1").arg(xhr.status)))
+            if (xhr.status === 304 || (xhr.status >= 200 && xhr.status < 300)) cb && cb(data, null, xhr)
+            else cb && cb(null, data && data.error ? CoreText.tr(data.error) : (xhr.status === 0 ? qsTr("core unreachable") : qsTr("error %1").arg(xhr.status)), xhr)
         }
         xhr.open(method, apiBase + path)
+        if (headers) for (const h in headers) xhr.setRequestHeader(h, headers[h])
         if (body !== null && body !== undefined) xhr.setRequestHeader("Content-Type", "application/json")
         xhr.send(body === null || body === undefined ? null : JSON.stringify(body))
     }
@@ -343,10 +372,16 @@ Window {
         const t0 = Date.now()
         const seq = ++libSeq
         libInFlight = true
-        api("GET", "/api/v1/library?lang=" + uiLang + "&glang=" + gameLang + "&sort=name", null, function (list, err) {
+        // The list shown has a fingerprint: unchanged, the core says so without sending it again.
+        const sentTag = libModel.count > 0 && !resetFocus ? libEtag : ""
+        api("GET", "/api/v1/library?lang=" + uiLang + "&glang=" + gameLang + "&sort=name", null, function (list, err, xhr) {
             if (seq === libSeq) {
                 libInFlight = false
                 if (libPending) { libPending = false; libReload.restart() }
+            }
+            if (xhr && xhr.status === 304) {
+                if (seq > libShownSeq) { libShownSeq = seq; loadMs = Date.now() - t0; ready = true }
+                return
             }
             // Answers can cross: one is shown unless a newer one already is. (Waiting for the
             // latest request only would show nothing while a sync asks again and again.)
@@ -374,13 +409,15 @@ Window {
             if (resetFocus && !(libShownAt > t0)) focusRom = -1
             libShownAt = Date.now()
             libShownSeq = seq
+            libEtag = xhr ? (xhr.getResponseHeader("ETag") || "") : ""
             rows = r
             loadMs = Date.now() - t0
             ready = true
             if (r.length) maybeAskConsoles()
             libRevision++
-        })
+        }, 60000, sentTag ? { "If-None-Match": sentTag } : null)
     }
+    property string libEtag: ""
     Timer { id: libReload; interval: 300; onTriggered: { win.loadPlatforms(); win.loadLibrary(false) } }
     // Images arriving while a game's page is open: the page refreshed once they settle.
     Timer { id: pageMediaReload; interval: 2500; onTriggered: if (win.page && win.overlay === "game") win.reloadGame() }

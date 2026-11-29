@@ -37,15 +37,21 @@ fn net(url: &str) -> String {
     }
 }
 
+/// One connection pool for the emulators' downloads and release lists: made once, shared.
 fn agent() -> ureq::Agent {
-    ureq::Agent::config_builder()
-        .http_status_as_error(false)
-        .tls_config(crate::romm::tls())
-        .timeout_connect(Some(Duration::from_secs(15)))
-        .timeout_recv_response(Some(Duration::from_secs(60)))
-        .user_agent(format!("Borne/{}", env!("CARGO_PKG_VERSION")))
-        .build()
-        .into()
+    static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
+    AGENT
+        .get_or_init(|| {
+            ureq::Agent::config_builder()
+                .http_status_as_error(false)
+                .tls_config(crate::romm::tls())
+                .timeout_connect(Some(Duration::from_secs(15)))
+                .timeout_recv_response(Some(Duration::from_secs(60)))
+                .user_agent(format!("Borne/{}", env!("CARGO_PKG_VERSION")))
+                .build()
+                .into()
+        })
+        .clone()
 }
 
 /// Where release lists are kept with their ETag (set at start): asking again with it costs

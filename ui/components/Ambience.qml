@@ -172,7 +172,7 @@ Item {
         property real drift
         SequentialAnimation on drift {
             loops: Animation.Infinite
-            running: stillLayer.visible && amb.visible && !amb.paused
+            running: stillLayer.visible && amb.visible && !amb.paused && (!amb.theme || amb.theme.live)
             NumberAnimation { from: 0; to: 1; duration: 24000; easing.type: Easing.InOutSine }
             NumberAnimation { from: 1; to: 0; duration: 24000; easing.type: Easing.InOutSine }
         }

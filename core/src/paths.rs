@@ -84,6 +84,34 @@ impl Paths {
     }
 }
 
+/// Writes a file whole or not at all: into a temporary file beside it, flushed to the disk, then
+/// renamed over it. A crash or a power cut never leaves an emulator's configuration, a save or a
+/// setting half written. A link is followed: its target is written, the link stays.
+pub fn write_atomic(path: impl AsRef<std::path::Path>, contents: impl AsRef<[u8]>) -> std::io::Result<()> {
+    use std::io::Write;
+    let path = path.as_ref();
+    let target = match std::fs::symlink_metadata(path) {
+        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(path)?,
+        _ => path.to_path_buf(),
+    };
+    let name = target.file_name().ok_or_else(|| std::io::Error::other("not a file path"))?;
+    let tmp = target.with_file_name(format!(".{}.{}.tmp", name.to_string_lossy(), std::process::id()));
+    let written = (|| {
+        let mut f = std::fs::File::create(&tmp)?;
+        f.write_all(contents.as_ref())?;
+        f.sync_all()?;
+        // Keeps the permissions of the file it replaces (a script stays executable).
+        if let Ok(m) = std::fs::metadata(&target) {
+            let _ = std::fs::set_permissions(&tmp, m.permissions());
+        }
+        std::fs::rename(&tmp, &target)
+    })();
+    if written.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    written
+}
+
 pub fn set_mode(path: &std::path::Path, mode: u32) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
@@ -139,4 +167,23 @@ pub fn hostname() -> String {
         }
     }
     "computer".into()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn writes_atomically() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("retroarch.cfg");
+        super::write_atomic(&f, "a = 1\n").unwrap();
+        super::write_atomic(&f, "a = 2\n").unwrap();
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "a = 2\n");
+        // Through a link: the target changes, the link stays.
+        let l = d.path().join("link.cfg");
+        std::os::unix::fs::symlink(&f, &l).unwrap();
+        super::write_atomic(&l, "a = 3\n").unwrap();
+        assert!(std::fs::symlink_metadata(&l).unwrap().file_type().is_symlink());
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "a = 3\n");
+        assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 2, "no temporary file left");
+    }
 }

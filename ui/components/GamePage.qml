@@ -584,7 +584,7 @@ Item {
             property real bob
             SequentialAnimation on bob {
                 loops: Animation.Infinite
-                running: page.visible && !page.paused && theme.motion > 0.5
+                running: page.visible && !page.paused && theme.motion > 0.5 && theme.live
                 NumberAnimation { from: 0; to: -8; duration: 3200; easing.type: Easing.InOutSine }
                 NumberAnimation { from: -8; to: 0; duration: 3200; easing.type: Easing.InOutSine }
             }

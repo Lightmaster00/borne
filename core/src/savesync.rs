@@ -474,7 +474,7 @@ fn archive(app: &Shared, profile: &str, item: &Item) {
     let dest = dir.join(format!("{}.{}", item.remote_name, now()));
     if item.folder {
         if let Ok(z) = zip_dir(&item.local) {
-            let _ = std::fs::write(dest, z);
+            let _ = crate::paths::write_atomic(dest, z);
         }
     } else if item.local.is_file() {
         let _ = std::fs::copy(&item.local, dest);
@@ -679,7 +679,7 @@ mod tests {
         xex.extend(0x4D5307E6u32.to_be_bytes());
         xex.resize(0x100, 0);
         let p = std::env::temp_dir().join(format!("borne-xex-{}.xex", std::process::id()));
-        std::fs::write(&p, &xex).unwrap();
+        crate::paths::write_atomic(&p, &xex).unwrap();
         assert_eq!(super::xenia_title_id(&p).as_deref(), Some("4D5307E6"));
         let _ = std::fs::remove_file(&p);
     }
@@ -697,7 +697,7 @@ mod tests {
             let mut b = id.to_le_bytes().to_vec();
             b.resize(0x40, 0);
             b[0x20] = kind;
-            std::fs::write(root.join(dir).join("ExtraData0"), b).unwrap();
+            crate::paths::write_atomic(root.join(dir).join("ExtraData0"), b).unwrap();
         }
         assert_eq!(super::ryujinx_save_dir(&root, 0x01007EF00011E000), Some(root.join("0000000000000002")));
         assert_eq!(super::ryujinx_save_dir(&root, 0x0100000000010000), Some(root.join("0000000000000001")));
@@ -739,7 +739,7 @@ mod tests {
         let users = d.join("nand/user/save/0000000000000000");
         std::fs::create_dir_all(users.join("00000000000000000000000000000000")).unwrap();
         std::fs::create_dir_all(users.join("ABCDEF0123456789ABCDEF0123456789/0100F2C0115B6000")).unwrap();
-        std::fs::write(users.join("ABCDEF0123456789ABCDEF0123456789/0100F2C0115B6000/save.bin"), b"x").unwrap();
+        crate::paths::write_atomic(users.join("ABCDEF0123456789ABCDEF0123456789/0100F2C0115B6000/save.bin"), b"x").unwrap();
         let dir = switch_save_dir(&d, "0100F2C0115B6000").unwrap();
         assert!(dir.ends_with("ABCDEF0123456789ABCDEF0123456789/0100F2C0115B6000"));
         let it = Item { kind: "saves", local: dir.clone(), remote_name: "x.zip".into(), folder: true };

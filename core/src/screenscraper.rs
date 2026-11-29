@@ -111,15 +111,21 @@ pub fn credentials(app: &Shared) -> Option<Credentials> {
     serde_json::from_str(&raw).ok()
 }
 
+/// One connection pool for every ScreenScraper call (a scan makes thousands): made once, shared.
 fn agent() -> ureq::Agent {
-    ureq::Agent::config_builder()
-        .http_status_as_error(false)
-        .tls_config(crate::romm::tls())
-        .timeout_connect(Some(Duration::from_secs(10)))
-        .timeout_recv_response(Some(Duration::from_secs(40)))
-        .user_agent(format!("Borne/{}", env!("CARGO_PKG_VERSION")))
-        .build()
-        .into()
+    static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
+    AGENT
+        .get_or_init(|| {
+            ureq::Agent::config_builder()
+                .http_status_as_error(false)
+                .tls_config(crate::romm::tls())
+                .timeout_connect(Some(Duration::from_secs(10)))
+                .timeout_recv_response(Some(Duration::from_secs(40)))
+                .user_agent(format!("Borne/{}", env!("CARGO_PKG_VERSION")))
+                .build()
+                .into()
+        })
+        .clone()
 }
 
 /// Removes credentials from a ScreenScraper URL (media URLs carry them) before it is stored or
@@ -444,7 +450,7 @@ pub fn video(app: &Shared, group_key: &str, dir: &std::path::Path) -> Result<std
         app.db.log("media", &format!("gameplay video of {group_key} not received: {said}"));
         return Err(format!("ScreenScraper did not send the video: {said}"));
     }
-    std::fs::write(&tmp, &bytes).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(&tmp, &bytes).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
     app.db.set_media(group_key, "video", &path.to_string_lossy(), 0, 0, &m.stamp);
     Ok(path)
@@ -704,7 +710,7 @@ pub fn system_pic_preview(app: &Shared, slug: &str, n: &str) -> Result<std::path
     let ext = if bytes.starts_with(&[0x89, b'P', b'N', b'G']) { "png" } else { "jpg" };
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = base.with_extension(ext);
-    std::fs::write(&path, &bytes).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(&path, &bytes).map_err(|e| e.to_string())?;
     Ok(path)
 }
 
@@ -1406,7 +1412,7 @@ pub fn box_preview(app: &Shared, group_key: &str, region: &str) -> Result<std::p
     let ext = if bytes.starts_with(&[0x89, b'P', b'N', b'G']) { "png" } else { "jpg" };
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = base.with_extension(ext);
-    std::fs::write(&path, &bytes).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(&path, &bytes).map_err(|e| e.to_string())?;
     Ok(path)
 }
 

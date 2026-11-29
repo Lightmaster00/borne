@@ -303,7 +303,7 @@ pub fn snapshot(app: &Shared, program: &str) -> Result<(), String> {
         let _ = std::fs::copy(&user, dir.join("retroarch-user.cfg"));
         manifest.push(json!({ "file": "retroarch-user.cfg", "path": user.to_string_lossy() }));
     }
-    std::fs::write(dir.join("manifest.json"), Value::Array(manifest).to_string()).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(dir.join("manifest.json"), Value::Array(manifest).to_string()).map_err(|e| e.to_string())?;
     let mut all = copies(app, program);
     while all.len() > KEEP {
         let old = all.remove(0);
@@ -422,9 +422,9 @@ pub fn retroarch_prepare_open(app: &Shared, game_cfg: &Path) -> Result<PathBuf, 
         lines.push((k.to_string(), v.to_string()));
     }
     let out: String = lines.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
-    std::fs::write(retroarch_open_base(app), &out).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(retroarch_open_base(app), &out).map_err(|e| e.to_string())?;
     let cfg = retroarch_open_cfg(app);
-    std::fs::write(&cfg, &out).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(&cfg, &out).map_err(|e| e.to_string())?;
     Ok(cfg)
 }
 
@@ -449,7 +449,7 @@ pub fn retroarch_collect(app: &Shared) -> usize {
         user.push((k.clone(), v.clone()));
     }
     let out: String = user.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
-    let _ = std::fs::write(retroarch_user(app), out);
+    let _ = crate::paths::write_atomic(retroarch_user(app), out);
     app.db.log("developer", &format!("RetroArch: {} setting(s) of your own kept", changed.len()));
     changed.len()
 }

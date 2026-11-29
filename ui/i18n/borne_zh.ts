@@ -3572,6 +3572,10 @@
         <source>RomM unreachable</source>
         <translation>无法访问 RomM</translation>
     </message>
+    <message>
+        <source>Borne's core did not answer in time</source>
+        <translation>Borne 核心未及时响应</translation>
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>
