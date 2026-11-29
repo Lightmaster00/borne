@@ -101,7 +101,11 @@ jobs:
           python3 tests/integration_romm.py core/target/release/borne http://127.0.0.1:8080 light borne-dev guest borne-dev
       - name: RomM's log
         if: failure()
-        run: docker logs romm 2>&1 | tail -150
+        run: |
+          echo "--- the web server's lines on the large test game ---"
+          grep -a -i "big" "$RUNNER_TEMP/romm-web.log" | grep -v "\[scan\]" | tail -40 || true
+          echo "--- the end of RomM's log ---"
+          docker logs romm 2>&1 | tail -100
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
