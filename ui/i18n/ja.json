@@ -1523,5 +1523,13 @@
  "sounds off": "効果音オフ",
  "works": "OK",
  "Surprise me": "おまかせ",
- "To play again": "また遊ぶ"
+ "To play again": "また遊ぶ",
+ "Continue": "つづきから",
+ "Save states": "ステートセーブ",
+ "Slot %1": "スロット %1",
+ "Where you left off": "前回の続き",
+ "Where you left off · %1": "前回の続き · %1",
+ "%n save state(s) on this device": [
+  "この端末のステートセーブ %n 件"
+ ]
 }

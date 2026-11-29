@@ -35,7 +35,7 @@ pub struct Item {
     pub folder: bool,
 }
 
-fn stem(rom: &Path) -> String {
+pub fn stem(rom: &Path) -> String {
     rom.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
@@ -348,6 +348,11 @@ fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// RetroArch's save states of this game, on this device: their files (shown on the game's page).
+pub fn retroarch_states(app: &Shared, profile: &str, system: &str, rom: &Path) -> Vec<PathBuf> {
+    local_states(app, profile, system, rom).into_iter().map(|i| i.local).collect()
 }
 
 /// RetroArch's save states of this game, on this device.

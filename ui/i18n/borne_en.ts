@@ -2582,6 +2582,22 @@
         <source>Video</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Save states</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n save state(s) on this device</source>
+        <translation><numerusform>%n save state on this device</numerusform><numerusform>%n save states on this device</numerusform></translation>
+    </message>
+    <message>
+        <source>Where you left off · %1</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3903,6 +3919,18 @@
     </message>
     <message>
         <source>Borne's core did not answer in time</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Slot %1</source>
         <translation type="unfinished" />
     </message>
 </context>

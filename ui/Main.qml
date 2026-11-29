@@ -485,10 +485,13 @@ Window {
         api("GET", "/api/v1/games/" + romId + "?lang=" + uiLang, null, function (d, err) {
             if (!d) { toasts.show(err, "error"); return }
             const first = page === null || overlay !== "game"
+            // Another game: its save states, not the last one's, until they are read.
+            if (!page || page.game.rom_id !== d.game.rom_id) pageStates = []
             page = d
             pageGame = toRow(d.game)
             if (first) { pageFacts = null; gamePage.reset(); videoRested = false; overlay = "game"; sfx.play("accept") }
             loadFacts(romId)
+            loadStates(romId)
             loadTrailer(pageGame)
         })
     }
@@ -591,6 +594,14 @@ Window {
     }
     // Studios, series and screenshots (RomM).
     property var pageFacts: null
+    // The game's save states here (Continue, and the menu of all of them on its page).
+    property var pageStates: []
+    function loadStates(romId) {
+        api("GET", "/api/v1/games/" + romId + "/states", null, function (l) {
+            const list = Array.isArray(l) ? l : []
+            if (page && page.game.rom_id === romId && JSON.stringify(list) !== JSON.stringify(pageStates)) pageStates = list
+        })
+    }
     function loadFacts(romId) {
         api("GET", "/api/v1/games/" + romId + "/facts?lang=" + uiLang, null, function (f) {
             if (f && page && page.versions.some(v => v.rom_id === romId)) pageFacts = f
@@ -665,11 +676,16 @@ Window {
     property var launchGame: null
     property string launchPhase: ""
     property string launchNote: ""
-    function play(g, anyway) {
+    // `state`: from one of its save states (its name), else as the game itself starts.
+    property string launchState: ""
+    function play(g, anyway, state) {
         if (session && session.running) return
         sfx.play("accept")
-        launchGame = g; launchNote = ""; launchPhase = "starting"
-        api("POST", "/api/v1/games/" + g.rom_id + "/play", anyway ? { anyway: true } : {}, function (r, err) {
+        launchGame = g; launchNote = ""; launchPhase = "starting"; launchState = state || ""
+        const body = {}
+        if (anyway) body.anyway = true
+        if (state) body.state = state
+        api("POST", "/api/v1/games/" + g.rom_id + "/play", body, function (r, err) {
             if (err) { launchPhase = ""; toasts.show(err, "error"); return }
             // This console's games need what this computer lacks: said before its first game.
             if (r && r.needs) {
@@ -847,6 +863,12 @@ Window {
         else if (id === "delete") deleteLocal(g)
         else if (id === "cancel") cancelDownload(g)
         else if (id === "play") play(g)
+        else if (id === "continue" && gamePage.resumeState) play(g, false, gamePage.resumeState.name)
+        else if (id === "states") {
+            const when = t => new Date(t * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat)
+            menu.open(qsTr("Save states"), g.name, pageStates.map(st => ({ id: st.name, detail: when(st.modified),
+                          label: st.slot === "auto" ? qsTr("Where you left off") : qsTr("Slot %1").arg(st.slot) })), function (name) { play(g, false, name) })
+        }
         else if (id === "fav") setFavourite(g, !g.favourite)
         else if (id === "lang") {
             // A language picks the version launched for it.
@@ -1917,6 +1939,8 @@ Window {
             videoShown: ambience.videoShown
             theme: win.theme
             game: win.pageGame
+            saveStates: win.pageStates
+            apiBase: win.apiBase
             versions: win.page ? win.page.versions : []
             needs: win.page && win.page.warnings ? win.page.warnings : []
             fileNote: win.page && win.page.file_notes && win.pageGame ? (win.page.file_notes[String(win.pageGame.rom_id)] || null) : null
@@ -2252,7 +2276,7 @@ Window {
         onAnswered: function (go) {
             shown = false
             sfx.play(go ? "accept" : "back")
-            if (go && game) win.play(game, true)
+            if (go && game) win.play(game, true, win.launchState)
         }
     }
     // Quitting a game: asked when the core paused it on the quit chord or on Escape.

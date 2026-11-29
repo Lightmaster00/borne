@@ -18,6 +18,12 @@ Item {
     id: page
     property QtObject theme
     property var game: null            // shown version, as a library row (cover, trailer, states…)
+    // Its save states here (GET /api/v1/games/{id}/states), newest first; and the core's address,
+    // for their pictures.
+    property var saveStates: []
+    property string apiBase: ""
+    // Where the player left off (RetroArch writes it when the game ends): Continue.
+    readonly property var resumeState: saveStates.find(st => st.slot === "auto") || null
     property var versions: []          // every version of the game (raw API rows)
     property var needs: []             // what its console's games need that is missing here
     property var fileNote: null        // { ok, text }: what the downloaded file says of itself
@@ -73,7 +79,12 @@ Item {
         // cheats, language, cover, removal: see Main.gameSettings).
         const fav = { id: "fav", label: g.favourite ? qsTr("Remove from favourites") : qsTr("Add to favourites") }
         const set = { id: "settings", label: qsTr("Game settings"), key: "Y", detail: settingsLine }
-        if (g.local_state === "local" || g.linked) return [{ id: "play", label: qsTr("Play"), primary: true }, fav, set]
+        if (g.local_state === "local" || g.linked) {
+            // Where the player left off first, when there is one; every save state from a menu.
+            const more = saveStates.length > (resumeState ? 1 : 0) ? [{ id: "states", label: qsTr("Save states") }] : []
+            return (resumeState ? [{ id: "continue", label: qsTr("Continue"), primary: true }, { id: "play", label: qsTr("Play") }]
+                                : [{ id: "play", label: qsTr("Play"), primary: true }]).concat(more, [fav, set])
+        }
         if (g.local_state === "missing") return [{ id: "download", label: qsTr("Download again"), primary: true }, fav, set]
         const dl = { id: "download", label: qsTr("Download · %1").arg(fmtSize(g.fs_size)) }
         const net = { id: "link", label: qsTr("Play from the network"), disabled: !streamAvailable }
@@ -208,8 +219,10 @@ Item {
                                            tip: game && game.favourite ? qsTr("In your favourites · A to remove it") : qsTr("Add to your favourites") })
             else if (a.id === "settings") out.push({ id: "settings", icon: "settings", label: a.label,
                                                      tip: settingsLine ? qsTr("Game settings · %1").arg(settingsLine) : qsTr("Game settings") })
-            else out.push({ id: a.id, icon: a.id === "play" ? "play" : a.id === "download" ? "download" : a.id === "link" ? "link" : a.id === "cancel" ? "close" : "",
-                            filled: a.id === "play", label: a.label, text: a.label, primary: !!a.primary, disabled: !!a.disabled, tip: tipOf(a) })
+            else if (a.id === "states") out.push({ id: "states", icon: "save", label: a.label,
+                                                   tip: qsTr("%n save state(s) on this device", "", saveStates.length) })
+            else out.push({ id: a.id, icon: a.id === "play" || a.id === "continue" ? "play" : a.id === "download" ? "download" : a.id === "link" ? "link" : a.id === "cancel" ? "close" : "",
+                            filled: a.id === "play" || a.id === "continue", label: a.label, text: a.label, primary: !!a.primary, disabled: !!a.disabled, tip: tipOf(a) })
         }
         out.push({ id: "info", icon: "info", label: qsTr("Fact sheet"), tip: infoShown ? qsTr("Back to the summary") : qsTr("Fact sheet") })
         return out
@@ -224,6 +237,7 @@ Item {
                          : qsTr("Never played")
         }
         if (a.id === "link") return a.disabled ? streamError : qsTr("Nothing stored on this device")
+        if (a.id === "continue") return qsTr("Where you left off · %1").arg(agoText(resumeState.modified).toLowerCase())
         return stateText()
     }
     // The gallery: the screenshots (the video plays behind the page; X shows it in full screen).
@@ -562,6 +576,18 @@ Item {
                         }
                     }
                 }
+            }
+            // Continue focused: the picture of where the player left off.
+            Image {
+                readonly property bool wanted: page.zone === "buttons" && !!page.buttons[page.buttonIndex] && page.buttons[page.buttonIndex].id === "continue"
+                                               && !!page.resumeState && page.resumeState.picture && page.apiBase !== ""
+                visible: wanted && status === Image.Ready
+                width: 240; height: visible ? 180 : 0
+                fillMode: Image.PreserveAspectFit
+                horizontalAlignment: Image.AlignLeft
+                asynchronous: true
+                source: wanted ? page.apiBase + "/api/v1/games/" + page.game.rom_id + "/states/" + encodeURIComponent(page.resumeState.name)
+                                 + "/picture?v=" + page.resumeState.modified : ""
             }
             Text {
                 width: parent.width

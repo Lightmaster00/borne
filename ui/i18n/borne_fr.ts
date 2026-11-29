@@ -2582,6 +2582,22 @@
         <source>Video</source>
         <translation>Vidéo</translation>
     </message>
+    <message>
+        <source>Save states</source>
+        <translation>Sauvegardes d’état</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n save state(s) on this device</source>
+        <translation><numerusform>%n sauvegarde d’état sur cet appareil</numerusform><numerusform>%n sauvegardes d’état sur cet appareil</numerusform></translation>
+    </message>
+    <message>
+        <source>Where you left off · %1</source>
+        <translation>Là où tu t’es arrêté · %1</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3904,6 +3920,18 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Le cœur de Borne n'a pas répondu à temps</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>Sauvegardes d’état</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>Là où tu t’es arrêté</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>Emplacement %1</translation>
     </message>
 </context>
 <context>

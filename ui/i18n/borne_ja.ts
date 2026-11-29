@@ -2582,6 +2582,22 @@
         <source>Screenshot %1</source>
         <translation>スクリーンショット %1</translation>
     </message>
+    <message>
+        <source>Save states</source>
+        <translation>ステートセーブ</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>つづきから</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n save state(s) on this device</source>
+        <translation><numerusform>この端末のステートセーブ %n 件</numerusform></translation>
+    </message>
+    <message>
+        <source>Where you left off · %1</source>
+        <translation>前回の続き · %1</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3904,6 +3920,18 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Borne のコアが時間内に応答しませんでした</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>ステートセーブ</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>前回の続き</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>スロット %1</translation>
     </message>
 </context>
 <context>

@@ -1555,5 +1555,14 @@
  "sounds off": "Töne aus",
  "works": "funktioniert",
  "Surprise me": "Überrasch mich",
- "To play again": "Wieder spielen"
+ "To play again": "Wieder spielen",
+ "Continue": "Fortsetzen",
+ "Save states": "Speicherstände",
+ "Slot %1": "Platz %1",
+ "Where you left off": "Wo du aufgehört hast",
+ "Where you left off · %1": "Wo du aufgehört hast · %1",
+ "%n save state(s) on this device": [
+  "%n Speicherstand auf diesem Gerät",
+  "%n Speicherstände auf diesem Gerät"
+ ]
 }

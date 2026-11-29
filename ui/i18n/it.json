@@ -1555,5 +1555,14 @@
  "sounds off": "suoni disattivati",
  "works": "funziona",
  "Surprise me": "Sorprendimi",
- "To play again": "Da rigiocare"
+ "To play again": "Da rigiocare",
+ "Continue": "Continua",
+ "Save states": "Salvataggi di stato",
+ "Slot %1": "Slot %1",
+ "Where you left off": "Dove eri rimasto",
+ "Where you left off · %1": "Dove eri rimasto · %1",
+ "%n save state(s) on this device": [
+  "%n salvataggio di stato su questo dispositivo",
+  "%n salvataggi di stato su questo dispositivo"
+ ]
 }

@@ -102,6 +102,9 @@
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
 //!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]
+//!   GET    /api/v1/games/{id}/states             its save states here: [{name, slot, modified, picture}]
+//!   GET    /api/v1/games/{id}/states/{name}/picture  a save state's picture
+//!   POST   /api/v1/games/{id}/play               {state?: a save state's name, anyway?: bool}
 //!   GET    /api/v1/device-check                  the last guided device check (null: never done)
 //!   POST   /api/v1/device-check                  {steps: [{id, result: ok|problem|skipped, note}]}
 //!   POST   /api/v1/ui/ready?stage=frame|library  the interface's first frame / library shown (startup time)
@@ -985,10 +988,13 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
             Ok(rom_id) => {
                 // What this console's games need that this machine lacks is asked about before the
                 // first game of the console ({anyway: true} once the player has seen it).
-                let anyway = body_json(&mut req)["anyway"] == true;
+                let body = body_json(&mut req);
+                let anyway = body["anyway"] == true;
+                // {state}: from one of its save states (GET …/states).
+                let state = body["state"].as_str().map(String::from);
                 match crate::consoles::before_play(app, rom_id, anyway) {
                     Some(ask) => ok(req, ask),
-                    None => match crate::emulators::play(app, rom_id) {
+                    None => match crate::emulators::play_from(app, rom_id, state.as_deref()) {
                         Ok(s) => ok(req, s),
                         Err(e) => err(req, 400, &e),
                     },
@@ -996,6 +1002,16 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
             }
             Err(_) => err(req, 400, "invalid identifier"),
         },
+        (Method::Get, ["api", "v1", "games", id, "states"]) => match id.parse::<i64>() {
+            Ok(rom_id) => ok(req, json!(crate::emulators::states(app, rom_id))),
+            Err(_) => err(req, 400, "invalid identifier"),
+        },
+        (Method::Get, ["api", "v1", "games", id, "states", name, "picture"]) => {
+            match id.parse::<i64>().ok().and_then(|i| crate::emulators::state_picture(app, i, &percent_decode(name))) {
+                Some(p) => serve_file(req, &p.to_string_lossy(), &[p.parent().map(Path::to_path_buf).unwrap_or_default()]),
+                None => err(req, 404, "no picture"),
+            }
+        }
         (Method::Get, ["api", "v1", "games", id, "cheats"]) => match id.parse::<i64>() {
             Ok(rom_id) => ok(req, crate::cheats::list(app, rom_id)),
             Err(_) => err(req, 400, "invalid identifier"),

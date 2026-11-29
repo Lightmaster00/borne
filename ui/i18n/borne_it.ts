@@ -2582,6 +2582,22 @@
         <source>Screenshot %1</source>
         <translation>Screenshot %1</translation>
     </message>
+    <message>
+        <source>Save states</source>
+        <translation>Salvataggi di stato</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continua</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n save state(s) on this device</source>
+        <translation><numerusform>%n salvataggio di stato su questo dispositivo</numerusform><numerusform>%n salvataggi di stato su questo dispositivo</numerusform></translation>
+    </message>
+    <message>
+        <source>Where you left off · %1</source>
+        <translation>Dove eri rimasto · %1</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3904,6 +3920,18 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Il nucleo di Borne non ha risposto in tempo</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>Salvataggi di stato</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>Dove eri rimasto</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>Slot %1</translation>
     </message>
 </context>
 <context>

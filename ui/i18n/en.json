@@ -126,5 +126,9 @@
  "Synced at %1 · %n game(s)": [
   "Synced at %1 · %n game",
   "Synced at %1 · %n games"
+ ],
+ "%n save state(s) on this device": [
+  "%n save state on this device",
+  "%n save states on this device"
  ]
 }

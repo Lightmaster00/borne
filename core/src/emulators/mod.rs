@@ -290,6 +290,23 @@ mod tests {
     }
 
     #[test]
+    fn a_save_state_becomes_the_one_to_continue_from() {
+        let d = tempfile::tempdir().unwrap();
+        let f = |n: &str| d.path().join(n);
+        std::fs::write(f("Game.state1"), b"slot one").unwrap();
+        std::fs::write(f("Game.state.auto"), b"left off").unwrap();
+        std::fs::write(f("Game.state.auto.png"), b"old picture").unwrap();
+        let files = vec![f("Game.state1"), f("Game.state.auto")];
+        super::resume_into(&files, "Game", "Game.state1").unwrap();
+        assert_eq!(std::fs::read(f("Game.state.auto")).unwrap(), b"slot one");
+        assert!(!f("Game.state.auto.png").exists(), "no picture of another state left");
+        assert_eq!(std::fs::read(f("Game.state1")).unwrap(), b"slot one", "the slot itself stays");
+        // Where the player left off: nothing to copy.
+        super::resume_into(&files, "Game", "Game.state.auto").unwrap();
+        assert!(super::resume_into(&files, "Game", "../secret").is_err(), "only the game's own states");
+    }
+
+    #[test]
     fn a_waiting_game_starts_once_and_only_itself() {
         super::wait_for(5);
         assert_eq!(super::take_waiting(Some(6)), None, "another game's download does not start it");

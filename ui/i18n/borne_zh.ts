@@ -2582,6 +2582,22 @@
         <source>Screenshot %1</source>
         <translation>截图 %1</translation>
     </message>
+    <message>
+        <source>Save states</source>
+        <translation>即时存档</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>继续</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n save state(s) on this device</source>
+        <translation><numerusform>此设备上有 %n 个即时存档</numerusform></translation>
+    </message>
+    <message>
+        <source>Where you left off · %1</source>
+        <translation>上次停下的地方 · %1</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3904,6 +3920,18 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Borne 核心未及时响应</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>即时存档</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>上次停下的地方</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>槽位 %1</translation>
     </message>
 </context>
 <context>

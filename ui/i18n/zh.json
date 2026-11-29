@@ -1523,5 +1523,13 @@
  "sounds off": "音效关闭",
  "works": "正常",
  "Surprise me": "随便玩一个",
- "To play again": "重温一下"
+ "To play again": "重温一下",
+ "Continue": "继续",
+ "Save states": "即时存档",
+ "Slot %1": "槽位 %1",
+ "Where you left off": "上次停下的地方",
+ "Where you left off · %1": "上次停下的地方 · %1",
+ "%n save state(s) on this device": [
+  "此设备上有 %n 个即时存档"
+ ]
 }

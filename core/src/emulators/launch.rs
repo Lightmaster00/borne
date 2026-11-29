@@ -72,6 +72,7 @@ pub(super) fn readable(path: &Path) -> Result<(), String> {
 /// The command that starts `rom` with the chosen engine.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn command(
+    resume: bool,
     app: &Shared,
     p: &Program,
     e: &Engine,
@@ -114,6 +115,11 @@ pub(super) fn command(
         cheats.extend(crate::gamesettings::retroarch_language(&language));
         let remaps = app.paths.profiles().join(&profile).join("remaps");
         cheats.extend(crate::controls::retroarch(app, &group, &remaps, e.core.as_deref().unwrap_or(""), &e.name, rom));
+        // Where the player left off: written when the game ends (with its picture), loaded only
+        // when asked (Continue on the game's page, see play_from).
+        cheats.push(("savestate_auto_save".into(), "true".into()));
+        cheats.push(("savestate_auto_load".into(), resume.to_string()));
+        cheats.push(("savestate_thumbnail_enable".into(), "true".into()));
         Some(retroarch_config(app, &profile, system, cheats)?)
     } else {
         None
@@ -347,6 +353,76 @@ pub(super) fn command(
     Ok(cmd)
 }
 
+/// The game's save states on this device (RetroArch's, the game played with it): newest first,
+/// [{name, slot: "auto" | number, modified (s), picture}]. Where the player left off is "auto".
+pub fn states(app: &Shared, rom_id: i64) -> Vec<Value> {
+    let Some(g) = app.db.game(rom_id) else { return vec![] };
+    let Some(e) = chosen_for_game(app, &g.platform_slug, &g.group_key) else { return vec![] };
+    if e.program != "retroarch" {
+        return vec![];
+    }
+    let Ok(rom) = game_file(app, &g) else { return vec![] };
+    let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
+    let prefix = format!("{}.state", crate::savesync::stem(&rom));
+    let mut out: Vec<(u64, Value)> = crate::savesync::retroarch_states(app, &profile, &g.platform_slug, &rom)
+        .into_iter()
+        .filter_map(|f| {
+            let name = f.file_name()?.to_string_lossy().into_owned();
+            let slot = match name.strip_prefix(&prefix)? {
+                ".auto" => json!("auto"),
+                "" => json!(0),
+                n => json!(n.parse::<u32>().ok()?),
+            };
+            let modified = f.metadata().ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+            let picture = Path::new(&format!("{}.png", f.display())).is_file();
+            Some((modified, json!({ "name": name, "slot": slot, "modified": modified, "picture": picture })))
+        })
+        .collect();
+    out.sort_by_key(|s| std::cmp::Reverse(s.0));
+    out.into_iter().map(|(_, v)| v).collect()
+}
+
+/// A save state's picture, when the state is this game's (`states`).
+pub fn state_picture(app: &Shared, rom_id: i64, name: &str) -> Option<PathBuf> {
+    states(app, rom_id).iter().find(|s| s["name"] == name && s["picture"] == true)?;
+    let g = app.db.game(rom_id)?;
+    let rom = game_file(app, &g).ok()?;
+    let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
+    crate::savesync::retroarch_states(app, &profile, &g.platform_slug, &rom)
+        .into_iter()
+        .find(|f| f.file_name().map(|n| n.to_string_lossy() == name).unwrap_or(false))
+        .map(|f| PathBuf::from(format!("{}.png", f.display())))
+}
+
+/// Continue from a save state: it becomes the one RetroArch loads at start (`<game>.state.auto`,
+/// with its picture). True when one is to be loaded.
+pub(super) fn resume_from(app: &Shared, profile: &str, system: &str, rom: &Path, state: Option<&str>) -> Result<bool, String> {
+    let Some(name) = state else { return Ok(false) };
+    let files = crate::savesync::retroarch_states(app, profile, system, rom);
+    resume_into(&files, &crate::savesync::stem(rom), name)?;
+    Ok(true)
+}
+
+/// The state `name` (one of `files`) copied over `<stem>.state.auto`, its picture with it (or the
+/// old picture removed).
+pub(super) fn resume_into(files: &[PathBuf], stem: &str, name: &str) -> Result<(), String> {
+    let src =
+        files.iter().find(|f| f.file_name().map(|n| n.to_string_lossy() == name).unwrap_or(false)).ok_or("this save state is gone")?;
+    let auto = src.with_file_name(format!("{stem}.state.auto"));
+    if *src == auto {
+        return Ok(());
+    }
+    std::fs::copy(src, &auto).map_err(|e| format!("cannot prepare the save state: {e}"))?;
+    let picture = PathBuf::from(format!("{}.png", src.display()));
+    let auto_picture = PathBuf::from(format!("{}.png", auto.display()));
+    if picture.is_file() {
+        let _ = std::fs::copy(picture, auto_picture);
+    } else {
+        let _ = std::fs::remove_file(auto_picture);
+    }
+    Ok(())
+}
+
 /// RetroArch's whole configuration for Borne (given with --config, so the user's own is never
 /// read): fullscreen, no menu, no messages, no hotkeys, the profile's saves and states, Borne's
 /// cores and BIOS folders. Written before each game from Borne's settings.
@@ -577,6 +653,11 @@ pub(super) static STARTING: std::sync::atomic::AtomicBool = std::sync::atomic::A
 /// Starts the game. Returns when the emulator is running; the session is then followed in the
 /// background and its end announced with a "session" event.
 pub fn play(app: &Shared, rom_id: i64) -> Result<Value, String> {
+    play_from(app, rom_id, None)
+}
+
+/// Starts a game; with `state` (one of its save states, by name: see `states`), from there.
+pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>) -> Result<Value, String> {
     if SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
         return Err("a game is already running".into());
     }
@@ -761,7 +842,8 @@ pub fn play(app: &Shared, rom_id: i64) -> Result<Value, String> {
         }
         Err(err) => app.db.log("saves", &format!("{}: no sync before playing ({err})", g.name)),
     }
-    let mut cmd = command(app, &p, &e, &found, &system, &rom, &lang, rom_id)?;
+    let resume = p.id == "retroarch" && resume_from(app, &profile, &system, &rom, state)?;
+    let mut cmd = command(resume, app, &p, &e, &found, &system, &rom, &lang, rom_id)?;
     // Azahar on macOS warns with a window to close by hand (a mouse, no pad) when its parent is
     // not launchd: started through `open -W`, which waits for it to end. Its own processes are
     // then outside the group, so they are signalled by their bundle (`via_open`).
