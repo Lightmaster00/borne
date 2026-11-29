@@ -41,8 +41,10 @@ def internal():
 
 def rust_messages():
     found = {}
-    for name in sorted(os.listdir(SRC)):
-        if not name.endswith(".rs") or name in SKIP_FILES:
+    # Every source file, those of the modules' folders (emulators/, sys/) included.
+    names = sorted(os.path.relpath(os.path.join(d, f), SRC) for d, _, fs in os.walk(SRC) for f in fs)
+    for name in names:
+        if not name.endswith(".rs") or os.path.basename(name) in SKIP_FILES:
             continue
         text = open(os.path.join(SRC, name), encoding="utf-8").read()
         cut = text.find("#[cfg(test)]\nmod tests")
