@@ -1565,6 +1565,18 @@
   "%n sauvegarde d’état sur cet appareil",
   "%n sauvegardes d’état sur cet appareil"
  ],
+ "no manual in RomM for this game": "pas de manuel dans RomM pour ce jeu",
+ "this manual's format cannot be shown": "le format de ce manuel ne peut pas être affiché",
  "this save state is gone": "cette sauvegarde d’état n’existe plus",
- "cannot prepare the save state: %1": "impossible de préparer la sauvegarde d’état : %1"
+ "cannot prepare the save state: %1": "impossible de préparer la sauvegarde d’état : %1",
+ "Manual": "Manuel",
+ "Read the manual": "Lire le manuel",
+ "Page %1 of %2": "Page %1 sur %2",
+ "This manual cannot be opened.": "Ce manuel ne peut pas être ouvert.",
+ "Previous page": "Page précédente",
+ "Next page": "Page suivante",
+ "Zoom in": "Agrandir",
+ "Zoom out": "Réduire",
+ "Scroll": "Défiler",
+ "Next screen": "Écran suivant"
 }

@@ -17,10 +17,11 @@ cmake --build "$HERE/build" -j
 rm -rf "$OUT"; mkdir -p "$OUT"/{bin,lib,plugins,qml,resources}
 
 # Qt libraries: everything except unused modules (WebEngine, Qt 3D and Qt Quick 3D, charts…).
+# Qt PDF stays: it shows the games' manuals.
 cp -a "$QT/lib/." "$OUT/lib/"
 ( cd "$OUT/lib" && rm -rf cmake pkgconfig metatypes ./*.prl \
   libQt6WebEngine* libQt63D* libQt6Quick3D* libQt6ShaderTools* libQt6Charts* libQt6DataVisualization* libQt6Graphs* \
-  libQt6Location* libQt6Pdf* libQt6Designer* libQt6Bluetooth* libQt6Nfc* libQt6Sensors* libQt6Serial* \
+  libQt6Location* libQt6PdfWidgets* libQt6Designer* libQt6Bluetooth* libQt6Nfc* libQt6Sensors* libQt6Serial* \
   libQt6Scxml* libQt6StateMachine* libQt6RemoteObjects* libQt6TextToSpeech* libQt6WebView* libQt6Positioning* \
   libQt6Help* libQt6UiTools* libQt6HttpServer* libQt6SpatialAudio* libQt6Sql* libQt6Test* libQt6PrintSupport* \
   libQt6Concurrent* libQt6Widgets* libQt6QuickControls2* libQt6QuickDialogs2* libQt6QuickTemplates2* libQt6Labs* \
@@ -31,10 +32,9 @@ for p in platforms xcbglintegrations wayland-decoration-client wayland-graphics-
          wayland-shell-integration multimedia imageformats tls networkinformation egldeviceintegrations; do
   [ -d "$QT/plugins/$p" ] && cp -a "$QT/plugins/$p" "$OUT/plugins/"
 done
-rm -f "$OUT/plugins/imageformats/libqpdf.so"
 
 for m in QtQuick QtQml QtCore QtMultimedia QtWebSockets; do cp -a "$QT/qml/$m" "$OUT/qml/"; done
-rm -rf "$OUT"/qml/QtQuick/{Controls,Dialogs,Templates,VirtualKeyboard,Scene2D,Scene3D,Pdf,NativeStyle} \
+rm -rf "$OUT"/qml/QtQuick/{Controls,Dialogs,Templates,VirtualKeyboard,Scene2D,Scene3D,NativeStyle} \
        "$OUT"/qml/QtQuick/Timeline* "$OUT/qml/QtQml/StateMachine"
 
 # Qt ≥ 6.5 needs libxcb-cursor for X11, missing on some distributions

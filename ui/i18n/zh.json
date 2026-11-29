@@ -1532,6 +1532,18 @@
  "%n save state(s) on this device": [
   "此设备上有 %n 个即时存档"
  ],
+ "no manual in RomM for this game": "RomM 中没有这款游戏的说明书",
+ "this manual's format cannot be shown": "无法显示此说明书的格式",
  "this save state is gone": "此即时存档已不存在",
- "cannot prepare the save state: %1": "无法准备即时存档：%1"
+ "cannot prepare the save state: %1": "无法准备即时存档：%1",
+ "Manual": "说明书",
+ "Read the manual": "阅读说明书",
+ "Page %1 of %2": "第 %1 页，共 %2 页",
+ "This manual cannot be opened.": "无法打开此说明书。",
+ "Previous page": "上一页",
+ "Next page": "下一页",
+ "Zoom in": "放大",
+ "Zoom out": "缩小",
+ "Scroll": "滚动",
+ "Next screen": "下一屏"
 }

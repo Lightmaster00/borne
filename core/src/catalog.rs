@@ -101,7 +101,7 @@ pub fn map_rom(v: &Value) -> Option<GameUpsert> {
 
 /// The version of what Borne reads of a game (`extra_of`…): raised with each field added, so the
 /// library is read again once (see the fingerprint in `sync`).
-const FIELDS: u32 = 1;
+const FIELDS: u32 = 2;
 
 /// What the catalog was listed from: the fields read, RomM's number of games, its consoles.
 fn listing_fingerprint(total: usize, consoles: &[(i64, String, String, String, i64)]) -> String {
@@ -129,6 +129,8 @@ pub fn extra_of(v: &Value) -> Value {
         "screenshots": shots,
         "art": art_of(v),
         "igdb_id": v["igdb_id"].as_i64(),
+        // Its manual on RomM (PDF, Markdown or text), fetched when opened (api::manual).
+        "manual": non_empty(&v["path_manual"]),
         // To ask ScreenScraper directly (Borne's own ScreenScraper account, Settings).
         "ss": {
             "id": v["ss_id"].as_i64(),

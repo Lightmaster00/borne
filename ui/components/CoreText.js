@@ -93,6 +93,8 @@ function entries() {
         ["the virtual mount is not available on this system", qsTr("the virtual mount is not available on this system")],
         ["virtual mount unavailable ({}); FUSE (fusermount3) is required", qsTr("network play unavailable (%1); FUSE (fusermount3) is required")],
         ["no trailer in RomM for this game", qsTr("no trailer in RomM for this game")],
+        ["no manual in RomM for this game", qsTr("no manual in RomM for this game")],
+        ["this manual's format cannot be shown", qsTr("this manual's format cannot be shown")],
         ["this save state is gone", qsTr("this save state is gone")],
         ["cannot prepare the save state: {}", qsTr("cannot prepare the save state: %1")],
         ["no gameplay video on ScreenScraper for this game", qsTr("no gameplay video on ScreenScraper for this game")],

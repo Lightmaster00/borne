@@ -1382,6 +1382,14 @@
         <source>cannot prepare the save state: %1</source>
         <translation>ステートセーブを準備できません: %1</translation>
     </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>RomMにこのゲームの説明書がありません</translation>
+    </message>
+    <message>
+        <source>this manual's format cannot be shown</source>
+        <translation>この説明書の形式は表示できません</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -2605,6 +2613,14 @@
     <message>
         <source>Where you left off · %1</source>
         <translation>前回の続き · %1</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>説明書</translation>
+    </message>
+    <message>
+        <source>Read the manual</source>
+        <translation>説明書を読む</translation>
     </message>
 </context>
 <context>
@@ -3940,6 +3956,49 @@
     <message>
         <source>Slot %1</source>
         <translation>スロット %1</translation>
+    </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>RomMにこのゲームの説明書がありません</translation>
+    </message>
+</context>
+<context>
+    <name>ManualViewer</name>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation>%1 / %2 ページ</translation>
+    </message>
+    <message>
+        <source>This manual cannot be opened.</source>
+        <translation>この説明書は開けません。</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>前のページ</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>次のページ</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>拡大</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>縮小</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Scroll</source>
+        <translation>スクロール</translation>
+    </message>
+    <message>
+        <source>Next screen</source>
+        <translation>次の画面</translation>
     </message>
 </context>
 <context>

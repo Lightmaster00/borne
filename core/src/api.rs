@@ -102,6 +102,7 @@
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
 //!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]
+//!   GET    /api/v1/games/{id}/manual             its manual (fetched once): {kind: pdf, path} | {kind: markdown|text, text}
 //!   GET    /api/v1/games/{id}/states             its save states here: [{name, slot, modified, picture}]
 //!   GET    /api/v1/games/{id}/states/{name}/picture  a save state's picture
 //!   POST   /api/v1/games/{id}/play               {state?: a save state's name, anyway?: bool}
@@ -473,6 +474,44 @@ fn trailer(app: &Shared, rom_id: i64) -> Result<PathBuf, String> {
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
     prune_videos(&dir, 2 * 1024 * 1024 * 1024);
     Ok(path)
+}
+
+/// The game's manual, fetched once from RomM (any version's) and kept on disk: a PDF is read by
+/// the interface from its file; Markdown and text are given as they are. Capped at 100 MB.
+fn manual(app: &Shared, rom_id: i64) -> Result<Value, String> {
+    let g = app.db.game(rom_id).ok_or("unknown game")?;
+    let (rom_id, remote) = std::iter::once(g.clone())
+        .chain(app.db.group(&g.group_key))
+        .find_map(|v| {
+            let extra: Value = app.db.game_extra(v.rom_id).and_then(|e| serde_json::from_str(&e).ok())?;
+            extra["manual"].as_str().map(|m| (v.rom_id, m.to_string()))
+        })
+        .ok_or("no manual in RomM for this game")?;
+    let ext = remote.split('?').next().and_then(|p| p.rsplit_once('.')).map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
+    let kind = match ext.as_str() {
+        "pdf" => "pdf",
+        "md" => "markdown",
+        "txt" => "text",
+        _ => return Err("this manual's format cannot be shown".into()),
+    };
+    let dir = app.paths.manuals();
+    let path = dir.join(format!("{rom_id}.{ext}"));
+    if !path.is_file() {
+        let client = app.client().ok_or("offline")?;
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let tmp = dir.join(format!("{rom_id}.part"));
+        client.fetch_to_file(&catalog::resource_path(&remote), &tmp, 100 * 1024 * 1024).map_err(|e| {
+            let _ = std::fs::remove_file(&tmp);
+            app.db.log("manual", &format!("game {rom_id}: {e}"));
+            e.to_string()
+        })?;
+        std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+    }
+    if kind == "pdf" {
+        return Ok(json!({ "kind": kind, "path": path }));
+    }
+    let text = std::fs::read(&path).map_err(|e| e.to_string())?;
+    Ok(json!({ "kind": kind, "text": String::from_utf8_lossy(&text).chars().take(400_000).collect::<String>() }))
 }
 
 /// A video of the game being played, for the library's video background: ScreenScraper's
@@ -971,6 +1010,10 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                             "rating": extra["rating"],
                             "release": extra["release"],
                             "screenshots": shots,
+                            // A manual on RomM, this version's or another's (GET …/manual).
+                            "manual": std::iter::once(rom_id)
+                                .chain(app.db.game(rom_id).map(|g| app.db.group(&g.group_key).into_iter().map(|v| v.rom_id).collect::<Vec<_>>()).unwrap_or_default())
+                                .any(|i| app.db.game_extra(i).and_then(|e| serde_json::from_str::<Value>(&e).ok()).map(|x| x["manual"].is_string()).unwrap_or(false)),
                         }),
                     )
                 }
@@ -1000,6 +1043,13 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                     },
                 }
             }
+            Err(_) => err(req, 400, "invalid identifier"),
+        },
+        (Method::Get, ["api", "v1", "games", id, "manual"]) => match id.parse::<i64>() {
+            Ok(rom_id) => match manual(app, rom_id) {
+                Ok(m) => ok(req, m),
+                Err(e) => err(req, 404, &e),
+            },
             Err(_) => err(req, 400, "invalid identifier"),
         },
         (Method::Get, ["api", "v1", "games", id, "states"]) => match id.parse::<i64>() {
@@ -1690,10 +1740,11 @@ pub fn start(app: Shared, token: String) -> std::io::Result<u16> {
     let server = Server::http("127.0.0.1:0").map_err(|e| std::io::Error::other(e.to_string()))?;
     let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(0);
     // Only covers and bundled resources are served: nothing else from the disk.
-    let roots: Vec<PathBuf> = [app.paths.covers(), app.paths.screenshots(), app.paths.videos(), app.paths.art(), app.resources.clone()]
-        .into_iter()
-        .filter_map(|r| r.canonicalize().ok())
-        .collect();
+    let roots: Vec<PathBuf> =
+        [app.paths.covers(), app.paths.screenshots(), app.paths.videos(), app.paths.art(), app.paths.manuals(), app.resources.clone()]
+            .into_iter()
+            .filter_map(|r| r.canonicalize().ok())
+            .collect();
     let server = std::sync::Arc::new(server);
     // Files (covers, art, videos read from the disk) come by the hundred when the home opens:
     // a fixed set of workers serves them. Anything else (a sync started, a video fetched from

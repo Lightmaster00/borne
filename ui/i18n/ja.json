@@ -1532,6 +1532,18 @@
  "%n save state(s) on this device": [
   "この端末のステートセーブ %n 件"
  ],
+ "no manual in RomM for this game": "RomMにこのゲームの説明書がありません",
+ "this manual's format cannot be shown": "この説明書の形式は表示できません",
  "this save state is gone": "このステートセーブはもうありません",
- "cannot prepare the save state: %1": "ステートセーブを準備できません: %1"
+ "cannot prepare the save state: %1": "ステートセーブを準備できません: %1",
+ "Manual": "説明書",
+ "Read the manual": "説明書を読む",
+ "Page %1 of %2": "%1 / %2 ページ",
+ "This manual cannot be opened.": "この説明書は開けません。",
+ "Previous page": "前のページ",
+ "Next page": "次のページ",
+ "Zoom in": "拡大",
+ "Zoom out": "縮小",
+ "Scroll": "スクロール",
+ "Next screen": "次の画面"
 }

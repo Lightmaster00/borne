@@ -224,6 +224,8 @@ Item {
             else out.push({ id: a.id, icon: a.id === "play" || a.id === "continue" ? "play" : a.id === "download" ? "download" : a.id === "link" ? "link" : a.id === "cancel" ? "close" : "",
                             filled: a.id === "play" || a.id === "continue", label: a.label, text: a.label, primary: !!a.primary, disabled: !!a.disabled, tip: tipOf(a) })
         }
+        // The game's manual, when RomM has one (read on screen, see ManualViewer).
+        if (facts && facts.manual) out.push({ id: "manual", icon: "book", label: qsTr("Manual"), tip: qsTr("Read the manual") })
         out.push({ id: "info", icon: "info", label: qsTr("Fact sheet"), tip: infoShown ? qsTr("Back to the summary") : qsTr("Fact sheet") })
         return out
     }

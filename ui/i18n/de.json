@@ -1565,6 +1565,18 @@
   "%n Speicherstand auf diesem Gerät",
   "%n Speicherstände auf diesem Gerät"
  ],
+ "no manual in RomM for this game": "kein Handbuch in RomM für dieses Spiel",
+ "this manual's format cannot be shown": "das Format dieses Handbuchs kann nicht angezeigt werden",
  "this save state is gone": "dieser Speicherstand ist nicht mehr da",
- "cannot prepare the save state: %1": "der Speicherstand kann nicht vorbereitet werden: %1"
+ "cannot prepare the save state: %1": "der Speicherstand kann nicht vorbereitet werden: %1",
+ "Manual": "Handbuch",
+ "Read the manual": "Handbuch lesen",
+ "Page %1 of %2": "Seite %1 von %2",
+ "This manual cannot be opened.": "Dieses Handbuch kann nicht geöffnet werden.",
+ "Previous page": "Vorherige Seite",
+ "Next page": "Nächste Seite",
+ "Zoom in": "Vergrößern",
+ "Zoom out": "Verkleinern",
+ "Scroll": "Blättern",
+ "Next screen": "Nächster Bildschirm"
 }

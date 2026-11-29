@@ -596,6 +596,22 @@ Window {
     property var pageFacts: null
     // The game's save states here (Continue, and the menu of all of them on its page).
     property var pageStates: []
+    // The game's manual (RomM's): the core keeps a copy on disk; a PDF opens from it, a text
+    // manual comes in the answer.
+    function openManual(g) {
+        sfx.play("accept")
+        api("GET", "/api/v1/games/" + g.rom_id + "/manual", null, function (r, err) {
+            if (err || !r) { toasts.show(err || qsTr("no manual in RomM for this game"), "error"); return }
+            if (!pageGame || pageGame.rom_id !== g.rom_id) return
+            if (r.kind === "pdf") manualViewer.open(g.name, "pdf", localUrl(r.path))
+            else manualViewer.open(g.name, r.kind, r.text || "")
+        })
+    }
+    // A file of this machine as a file: URL (C:\x on Windows becomes file:///C:/x).
+    function localUrl(path) {
+        const p = String(path).replace(/\\/g, "/")
+        return "file://" + (p.startsWith("/") ? "" : "/") + encodeURI(p).replace(/#/g, "%23").replace(/\?/g, "%3F")
+    }
     function loadStates(romId) {
         api("GET", "/api/v1/games/" + romId + "/states", null, function (l) {
             const list = Array.isArray(l) ? l : []
@@ -869,6 +885,7 @@ Window {
             menu.open(qsTr("Save states"), g.name, pageStates.map(st => ({ id: st.name, detail: when(st.modified),
                           label: st.slot === "auto" ? qsTr("Where you left off") : qsTr("Slot %1").arg(st.slot) })), function (name) { play(g, false, name) })
         }
+        else if (id === "manual") openManual(g)
         else if (id === "fav") setFavourite(g, !g.favourite)
         else if (id === "lang") {
             // A language picks the version launched for it.
@@ -1489,6 +1506,7 @@ Window {
         if (consolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return consolePicker.handle(a) }
         if (devConsolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return devConsolePicker.handle(a) }
         if (importing && screen === "library" && overlay === "") { if (a === "a") { importing = false; maybeAskConsoles() } return }
+        if (manualViewer.shown) { if (a === "b") sfx.play("back"); else sfx.play("move"); return manualViewer.handle(a) }
         if (menu.visible) { if (a === "a") sfx.play("accept"); else if (a === "b") sfx.play("back"); else sfx.play("move"); return menu.handle(a) }
         if (nameEntry.visible) return nameEntry.handle(a)
         if (search.visible) { if (a !== "a" && a !== "b") sfx.play("move"); return search.handle(a) }
@@ -2349,6 +2367,7 @@ Window {
     }
 
     DiagnosticsPanel { id: diag; win: win; devTools: devTools; libModel: libModel }
+    ManualViewer { id: manualViewer; theme: win.theme }
     DeviceCheck { id: deviceCheck; win: win; sfx: sfx; toasts: toasts }
 
     Rectangle {

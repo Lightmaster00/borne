@@ -1382,6 +1382,14 @@
         <source>cannot prepare the save state: %1</source>
         <translation>der Speicherstand kann nicht vorbereitet werden: %1</translation>
     </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>kein Handbuch in RomM für dieses Spiel</translation>
+    </message>
+    <message>
+        <source>this manual's format cannot be shown</source>
+        <translation>das Format dieses Handbuchs kann nicht angezeigt werden</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -2605,6 +2613,14 @@
     <message>
         <source>Where you left off · %1</source>
         <translation>Wo du aufgehört hast · %1</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Handbuch</translation>
+    </message>
+    <message>
+        <source>Read the manual</source>
+        <translation>Handbuch lesen</translation>
     </message>
 </context>
 <context>
@@ -3940,6 +3956,49 @@
     <message>
         <source>Slot %1</source>
         <translation>Platz %1</translation>
+    </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>kein Handbuch in RomM für dieses Spiel</translation>
+    </message>
+</context>
+<context>
+    <name>ManualViewer</name>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation>Seite %1 von %2</translation>
+    </message>
+    <message>
+        <source>This manual cannot be opened.</source>
+        <translation>Dieses Handbuch kann nicht geöffnet werden.</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>Vorherige Seite</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>Nächste Seite</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Vergrößern</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Verkleinern</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Scroll</source>
+        <translation>Blättern</translation>
+    </message>
+    <message>
+        <source>Next screen</source>
+        <translation>Nächster Bildschirm</translation>
     </message>
 </context>
 <context>

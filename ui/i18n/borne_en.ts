@@ -1382,6 +1382,14 @@
         <source>cannot prepare the save state: %1</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this manual's format cannot be shown</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -2604,6 +2612,14 @@
     </message>
     <message>
         <source>Where you left off · %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Read the manual</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -3939,6 +3955,49 @@
     </message>
     <message>
         <source>Slot %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>ManualViewer</name>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This manual cannot be opened.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Scroll</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Next screen</source>
         <translation type="unfinished" />
     </message>
 </context>

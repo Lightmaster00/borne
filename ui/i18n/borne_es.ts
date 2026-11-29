@@ -1382,6 +1382,14 @@
         <source>cannot prepare the save state: %1</source>
         <translation>no se puede preparar el estado guardado: %1</translation>
     </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>no hay manual en RomM para este juego</translation>
+    </message>
+    <message>
+        <source>this manual's format cannot be shown</source>
+        <translation>el formato de este manual no se puede mostrar</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -2605,6 +2613,14 @@
     <message>
         <source>Where you left off · %1</source>
         <translation>Donde lo dejaste · %1</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Manual</translation>
+    </message>
+    <message>
+        <source>Read the manual</source>
+        <translation>Leer el manual</translation>
     </message>
 </context>
 <context>
@@ -3940,6 +3956,49 @@
     <message>
         <source>Slot %1</source>
         <translation>Ranura %1</translation>
+    </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>no hay manual en RomM para este juego</translation>
+    </message>
+</context>
+<context>
+    <name>ManualViewer</name>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation>Página %1 de %2</translation>
+    </message>
+    <message>
+        <source>This manual cannot be opened.</source>
+        <translation>Este manual no se puede abrir.</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>Página anterior</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>Página siguiente</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Ampliar</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Reducir</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Scroll</source>
+        <translation>Desplazar</translation>
+    </message>
+    <message>
+        <source>Next screen</source>
+        <translation>Pantalla siguiente</translation>
     </message>
 </context>
 <context>

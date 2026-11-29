@@ -1382,6 +1382,14 @@
         <source>cannot prepare the save state: %1</source>
         <translation>impossible de préparer la sauvegarde d’état : %1</translation>
     </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>pas de manuel dans RomM pour ce jeu</translation>
+    </message>
+    <message>
+        <source>this manual's format cannot be shown</source>
+        <translation>le format de ce manuel ne peut pas être affiché</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -2605,6 +2613,14 @@
     <message>
         <source>Where you left off · %1</source>
         <translation>Là où tu t’es arrêté · %1</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Manuel</translation>
+    </message>
+    <message>
+        <source>Read the manual</source>
+        <translation>Lire le manuel</translation>
     </message>
 </context>
 <context>
@@ -3940,6 +3956,49 @@
     <message>
         <source>Slot %1</source>
         <translation>Emplacement %1</translation>
+    </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>pas de manuel dans RomM pour ce jeu</translation>
+    </message>
+</context>
+<context>
+    <name>ManualViewer</name>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation>Page %1 sur %2</translation>
+    </message>
+    <message>
+        <source>This manual cannot be opened.</source>
+        <translation>Ce manuel ne peut pas être ouvert.</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>Page précédente</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>Page suivante</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Agrandir</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Réduire</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Scroll</source>
+        <translation>Défiler</translation>
+    </message>
+    <message>
+        <source>Next screen</source>
+        <translation>Écran suivant</translation>
     </message>
 </context>
 <context>

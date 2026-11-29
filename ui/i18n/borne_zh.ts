@@ -1382,6 +1382,14 @@
         <source>cannot prepare the save state: %1</source>
         <translation>无法准备即时存档：%1</translation>
     </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>RomM 中没有这款游戏的说明书</translation>
+    </message>
+    <message>
+        <source>this manual's format cannot be shown</source>
+        <translation>无法显示此说明书的格式</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -2605,6 +2613,14 @@
     <message>
         <source>Where you left off · %1</source>
         <translation>上次停下的地方 · %1</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>说明书</translation>
+    </message>
+    <message>
+        <source>Read the manual</source>
+        <translation>阅读说明书</translation>
     </message>
 </context>
 <context>
@@ -3940,6 +3956,49 @@
     <message>
         <source>Slot %1</source>
         <translation>槽位 %1</translation>
+    </message>
+    <message>
+        <source>no manual in RomM for this game</source>
+        <translation>RomM 中没有这款游戏的说明书</translation>
+    </message>
+</context>
+<context>
+    <name>ManualViewer</name>
+    <message>
+        <source>Page %1 of %2</source>
+        <translation>第 %1 页，共 %2 页</translation>
+    </message>
+    <message>
+        <source>This manual cannot be opened.</source>
+        <translation>无法打开此说明书。</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>上一页</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>下一页</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>放大</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>缩小</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Scroll</source>
+        <translation>滚动</translation>
+    </message>
+    <message>
+        <source>Next screen</source>
+        <translation>下一屏</translation>
     </message>
 </context>
 <context>

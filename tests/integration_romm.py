@@ -63,13 +63,13 @@ def romm(method, path, body=None, user=ADMIN, pwd=PWD):
     with opener.open(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
 
-def romm_form(method, path, fields, user=ADMIN, pwd=PWD):
-    """RomM's form endpoints (collections): multipart/form-data."""
+def romm_form(method, path, fields, user=ADMIN, pwd=PWD, headers=None):
+    """RomM's form endpoints (collections, manuals): multipart/form-data."""
     auth = "Basic " + base64.b64encode(f"{user}:{pwd}".encode()).decode()
     b = "borne-test-boundary"
     data = "".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in fields.items()) + f"--{b}--\r\n"
     req = urllib.request.Request(ROMM + path, data=data.encode(), method=method,
-                                 headers={"Authorization": auth, "Content-Type": f"multipart/form-data; boundary={b}"})
+                                 headers={"Authorization": auth, "Content-Type": f"multipart/form-data; boundary={b}", **(headers or {})})
     with opener.open(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
 
@@ -154,6 +154,21 @@ try:
     check(len(mine) == 1 and sorted(mine[0]["groups"]) == sorted(g["group_key"] for g in picked),
           "a RomM collection shown with its games (groups)")
     romm("DELETE", f"/api/collections/{coll['id']}")
+
+    # A game's manual from RomM: shown on its page, read on screen (a Markdown one comes as text).
+    game = picked[0]
+    romm_form("POST", f"/api/roms/{game['rom_id']}/manuals", {"manual.md": "# Manual\n\nPress **A** to jump."},
+              headers={"x-upload-filename": "manual.md"})
+    # A sync can end in the second the last one did (last_sync is in seconds): wait for the manual.
+    call(api, "POST", "/api/v1/sync", {})
+    facts = wait(lambda: (lambda f: f if f.get("manual") else None)(call(api, "GET", f"/api/v1/games/{game['rom_id']}/facts")[1]), 60, "manual synced")
+    s, man = call(api, "GET", f"/api/v1/games/{game['rom_id']}/manual")
+    check(facts.get("manual") is True and s == 200 and man.get("kind") == "markdown" and "Press **A** to jump." in man.get("text", ""),
+          "a game's manual from RomM, read through Borne")
+    other = picked[1]
+    s, err = call(api, "GET", f"/api/v1/games/{other['rom_id']}/manual")
+    check(not call(api, "GET", f"/api/v1/games/{other['rom_id']}/facts")[1].get("manual") and s != 200, "no manual: none offered")
+    romm("DELETE", f"/api/roms/{game['rom_id']}/manuals")
 
     # The contract with the interface: the fields its screens read (Main.qml toRow, the status
     # bar, the settings' sections). A field renamed or dropped in the core breaks a screen with no

@@ -81,8 +81,8 @@ pub fn run(app: &Shared) -> Report {
     for c in app.db.cover_paths() {
         kept.insert(PathBuf::from(c));
     }
-    // Covers (`<rom_id>.<ext>`), RomM's art and screenshots (`<rom_id>-…`): of games gone.
-    for dir in [app.paths.covers(), app.paths.art(), app.paths.screenshots()] {
+    // Covers (`<rom_id>.<ext>`), RomM's art, screenshots (`<rom_id>-…`) and manuals: of games gone.
+    for dir in [app.paths.covers(), app.paths.art(), app.paths.screenshots(), app.paths.manuals()] {
         let Ok(entries) = std::fs::read_dir(&dir) else { continue };
         for e in entries.flatten() {
             let p = e.path();

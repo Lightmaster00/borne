@@ -46,6 +46,10 @@ impl Paths {
     pub fn videos(&self) -> PathBuf {
         self.root.join("media").join("videos")
     }
+    /// Games' manuals fetched from RomM when opened (`<rom_id>.pdf`, `.md`, `.txt`).
+    pub fn manuals(&self) -> PathBuf {
+        self.root.join("media").join("manuals")
+    }
     /// Box scans and artwork fetched from RomM (spine, back, fanart, logo, cartridge).
     pub fn art(&self) -> PathBuf {
         self.root.join("media").join("art")

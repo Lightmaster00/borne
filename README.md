@@ -81,7 +81,9 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   with its sound; X again to mute it); its case in 3D, turned with the right stick or W A S D; Play
   (or Install), the heart for your favourites, the game's own settings (Y) and its fact sheet
   (players' rating, your play time, studios, series, release, modes, age rating, languages, file,
-  emulator, controller); its screenshots from RomM and ScreenScraper.
+  emulator, controller); its screenshots from RomM and ScreenScraper; its manual, when RomM has one
+  (PDF, Markdown or text), read on screen with the controller: LB / RB turn the pages, the triggers
+  zoom.
 - **Each game its controller**: the version and the language, and the controller the console sees,
   per console or per game: a Switch Pro Controller, a pair of Joy-Con or the console in hand (the
   Pokémon Let's Go games get the console in hand, undocked, by themselves); a Wii Remote with its Nunchuk, alone, held
