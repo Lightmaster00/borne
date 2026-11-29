@@ -237,9 +237,15 @@ try:
         with open(nginx_log, errors="replace") as f:
             f.seek(log_mark)
             # nginx's combined format ('" 206 ') or the RomM image's (' 206 |').
-            # The path as asked (Big%20Download) or decoded (Big Download), depending on the log.
-            ranged = [l for l in f if ("Big%20Download" in l or "Big Download" in l) and re.search(r'" 206 | 206 \|', l)]
-        check(len(ranged) >= 1, "resumed with a Range request (HTTP 206), without downloading everything again")
+            lines = f.readlines()
+        # Only a log of the game's requests tells (the RomM image does not log its downloads). The
+        # path as asked (Big%20Download) or decoded (Big Download), depending on the log.
+        web = [l for l in lines if re.search(r'"(GET|HEAD) |\| (GET|HEAD) ', l) and ("Big%20Download" in l or "Big Download" in l)]
+        ranged = [l for l in web if re.search(r'" 206 | 206 \|', l)]
+        if web:
+            check(len(ranged) >= 1, "resumed with a Range request (HTTP 206), without downloading everything again")
+        else:
+            print("  --  resumed download's Range request not checked: the server does not log its downloads")
     check(not os.path.exists(staging), "temporary folder cleaned up")
 
     print("Cancellation and deletion")
