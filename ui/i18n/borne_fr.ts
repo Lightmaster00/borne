@@ -372,19 +372,19 @@
     </message>
     <message>
         <source>a game is running: quit it first</source>
-        <translation>un jeu est lancé : quittez-le d’abord</translation>
+        <translation>un jeu est lancé : quitte-le d’abord</translation>
     </message>
     <message>
         <source>the downloaded copy is missing: download the game again</source>
-        <translation>la copie téléchargée a disparu : téléchargez le jeu à nouveau</translation>
+        <translation>la copie téléchargée a disparu : télécharge le jeu à nouveau</translation>
     </message>
     <message>
         <source>download the game or play it from the network first</source>
-        <translation>téléchargez le jeu ou jouez-y depuis le réseau d’abord</translation>
+        <translation>télécharge le jeu ou joues-y depuis le réseau d’abord</translation>
     </message>
     <message>
         <source>download the game first: its exact version is read from the file</source>
-        <translation>téléchargez d’abord le jeu : sa version exacte est lue dans le fichier</translation>
+        <translation>télécharge d’abord le jeu : sa version exacte est lue dans le fichier</translation>
     </message>
     <message>
         <source>Borne cannot run %1 games yet</source>
@@ -628,7 +628,7 @@
     </message>
     <message>
         <source>no file chooser on this system: type the file's path</source>
-        <translation>pas de sélecteur de fichiers sur ce système : tapez le chemin du fichier</translation>
+        <translation>pas de sélecteur de fichiers sur ce système : tape le chemin du fichier</translation>
     </message>
     <message>
         <source>no file chosen</source>
@@ -668,7 +668,7 @@
     </message>
     <message>
         <source>access denied by RomM: pair again</source>
-        <translation>accès refusé par RomM : appairez à nouveau</translation>
+        <translation>accès refusé par RomM : appaire à nouveau</translation>
     </message>
     <message>
         <source>no RomM server configured</source>
@@ -704,7 +704,7 @@
     </message>
     <message>
         <source>the server's HTTPS certificate is not trusted by this system; install its certificate authority or use http (%1)</source>
-        <translation>le certificat HTTPS du serveur n’est pas reconnu par ce système ; installez son autorité de certification ou utilisez http (%1)</translation>
+        <translation>le certificat HTTPS du serveur n’est pas reconnu par ce système ; installe son autorité de certification ou utilise http (%1)</translation>
     </message>
     <message>
         <source>invalid address</source>
@@ -732,7 +732,7 @@
     </message>
     <message>
         <source>credentials refused: check the account and the password</source>
-        <translation>identifiants refusés : vérifiez le compte et le mot de passe</translation>
+        <translation>identifiants refusés : vérifie le compte et le mot de passe</translation>
     </message>
     <message>
         <source>ScreenScraper unreachable (network)</source>
@@ -796,11 +796,11 @@
     </message>
     <message>
         <source>macOS runs Borne from a temporary read-only copy: move Borne.app to Applications and open it again</source>
-        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplacez Borne.app dans Applications et rouvrez-le</translation>
+        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplace Borne.app dans Applications et rouvre-le</translation>
     </message>
     <message>
         <source>installed with Flatpak: update it with Flatpak</source>
-        <translation>installé avec Flatpak : mettez-le à jour avec Flatpak</translation>
+        <translation>installé avec Flatpak : mets-le à jour avec Flatpak</translation>
     </message>
     <message>
         <source>installation folder not recognized</source>
@@ -840,7 +840,7 @@
     </message>
     <message>
         <source>no stable version published yet: choose the dev channel</source>
-        <translation>aucune version stable publiée pour l’instant : choisissez le canal dev</translation>
+        <translation>aucune version stable publiée pour l’instant : choisis le canal dev</translation>
     </message>
     <message>
         <source>the game is compressed on RomM: it is downloaded to be played</source>
@@ -872,7 +872,7 @@
     </message>
     <message>
         <source>this arcade game is not in the version the emulator expects (a ROM is missing or different): use a set made for FinalBurn Neo</source>
-        <translation>ce jeu d’arcade n’est pas dans la version attendue par l’émulateur (une ROM manque ou diffère) : utilisez un set prévu pour FinalBurn Neo</translation>
+        <translation>ce jeu d’arcade n’est pas dans la version attendue par l’émulateur (une ROM manque ou diffère) : utilise un set prévu pour FinalBurn Neo</translation>
     </message>
     <message>
         <source>%1 stopped at once: %2</source>
@@ -896,7 +896,7 @@
     </message>
     <message>
         <source>%1 cannot be installed by Borne: choose its program</source>
-        <translation>%1 ne peut pas être installé par Borne : choisissez son programme</translation>
+        <translation>%1 ne peut pas être installé par Borne : choisis son programme</translation>
     </message>
     <message>
         <source>download failed: %1</source>
@@ -1068,7 +1068,7 @@
     </message>
     <message>
         <source>this 3DS game file is encrypted: Azahar plays decrypted game files only. Put a decrypted copy of the game on RomM</source>
-        <translation>ce fichier de jeu 3DS est chiffré : Azahar ne lit que les fichiers déchiffrés. Mettez une copie déchiffrée du jeu sur RomM</translation>
+        <translation>ce fichier de jeu 3DS est chiffré : Azahar ne lit que les fichiers déchiffrés. Mets une copie déchiffrée du jeu sur RomM</translation>
     </message>
     <message>
         <source>no RetroArch build for this computer on the buildbot</source>
@@ -1076,7 +1076,7 @@
     </message>
     <message>
         <source>this copy is encrypted: Azahar cannot play it. Put a decrypted copy of the game on RomM</source>
-        <translation>cette copie est chiffrée : Azahar ne peut pas la lire. Mettez une copie déchiffrée du jeu sur RomM</translation>
+        <translation>cette copie est chiffrée : Azahar ne peut pas la lire. Mets une copie déchiffrée du jeu sur RomM</translation>
     </message>
     <message>
         <source>decrypted copy: Azahar can play it</source>
@@ -1096,7 +1096,7 @@
     </message>
     <message>
         <source>%1 crashed (signal %2): a known problem of this emulator on Mac. Choose Ryubing for this game or for the Switch (Game settings → Emulator)</source>
-        <translation>%1 a planté (signal %2) : un problème connu de cet émulateur sur Mac. Choisissez Ryubing pour ce jeu ou pour la Switch (Réglages du jeu → Émulateur)</translation>
+        <translation>%1 a planté (signal %2) : un problème connu de cet émulateur sur Mac. Choisis Ryubing pour ce jeu ou pour la Switch (Réglages du jeu → Émulateur)</translation>
     </message>
     <message>
         <source>%1 crashed (signal %2)</source>
@@ -1104,7 +1104,7 @@
     </message>
     <message>
         <source>this PS Vita game is a .pkg without its license (zRIF): Vita3K cannot install it. Put on RomM a zip of the dumped game (NoNpDrm) or a .vpk, or add its zRIF in a text file inside the zip</source>
-        <translation>ce jeu PS Vita est un .pkg sans sa licence (zRIF) : Vita3K ne peut pas l’installer. Mettez sur RomM un zip du jeu dumpé (NoNpDrm) ou un .vpk, ou ajoutez son zRIF dans un fichier texte du zip</translation>
+        <translation>ce jeu PS Vita est un .pkg sans sa licence (zRIF) : Vita3K ne peut pas l’installer. Mets sur RomM un zip du jeu dumpé (NoNpDrm) ou un .vpk, ou ajoute son zRIF dans un fichier texte du zip</translation>
     </message>
     <message>
         <source>Vita3K could not install this .pkg with its license (zRIF): its log is in the diagnostic report</source>
@@ -1140,15 +1140,15 @@
     </message>
     <message>
         <source>%1 is not available for this computer: choose its program in Settings → Updates</source>
-        <translation>%1 n’existe pas pour cet ordinateur : choisissez son programme dans Paramètres → Mises à jour</translation>
+        <translation>%1 n’existe pas pour cet ordinateur : choisis son programme dans Paramètres → Mises à jour</translation>
     </message>
     <message>
         <source>%1 is missing: add it in Settings → Consoles</source>
-        <translation>%1 manque : ajoutez-le dans Paramètres → Consoles</translation>
+        <translation>%1 manque : ajoute-le dans Paramètres → Consoles</translation>
     </message>
     <message>
         <source>install Dolphin first (Settings → Updates): its own code list is used</source>
-        <translation>installez d’abord Dolphin (Paramètres → Mises à jour) : sa propre liste de codes est utilisée</translation>
+        <translation>installe d’abord Dolphin (Paramètres → Mises à jour) : sa propre liste de codes est utilisée</translation>
     </message>
     <message>
         <source>%1 crashed (signal %2): its log is in the diagnostic report (Settings → Help)</source>
@@ -1450,7 +1450,7 @@
     </message>
     <message>
         <source>Borne plays a short sound. Did you hear it?</source>
-        <translation>Borne joue un son bref. L’avez-vous entendu ?</translation>
+        <translation>Borne joue un son bref. Tu l’as entendu ?</translation>
     </message>
     <message>
         <source>Borne's sounds are off (Settings → Screen and sound): this step is skipped.</source>
@@ -1466,7 +1466,7 @@
     </message>
     <message>
         <source>Can you see the four corner marks, none cut by the edges of the screen?</source>
-        <translation>Voyez-vous les quatre repères dans les coins, aucun coupé par les bords de l’écran ?</translation>
+        <translation>Tu vois les quatre repères dans les coins, aucun coupé par les bords de l’écran ?</translation>
     </message>
     <message>
         <source>Sharp text</source>
@@ -1482,7 +1482,7 @@
     </message>
     <message>
         <source>Press each button once. One does nothing? Press any button three times in a row.</source>
-        <translation>Appuyez une fois sur chaque bouton. L’un ne fait rien ? Appuyez trois fois de suite sur n’importe quel bouton.</translation>
+        <translation>Appuie une fois sur chaque bouton. L’un ne fait rien ? Appuie trois fois de suite sur n’importe quel bouton.</translation>
     </message>
     <message>
         <source>Every direction</source>
@@ -1490,7 +1490,7 @@
     </message>
     <message>
         <source>Push the stick, then the D-pad, in each direction. One does nothing? Press any button three times in a row.</source>
-        <translation>Poussez le stick, puis la croix, dans chaque direction. L’une ne fait rien ? Appuyez trois fois de suite sur n’importe quel bouton.</translation>
+        <translation>Pousse le stick, puis la croix, dans chaque direction. L’une ne fait rien ? Appuie trois fois de suite sur n’importe quel bouton.</translation>
     </message>
     <message>
         <source>sounds off</source>
@@ -1510,11 +1510,11 @@
     </message>
     <message>
         <source>Your device, checked</source>
-        <translation>Votre appareil, vérifié</translation>
+        <translation>Ton appareil, vérifié</translation>
     </message>
     <message>
         <source>Here is what you saw. Saved, it goes into the diagnostic report, to share when something goes wrong.</source>
-        <translation>Voici ce que vous avez constaté. Enregistré, cela va dans le rapport de diagnostic, à partager en cas de problème.</translation>
+        <translation>Voici ce que tu as constaté. Enregistré, cela va dans le rapport de diagnostic, à partager en cas de problème.</translation>
     </message>
     <message>
         <source>The quick brown fox jumps over the lazy dog — %1 px</source>
@@ -2018,7 +2018,7 @@
     </message>
     <message>
         <source>The games you install from the Store appear here.</source>
-        <translation>Les jeux que vous installez depuis le Store apparaissent ici.</translation>
+        <translation>Les jeux que tu installes depuis le Store apparaissent ici.</translation>
     </message>
     <message>
         <source>In progress</source>
@@ -2691,11 +2691,11 @@
     </message>
     <message>
         <source>Install the game or mount it from the network to choose its cheats.</source>
-        <translation>Installez le jeu ou montez-le depuis le réseau pour choisir ses cheats.</translation>
+        <translation>Installe le jeu ou monte-le depuis le réseau pour choisir ses cheats.</translation>
     </message>
     <message>
         <source>PS2 cheats come from a .pnach file you give for this game (PCSX2's format).</source>
-        <translation>Les cheats PS2 viennent d’un fichier .pnach que vous fournissez pour ce jeu (le format de PCSX2).</translation>
+        <translation>Les cheats PS2 viennent d’un fichier .pnach que tu fournis pour ce jeu (le format de PCSX2).</translation>
     </message>
     <message>
         <source>Downloading the cheat databases… try again in a moment.</source>
@@ -3203,7 +3203,7 @@
     </message>
     <message>
         <source>Benchmark running — don't touch anything</source>
-        <translation>Banc d'essai en cours — ne touchez à rien</translation>
+        <translation>Banc d'essai en cours — ne touche à rien</translation>
     </message>
     <message>
         <source>Borne core unreachable (%1)</source>
@@ -3427,7 +3427,7 @@
     </message>
     <message>
         <source>Choose a console to see the games not found</source>
-        <translation>Choisissez une console pour voir les jeux introuvables</translation>
+        <translation>Choisis une console pour voir les jeux introuvables</translation>
     </message>
     <message>
         <source>%1 found · %2 not found · %3 not looked up</source>
@@ -3439,15 +3439,15 @@
     </message>
     <message>
         <source>Open a game to search ScreenScraper for it</source>
-        <translation>Ouvrez un jeu pour le chercher sur ScreenScraper</translation>
+        <translation>Ouvre un jeu pour le chercher sur ScreenScraper</translation>
     </message>
     <message>
         <source>%1 added to your favourites.</source>
-        <translation>%1 ajouté à vos favoris.</translation>
+        <translation>%1 ajouté à tes favoris.</translation>
     </message>
     <message>
         <source>%1 removed from your favourites.</source>
-        <translation>%1 retiré de vos favoris.</translation>
+        <translation>%1 retiré de tes favoris.</translation>
     </message>
     <message>
         <source>Sign in with the password</source>
@@ -3499,7 +3499,7 @@
     </message>
     <message>
         <source>Choose your RomM account</source>
-        <translation>Choisissez votre compte RomM</translation>
+        <translation>Choisis ton compte RomM</translation>
     </message>
     <message>
         <source>How to connect the RomM account</source>
@@ -3783,7 +3783,7 @@
     </message>
     <message>
         <source>Opening your library…</source>
-        <translation>Ouverture de votre bibliothèque…</translation>
+        <translation>Ouverture de ta bibliothèque…</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -3791,7 +3791,7 @@
     </message>
     <message>
         <source>Asked once for this game. If Borne is wrong, play anyway: it will not ask again.</source>
-        <translation>Demandé une fois pour ce jeu. Si Borne se trompe, jouez quand même : il ne redemandera pas.</translation>
+        <translation>Demandé une fois pour ce jeu. Si Borne se trompe, joue quand même : il ne redemandera pas.</translation>
     </message>
     <message>
         <source>Borne asks again before those games.</source>
@@ -3799,7 +3799,7 @@
     </message>
     <message numerus="yes">
         <source>RetroArch: %n setting(s) of your own kept, added on top of Borne's before each game.</source>
-        <translation><numerusform>RetroArch : %n réglage à vous gardé, ajouté par-dessus ceux de Borne avant chaque jeu.</numerusform><numerusform>RetroArch : %n réglages à vous gardés, ajoutés par-dessus ceux de Borne avant chaque jeu.</numerusform></translation>
+        <translation><numerusform>RetroArch : %n réglage à toi gardé, ajouté par-dessus ceux de Borne avant chaque jeu.</numerusform><numerusform>RetroArch : %n réglages à toi gardés, ajoutés par-dessus ceux de Borne avant chaque jeu.</numerusform></translation>
     </message>
     <message>
         <source>Developer mode is on: see Settings → Developer.</source>
@@ -3831,7 +3831,7 @@
     </message>
     <message>
         <source>The consoles of your library this emulator plays: it is offered beside Borne's for them, and for each of their games. A to choose, Start to confirm.</source>
-        <translation>Les consoles de votre bibliothèque que cet émulateur joue : il est proposé à côté de ceux de Borne pour elles, et pour chacun de leurs jeux. A pour choisir, Start pour confirmer.</translation>
+        <translation>Les consoles de ta bibliothèque que cet émulateur joue : il est proposé à côté de ceux de Borne pour elles, et pour chacun de leurs jeux. A pour choisir, Start pour confirmer.</translation>
     </message>
     <message>
         <source>Full path of the picture</source>
@@ -3988,11 +3988,11 @@
     </message>
     <message>
         <source>Approve “%1” from RomM</source>
-        <translation>Approuvez « %1 » depuis RomM</translation>
+        <translation>Approuve « %1 » depuis RomM</translation>
     </message>
     <message>
         <source>Scan the QR code with your phone, or open the address below and sign in with this profile's RomM account, then confirm the code.</source>
-        <translation>Scannez le QR code avec votre téléphone, ou ouvrez l'adresse ci-dessous et connectez-vous avec le compte RomM de ce profil, puis confirmez le code.</translation>
+        <translation>Scanne le QR code avec ton téléphone, ou ouvre l'adresse ci-dessous et connecte-toi avec le compte RomM de ce profil, puis confirme le code.</translation>
     </message>
     <message>
         <source>Pairing code %1</source>
@@ -4008,7 +4008,7 @@
     </message>
     <message>
         <source>No place to enter the code in RomM? Pairing by code needs a recent RomM: update the server, then try again.</source>
-        <translation>Pas d'endroit où saisir le code dans RomM ? L'appairage par code demande un RomM récent : mettez le serveur à jour, puis réessayez.</translation>
+        <translation>Pas d'endroit où saisir le code dans RomM ? L'appairage par code demande un RomM récent : mets le serveur à jour, puis réessaie.</translation>
     </message>
     <message>
         <source>Pairing refused in RomM. %1 to start again.</source>
@@ -4063,7 +4063,7 @@
     </message>
     <message>
         <source>Opening your library…</source>
-        <translation>Ouverture de votre bibliothèque…</translation>
+        <translation>Ouverture de ta bibliothèque…</translation>
     </message>
 </context>
 <context>
@@ -4109,7 +4109,7 @@
     </message>
     <message>
         <source>Type a game title</source>
-        <translation>Tapez le titre d’un jeu</translation>
+        <translation>Tape le titre d’un jeu</translation>
     </message>
     <message>
         <source>Results appear as you type. The library follows the highlighted game.</source>
@@ -4160,7 +4160,7 @@
     </message>
     <message>
         <source>Enter the address of your RomM server, for example http://192.168.1.20:8080 or https://romm.home.lan.</source>
-        <translation>Saisissez l'adresse de votre serveur RomM, par exemple http://192.168.1.20:8080 ou https://romm.maison.lan.</translation>
+        <translation>Saisis l'adresse de ton serveur RomM, par exemple http://192.168.1.20:8080 ou https://romm.maison.lan.</translation>
     </message>
     <message>
         <source>Connecting to the server…</source>
@@ -4227,7 +4227,7 @@
     </message>
     <message>
         <source>Borne cannot install it itself here (%1): download it from GitHub.</source>
-        <translation>Borne ne peut pas l’installer lui-même ici (%1) : téléchargez-la depuis GitHub.</translation>
+        <translation>Borne ne peut pas l’installer lui-même ici (%1) : télécharge-la depuis GitHub.</translation>
     </message>
     <message>
         <source>Version %1 is available.</source>
@@ -4323,7 +4323,7 @@
     </message>
     <message>
         <source>Borne asks ScreenScraper itself for each game's case (front, spine, back), cartridge, logo and artwork, without going through RomM. Connect your ScreenScraper account (free on screenscraper.fr).</source>
-        <translation>Borne demande lui-même à ScreenScraper le boîtier de chaque jeu (face, tranche, dos), sa cartouche, son logo et ses illustrations, sans passer par RomM. Connectez votre compte ScreenScraper (gratuit sur screenscraper.fr).</translation>
+        <translation>Borne demande lui-même à ScreenScraper le boîtier de chaque jeu (face, tranche, dos), sa cartouche, son logo et ses illustrations, sans passer par RomM. Connecte ton compte ScreenScraper (gratuit sur screenscraper.fr).</translation>
     </message>
     <message>
         <source>Connected as %1</source>
@@ -4363,7 +4363,7 @@
     </message>
     <message>
         <source>Please wait…</source>
-        <translation>Patientez…</translation>
+        <translation>Patiente…</translation>
     </message>
     <message>
         <source>Restart and install</source>
@@ -4619,7 +4619,7 @@
     </message>
     <message>
         <source>Borne reads the game from RomM while you play. Only games you pick are exposed.</source>
-        <translation>Borne lit le jeu depuis RomM pendant que vous jouez. Seuls les jeux choisis sont exposés.</translation>
+        <translation>Borne lit le jeu depuis RomM pendant que tu joues. Seuls les jeux choisis sont exposés.</translation>
     </message>
     <message>
         <source>Starts in seconds, even for large games</source>
@@ -4663,7 +4663,7 @@
     </message>
     <message>
         <source>Which games ScreenScraper recognised, and those it did not: open one to correct its match</source>
-        <translation>Les jeux que ScreenScraper a reconnus, et les autres : ouvrez-en un pour corriger la correspondance</translation>
+        <translation>Les jeux que ScreenScraper a reconnus, et les autres : ouvres-en un pour corriger la correspondance</translation>
     </message>
     <message>
         <source>See the report</source>
@@ -4727,11 +4727,11 @@
     </message>
     <message>
         <source>macOS runs Borne from a temporary read-only copy: move Borne.app to Applications and open it again</source>
-        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplacez Borne.app dans Applications et rouvrez-le</translation>
+        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplace Borne.app dans Applications et rouvre-le</translation>
     </message>
     <message>
         <source>installed with Flatpak: update it with Flatpak</source>
-        <translation>installé avec Flatpak : mettez-le à jour avec Flatpak</translation>
+        <translation>installé avec Flatpak : mets-le à jour avec Flatpak</translation>
     </message>
     <message>
         <source>installation folder not recognized</source>
@@ -4903,7 +4903,7 @@
     </message>
     <message>
         <source>Borne installs the emulators your consoles need and their new versions, never during a game</source>
-        <translation>Borne installe les émulateurs dont vos consoles ont besoin et leurs nouvelles versions, jamais pendant une partie</translation>
+        <translation>Borne installe les émulateurs dont tes consoles ont besoin et leurs nouvelles versions, jamais pendant une partie</translation>
     </message>
     <message>
         <source>Borne downloads the game you pick as a temporary copy; the least recently played go first when the cache is full.</source>
@@ -5267,11 +5267,11 @@
     </message>
     <message>
         <source>Press to put this notice away</source>
-        <translation>Appuyez pour masquer ce message</translation>
+        <translation>Appuie pour masquer ce message</translation>
     </message>
     <message>
         <source>Your favourite. A game that does not run on it starts on the other one by itself</source>
-        <translation>Votre préféré. Un jeu qui ne fonctionne pas dessus démarre tout seul sur l’autre</translation>
+        <translation>Ton préféré. Un jeu qui ne fonctionne pas dessus démarre tout seul sur l’autre</translation>
     </message>
     <message>
         <source>Order of the consoles</source>
@@ -5455,7 +5455,7 @@
     </message>
     <message>
         <source>Open an emulator on its own interface with Borne's setup and change what you like, give it extra arguments, or add emulators of your own. Borne copies an emulator's settings before opening it: Undo my changes puts them back. Turned off (Help), Borne plays as before and keeps what you did here for next time.</source>
-        <translation>Ouvrez un émulateur sur sa propre interface avec la configuration de Borne et changez ce que vous voulez, donnez-lui des arguments en plus, ou ajoutez vos propres émulateurs. Borne copie les réglages d'un émulateur avant de l'ouvrir : « Annuler mes changements » les remet. Désactivé (Aide), Borne joue comme avant et garde ce que vous avez fait ici pour la prochaine fois.</translation>
+        <translation>Ouvre un émulateur sur sa propre interface avec la configuration de Borne et change ce que tu veux, donne-lui des arguments en plus, ou ajoute tes propres émulateurs. Borne copie les réglages d'un émulateur avant de l'ouvrir : « Annuler mes changements » les remet. Désactivé (Aide), Borne joue comme avant et garde ce que tu as fait ici pour la prochaine fois.</translation>
     </message>
     <message>
         <source>Borne's emulators</source>
@@ -5463,7 +5463,7 @@
     </message>
     <message>
         <source>No emulator is installed yet: they appear here once Borne has installed them (or you gave their program).</source>
-        <translation>Aucun émulateur installé pour l'instant : ils apparaissent ici une fois installés par Borne (ou quand vous avez donné leur programme).</translation>
+        <translation>Aucun émulateur installé pour l'instant : ils apparaissent ici une fois installés par Borne (ou quand tu as donné leur programme).</translation>
     </message>
     <message>
         <source>Settings in %1</source>
@@ -5475,7 +5475,7 @@
     </message>
     <message numerus="yes">
         <source>%n setting(s) of your own on top of Borne's</source>
-        <translation><numerusform>%n réglage à vous par-dessus ceux de Borne</numerusform><numerusform>%n réglages à vous par-dessus ceux de Borne</numerusform></translation>
+        <translation><numerusform>%n réglage à toi par-dessus ceux de Borne</numerusform><numerusform>%n réglages à toi par-dessus ceux de Borne</numerusform></translation>
     </message>
     <message>
         <source>Copy of its settings from %1</source>
@@ -5491,11 +5491,11 @@
     </message>
     <message>
         <source>RetroArch opens on its menu. What you change there is kept apart and added on top of Borne's configuration before each game (Borne's folders stay Borne's).</source>
-        <translation>RetroArch s'ouvre sur son menu. Ce que vous y changez est gardé à part et ajouté par-dessus la configuration de Borne avant chaque jeu (les dossiers de Borne restent ceux de Borne).</translation>
+        <translation>RetroArch s'ouvre sur son menu. Ce que tu y changes est gardé à part et ajouté par-dessus la configuration de Borne avant chaque jeu (les dossiers de Borne restent ceux de Borne).</translation>
     </message>
     <message>
         <source>Your own emulators</source>
-        <translation>Vos émulateurs</translation>
+        <translation>Tes émulateurs</translation>
     </message>
     <message>
         <source>not found</source>
@@ -5511,7 +5511,7 @@
     </message>
     <message>
         <source>Plays no console yet: choose its consoles</source>
-        <translation>Ne joue encore aucune console : choisissez ses consoles</translation>
+        <translation>Ne joue encore aucune console : choisis ses consoles</translation>
     </message>
     <message>
         <source>Program</source>
@@ -5527,7 +5527,7 @@
     </message>
     <message>
         <source>Any program: give its path, then its arguments ({rom} stands for the game's file) and the consoles it plays. It is offered beside Borne's for those consoles, and for each game.</source>
-        <translation>N'importe quel programme : donnez son chemin, puis ses arguments ({rom} représente le fichier du jeu) et les consoles qu'il joue. Il est proposé à côté de ceux de Borne pour ces consoles, et pour chaque jeu.</translation>
+        <translation>N'importe quel programme : donne son chemin, puis ses arguments ({rom} représente le fichier du jeu) et les consoles qu'il joue. Il est proposé à côté de ceux de Borne pour ces consoles, et pour chaque jeu.</translation>
     </message>
     <message>
         <source>Add</source>
@@ -5555,7 +5555,7 @@
     </message>
     <message>
         <source>The background's light and the Store's cards, changed over the Store itself: each value as you like it, and back to Borne's with X. Your values stay as you leave them.</source>
-        <translation>La lumière du fond et les cartes du Store, réglées par-dessus le Store lui-même : chaque valeur à votre goût, et retour à celle de Borne avec X. Vos valeurs restent telles que vous les laissez.</translation>
+        <translation>La lumière du fond et les cartes du Store, réglées par-dessus le Store lui-même : chaque valeur à ton goût, et retour à celle de Borne avec X. Tes valeurs restent telles que tu les laisses.</translation>
     </message>
     <message>
         <source>Photo</source>
@@ -5587,7 +5587,7 @@
     </message>
     <message>
         <source>Your own picture</source>
-        <translation>Votre propre image</translation>
+        <translation>Ta propre image</translation>
     </message>
     <message>
         <source>A picture file on this computer (PNG with a transparent background looks best)</source>
@@ -5623,7 +5623,7 @@
     </message>
     <message>
         <source>Shows the technical settings (every option of the emulators, a console's own picture and controls, each button of the controller, the update channel) and a Developer section: measurements, the emulators opened on their own interface, emulators of your own. Off, what you set stays applied.</source>
-        <translation>Affiche les réglages techniques (toutes les options des émulateurs, l'image et les contrôles propres à une console, chaque bouton de la manette, le canal de mise à jour) et une section Développeur : mesures, émulateurs ouverts sur leur propre interface, émulateurs à vous. Désactivé, ce que vous avez réglé reste appliqué.</translation>
+        <translation>Affiche les réglages techniques (toutes les options des émulateurs, l'image et les contrôles propres à une console, chaque bouton de la manette, le canal de mise à jour) et une section Développeur : mesures, émulateurs ouverts sur leur propre interface, émulateurs à toi. Désactivé, ce que tu as réglé reste appliqué.</translation>
     </message>
     <message>
         <source>Borne itself: its size, animations and sounds.</source>
@@ -5659,7 +5659,7 @@
     </message>
     <message>
         <source>Five short steps: the sound, the picture, every button. What you see goes into the diagnostic report</source>
-        <translation>Cinq étapes courtes : le son, l’image, chaque bouton. Ce que vous constatez va dans le rapport de diagnostic</translation>
+        <translation>Cinq étapes courtes : le son, l’image, chaque bouton. Ce que tu constates va dans le rapport de diagnostic</translation>
     </message>
     <message>
         <source>Start</source>
