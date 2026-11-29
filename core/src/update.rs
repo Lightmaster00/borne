@@ -65,18 +65,20 @@ pub struct Part {
 /// The part a package file belongs to, by its path in the package (`/` separators). Same rules
 /// as `scripts/release/parts.py`.
 pub fn part_of(rel: &str) -> &'static str {
+    // Borne's own QML module (Borne.Theme), copied by macdeployqt among Qt's (qml/Borne/), is
+    // part of the interface: checked first, so a change to the theme never ships Qt again.
     let (runtime, ui): (&[&str], &[&str]) = if cfg!(target_os = "macos") {
         (
             &["Contents/Frameworks/", "Contents/PlugIns/", "Contents/Resources/qml/"],
-            &["Contents/Resources/ui/", "Contents/Resources/resources/"],
+            &["Contents/Resources/ui/", "Contents/Resources/resources/", "Contents/Resources/qml/Borne/"],
         )
     } else {
-        (&["lib/", "plugins/", "qml/"], &["ui/", "resources/"])
+        (&["lib/", "plugins/", "qml/"], &["ui/", "resources/", "qml/Borne/"])
     };
-    if runtime.iter().any(|p| rel.starts_with(p)) {
-        "runtime"
-    } else if ui.iter().any(|p| rel.starts_with(p)) {
+    if ui.iter().any(|p| rel.starts_with(p)) {
         "ui"
+    } else if runtime.iter().any(|p| rel.starts_with(p)) {
+        "runtime"
     } else {
         "core"
     }
@@ -775,6 +777,10 @@ mod tests {
         assert_eq!(part_of(core), "core");
         assert_eq!(part_of(ui), "ui");
         assert_eq!(part_of(lib), "runtime");
+        // Borne's theme module, copied among Qt's QML modules, belongs to the interface.
+        let theme = if cfg!(target_os = "macos") { "Contents/Resources/qml/Borne/Theme/Theme.qml" } else { "qml/Borne/Theme/Theme.qml" };
+        assert_eq!(part_of(theme), "ui");
+        assert_eq!(part_of(if cfg!(target_os = "macos") { "Contents/Resources/qml/QtQuick/qmldir" } else { "qml/QtQuick/qmldir" }), "runtime");
         let a = tree_hashes(&root).unwrap();
         std::fs::write(root.join(ui), "ui 2").unwrap();
         let b = tree_hashes(&root).unwrap();

@@ -19,10 +19,12 @@ import os
 import sys
 import tarfile
 
+# Borne's own QML module (Borne.Theme) is copied by macdeployqt among Qt's (qml/Borne/): it is
+# part of the interface, checked first, so a change to the theme never ships Qt again.
 RULES = {
-    "linux": {"runtime": ("lib/", "plugins/", "qml/"), "ui": ("ui/", "resources/")},
+    "linux": {"runtime": ("lib/", "plugins/", "qml/"), "ui": ("ui/", "resources/", "qml/Borne/")},
     "macos": {"runtime": ("Contents/Frameworks/", "Contents/PlugIns/", "Contents/Resources/qml/"),
-              "ui": ("Contents/Resources/ui/", "Contents/Resources/resources/")},
+              "ui": ("Contents/Resources/ui/", "Contents/Resources/resources/", "Contents/Resources/qml/Borne/")},
 }
 PARTS = ("core", "ui", "runtime")
 EPOCH = 1700000000  # fixed time in the archives: same files, same archive
@@ -30,10 +32,10 @@ EPOCH = 1700000000  # fixed time in the archives: same files, same archive
 
 def part_of(rel, platform):
     rules = RULES[platform]
-    if rel.startswith(rules["runtime"]):
-        return "runtime"
     if rel.startswith(rules["ui"]):
         return "ui"
+    if rel.startswith(rules["runtime"]):
+        return "runtime"
     return "core"
 
 
