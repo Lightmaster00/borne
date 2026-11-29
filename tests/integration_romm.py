@@ -159,9 +159,14 @@ try:
     game = picked[0]
     romm_form("POST", f"/api/roms/{game['rom_id']}/manuals", {"manual.md": "# Manual\n\nPress **A** to jump."},
               headers={"x-upload-filename": "manual.md"})
-    # A sync can end in the second the last one did (last_sync is in seconds): wait for the manual.
-    call(api, "POST", "/api/v1/sync", {})
-    facts = wait(lambda: (lambda f: f if f.get("manual") else None)(call(api, "GET", f"/api/v1/games/{game['rom_id']}/facts")[1]), 60, "manual synced")
+    # The core drops a sync asked within 3 s of the last one, and a sync can end in the second the
+    # last one did (last_sync is in seconds): ask again until the manual is there.
+    def manual_synced():
+        call(api, "POST", "/api/v1/sync", {})
+        time.sleep(4)
+        f = call(api, "GET", f"/api/v1/games/{game['rom_id']}/facts")[1]
+        return f if f.get("manual") else None
+    facts = wait(manual_synced, 60, "manual synced")
     s, man = call(api, "GET", f"/api/v1/games/{game['rom_id']}/manual")
     check(facts.get("manual") is True and s == 200 and man.get("kind") == "markdown" and "Press **A** to jump." in man.get("text", ""),
           "a game's manual from RomM, read through Borne")
