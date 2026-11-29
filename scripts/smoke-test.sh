@@ -22,6 +22,9 @@ if [ "$(uname)" = "Linux" ]; then
   if [ -n "${DISPLAY:-}" ]; then export QT_QPA_PLATFORM=xcb; else export QT_QPA_PLATFORM=offscreen; fi
 fi
 PY="$(command -v python3 || command -v python)"
+# The package alone, as on a player's machine: no Qt plugins or QML modules from the CI's Qt
+# (install-qt-action sets these), which would hide one missing from the package.
+unset QT_PLUGIN_PATH QML_IMPORT_PATH QML2_IMPORT_PATH
 
 "$CORE" > "$LOG" 2>&1 &
 PID=$!

@@ -47,24 +47,31 @@ QmlImports=qml
 CONF
 
 # Qt runtime: the dlls (next to the executables), the plugins and the QML modules the views
-# import. windeployqt places plugins and QML modules next to the executable (older Qt) or under
-# the qt.conf prefix (Qt ≥ 6.3): whatever it put in bin/ besides the executables, the qt.conf
-# and the dlls is moved where Qt will find it at runtime.
+# import. windeployqt puts beside the executable a folder per kind of plugin (platforms,
+# imageformats, multimedia, tls…), the QML modules in qml/ and Qt's own translations: each is
+# moved where qt.conf tells Qt to look (plugins/, qml/, translations/ under the prefix).
 "$WINDEPLOYQT" --release --qmldir "$HERE/ui" --qmlimport "$HERE/ui/imports" "$PKG/bin/borne-ui.exe" >/dev/null
 mkdir -p "$PKG/plugins"
 for d in "$PKG"/bin/*/; do
   [ -d "$d" ] || continue
   base="$(basename "$d")"
   if [ "$base" = "plugins" ]; then
-    rm -rf "$PKG/plugins"
-    mv "$d" "$PKG/plugins"
+    cp -a "$d". "$PKG/plugins/" && rm -rf "$d"
   elif [ "$base" = "qml" ]; then
     # A container holding the modules.
     (cd "$d" && mv -f */ "$PKG/qml/" 2>/dev/null) || true
     rm -rf "$d"
+  elif [ "$base" = "translations" ]; then
+    rm -rf "$PKG/translations"
+    mv "$d" "$PKG/translations"
   else
-    mv "$d" "$PKG/qml/"
+    rm -rf "$PKG/plugins/$base"
+    mv "$d" "$PKG/plugins/"
   fi
+done
+# Without its platform plugin Qt shows no window; the pages of a manual need qpdf.
+for f in platforms/qwindows.dll imageformats/qpdf.dll; do
+  [ -f "$PKG/plugins/$f" ] || { echo "Missing from the package: plugins/$f"; exit 1; }
 done
 for n in Qt6Core Qt6Gui Qt6Qml Qt6Quick Qt6Multimedia Qt6WebSockets; do
   [ -f "$PKG/bin/$n.dll" ] || { echo "Missing from the package: bin/$n.dll"; exit 1; }

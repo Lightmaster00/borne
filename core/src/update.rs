@@ -73,7 +73,7 @@ pub fn part_of(rel: &str) -> &'static str {
             &["Contents/Resources/ui/", "Contents/Resources/resources/", "Contents/Resources/qml/Borne/"],
         )
     } else {
-        (&["lib/", "plugins/", "qml/"], &["ui/", "resources/", "qml/Borne/"])
+        (&["lib/", "plugins/", "qml/", "translations/"], &["ui/", "resources/", "qml/Borne/"])
     };
     // Windows: Qt's libraries sit beside the programs, in bin/.
     let qt_dll = cfg!(windows) && rel.starts_with("bin/") && rel.to_ascii_lowercase().ends_with(".dll");

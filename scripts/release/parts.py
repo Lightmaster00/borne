@@ -22,9 +22,10 @@ import tarfile
 # Borne's own QML module (Borne.Theme) is copied by macdeployqt among Qt's (qml/Borne/): it is
 # part of the interface, checked first, so a change to the theme never ships Qt again.
 RULES = {
-    "linux": {"runtime": ("lib/", "plugins/", "qml/"), "ui": ("ui/", "resources/", "qml/Borne/")},
-    # Windows: Qt's libraries are beside the programs, in bin/ (see part_of).
-    "windows": {"runtime": ("plugins/", "qml/"), "ui": ("ui/", "resources/", "qml/Borne/")},
+    "linux": {"runtime": ("lib/", "plugins/", "qml/", "translations/"), "ui": ("ui/", "resources/", "qml/Borne/")},
+    # Windows: Qt's libraries are beside the programs, in bin/ (see part_of); Qt's own
+    # translations in translations/.
+    "windows": {"runtime": ("plugins/", "qml/", "translations/"), "ui": ("ui/", "resources/", "qml/Borne/")},
     "macos": {"runtime": ("Contents/Frameworks/", "Contents/PlugIns/", "Contents/Resources/qml/"),
               "ui": ("Contents/Resources/ui/", "Contents/Resources/resources/", "Contents/Resources/qml/Borne/")},
 }
