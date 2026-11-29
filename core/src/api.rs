@@ -101,6 +101,8 @@
 //! Misc
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
+//!   GET    /api/v1/device-check                  the last guided device check (null: never done)
+//!   POST   /api/v1/device-check                  {steps: [{id, result: ok|problem|skipped, note}]}
 //!   POST   /api/v1/ui/ready?stage=frame|library  the interface's first frame / library shown (startup time)
 //!   POST   /api/v1/debug/pad?action=…            automated tests (BORNE_DEBUG_INPUT=1)
 //!   POST   /api/v1/debug/shot?name=…             automated tests: a picture of the window (reports/shots/)
@@ -1571,6 +1573,30 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                 Ok(()) => ok(req, json!({ "path": path })),
                 Err(e) => err(req, 500, &e.to_string()),
             }
+        }
+        // The guided device check (Settings → Help): what the player saw, heard and pressed.
+        // Kept for the diagnostic report: its steps, each ok, a problem (with a note) or skipped.
+        (Method::Get, ["api", "v1", "device-check"]) => {
+            ok(req, app.db.setting("device_check").and_then(|s| serde_json::from_str::<Value>(&s).ok()).unwrap_or(Value::Null))
+        }
+        (Method::Post, ["api", "v1", "device-check"]) => {
+            let body = body_json(&mut req);
+            let Some(steps) = body["steps"].as_array() else { return err(req, 400, "steps expected") };
+            let steps: Vec<Value> = steps
+                .iter()
+                .take(20)
+                .filter_map(|s| {
+                    let id = s["id"].as_str().filter(|i| i.len() <= 20 && i.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))?;
+                    let result = s["result"].as_str().filter(|r| ["ok", "problem", "skipped"].contains(r))?;
+                    let note: String = s["note"].as_str().unwrap_or("").chars().take(200).collect();
+                    Some(json!({ "id": id, "result": result, "note": note }))
+                })
+                .collect();
+            let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            let check = json!({ "at": at, "steps": steps });
+            app.db.set_setting("device_check", &check.to_string());
+            app.db.log("device-check", &crate::diag::device_check_line(&check));
+            ok(req, check)
         }
         // The interface's first frame, then its library shown: timed from the core's start.
         (Method::Post, ["api", "v1", "ui", "ready"]) => {

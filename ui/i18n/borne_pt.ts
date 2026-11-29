@@ -1443,6 +1443,117 @@
     </message>
 </context>
 <context>
+    <name>DeviceCheck</name>
+    <message>
+        <source>Sound</source>
+        <translation>Som</translation>
+    </message>
+    <message>
+        <source>Borne plays a short sound. Did you hear it?</source>
+        <translation>O Borne toca um som curto. Ouviu-o?</translation>
+    </message>
+    <message>
+        <source>Borne's sounds are off (Settings → Screen and sound): this step is skipped.</source>
+        <translation>Os sons do Borne estão desligados (Definições → Ecrã e som): este passo é ignorado.</translation>
+    </message>
+    <message>
+        <source>Play it again</source>
+        <translation>Tocar de novo</translation>
+    </message>
+    <message>
+        <source>The whole picture</source>
+        <translation>A imagem inteira</translation>
+    </message>
+    <message>
+        <source>Can you see the four corner marks, none cut by the edges of the screen?</source>
+        <translation>Vê as quatro marcas nos cantos, nenhuma cortada pelas margens do ecrã?</translation>
+    </message>
+    <message>
+        <source>Sharp text</source>
+        <translation>Texto nítido</translation>
+    </message>
+    <message>
+        <source>Are these lines sharp, down to the smallest, not blurred?</source>
+        <translation>Estas linhas estão nítidas, até à mais pequena, sem desfoque?</translation>
+    </message>
+    <message>
+        <source>Every button</source>
+        <translation>Todos os botões</translation>
+    </message>
+    <message>
+        <source>Press each button once. One does nothing? Press any button three times in a row.</source>
+        <translation>Prima cada botão uma vez. Algum não faz nada? Prima qualquer botão três vezes seguidas.</translation>
+    </message>
+    <message>
+        <source>Every direction</source>
+        <translation>Todas as direções</translation>
+    </message>
+    <message>
+        <source>Push the stick, then the D-pad, in each direction. One does nothing? Press any button three times in a row.</source>
+        <translation>Empurre o stick e depois a cruz direcional em cada direção. Alguma não faz nada? Prima qualquer botão três vezes seguidas.</translation>
+    </message>
+    <message>
+        <source>sounds off</source>
+        <translation>sons desligados</translation>
+    </message>
+    <message>
+        <source>Saved in the diagnostic report.</source>
+        <translation>Guardado no relatório de diagnóstico.</translation>
+    </message>
+    <message>
+        <source>Step %1 of %2</source>
+        <translation>Passo %1 de %2</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Concluído</translation>
+    </message>
+    <message>
+        <source>Your device, checked</source>
+        <translation>O seu dispositivo, verificado</translation>
+    </message>
+    <message>
+        <source>Here is what you saw. Saved, it goes into the diagnostic report, to share when something goes wrong.</source>
+        <translation>Eis o que observou. Guardado, vai para o relatório de diagnóstico, para partilhar quando algo correr mal.</translation>
+    </message>
+    <message>
+        <source>The quick brown fox jumps over the lazy dog — %1 px</source>
+        <translation>Zebras caolhas de Java querem passar fax para gigantes — %1 px</translation>
+    </message>
+    <message>
+        <source>works</source>
+        <translation>funciona</translation>
+    </message>
+    <message>
+        <source>skipped</source>
+        <translation>ignorado</translation>
+    </message>
+    <message>
+        <source>a problem</source>
+        <translation>um problema</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Sim</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Não</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Saltar</translation>
+    </message>
+</context>
+<context>
     <name>Devices</name>
     <message>
         <source>Wii U Pro Controller</source>
@@ -1539,6 +1650,209 @@
     <message>
         <source>Nunchuk stick</source>
         <translation>Analógico do Nunchuk</translation>
+    </message>
+</context>
+<context>
+    <name>DiagnosticsPanel</name>
+    <message>
+        <source>Benchmark running…</source>
+        <translation>Teste de desempenho em curso…</translation>
+    </message>
+    <message>
+        <source>Run the automatic benchmark (≈ 40 s)</source>
+        <translation>Executar o teste de desempenho automático (≈ 40 s)</translation>
+    </message>
+    <message>
+        <source>Game mode test running…</source>
+        <translation>Teste do modo de jogo em curso…</translation>
+    </message>
+    <message>
+        <source>Test game mode (VRAM freed)</source>
+        <translation>Testar o modo de jogo (VRAM libertada)</translation>
+    </message>
+    <message>
+        <source>Export the last report</source>
+        <translation>Exportar o último relatório</translation>
+    </message>
+    <message>
+        <source>Toggle full screen</source>
+        <translation>Alternar ecrã inteiro</translation>
+    </message>
+    <message>
+        <source>Quit Borne</source>
+        <translation>Sair do Borne</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Diagnóstico</translation>
+    </message>
+    <message>
+        <source>LAST BENCHMARK</source>
+        <translation>ÚLTIMO TESTE DE DESEMPENHO</translation>
+    </message>
+    <message>
+        <source>frames measured</source>
+        <translation>fotogramas medidos</translation>
+    </message>
+    <message>
+        <source>average fps</source>
+        <translation>fps médios</translation>
+    </message>
+    <message>
+        <source>stutters &gt; 25 ms</source>
+        <translation>engasgos &gt; 25 ms</translation>
+    </message>
+    <message>
+        <source>video frames</source>
+        <translation>fotogramas de vídeo</translation>
+    </message>
+    <message>
+        <source>memory (core + UI)</source>
+        <translation>memória (núcleo + interface)</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>verdict</source>
+        <translation>veredicto</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Guardado: %1</translation>
+    </message>
+    <message>
+        <source>VRAM before</source>
+        <translation>VRAM antes</translation>
+    </message>
+    <message>
+        <source>VRAM in game mode</source>
+        <translation>VRAM no modo de jogo</translation>
+    </message>
+    <message>
+        <source>VRAM after</source>
+        <translation>VRAM depois</translation>
+    </message>
+    <message>
+        <source>freed</source>
+        <translation>libertada</translation>
+    </message>
+    <message>
+        <source>SESSION</source>
+        <translation>SESSÃO</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>sim</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>não</translation>
+    </message>
+    <message>
+        <source>launched by Steam</source>
+        <translation>iniciado pelo Steam</translation>
+    </message>
+    <message>
+        <source>%1 (platform %2)</source>
+        <translation>%1 (plataforma %2)</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>desconhecido</translation>
+    </message>
+    <message>
+        <source>%1 / %2 MB</source>
+        <translation>%1 / %2 MB</translation>
+    </message>
+    <message>
+        <source>unreadable (no amdgpu)</source>
+        <translation>ilegível (sem amdgpu)</translation>
+    </message>
+    <message>
+        <source>VA-API drivers</source>
+        <translation>Controladores VA-API</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>nenhum</translation>
+    </message>
+    <message>
+        <source>render node</source>
+        <translation>nó de renderização</translation>
+    </message>
+    <message>
+        <source>missing</source>
+        <translation>em falta</translation>
+    </message>
+    <message>
+        <source>memory</source>
+        <translation>memória</translation>
+    </message>
+    <message>
+        <source>%1 MB (%2 processes)</source>
+        <translation>%1 MB (%2 processos)</translation>
+    </message>
+    <message>
+        <source>catalog</source>
+        <translation>catálogo</translation>
+    </message>
+    <message>
+        <source>%1 games shown (loaded in %2 ms)</source>
+        <translation>%1 jogos mostrados (carregados em %2 ms)</translation>
+    </message>
+    <message>
+        <source>data</source>
+        <translation>dados</translation>
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation>Servidor RomM</translation>
+    </message>
+    <message>
+        <source>online</source>
+        <translation>online</translation>
+    </message>
+    <message>
+        <source>offline</source>
+        <translation>offline</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>não configurado</translation>
+    </message>
+    <message>
+        <source>core</source>
+        <translation>núcleo</translation>
+    </message>
+    <message>
+        <source>connected (WebSocket)</source>
+        <translation>ligado (WebSocket)</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>inacessível</translation>
+    </message>
+    <message>
+        <source>input</source>
+        <translation>entrada</translation>
+    </message>
+    <message>
+        <source>keyboard %1 · gamepad (core) %2</source>
+        <translation>teclado %1 · comando (núcleo) %2</translation>
+    </message>
+    <message>
+        <source>loading…</source>
+        <translation>a carregar…</translation>
+    </message>
+    <message>
+        <source>ENVIRONMENT</source>
+        <translation>AMBIENTE</translation>
     </message>
 </context>
 <context>
@@ -2625,6 +2939,25 @@
     </message>
 </context>
 <context>
+    <name>ImportScreen</name>
+    <message>
+        <source>Preparing your library</source>
+        <translation>A preparar a tua biblioteca</translation>
+    </message>
+    <message>
+        <source>Games from RomM: %1 of %2</source>
+        <translation>Jogos do RomM: %1 de %2</translation>
+    </message>
+    <message>
+        <source>Covers: %1 left</source>
+        <translation>Capas: faltam %1</translation>
+    </message>
+    <message>
+        <source>A: see it now</source>
+        <translation>A: ver agora</translation>
+    </message>
+</context>
+<context>
     <name>LaunchScreen</name>
     <message>
         <source>Back to Borne</source>
@@ -3509,44 +3842,8 @@
         <translation>Inicie através do borne (variáveis BORNE_API / BORNE_WS em falta).</translation>
     </message>
     <message>
-        <source>Preparing your library</source>
-        <translation>A preparar a tua biblioteca</translation>
-    </message>
-    <message>
-        <source>Games from RomM: %1 of %2</source>
-        <translation>Jogos do RomM: %1 de %2</translation>
-    </message>
-    <message>
         <source>Covers: %1 left</source>
         <translation>Capas: faltam %1</translation>
-    </message>
-    <message>
-        <source>A: see it now</source>
-        <translation>A: ver agora</translation>
-    </message>
-    <message>
-        <source>Profile name</source>
-        <translation>Nome do perfil</translation>
-    </message>
-    <message>
-        <source>Key</source>
-        <translation>Tecla</translation>
-    </message>
-    <message>
-        <source>Erase</source>
-        <translation>Apagar</translation>
-    </message>
-    <message>
-        <source>Confirm</source>
-        <translation>Confirmar</translation>
-    </message>
-    <message>
-        <source>Enter</source>
-        <translation>Enter</translation>
-    </message>
-    <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
     </message>
     <message>
         <source>Borne core unreachable — reconnecting…</source>
@@ -3585,194 +3882,6 @@
         <translation>Modo de jogo (teste): B para voltar</translation>
     </message>
     <message>
-        <source>Benchmark running…</source>
-        <translation>Teste de desempenho em curso…</translation>
-    </message>
-    <message>
-        <source>Run the automatic benchmark (≈ 40 s)</source>
-        <translation>Executar o teste de desempenho automático (≈ 40 s)</translation>
-    </message>
-    <message>
-        <source>Game mode test running…</source>
-        <translation>Teste do modo de jogo em curso…</translation>
-    </message>
-    <message>
-        <source>Test game mode (VRAM freed)</source>
-        <translation>Testar o modo de jogo (VRAM libertada)</translation>
-    </message>
-    <message>
-        <source>Export the last report</source>
-        <translation>Exportar o último relatório</translation>
-    </message>
-    <message>
-        <source>Toggle full screen</source>
-        <translation>Alternar ecrã inteiro</translation>
-    </message>
-    <message>
-        <source>Diagnostics</source>
-        <translation>Diagnóstico</translation>
-    </message>
-    <message>
-        <source>LAST BENCHMARK</source>
-        <translation>ÚLTIMO TESTE DE DESEMPENHO</translation>
-    </message>
-    <message>
-        <source>frames measured</source>
-        <translation>fotogramas medidos</translation>
-    </message>
-    <message>
-        <source>average fps</source>
-        <translation>fps médios</translation>
-    </message>
-    <message>
-        <source>stutters &gt; 25 ms</source>
-        <translation>engasgos &gt; 25 ms</translation>
-    </message>
-    <message>
-        <source>video frames</source>
-        <translation>fotogramas de vídeo</translation>
-    </message>
-    <message>
-        <source>memory (core + UI)</source>
-        <translation>memória (núcleo + interface)</translation>
-    </message>
-    <message>
-        <source>verdict</source>
-        <translation>veredicto</translation>
-    </message>
-    <message>
-        <source>Saved: %1</source>
-        <translation>Guardado: %1</translation>
-    </message>
-    <message>
-        <source>VRAM before</source>
-        <translation>VRAM antes</translation>
-    </message>
-    <message>
-        <source>VRAM in game mode</source>
-        <translation>VRAM no modo de jogo</translation>
-    </message>
-    <message>
-        <source>VRAM after</source>
-        <translation>VRAM depois</translation>
-    </message>
-    <message>
-        <source>freed</source>
-        <translation>libertada</translation>
-    </message>
-    <message>
-        <source>SESSION</source>
-        <translation>SESSÃO</translation>
-    </message>
-    <message>
-        <source>yes</source>
-        <translation>sim</translation>
-    </message>
-    <message>
-        <source>no</source>
-        <translation>não</translation>
-    </message>
-    <message>
-        <source>launched by Steam</source>
-        <translation>iniciado pelo Steam</translation>
-    </message>
-    <message>
-        <source>%1 (platform %2)</source>
-        <translation>%1 (plataforma %2)</translation>
-    </message>
-    <message>
-        <source>unknown</source>
-        <translation>desconhecido</translation>
-    </message>
-    <message>
-        <source>%1 / %2 MB</source>
-        <translation>%1 / %2 MB</translation>
-    </message>
-    <message>
-        <source>unreadable (no amdgpu)</source>
-        <translation>ilegível (sem amdgpu)</translation>
-    </message>
-    <message>
-        <source>VA-API drivers</source>
-        <translation>Controladores VA-API</translation>
-    </message>
-    <message>
-        <source>none</source>
-        <translation>nenhum</translation>
-    </message>
-    <message>
-        <source>render node</source>
-        <translation>nó de renderização</translation>
-    </message>
-    <message>
-        <source>missing</source>
-        <translation>em falta</translation>
-    </message>
-    <message>
-        <source>memory</source>
-        <translation>memória</translation>
-    </message>
-    <message>
-        <source>%1 MB (%2 processes)</source>
-        <translation>%1 MB (%2 processos)</translation>
-    </message>
-    <message>
-        <source>catalog</source>
-        <translation>catálogo</translation>
-    </message>
-    <message>
-        <source>%1 games shown (loaded in %2 ms)</source>
-        <translation>%1 jogos mostrados (carregados em %2 ms)</translation>
-    </message>
-    <message>
-        <source>data</source>
-        <translation>dados</translation>
-    </message>
-    <message>
-        <source>RomM server</source>
-        <translation>Servidor RomM</translation>
-    </message>
-    <message>
-        <source>online</source>
-        <translation>online</translation>
-    </message>
-    <message>
-        <source>offline</source>
-        <translation>offline</translation>
-    </message>
-    <message>
-        <source>not configured</source>
-        <translation>não configurado</translation>
-    </message>
-    <message>
-        <source>core</source>
-        <translation>núcleo</translation>
-    </message>
-    <message>
-        <source>connected (WebSocket)</source>
-        <translation>ligado (WebSocket)</translation>
-    </message>
-    <message>
-        <source>unreachable</source>
-        <translation>inacessível</translation>
-    </message>
-    <message>
-        <source>input</source>
-        <translation>entrada</translation>
-    </message>
-    <message>
-        <source>keyboard %1 · gamepad (core) %2</source>
-        <translation>teclado %1 · comando (núcleo) %2</translation>
-    </message>
-    <message>
-        <source>loading…</source>
-        <translation>a carregar…</translation>
-    </message>
-    <message>
-        <source>ENVIRONMENT</source>
-        <translation>AMBIENTE</translation>
-    </message>
-    <message>
         <source>Benchmark running — don't touch anything</source>
         <translation>Teste de desempenho em curso: não toque em nada</translation>
     </message>
@@ -3795,6 +3904,37 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>O núcleo do Borne não respondeu a tempo</translation>
+    </message>
+</context>
+<context>
+    <name>NameEntry</name>
+    <message>
+        <source>Profile name</source>
+        <translation>Nome do perfil</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Tecla</translation>
+    </message>
+    <message>
+        <source>Erase</source>
+        <translation>Apagar</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>Confirmar</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>Enter</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Esc</source>
+        <translation>Esc</translation>
     </message>
 </context>
 <context>
@@ -5512,6 +5652,18 @@
     <message>
         <source>Borne's language, and the language games start in: the same, or each its own.</source>
         <translation>O idioma do Borne e o idioma em que os jogos arrancam: o mesmo, ou cada um o seu.</translation>
+    </message>
+    <message>
+        <source>Check this device</source>
+        <translation>Verificar este dispositivo</translation>
+    </message>
+    <message>
+        <source>Five short steps: the sound, the picture, every button. What you see goes into the diagnostic report</source>
+        <translation>Cinco passos curtos: o som, a imagem, cada botão. O que observar vai para o relatório de diagnóstico</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Começar</translation>
     </message>
 </context>
 <context>

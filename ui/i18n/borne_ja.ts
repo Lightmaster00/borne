@@ -1443,6 +1443,117 @@
     </message>
 </context>
 <context>
+    <name>DeviceCheck</name>
+    <message>
+        <source>Sound</source>
+        <translation>サウンド</translation>
+    </message>
+    <message>
+        <source>Borne plays a short sound. Did you hear it?</source>
+        <translation>Borne が短い音を鳴らします。聞こえましたか？</translation>
+    </message>
+    <message>
+        <source>Borne's sounds are off (Settings → Screen and sound): this step is skipped.</source>
+        <translation>Borne の効果音はオフです（設定 → 画面とサウンド）。この手順はスキップします。</translation>
+    </message>
+    <message>
+        <source>Play it again</source>
+        <translation>もう一度鳴らす</translation>
+    </message>
+    <message>
+        <source>The whole picture</source>
+        <translation>画面全体</translation>
+    </message>
+    <message>
+        <source>Can you see the four corner marks, none cut by the edges of the screen?</source>
+        <translation>四隅のマークが、画面の端で切れずに 4 つとも見えますか？</translation>
+    </message>
+    <message>
+        <source>Sharp text</source>
+        <translation>文字のくっきりさ</translation>
+    </message>
+    <message>
+        <source>Are these lines sharp, down to the smallest, not blurred?</source>
+        <translation>いちばん小さい行まで、ぼやけずにくっきり見えますか？</translation>
+    </message>
+    <message>
+        <source>Every button</source>
+        <translation>すべてのボタン</translation>
+    </message>
+    <message>
+        <source>Press each button once. One does nothing? Press any button three times in a row.</source>
+        <translation>各ボタンを 1 回ずつ押してください。反応しないボタンがあれば、どれかのボタンを 3 回続けて押してください。</translation>
+    </message>
+    <message>
+        <source>Every direction</source>
+        <translation>すべての方向</translation>
+    </message>
+    <message>
+        <source>Push the stick, then the D-pad, in each direction. One does nothing? Press any button three times in a row.</source>
+        <translation>スティック、次に十字キーを各方向に倒してください。反応しない方向があれば、どれかのボタンを 3 回続けて押してください。</translation>
+    </message>
+    <message>
+        <source>sounds off</source>
+        <translation>効果音オフ</translation>
+    </message>
+    <message>
+        <source>Saved in the diagnostic report.</source>
+        <translation>診断レポートに保存しました。</translation>
+    </message>
+    <message>
+        <source>Step %1 of %2</source>
+        <translation>手順 %1 / %2</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>Your device, checked</source>
+        <translation>デバイスのチェック完了</translation>
+    </message>
+    <message>
+        <source>Here is what you saw. Saved, it goes into the diagnostic report, to share when something goes wrong.</source>
+        <translation>確認した結果です。保存すると診断レポートに記録され、問題が起きたときに共有できます。</translation>
+    </message>
+    <message>
+        <source>The quick brown fox jumps over the lazy dog — %1 px</source>
+        <translation>いろはにほへと ちりぬるを わかよたれそ つねならむ — %1 px</translation>
+    </message>
+    <message>
+        <source>works</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>skipped</source>
+        <translation>スキップ</translation>
+    </message>
+    <message>
+        <source>a problem</source>
+        <translation>問題あり</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>はい</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>いいえ</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>スキップ</translation>
+    </message>
+</context>
+<context>
     <name>Devices</name>
     <message>
         <source>Wii U Pro Controller</source>
@@ -1539,6 +1650,209 @@
     <message>
         <source>Nunchuk stick</source>
         <translation>ヌンチャクのスティック</translation>
+    </message>
+</context>
+<context>
+    <name>DiagnosticsPanel</name>
+    <message>
+        <source>Benchmark running…</source>
+        <translation>ベンチマーク実行中…</translation>
+    </message>
+    <message>
+        <source>Run the automatic benchmark (≈ 40 s)</source>
+        <translation>自動ベンチマークを実行（約 40 秒）</translation>
+    </message>
+    <message>
+        <source>Game mode test running…</source>
+        <translation>ゲームモードのテスト中…</translation>
+    </message>
+    <message>
+        <source>Test game mode (VRAM freed)</source>
+        <translation>ゲームモードをテスト（VRAM を解放）</translation>
+    </message>
+    <message>
+        <source>Export the last report</source>
+        <translation>最新のレポートを書き出す</translation>
+    </message>
+    <message>
+        <source>Toggle full screen</source>
+        <translation>全画面切り替え</translation>
+    </message>
+    <message>
+        <source>Quit Borne</source>
+        <translation>Borne を終了</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>診断</translation>
+    </message>
+    <message>
+        <source>LAST BENCHMARK</source>
+        <translation>最新のベンチマーク</translation>
+    </message>
+    <message>
+        <source>frames measured</source>
+        <translation>計測したフレーム</translation>
+    </message>
+    <message>
+        <source>average fps</source>
+        <translation>平均 fps</translation>
+    </message>
+    <message>
+        <source>stutters &gt; 25 ms</source>
+        <translation>カクつき &gt; 25 ms</translation>
+    </message>
+    <message>
+        <source>video frames</source>
+        <translation>映像フレーム</translation>
+    </message>
+    <message>
+        <source>memory (core + UI)</source>
+        <translation>メモリ（コア + UI）</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>verdict</source>
+        <translation>判定</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>保存しました：%1</translation>
+    </message>
+    <message>
+        <source>VRAM before</source>
+        <translation>前の VRAM</translation>
+    </message>
+    <message>
+        <source>VRAM in game mode</source>
+        <translation>ゲームモード時の VRAM</translation>
+    </message>
+    <message>
+        <source>VRAM after</source>
+        <translation>後の VRAM</translation>
+    </message>
+    <message>
+        <source>freed</source>
+        <translation>解放量</translation>
+    </message>
+    <message>
+        <source>SESSION</source>
+        <translation>セッション</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>はい</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>いいえ</translation>
+    </message>
+    <message>
+        <source>launched by Steam</source>
+        <translation>Steam から起動</translation>
+    </message>
+    <message>
+        <source>%1 (platform %2)</source>
+        <translation>%1（プラットフォーム %2）</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>不明</translation>
+    </message>
+    <message>
+        <source>%1 / %2 MB</source>
+        <translation>%1 / %2 MB</translation>
+    </message>
+    <message>
+        <source>unreadable (no amdgpu)</source>
+        <translation>読み取れません（amdgpu なし）</translation>
+    </message>
+    <message>
+        <source>VA-API drivers</source>
+        <translation>VA-API ドライバー</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>render node</source>
+        <translation>レンダーノード</translation>
+    </message>
+    <message>
+        <source>missing</source>
+        <translation>不足</translation>
+    </message>
+    <message>
+        <source>memory</source>
+        <translation>メモリ</translation>
+    </message>
+    <message>
+        <source>%1 MB (%2 processes)</source>
+        <translation>%1 MB（%2 プロセス）</translation>
+    </message>
+    <message>
+        <source>catalog</source>
+        <translation>カタログ</translation>
+    </message>
+    <message>
+        <source>%1 games shown (loaded in %2 ms)</source>
+        <translation>%1 本のゲームを表示（%2 ms で読み込み）</translation>
+    </message>
+    <message>
+        <source>data</source>
+        <translation>データ</translation>
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation>RomM サーバー</translation>
+    </message>
+    <message>
+        <source>online</source>
+        <translation>オンライン</translation>
+    </message>
+    <message>
+        <source>offline</source>
+        <translation>オフライン</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <source>core</source>
+        <translation>コア</translation>
+    </message>
+    <message>
+        <source>connected (WebSocket)</source>
+        <translation>接続済み（WebSocket）</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>接続できません</translation>
+    </message>
+    <message>
+        <source>input</source>
+        <translation>入力</translation>
+    </message>
+    <message>
+        <source>keyboard %1 · gamepad (core) %2</source>
+        <translation>キーボード %1 · ゲームパッド（コア）%2</translation>
+    </message>
+    <message>
+        <source>loading…</source>
+        <translation>読み込み中…</translation>
+    </message>
+    <message>
+        <source>ENVIRONMENT</source>
+        <translation>環境</translation>
     </message>
 </context>
 <context>
@@ -2625,6 +2939,25 @@
     </message>
 </context>
 <context>
+    <name>ImportScreen</name>
+    <message>
+        <source>Preparing your library</source>
+        <translation>ライブラリを準備中</translation>
+    </message>
+    <message>
+        <source>Games from RomM: %1 of %2</source>
+        <translation>RomM のゲーム：%1 / %2</translation>
+    </message>
+    <message>
+        <source>Covers: %1 left</source>
+        <translation>カバー：残り %1</translation>
+    </message>
+    <message>
+        <source>A: see it now</source>
+        <translation>A：今すぐ見る</translation>
+    </message>
+</context>
+<context>
     <name>LaunchScreen</name>
     <message>
         <source>Back to Borne</source>
@@ -3509,44 +3842,8 @@
         <translation>borne から起動してください（BORNE_API / BORNE_WS 変数がありません）。</translation>
     </message>
     <message>
-        <source>Preparing your library</source>
-        <translation>ライブラリを準備中</translation>
-    </message>
-    <message>
-        <source>Games from RomM: %1 of %2</source>
-        <translation>RomM のゲーム：%1 / %2</translation>
-    </message>
-    <message>
         <source>Covers: %1 left</source>
         <translation>カバー：残り %1</translation>
-    </message>
-    <message>
-        <source>A: see it now</source>
-        <translation>A：今すぐ見る</translation>
-    </message>
-    <message>
-        <source>Profile name</source>
-        <translation>プロフィール名</translation>
-    </message>
-    <message>
-        <source>Key</source>
-        <translation>キー</translation>
-    </message>
-    <message>
-        <source>Erase</source>
-        <translation>消去</translation>
-    </message>
-    <message>
-        <source>Confirm</source>
-        <translation>決定</translation>
-    </message>
-    <message>
-        <source>Enter</source>
-        <translation>Enter</translation>
-    </message>
-    <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
     </message>
     <message>
         <source>Borne core unreachable — reconnecting…</source>
@@ -3585,194 +3882,6 @@
         <translation>ゲームモード（テスト）— B で戻る</translation>
     </message>
     <message>
-        <source>Benchmark running…</source>
-        <translation>ベンチマーク実行中…</translation>
-    </message>
-    <message>
-        <source>Run the automatic benchmark (≈ 40 s)</source>
-        <translation>自動ベンチマークを実行（約 40 秒）</translation>
-    </message>
-    <message>
-        <source>Game mode test running…</source>
-        <translation>ゲームモードのテスト中…</translation>
-    </message>
-    <message>
-        <source>Test game mode (VRAM freed)</source>
-        <translation>ゲームモードをテスト（VRAM を解放）</translation>
-    </message>
-    <message>
-        <source>Export the last report</source>
-        <translation>最新のレポートを書き出す</translation>
-    </message>
-    <message>
-        <source>Toggle full screen</source>
-        <translation>全画面切り替え</translation>
-    </message>
-    <message>
-        <source>Diagnostics</source>
-        <translation>診断</translation>
-    </message>
-    <message>
-        <source>LAST BENCHMARK</source>
-        <translation>最新のベンチマーク</translation>
-    </message>
-    <message>
-        <source>frames measured</source>
-        <translation>計測したフレーム</translation>
-    </message>
-    <message>
-        <source>average fps</source>
-        <translation>平均 fps</translation>
-    </message>
-    <message>
-        <source>stutters &gt; 25 ms</source>
-        <translation>カクつき &gt; 25 ms</translation>
-    </message>
-    <message>
-        <source>video frames</source>
-        <translation>映像フレーム</translation>
-    </message>
-    <message>
-        <source>memory (core + UI)</source>
-        <translation>メモリ（コア + UI）</translation>
-    </message>
-    <message>
-        <source>verdict</source>
-        <translation>判定</translation>
-    </message>
-    <message>
-        <source>Saved: %1</source>
-        <translation>保存しました：%1</translation>
-    </message>
-    <message>
-        <source>VRAM before</source>
-        <translation>前の VRAM</translation>
-    </message>
-    <message>
-        <source>VRAM in game mode</source>
-        <translation>ゲームモード時の VRAM</translation>
-    </message>
-    <message>
-        <source>VRAM after</source>
-        <translation>後の VRAM</translation>
-    </message>
-    <message>
-        <source>freed</source>
-        <translation>解放量</translation>
-    </message>
-    <message>
-        <source>SESSION</source>
-        <translation>セッション</translation>
-    </message>
-    <message>
-        <source>yes</source>
-        <translation>はい</translation>
-    </message>
-    <message>
-        <source>no</source>
-        <translation>いいえ</translation>
-    </message>
-    <message>
-        <source>launched by Steam</source>
-        <translation>Steam から起動</translation>
-    </message>
-    <message>
-        <source>%1 (platform %2)</source>
-        <translation>%1（プラットフォーム %2）</translation>
-    </message>
-    <message>
-        <source>unknown</source>
-        <translation>不明</translation>
-    </message>
-    <message>
-        <source>%1 / %2 MB</source>
-        <translation>%1 / %2 MB</translation>
-    </message>
-    <message>
-        <source>unreadable (no amdgpu)</source>
-        <translation>読み取れません（amdgpu なし）</translation>
-    </message>
-    <message>
-        <source>VA-API drivers</source>
-        <translation>VA-API ドライバー</translation>
-    </message>
-    <message>
-        <source>none</source>
-        <translation>なし</translation>
-    </message>
-    <message>
-        <source>render node</source>
-        <translation>レンダーノード</translation>
-    </message>
-    <message>
-        <source>missing</source>
-        <translation>不足</translation>
-    </message>
-    <message>
-        <source>memory</source>
-        <translation>メモリ</translation>
-    </message>
-    <message>
-        <source>%1 MB (%2 processes)</source>
-        <translation>%1 MB（%2 プロセス）</translation>
-    </message>
-    <message>
-        <source>catalog</source>
-        <translation>カタログ</translation>
-    </message>
-    <message>
-        <source>%1 games shown (loaded in %2 ms)</source>
-        <translation>%1 本のゲームを表示（%2 ms で読み込み）</translation>
-    </message>
-    <message>
-        <source>data</source>
-        <translation>データ</translation>
-    </message>
-    <message>
-        <source>RomM server</source>
-        <translation>RomM サーバー</translation>
-    </message>
-    <message>
-        <source>online</source>
-        <translation>オンライン</translation>
-    </message>
-    <message>
-        <source>offline</source>
-        <translation>オフライン</translation>
-    </message>
-    <message>
-        <source>not configured</source>
-        <translation>未設定</translation>
-    </message>
-    <message>
-        <source>core</source>
-        <translation>コア</translation>
-    </message>
-    <message>
-        <source>connected (WebSocket)</source>
-        <translation>接続済み（WebSocket）</translation>
-    </message>
-    <message>
-        <source>unreachable</source>
-        <translation>接続できません</translation>
-    </message>
-    <message>
-        <source>input</source>
-        <translation>入力</translation>
-    </message>
-    <message>
-        <source>keyboard %1 · gamepad (core) %2</source>
-        <translation>キーボード %1 · ゲームパッド（コア）%2</translation>
-    </message>
-    <message>
-        <source>loading…</source>
-        <translation>読み込み中…</translation>
-    </message>
-    <message>
-        <source>ENVIRONMENT</source>
-        <translation>環境</translation>
-    </message>
-    <message>
         <source>Benchmark running — don't touch anything</source>
         <translation>ベンチマーク実行中 — 何も操作しないでください</translation>
     </message>
@@ -3795,6 +3904,37 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Borne のコアが時間内に応答しませんでした</translation>
+    </message>
+</context>
+<context>
+    <name>NameEntry</name>
+    <message>
+        <source>Profile name</source>
+        <translation>プロフィール名</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>キー</translation>
+    </message>
+    <message>
+        <source>Erase</source>
+        <translation>消去</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>決定</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>Enter</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Esc</source>
+        <translation>Esc</translation>
     </message>
 </context>
 <context>
@@ -5512,6 +5652,18 @@
     <message>
         <source>Borne's language, and the language games start in: the same, or each its own.</source>
         <translation>Borne の言語と、ゲームを起動する言語：同じにするか、それぞれ別にするか。</translation>
+    </message>
+    <message>
+        <source>Check this device</source>
+        <translation>このデバイスをチェック</translation>
+    </message>
+    <message>
+        <source>Five short steps: the sound, the picture, every button. What you see goes into the diagnostic report</source>
+        <translation>短い 5 つの手順：サウンド、画面、すべてのボタン。結果は診断レポートに記録されます</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>開始</translation>
     </message>
 </context>
 <context>

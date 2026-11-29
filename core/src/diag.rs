@@ -220,6 +220,14 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
         v => format!("{v} ms"),
     };
     let _ = writeln!(r, "startup: first frame {}, library shown {}", ms(&crate::state::UI_FRAME_MS), ms(&crate::state::UI_LIBRARY_MS));
+    match app.db.setting("device_check").and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok()) {
+        Some(c) => {
+            let _ = writeln!(r, "device check: {}", device_check_line(&c));
+        }
+        None => {
+            let _ = writeln!(r, "device check: never done (Settings → Help → Check this device)");
+        }
+    }
     let _ = writeln!(r, "\n--- recent downloads ---");
     for d in app.db.downloads() {
         let _ =
@@ -430,4 +438,54 @@ fn switch_report(app: &crate::state::Shared) -> String {
         }
     }
     r
+}
+
+/// The guided device check in one line: when, then each step and its result (`sound ok,
+/// buttons problem (rb, l3), screen skipped`).
+pub fn device_check_line(c: &serde_json::Value) -> String {
+    let when = c["at"].as_u64().map(utc).unwrap_or_default();
+    let steps: Vec<String> = c["steps"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|s| {
+            let (id, res, note) = (s["id"].as_str().unwrap_or("?"), s["result"].as_str().unwrap_or("?"), s["note"].as_str().unwrap_or(""));
+            if note.is_empty() {
+                format!("{id} {res}")
+            } else {
+                format!("{id} {res} ({note})")
+            }
+        })
+        .collect();
+    format!("{} ({when})", steps.join(", "))
+}
+
+/// A time (seconds since 1970) as `2026-11-29 21:40 UTC` (H. Hinnant's civil-from-days).
+fn utc(t: u64) -> String {
+    let (days, secs) = ((t / 86_400) as i64, t % 86_400);
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02} {:02}:{:02} UTC", secs / 3600, secs % 3600 / 60)
+}
+
+#[cfg(test)]
+mod device_check_tests {
+    #[test]
+    fn a_check_reads_in_one_line() {
+        assert_eq!(super::utc(0), "1970-01-01 00:00 UTC");
+        assert_eq!(super::utc(1_798_573_200), "2026-12-29 19:40 UTC");
+        assert_eq!(super::utc(951_782_400), "2000-02-29 00:00 UTC");
+        let c = serde_json::json!({ "at": 0, "steps": [
+            { "id": "sound", "result": "ok", "note": "" },
+            { "id": "buttons", "result": "problem", "note": "rb, l3" },
+        ]});
+        assert_eq!(super::device_check_line(&c), "sound ok, buttons problem (rb, l3) (1970-01-01 00:00 UTC)");
+    }
 }

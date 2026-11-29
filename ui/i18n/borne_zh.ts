@@ -1443,6 +1443,117 @@
     </message>
 </context>
 <context>
+    <name>DeviceCheck</name>
+    <message>
+        <source>Sound</source>
+        <translation>声音</translation>
+    </message>
+    <message>
+        <source>Borne plays a short sound. Did you hear it?</source>
+        <translation>Borne 会播放一段短音。你听到了吗？</translation>
+    </message>
+    <message>
+        <source>Borne's sounds are off (Settings → Screen and sound): this step is skipped.</source>
+        <translation>Borne 的音效已关闭（设置 → 画面与声音）：跳过此步骤。</translation>
+    </message>
+    <message>
+        <source>Play it again</source>
+        <translation>再播放一次</translation>
+    </message>
+    <message>
+        <source>The whole picture</source>
+        <translation>完整画面</translation>
+    </message>
+    <message>
+        <source>Can you see the four corner marks, none cut by the edges of the screen?</source>
+        <translation>你能看到四个角上的标记，且没有被屏幕边缘截断吗？</translation>
+    </message>
+    <message>
+        <source>Sharp text</source>
+        <translation>文字清晰度</translation>
+    </message>
+    <message>
+        <source>Are these lines sharp, down to the smallest, not blurred?</source>
+        <translation>这些文字是否清晰，连最小的一行也不模糊？</translation>
+    </message>
+    <message>
+        <source>Every button</source>
+        <translation>所有按键</translation>
+    </message>
+    <message>
+        <source>Press each button once. One does nothing? Press any button three times in a row.</source>
+        <translation>每个按键按一次。有按键没反应？连续按任意一个按键三次。</translation>
+    </message>
+    <message>
+        <source>Every direction</source>
+        <translation>所有方向</translation>
+    </message>
+    <message>
+        <source>Push the stick, then the D-pad, in each direction. One does nothing? Press any button three times in a row.</source>
+        <translation>先推摇杆，再按方向键，每个方向都试一次。有方向没反应？连续按任意一个按键三次。</translation>
+    </message>
+    <message>
+        <source>sounds off</source>
+        <translation>音效关闭</translation>
+    </message>
+    <message>
+        <source>Saved in the diagnostic report.</source>
+        <translation>已保存到诊断报告。</translation>
+    </message>
+    <message>
+        <source>Step %1 of %2</source>
+        <translation>第 %1 步，共 %2 步</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Your device, checked</source>
+        <translation>设备检查完成</translation>
+    </message>
+    <message>
+        <source>Here is what you saw. Saved, it goes into the diagnostic report, to share when something goes wrong.</source>
+        <translation>以下是你看到的结果。保存后会写入诊断报告，出现问题时可以分享。</translation>
+    </message>
+    <message>
+        <source>The quick brown fox jumps over the lazy dog — %1 px</source>
+        <translation>天地玄黄，宇宙洪荒，日月盈昃，辰宿列张 — %1 px</translation>
+    </message>
+    <message>
+        <source>works</source>
+        <translation>正常</translation>
+    </message>
+    <message>
+        <source>skipped</source>
+        <translation>已跳过</translation>
+    </message>
+    <message>
+        <source>a problem</source>
+        <translation>有问题</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>是</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>跳过</translation>
+    </message>
+</context>
+<context>
     <name>Devices</name>
     <message>
         <source>Wii U Pro Controller</source>
@@ -1539,6 +1650,209 @@
     <message>
         <source>Nunchuk stick</source>
         <translation>双节棍摇杆</translation>
+    </message>
+</context>
+<context>
+    <name>DiagnosticsPanel</name>
+    <message>
+        <source>Benchmark running…</source>
+        <translation>正在进行性能测试…</translation>
+    </message>
+    <message>
+        <source>Run the automatic benchmark (≈ 40 s)</source>
+        <translation>运行自动性能测试（约 40 秒）</translation>
+    </message>
+    <message>
+        <source>Game mode test running…</source>
+        <translation>正在测试游戏模式…</translation>
+    </message>
+    <message>
+        <source>Test game mode (VRAM freed)</source>
+        <translation>测试游戏模式（已释放显存）</translation>
+    </message>
+    <message>
+        <source>Export the last report</source>
+        <translation>导出最近的报告</translation>
+    </message>
+    <message>
+        <source>Toggle full screen</source>
+        <translation>切换全屏</translation>
+    </message>
+    <message>
+        <source>Quit Borne</source>
+        <translation>退出 Borne</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>诊断</translation>
+    </message>
+    <message>
+        <source>LAST BENCHMARK</source>
+        <translation>最近一次性能测试</translation>
+    </message>
+    <message>
+        <source>frames measured</source>
+        <translation>已测量帧数</translation>
+    </message>
+    <message>
+        <source>average fps</source>
+        <translation>平均帧率</translation>
+    </message>
+    <message>
+        <source>stutters &gt; 25 ms</source>
+        <translation>卡顿 &gt; 25 毫秒</translation>
+    </message>
+    <message>
+        <source>video frames</source>
+        <translation>视频帧</translation>
+    </message>
+    <message>
+        <source>memory (core + UI)</source>
+        <translation>内存（核心 + 界面）</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>verdict</source>
+        <translation>结论</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>已保存：%1</translation>
+    </message>
+    <message>
+        <source>VRAM before</source>
+        <translation>之前的显存</translation>
+    </message>
+    <message>
+        <source>VRAM in game mode</source>
+        <translation>游戏模式下的显存</translation>
+    </message>
+    <message>
+        <source>VRAM after</source>
+        <translation>之后的显存</translation>
+    </message>
+    <message>
+        <source>freed</source>
+        <translation>已释放</translation>
+    </message>
+    <message>
+        <source>SESSION</source>
+        <translation>会话</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>是</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <source>launched by Steam</source>
+        <translation>由 Steam 启动</translation>
+    </message>
+    <message>
+        <source>%1 (platform %2)</source>
+        <translation>%1（平台 %2）</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <source>%1 / %2 MB</source>
+        <translation>%1 / %2 MB</translation>
+    </message>
+    <message>
+        <source>unreadable (no amdgpu)</source>
+        <translation>无法读取（没有 amdgpu）</translation>
+    </message>
+    <message>
+        <source>VA-API drivers</source>
+        <translation>VA-API 驱动</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>render node</source>
+        <translation>渲染节点</translation>
+    </message>
+    <message>
+        <source>missing</source>
+        <translation>缺失</translation>
+    </message>
+    <message>
+        <source>memory</source>
+        <translation>内存</translation>
+    </message>
+    <message>
+        <source>%1 MB (%2 processes)</source>
+        <translation>%1 MB（%2 个进程）</translation>
+    </message>
+    <message>
+        <source>catalog</source>
+        <translation>目录</translation>
+    </message>
+    <message>
+        <source>%1 games shown (loaded in %2 ms)</source>
+        <translation>显示 %1 款游戏（%2 毫秒内加载）</translation>
+    </message>
+    <message>
+        <source>data</source>
+        <translation>数据</translation>
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation>RomM 服务器</translation>
+    </message>
+    <message>
+        <source>online</source>
+        <translation>在线</translation>
+    </message>
+    <message>
+        <source>offline</source>
+        <translation>离线</translation>
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation>未配置</translation>
+    </message>
+    <message>
+        <source>core</source>
+        <translation>核心</translation>
+    </message>
+    <message>
+        <source>connected (WebSocket)</source>
+        <translation>已连接（WebSocket）</translation>
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation>无法访问</translation>
+    </message>
+    <message>
+        <source>input</source>
+        <translation>输入</translation>
+    </message>
+    <message>
+        <source>keyboard %1 · gamepad (core) %2</source>
+        <translation>键盘 %1 · 手柄（核心）%2</translation>
+    </message>
+    <message>
+        <source>loading…</source>
+        <translation>正在加载…</translation>
+    </message>
+    <message>
+        <source>ENVIRONMENT</source>
+        <translation>环境</translation>
     </message>
 </context>
 <context>
@@ -2625,6 +2939,25 @@
     </message>
 </context>
 <context>
+    <name>ImportScreen</name>
+    <message>
+        <source>Preparing your library</source>
+        <translation>正在准备你的游戏库</translation>
+    </message>
+    <message>
+        <source>Games from RomM: %1 of %2</source>
+        <translation>来自 RomM 的游戏：%1 / %2</translation>
+    </message>
+    <message>
+        <source>Covers: %1 left</source>
+        <translation>封面：剩余 %1</translation>
+    </message>
+    <message>
+        <source>A: see it now</source>
+        <translation>A：立即查看</translation>
+    </message>
+</context>
+<context>
     <name>LaunchScreen</name>
     <message>
         <source>Back to Borne</source>
@@ -3509,44 +3842,8 @@
         <translation>请通过 borne 启动（缺少 BORNE_API / BORNE_WS 变量）。</translation>
     </message>
     <message>
-        <source>Preparing your library</source>
-        <translation>正在准备你的游戏库</translation>
-    </message>
-    <message>
-        <source>Games from RomM: %1 of %2</source>
-        <translation>来自 RomM 的游戏：%1 / %2</translation>
-    </message>
-    <message>
         <source>Covers: %1 left</source>
         <translation>封面：剩余 %1</translation>
-    </message>
-    <message>
-        <source>A: see it now</source>
-        <translation>A：立即查看</translation>
-    </message>
-    <message>
-        <source>Profile name</source>
-        <translation>档案名称</translation>
-    </message>
-    <message>
-        <source>Key</source>
-        <translation>按键</translation>
-    </message>
-    <message>
-        <source>Erase</source>
-        <translation>删除</translation>
-    </message>
-    <message>
-        <source>Confirm</source>
-        <translation>确认</translation>
-    </message>
-    <message>
-        <source>Enter</source>
-        <translation>回车</translation>
-    </message>
-    <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
     </message>
     <message>
         <source>Borne core unreachable — reconnecting…</source>
@@ -3585,194 +3882,6 @@
         <translation>游戏模式（测试）——按 B 返回</translation>
     </message>
     <message>
-        <source>Benchmark running…</source>
-        <translation>正在进行性能测试…</translation>
-    </message>
-    <message>
-        <source>Run the automatic benchmark (≈ 40 s)</source>
-        <translation>运行自动性能测试（约 40 秒）</translation>
-    </message>
-    <message>
-        <source>Game mode test running…</source>
-        <translation>正在测试游戏模式…</translation>
-    </message>
-    <message>
-        <source>Test game mode (VRAM freed)</source>
-        <translation>测试游戏模式（已释放显存）</translation>
-    </message>
-    <message>
-        <source>Export the last report</source>
-        <translation>导出最近的报告</translation>
-    </message>
-    <message>
-        <source>Toggle full screen</source>
-        <translation>切换全屏</translation>
-    </message>
-    <message>
-        <source>Diagnostics</source>
-        <translation>诊断</translation>
-    </message>
-    <message>
-        <source>LAST BENCHMARK</source>
-        <translation>最近一次性能测试</translation>
-    </message>
-    <message>
-        <source>frames measured</source>
-        <translation>已测量帧数</translation>
-    </message>
-    <message>
-        <source>average fps</source>
-        <translation>平均帧率</translation>
-    </message>
-    <message>
-        <source>stutters &gt; 25 ms</source>
-        <translation>卡顿 &gt; 25 毫秒</translation>
-    </message>
-    <message>
-        <source>video frames</source>
-        <translation>视频帧</translation>
-    </message>
-    <message>
-        <source>memory (core + UI)</source>
-        <translation>内存（核心 + 界面）</translation>
-    </message>
-    <message>
-        <source>verdict</source>
-        <translation>结论</translation>
-    </message>
-    <message>
-        <source>Saved: %1</source>
-        <translation>已保存：%1</translation>
-    </message>
-    <message>
-        <source>VRAM before</source>
-        <translation>之前的显存</translation>
-    </message>
-    <message>
-        <source>VRAM in game mode</source>
-        <translation>游戏模式下的显存</translation>
-    </message>
-    <message>
-        <source>VRAM after</source>
-        <translation>之后的显存</translation>
-    </message>
-    <message>
-        <source>freed</source>
-        <translation>已释放</translation>
-    </message>
-    <message>
-        <source>SESSION</source>
-        <translation>会话</translation>
-    </message>
-    <message>
-        <source>yes</source>
-        <translation>是</translation>
-    </message>
-    <message>
-        <source>no</source>
-        <translation>否</translation>
-    </message>
-    <message>
-        <source>launched by Steam</source>
-        <translation>由 Steam 启动</translation>
-    </message>
-    <message>
-        <source>%1 (platform %2)</source>
-        <translation>%1（平台 %2）</translation>
-    </message>
-    <message>
-        <source>unknown</source>
-        <translation>未知</translation>
-    </message>
-    <message>
-        <source>%1 / %2 MB</source>
-        <translation>%1 / %2 MB</translation>
-    </message>
-    <message>
-        <source>unreadable (no amdgpu)</source>
-        <translation>无法读取（没有 amdgpu）</translation>
-    </message>
-    <message>
-        <source>VA-API drivers</source>
-        <translation>VA-API 驱动</translation>
-    </message>
-    <message>
-        <source>none</source>
-        <translation>无</translation>
-    </message>
-    <message>
-        <source>render node</source>
-        <translation>渲染节点</translation>
-    </message>
-    <message>
-        <source>missing</source>
-        <translation>缺失</translation>
-    </message>
-    <message>
-        <source>memory</source>
-        <translation>内存</translation>
-    </message>
-    <message>
-        <source>%1 MB (%2 processes)</source>
-        <translation>%1 MB（%2 个进程）</translation>
-    </message>
-    <message>
-        <source>catalog</source>
-        <translation>目录</translation>
-    </message>
-    <message>
-        <source>%1 games shown (loaded in %2 ms)</source>
-        <translation>显示 %1 款游戏（%2 毫秒内加载）</translation>
-    </message>
-    <message>
-        <source>data</source>
-        <translation>数据</translation>
-    </message>
-    <message>
-        <source>RomM server</source>
-        <translation>RomM 服务器</translation>
-    </message>
-    <message>
-        <source>online</source>
-        <translation>在线</translation>
-    </message>
-    <message>
-        <source>offline</source>
-        <translation>离线</translation>
-    </message>
-    <message>
-        <source>not configured</source>
-        <translation>未配置</translation>
-    </message>
-    <message>
-        <source>core</source>
-        <translation>核心</translation>
-    </message>
-    <message>
-        <source>connected (WebSocket)</source>
-        <translation>已连接（WebSocket）</translation>
-    </message>
-    <message>
-        <source>unreachable</source>
-        <translation>无法访问</translation>
-    </message>
-    <message>
-        <source>input</source>
-        <translation>输入</translation>
-    </message>
-    <message>
-        <source>keyboard %1 · gamepad (core) %2</source>
-        <translation>键盘 %1 · 手柄（核心）%2</translation>
-    </message>
-    <message>
-        <source>loading…</source>
-        <translation>正在加载…</translation>
-    </message>
-    <message>
-        <source>ENVIRONMENT</source>
-        <translation>环境</translation>
-    </message>
-    <message>
         <source>Benchmark running — don't touch anything</source>
         <translation>正在进行性能测试——请勿操作</translation>
     </message>
@@ -3795,6 +3904,37 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Borne 核心未及时响应</translation>
+    </message>
+</context>
+<context>
+    <name>NameEntry</name>
+    <message>
+        <source>Profile name</source>
+        <translation>档案名称</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>按键</translation>
+    </message>
+    <message>
+        <source>Erase</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>确认</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>回车</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Esc</source>
+        <translation>Esc</translation>
     </message>
 </context>
 <context>
@@ -5512,6 +5652,18 @@
     <message>
         <source>Borne's language, and the language games start in: the same, or each its own.</source>
         <translation>Borne 的语言，以及游戏启动时使用的语言：相同，或各自不同。</translation>
+    </message>
+    <message>
+        <source>Check this device</source>
+        <translation>检查此设备</translation>
+    </message>
+    <message>
+        <source>Five short steps: the sound, the picture, every button. What you see goes into the diagnostic report</source>
+        <translation>五个简短步骤：声音、画面、每个按键。你看到的结果会写入诊断报告</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>开始</translation>
     </message>
 </context>
 <context>

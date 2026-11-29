@@ -309,7 +309,8 @@ Window {
     readonly property var consoleInfo: consoles.find(c => c.slug === consoleSlug) || null
     readonly property color consoleTint: consoleSlug ? Cases.tint(consoleSlug) : "#8A8C99"
     onConsoleTintChanged: graphite.accent = consoleTint
-    readonly property bool framed: !gameMode
+    // No frame in a game, nor while the device check shows its marks at the screen's very edges.
+    readonly property bool framed: !gameMode && overlay !== "check"
     readonly property real frameMargin: framed ? Math.round(Math.min(width, height) * 0.013) : 0
     // Each game's images' revision: bumped when its own arrive, so only its images reload (never
     // the whole shelf).
@@ -1092,6 +1093,7 @@ Window {
         else if (id === "server") { overlay = ""; showServer() }
         else if (id === "profile") { overlay = ""; showProfiles() }
         else if (id === "diag") diag.open()
+        else if (id === "device-check") deviceCheck.open()
         else if (id === "quit") Qt.quit()
         else if (id === "report") {
             toasts.show(qsTr("Writing the diagnostic report…"), "info")
@@ -1453,6 +1455,7 @@ Window {
         // Waiting for a pad button: only the keyboard's Escape (B) gives up.
         if (capture) { if (a === "b" && source !== "pad") endCapture(""); return }
         if (needsAsk.shown) return needsAsk.handle(a)
+        if (overlay === "check") return deviceCheck.handle(a)
         if (session && session.running) return session.paused ? quitAsk.handle(a) : undefined
         if (devTools.bench.running && a !== "start") return
         if (consolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return consolePicker.handle(a) }
@@ -2316,6 +2319,7 @@ Window {
     }
 
     DiagnosticsPanel { id: diag; win: win; devTools: devTools; libModel: libModel }
+    DeviceCheck { id: deviceCheck; win: win; sfx: sfx; toasts: toasts }
 
     Rectangle {
         visible: devTools.bench.running

@@ -565,6 +565,9 @@ Item {
         ]
         return steamRows().concat([
             group(qsTr("When something goes wrong")),
+            { id: "device-check", kind: "buttons", title: qsTr("Check this device"),
+              desc: qsTr("Five short steps: the sound, the picture, every button. What you see goes into the diagnostic report"),
+              items: [{ id: "device-check", label: qsTr("Start") }] },
             { id: "report", kind: "buttons", title: qsTr("Diagnostic report"),
               desc: reportPaths.length ? qsTr("Saved: %1").arg(reportPaths[reportPaths.length - 1]) : qsTr("Saves the log and settings, without passwords or tokens, to share when something goes wrong"),
               items: [{ id: "report", label: qsTr("Export the report") }] },

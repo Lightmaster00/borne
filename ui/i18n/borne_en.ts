@@ -1443,6 +1443,117 @@
     </message>
 </context>
 <context>
+    <name>DeviceCheck</name>
+    <message>
+        <source>Sound</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne plays a short sound. Did you hear it?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne's sounds are off (Settings → Screen and sound): this step is skipped.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play it again</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The whole picture</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Can you see the four corner marks, none cut by the edges of the screen?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Sharp text</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Are these lines sharp, down to the smallest, not blurred?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Every button</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press each button once. One does nothing? Press any button three times in a row.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Every direction</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Push the stick, then the D-pad, in each direction. One does nothing? Press any button three times in a row.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>sounds off</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Saved in the diagnostic report.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Step %1 of %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your device, checked</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Here is what you saw. Saved, it goes into the diagnostic report, to share when something goes wrong.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The quick brown fox jumps over the lazy dog — %1 px</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>works</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>skipped</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>a problem</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>Devices</name>
     <message>
         <source>Wii U Pro Controller</source>
@@ -1538,6 +1649,209 @@
     </message>
     <message>
         <source>This game does not take the Pro Controller: Borne runs it as a Switch held in hand (undocked), where it plays with the buttons alone.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>DiagnosticsPanel</name>
+    <message>
+        <source>Benchmark running…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Run the automatic benchmark (≈ 40 s)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Game mode test running…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Test game mode (VRAM freed)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Export the last report</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Toggle full screen</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Quit Borne</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>LAST BENCHMARK</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>frames measured</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>average fps</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>stutters &gt; 25 ms</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>video frames</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>memory (core + UI)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>verdict</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>VRAM before</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>VRAM in game mode</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>VRAM after</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>freed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>SESSION</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>yes</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>launched by Steam</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 (platform %2)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 / %2 MB</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>unreadable (no amdgpu)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>VA-API drivers</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>render node</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>missing</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>memory</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 MB (%2 processes)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>catalog</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 games shown (loaded in %2 ms)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>data</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>online</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>offline</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>not configured</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>core</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>connected (WebSocket)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>unreachable</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>input</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>keyboard %1 · gamepad (core) %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>loading…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>ENVIRONMENT</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -2625,6 +2939,25 @@
     </message>
 </context>
 <context>
+    <name>ImportScreen</name>
+    <message>
+        <source>Preparing your library</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Games from RomM: %1 of %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Covers: %1 left</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A: see it now</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>LaunchScreen</name>
     <message>
         <source>Back to Borne</source>
@@ -2789,14 +3122,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>RomM server</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>not configured</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Quit Borne</source>
         <translation type="unfinished" />
     </message>
@@ -2865,10 +3190,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>offline</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Syncing the library…</source>
         <translation type="unfinished" />
     </message>
@@ -2885,203 +3206,11 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Profile name</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Key</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Erase</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Confirm</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Borne core unreachable — reconnecting…</source>
         <translation type="unfinished" />
     </message>
     <message>
         <source>Game mode (test) — B to go back</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Benchmark running…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Run the automatic benchmark (≈ 40 s)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Game mode test running…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Test game mode (VRAM freed)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Export the last report</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Toggle full screen</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Diagnostics</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>LAST BENCHMARK</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>frames measured</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>average fps</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>stutters &gt; 25 ms</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>video frames</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>memory (core + UI)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>verdict</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Saved: %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>VRAM before</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>VRAM in game mode</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>VRAM after</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>freed</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>SESSION</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>yes</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>no</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>launched by Steam</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 (platform %2)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>unknown</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 / %2 MB</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>unreadable (no amdgpu)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>VA-API drivers</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>none</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>render node</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>missing</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>memory</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 MB (%2 processes)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>catalog</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 games shown (loaded in %2 ms)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>data</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>online</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>core</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>connected (WebSocket)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>unreachable</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>input</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>keyboard %1 · gamepad (core) %2</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>loading…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>ENVIRONMENT</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3405,14 +3534,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Enter</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Esc</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Game mode (test) — Esc to go back</source>
         <translation type="unfinished" />
     </message>
@@ -3473,19 +3594,7 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Preparing your library</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Games from RomM: %1 of %2</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Covers: %1 left</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>A: see it now</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3794,6 +3903,37 @@
     </message>
     <message>
         <source>Borne's core did not answer in time</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>NameEntry</name>
+    <message>
+        <source>Profile name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Key</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Erase</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Esc</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5511,6 +5651,18 @@
     </message>
     <message>
         <source>Borne's language, and the language games start in: the same, or each its own.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Check this device</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Five short steps: the sound, the picture, every button. What you see goes into the diagnostic report</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Start</source>
         <translation type="unfinished" />
     </message>
 </context>
