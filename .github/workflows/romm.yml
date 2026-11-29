@@ -94,7 +94,11 @@ jobs:
       - name: Borne against RomM
         env:
           BORNE_IT_ROMM_LIBRARY: ${{ runner.temp }}/romm/library/roms
-        run: python3 tests/integration_romm.py core/target/release/borne http://127.0.0.1:8080 light borne-dev guest borne-dev
+          BORNE_IT_NGINX_LOG: ${{ runner.temp }}/romm-web.log
+        run: |
+          # RomM's web server logs inside its container: followed into a file the test reads.
+          docker logs -f romm > "$BORNE_IT_NGINX_LOG" 2>&1 &
+          python3 tests/integration_romm.py core/target/release/borne http://127.0.0.1:8080 light borne-dev guest borne-dev
       - name: RomM's log
         if: failure()
         run: docker logs romm 2>&1 | tail -150

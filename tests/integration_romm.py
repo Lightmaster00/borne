@@ -201,7 +201,10 @@ try:
     core.send_signal(signal.SIGTERM); core.wait()
     env["BORNE_DEBUG_DL_KBPS"] = "20480"
     core, api = start_core()
-    log_mark = os.path.getsize("/var/log/nginx/access.log") if os.path.exists("/var/log/nginx/access.log") else 0
+    # RomM's web server log, where a resumed download shows as a 206: the development setup's
+    # nginx, or (BORNE_IT_NGINX_LOG) a file the RomM container's log is written to.
+    nginx_log = os.environ.get("BORNE_IT_NGINX_LOG", "/var/log/nginx/access.log")
+    log_mark = os.path.getsize(nginx_log) if os.path.exists(nginx_log) else 0
     call(api, "POST", f"/api/v1/games/{big['rom_id']}/download")
     staging = os.path.join(data_dir, "library", ".staging", str(big["rom_id"]))
     def partial():
@@ -230,10 +233,11 @@ try:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     check(h.hexdigest() == big["sha1"], "large resumed file intact (SHA-1)")
-    if log_mark or os.path.exists("/var/log/nginx/access.log"):
-        with open("/var/log/nginx/access.log") as f:
+    if os.path.exists(nginx_log) and os.path.getsize(nginx_log) > log_mark:
+        with open(nginx_log, errors="replace") as f:
             f.seek(log_mark)
-            ranged = [l for l in f if "Big%20Download" in l and '" 206 ' in l]
+            # nginx's combined format ('" 206 ') or the RomM image's (' 206 |').
+            ranged = [l for l in f if "Big%20Download" in l and re.search(r'" 206 | 206 \|', l)]
         check(len(ranged) >= 1, "resumed with a Range request (HTTP 206), without downloading everything again")
     check(not os.path.exists(staging), "temporary folder cleaned up")
 
