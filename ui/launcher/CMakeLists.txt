@@ -14,6 +14,12 @@ if(APPLE)
   set(MACOSX_BUNDLE_SHORT_VERSION_STRING "0.2.0")
   add_executable(borne-ui MACOSX_BUNDLE main.cpp)
   set_target_properties(borne-ui PROPERTIES OUTPUT_NAME "Borne")
+elseif(WIN32)
+  # Windows: a windowed program (the core opens no console either), its icon embedded as a
+  # resource. No rpath: the Qt libraries sit next to it (scripts/package-windows.sh).
+  set(BORNE_ICON "${CMAKE_CURRENT_SOURCE_DIR}/../../resources/borne.ico")
+  configure_file(borne-ui.rc.in "${CMAKE_CURRENT_BINARY_DIR}/borne-ui.rc" @ONLY)
+  add_executable(borne-ui WIN32 main.cpp "${CMAKE_CURRENT_BINARY_DIR}/borne-ui.rc")
 else()
   add_executable(borne-ui main.cpp)
   # Bundled Qt libraries live in <package>/lib

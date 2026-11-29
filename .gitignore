@@ -2,8 +2,10 @@
 core/target/
 /build/
 /build-macos/
+/build-windows/
 /out/
 /out-macos/
+/out-windows/
 /dist/
 /notes.md
 *.tar.gz

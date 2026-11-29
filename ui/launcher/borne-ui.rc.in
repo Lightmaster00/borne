@@ -1,0 +1,2 @@
+// Windows: the interface's icon (taskbar, Alt+Tab, Explorer). Configured by CMakeLists.txt.
+1 ICON "@BORNE_ICON@"

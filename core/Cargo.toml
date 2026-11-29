@@ -65,6 +65,10 @@ windows-sys = { version = "0.61", features = [
 fuser = { version = "0.18", default-features = false }
 x11rb = { version = "0.13", features = ["res"] }
 
+# Windows: Borne's icon embedded in borne.exe (build.rs).
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"
+
 [dev-dependencies]
 tempfile = "3"
 

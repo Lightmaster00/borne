@@ -9,7 +9,7 @@ Version 1.8 — November 2026
 
 | Item | Decision |
 |---|---|
-| Platforms | Linux — any distribution meeting the documented dependencies; ChimeraOS is the reference platform. macOS builds exist for development and testing. |
+| Platforms | Linux — any distribution meeting the documented dependencies; ChimeraOS is the reference platform. macOS (Apple Silicon) and Windows (x86_64, 10 and 11) builds. |
 | Local core | Rust |
 | UI | Dedicated Qt 6 / QML application, separate process, client of the core's local API; one built-in look with a living background and trailers |
 | Library backend | RomM, latest stable release — accounts, games, metadata, Device Sync |
@@ -57,6 +57,7 @@ Version 1.8 — November 2026
 | 1.33 | Status top right: once every game is listed, a sync still fetching covers says how many are left instead of staying on "Syncing N/N". |
 | 1.34 | Game page: left from its first button reaches the rail (up/down along it, A goes there, right or B back to the page). Its header shows the console's logo (or name) once: where it was opened from only when that is not the console, its state only while something happens. Summaries' HTML entities (&quot;…) shown as characters. The server's status top right appears only when RomM cannot be reached; the footer's hairline is gone. |
 | 1.35 | A sync that has not counted the games yet says "Syncing the library…" (not 0/0). On a game's page with the rail focused, the footer shows the rail's buttons. |
+| 1.47 | Windows (x86_64, 10 and 11). The core's system calls are in one module (`core/src/sys`: `unix.rs`, `windows.rs`, the same functions). On Windows: data in `%LOCALAPPDATA%\borne`; RomM tokens encrypted for the user's account (DPAPI); a game's processes held in a job object (paused by suspending them for the quit question, closed by their windows' close request, ended with the job, and with Borne); a crash told by its exception code; Escape during a game caught by a keyboard hook, the game's windows hidden while Borne asks; emulators found on the PATH, in Program Files and AppData, else installed from their official Windows releases, their data where each keeps it; Steam's folder from the registry, the shortcut on `borne.exe`; the hardware (memory, touch screen, microphone, Bluetooth, battery). Games played from RomM are temporary copies, as on macOS. Updates: the zip or the changed parts, the folders swapped after Borne quits by a copy of the new core (files of a running program are locked), the old version put back on failure. The package (`scripts/package-windows.sh`): `bin\borne.exe` and `bin\borne-ui.exe` with Qt and the Visual C++ runtime beside them (the core carries its own), started, timed, pictured and updated (whole, then by parts) in CI on Windows. |
 | 1.46 | Start timed and screens pictured. The interface tells the core of its first frame and of its first screen ready (`POST /api/v1/ui/ready?stage=frame|library`); the core logs both from its own start and puts them in the diagnostic report. The startup test fails beyond 15 s to the first frame and checks a picture of the first screen (`POST /api/v1/debug/shot`, the window as drawn); against RomM in CI, a picture of each main screen (profiles, consoles, home, Store, game page, its settings, Settings, downloads) is checked (`tests/shot_check.py`: size, colours, something readable in the middle) and kept with the run, under a virtual display drawn with OpenGL. Found by the pictures: the server address screen went past the window's top and bottom with its logo over the text (it now fits the room below the logo, as does the name entry); with no game installed, the home's message was written over the "See all" tile (now beside it); the home's fade above the footer, placed for a 1 080-line scene, never applied at the default interface size (now placed from the bottom, never over the row). |
 | 1.45 | Disk hygiene. After a sync, at most once a day and never while a game runs (it waits for the game to end), Borne removes what it keeps for games RomM no longer has: covers, RomM art and screenshots (named by game), ScreenScraper scans and their rows of game groups gone, and their records; consoles' pictures stay. Files less than six hours old are left (a sync's pictures are written before their row). The cover and console-picture previews stay under 64 MB, the oldest removed first. The database gets `PRAGMA optimize`, and a `VACUUM` once a fifth of it is free pages. With no game in the catalog (first start, RomM emptied by mistake) nothing is removed. The journal says how much was freed. |
 | 1.44 | A large library, measured. With 2 000 games the library took about 240 ms in the core, 112 of them in one query per game for its versions: every game's versions, media and metadata are now read in three queries (`groups_all`, `media_all`, `extras_all`), the answer identical (checked against the previous build for every filter). 2 000 games (2 400 versions) now take about 90–130 ms. `tests/perf_library.py` fills a database with them and fails above 400 ms (CI, after the unit tests). A new workflow (`romm.yml`) runs the RomM integration test on every change to the core, against the official RomM 5.4.1 image with MariaDB and the generated test library. The CI's package cache, gone stale when the runner image moved to a newer mesa, is dropped and the half-installed packages repaired. |
@@ -73,7 +74,7 @@ Version 1.8 — November 2026
 
 ## 1. Executive summary
 
-Borne is a Linux application that radically simplifies playing a game library managed by RomM. Turn on
+Borne is an application that radically simplifies playing a game library managed by RomM. Turn on
 the PC, browse the collection from the couch, download a game, launch it with the best available
 emulator, and find the saves on another device after sync.
 
@@ -101,7 +102,7 @@ the final decision to the user. Compatibility checks inform and recommend; they 
 - Providing ROMs, BIOS, keys, firmware or protected content (Switch emulators are downloaded from their projects' own release pages, as the user decided in Nov 2026).
 - Replacing RomM as the source of truth for the library and user accounts.
 - Building a proprietary cloud service or requiring Syncthing.
-- Imposing a single hardware platform or Linux distribution.
+- Imposing a single hardware platform or system.
 - Adding unvalidated extras such as parental controls, social statistics or a store.
 
 ## 2. Product vision and user journey
@@ -1178,7 +1179,7 @@ return a task identifier and publish progress events. The same API is used by th
 | Topic | Decision | Status |
 |---|---|---|
 | Name | Borne (working name "GameHub" until v1.3) | Decided |
-| Platform | Multi-distribution Linux; ChimeraOS as reference; macOS builds for testing | Decided |
+| Platform | Multi-distribution Linux; ChimeraOS as reference; macOS (Apple Silicon); Windows (x86_64), portable archive | Decided |
 | Purpose | Personal use first | Decided |
 | Local core | Rust | Decided |
 | UI | Dedicated Qt 6 / QML application, separate process; ES-DE dropped | Decided |

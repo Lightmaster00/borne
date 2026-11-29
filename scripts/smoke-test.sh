@@ -17,9 +17,11 @@ export BORNE_DEBUG_INPUT=1
 # Linux: the display given (CI: xvfb-run, drawn with OpenGL by Mesa as on a desktop), else
 # offscreen (Qt's software renderer: no shader effect drawn, so pictures miss parts of the
 # screens). macOS: native display (CI machines have a graphical session).
+# Windows: its own display (CI runners have a desktop, drawn by Direct3D's software renderer).
 if [ "$(uname)" = "Linux" ]; then
   if [ -n "${DISPLAY:-}" ]; then export QT_QPA_PLATFORM=xcb; else export QT_QPA_PLATFORM=offscreen; fi
 fi
+PY="$(command -v python3 || command -v python)"
 
 "$CORE" > "$LOG" 2>&1 &
 PID=$!
@@ -45,11 +47,12 @@ echo "Startup: first frame ${FRAME_MS} ms, first screen ready ${LIB_MS:-?} ms af
 [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "Startup${BORNE_LANG:+ ($BORNE_LANG)}: first frame **${FRAME_MS} ms**, first screen ready **${LIB_MS:-?} ms**" >> "$GITHUB_STEP_SUMMARY"
 [ "$FRAME_MS" -le "${BORNE_START_MAX_MS:-15000}" ] || fail "the first frame took ${FRAME_MS} ms (limit ${BORNE_START_MAX_MS:-15000})"
 # A picture of the first screen: something is drawn on it.
-SHOT=$(curl -sf -X POST "$API/api/v1/debug/shot?name=start${BORNE_LANG:+-$BORNE_LANG}" | sed -n 's/.*"path":"\([^"]*\)".*/\1/p')
+SHOT=$(curl -sf -X POST "$API/api/v1/debug/shot?name=start${BORNE_LANG:+-$BORNE_LANG}" | "$PY" -c 'import json, sys; print(json.load(sys.stdin)["path"])')
 [ -n "$SHOT" ] || fail "no picture asked"
+command -v cygpath >/dev/null && SHOT="$(cygpath -u "$SHOT")"   # Windows (Git Bash)
 for _ in $(seq 1 40); do [ -s "$SHOT" ] && break; sleep 0.25; done
 sleep 0.5
-python3 "$(dirname "$0")/../tests/shot_check.py" "$SHOT" || fail "the first screen looks blank"
+"$PY" "$(dirname "$0")/../tests/shot_check.py" "$SHOT" || fail "the first screen looks blank"
 [ -n "${BORNE_SHOTS_DIR:-}" ] && mkdir -p "$BORNE_SHOTS_DIR" && cp "$SHOT" "$BORNE_SHOTS_DIR/"
 if grep -aE "qml: |\.qml:[0-9]+|module .* is not installed|TypeError|ReferenceError|cannot launch the UI|the UI stopped" "$LOG"; then
   fail "errors in the UI"

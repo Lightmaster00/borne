@@ -1,0 +1,4 @@
+# Windows: the core carries its C runtime (no Visual C++ redistributable needed for it). The copy
+# that finishes an update runs from %TEMP%, away from the package's libraries.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

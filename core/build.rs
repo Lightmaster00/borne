@@ -34,4 +34,18 @@ fn main() {
     mask("SS_DEV_PASSWORD", password.trim(), &mut seed, &mut out);
     let path = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("ss_dev.rs");
     std::fs::File::create(path).unwrap().write_all(out.as_bytes()).unwrap();
+    #[cfg(windows)]
+    icon();
+}
+
+/// Windows: Borne's icon in borne.exe (Explorer, the taskbar, shortcuts), from a resource file
+/// written here with the icon's full path (the resource compiler resolves no relative one).
+#[cfg(windows)]
+fn icon() {
+    let ico = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../resources/borne.ico");
+    println!("cargo:rerun-if-changed={}", ico.display());
+    let rc = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("borne.rc");
+    let ico = ico.canonicalize().unwrap_or(ico).to_string_lossy().trim_start_matches(r"\\?\").replace('\\', "/");
+    std::fs::write(&rc, format!("1 ICON \"{ico}\"\n")).unwrap();
+    let _ = embed_resource::compile(&rc, embed_resource::NONE);
 }

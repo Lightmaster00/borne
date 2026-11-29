@@ -23,6 +23,8 @@ import tarfile
 # part of the interface, checked first, so a change to the theme never ships Qt again.
 RULES = {
     "linux": {"runtime": ("lib/", "plugins/", "qml/"), "ui": ("ui/", "resources/", "qml/Borne/")},
+    # Windows: Qt's libraries are beside the programs, in bin/ (see part_of).
+    "windows": {"runtime": ("plugins/", "qml/"), "ui": ("ui/", "resources/", "qml/Borne/")},
     "macos": {"runtime": ("Contents/Frameworks/", "Contents/PlugIns/", "Contents/Resources/qml/"),
               "ui": ("Contents/Resources/ui/", "Contents/Resources/resources/", "Contents/Resources/qml/Borne/")},
 }
@@ -34,6 +36,8 @@ def part_of(rel, platform):
     rules = RULES[platform]
     if rel.startswith(rules["ui"]):
         return "ui"
+    if platform == "windows" and rel.startswith("bin/") and rel.lower().endswith(".dll"):
+        return "runtime"
     if rel.startswith(rules["runtime"]):
         return "runtime"
     return "core"
@@ -50,7 +54,7 @@ def entries(root):
     return sorted(out, key=lambda e: e[0].encode())
 
 
-def line(rel, full):
+def line(rel, full, platform):
     st = os.lstat(full)
     if os.path.islink(full):
         return f"{rel}\0l\0{os.readlink(full)}\n"
@@ -58,7 +62,9 @@ def line(rel, full):
     with open(full, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
-    return f"{rel}\0f\0{h.hexdigest()}{'x' if st.st_mode & 0o111 else '-'}\n"
+    # No executable bit on Windows (Python reports one for .exe files; the core never does).
+    exe = platform != "windows" and st.st_mode & 0o111
+    return f"{rel}\0f\0{h.hexdigest()}{'x' if exe else '-'}\n"
 
 
 def main():
@@ -75,7 +81,7 @@ def main():
         with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, compresslevel=9) as gz, \
                 tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tar:
             for rel, full in files:
-                tree.update(line(rel, full).encode())
+                tree.update(line(rel, full, platform).encode())
                 info = tar.gettarinfo(full, arcname=rel)
                 info.mtime = EPOCH
                 info.uid = info.gid = 0
