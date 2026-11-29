@@ -36,7 +36,8 @@ def start(data):
 
 
 def fill(db):
-    """2 000 games on 8 consoles, one in five with a second version, a few media rows each."""
+    """2 000 games on 8 consoles, one in five with a second version, a few media rows each, and
+    each its ScreenScraper record."""
     c = sqlite3.connect(db)
     consoles = [(1, "nes", "NES"), (2, "snes", "Super Nintendo"), (3, "genesis", "Mega Drive"), (4, "n64", "Nintendo 64"),
                 (5, "psx", "PlayStation"), (6, "gba", "Game Boy Advance"), (7, "ps2", "PlayStation 2"), (8, "switch", "Switch")]
@@ -56,6 +57,16 @@ def fill(db):
                 (rom, pid, slug, pname, name, name.lower(), f"{name} ({region}).zip", 1 << 20, "A game.", 1990 + g % 30,
                  "Action", region, "1", f"perf-{g}", extra))
             rom += 1
+        # Its ScreenScraper record, of a real one's size (~30 KB: titles by region, descriptions by
+        # language, the media list), read for the titles in the interface language and the search.
+        regions = ["us", "eu", "fr", "de", "jp", "wor", "ss", "es", "it", "br"]
+        rec = {"jeu": {
+            "noms": [{"region": r, "text": f"{name} ({r})"} for r in regions],
+            "synopsis": [{"langue": l, "text": (f"{name}: a story told in {l}. " * 60)} for l in ("en", "fr", "de", "es", "it", "pt")],
+            "medias": [{"type": f"m{i}", "region": regions[i % 10], "url": f"https://example.invalid/{g}/{i}.png",
+                        "crc": "0" * 8, "md5": "0" * 32, "sha1": "0" * 40, "format": "png", "size": "123456"} for i in range(80)],
+        }}
+        c.execute("INSERT OR REPLACE INTO ss_records(group_key, json) VALUES (?, ?)", (f"perf-{g}", json.dumps(rec)))
         for kind in ("front", "side") if g % 2 == 0 else ("front",):
             c.execute("INSERT OR REPLACE INTO media(group_key, kind, path, w, h, stamp) VALUES (?,?,?,?,?,?)",
                       (f"perf-{g}", kind, f"/nonexistent/{g}-{kind}.png", 300, 420, "s"))
@@ -77,6 +88,9 @@ def main():
                     games = json.load(r)
                 times.append((time.time() - t) * 1000)
             best = min(times)
+            if os.environ.get("PERF_DUMP"):
+                with urllib.request.urlopen(api + "/api/v1/library?lang=fr&sort=name", timeout=30) as r:
+                    open(os.environ["PERF_DUMP"], "wb").write(r.read())
             print(f"{len(games)} games ({versions} versions): library in {best:.0f} ms (best of 5; {', '.join(f'{x:.0f}' for x in times)})")
             if len(games) != GAMES:
                 sys.exit(f"expected {GAMES} games, got {len(games)}")

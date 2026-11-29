@@ -814,7 +814,7 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
             // Titles in the interface language (ScreenScraper), the list ordered on them: by their
             // first three letters, then by release date (library::shelf_order).
             for v in list.iter_mut() {
-                crate::screenscraper::localize(app, v, &lang);
+                crate::screenscraper::localize_listing(app, v, &lang);
             }
             library::shelf_order(&mut list);
             // The profile's record: favourites, recently played; then the tab, filter and order asked.
@@ -846,9 +846,6 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
             let mut all_media = app.db.media_all();
             let mut all_extras = app.db.extras_all();
             for v in list.iter_mut() {
-                if let Some(k) = v["group_key"].as_str() {
-                    v["alt_names"] = json!(crate::screenscraper::all_titles(app, k).join(" | "));
-                }
                 // Every version of the game counts, even those filtered out (Installed, search).
                 let mut kinds = vec![];
                 let mut extras: Vec<String> = vec![];

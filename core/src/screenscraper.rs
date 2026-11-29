@@ -309,8 +309,7 @@ fn ui_lang(app: &Shared) -> String {
 }
 
 /// The game's title in the interface language, from its ScreenScraper record.
-pub fn title(app: &Shared, group_key: &str, lang: &str) -> Option<String> {
-    let rec: Value = serde_json::from_str(&app.db.ss_record(group_key)?).ok()?;
+pub fn title_in(rec: &Value, lang: &str) -> Option<String> {
     let names = rec["jeu"]["noms"].as_array()?;
     for r in ui_regions(lang) {
         if let Some(t) = names.iter().find(|n| n["region"].as_str() == Some(r)).and_then(|n| n["text"].as_str()) {
@@ -342,18 +341,48 @@ pub fn synopsis_in(rec: &Value, lang: &str) -> Option<String> {
 /// ScreenScraper has one in that language (RomM's, usually English, stays otherwise).
 pub fn localize(app: &Shared, v: &mut Value, lang: &str) {
     let Some(key) = v["group_key"].as_str().map(str::to_string) else { return };
-    if let Some(t) = title(app, &key, lang) {
+    if let Some(rec) = app.db.ss_record(&key).and_then(|r| serde_json::from_str::<Value>(&r).ok()) {
+        localize_in(&rec, v, lang);
+    }
+}
+
+/// The library's listing: the title and description in the interface language, and every
+/// region's title (`alt_names`, for the search), from one reading of the record. (A record is
+/// tens of kilobytes: read once a game, not once a field; and one at a time, not all held.)
+pub fn localize_listing(app: &Shared, v: &mut Value, lang: &str) {
+    // Only its titles and descriptions: the rest (the media list, most of it) is skipped, not built.
+    #[derive(serde::Deserialize)]
+    struct Light {
+        jeu: LightGame,
+    }
+    #[derive(serde::Deserialize)]
+    struct LightGame {
+        #[serde(default)]
+        noms: Value,
+        #[serde(default)]
+        synopsis: Value,
+    }
+    let Some(key) = v["group_key"].as_str().map(str::to_string) else { return };
+    let light = app.db.ss_record(&key).and_then(|r| serde_json::from_str::<Light>(&r).ok());
+    let Some(rec) = light.map(|l| json!({ "jeu": { "noms": l.jeu.noms, "synopsis": l.jeu.synopsis } })) else {
+        v["alt_names"] = json!("");
+        return;
+    };
+    localize_in(&rec, v, lang);
+    v["alt_names"] = json!(all_titles_in(&rec).join(" | "));
+}
+
+fn localize_in(rec: &Value, v: &mut Value, lang: &str) {
+    if let Some(t) = title_in(rec, lang) {
         v["name"] = json!(t);
     }
-    let Some(rec) = app.db.ss_record(&key).and_then(|r| serde_json::from_str::<Value>(&r).ok()) else { return };
-    if let Some(s) = synopsis_in(&rec, lang).or_else(|| v["summary"].is_null().then(|| synopsis_in(&rec, "en")).flatten()) {
+    if let Some(s) = synopsis_in(rec, lang).or_else(|| v["summary"].is_null().then(|| synopsis_in(rec, "en")).flatten()) {
         v["summary"] = json!(s);
     }
 }
 
 /// Every title ScreenScraper knows for the game (each region's), for the search.
-pub fn all_titles(app: &Shared, group_key: &str) -> Vec<String> {
-    let Some(rec) = app.db.ss_record(group_key).and_then(|r| serde_json::from_str::<Value>(&r).ok()) else { return vec![] };
+fn all_titles_in(rec: &Value) -> Vec<String> {
     let mut out: Vec<String> = rec["jeu"]["noms"]
         .as_array()
         .into_iter()
