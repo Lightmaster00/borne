@@ -30,6 +30,7 @@ mod equipment;
 mod events;
 mod gamesettings;
 mod hardware;
+mod hygiene;
 mod library;
 mod logfile;
 mod media;

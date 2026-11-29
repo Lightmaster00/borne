@@ -726,6 +726,40 @@ impl Db {
             })
             .unwrap_or((0, 0))
     }
+    // ---------- disk hygiene (see hygiene.rs) ----------
+    pub fn rom_ids(&self) -> std::collections::HashSet<i64> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT rom_id FROM games").unwrap();
+        st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
+    }
+    /// Every media row: its game group, kind and file.
+    pub fn media_rows(&self) -> Vec<(String, String, String)> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT group_key, kind, path FROM media").unwrap();
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().filter_map(Result::ok).collect()
+    }
+    pub fn cover_paths(&self) -> Vec<String> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT cover_local FROM games WHERE cover_local IS NOT NULL AND cover_local <> ''").unwrap();
+        st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
+    }
+    /// Forgets ScreenScraper's records of game groups no longer in the catalog.
+    pub fn prune_ss_records(&self) -> usize {
+        self.c()
+            .execute("DELETE FROM ss_records WHERE group_key NOT LIKE 'system:%' AND group_key NOT IN (SELECT group_key FROM games)", [])
+            .unwrap_or(0)
+    }
+    /// `PRAGMA optimize`, and a `VACUUM` when a fifth of the file is free pages. True when compacted.
+    pub fn tidy(&self) -> bool {
+        let c = self.c();
+        let _ = c.execute_batch("PRAGMA optimize;");
+        let pages: i64 = c.query_row("PRAGMA page_count", [], |r| r.get(0)).unwrap_or(0);
+        let free: i64 = c.query_row("PRAGMA freelist_count", [], |r| r.get(0)).unwrap_or(0);
+        if pages < 256 || free * 5 < pages {
+            return false;
+        }
+        c.execute_batch("VACUUM; PRAGMA wal_checkpoint(TRUNCATE);").is_ok()
+    }
     pub fn group_keys(&self) -> Vec<String> {
         let c = self.r();
         let mut st = c.prepare("SELECT DISTINCT group_key FROM games").unwrap();
