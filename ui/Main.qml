@@ -1454,7 +1454,7 @@ Window {
         if (capture) { if (a === "b" && source !== "pad") endCapture(""); return }
         if (needsAsk.shown) return needsAsk.handle(a)
         if (session && session.running) return session.paused ? quitAsk.handle(a) : undefined
-        if (bench.running && a !== "start") return
+        if (devTools.bench.running && a !== "start") return
         if (consolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return consolePicker.handle(a) }
         if (devConsolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return devConsolePicker.handle(a) }
         if (importing && screen === "library" && overlay === "") { if (a === "a") { importing = false; maybeAskConsoles() } return }
@@ -1621,124 +1621,9 @@ Window {
     Timer { id: reconnect; interval: 2000; onTriggered: { ws.active = false; ws.active = true } }
     Timer { id: pairedTimer; interval: 1200; onTriggered: win.enterLibrary(win.pairingProfile) }
 
-    // ---------- Frame timing ----------
-    QtObject {
-        id: frames
-        property var ring: []
-        property real fps: 0
-        property real p95: 0
-        property real p99: 0
-        property int jank: 0
-        property var recording: null
-        function summarize(a) {
-            const s = a.filter(t => t > 0).sort((x, y) => x - y)
-            if (!s.length) return { frames: 0, fps_avg: 0, ms_avg: 0, ms_p95: 0, ms_p99: 0, ms_max: 0, janks: 0 }
-            const sum = s.reduce((x, y) => x + y, 0)
-            const q = p => s[Math.min(s.length - 1, Math.floor(p * s.length))]
-            const r = v => Math.round(v * 10) / 10
-            return { frames: s.length, fps_avg: r(1000 / (sum / s.length)), ms_avg: r(sum / s.length), ms_p95: r(q(0.95)), ms_p99: r(q(0.99)), ms_max: r(s[s.length - 1]), janks: s.filter(t => t > 25).length }
-        }
-    }
-    FrameAnimation {
-        running: true
-        property real acc: 0
-        onTriggered: {
-            const ms = frameTime * 1000
-            frames.ring.push(ms)
-            if (frames.ring.length > 600) frames.ring.shift()
-            if (frames.recording) frames.recording.push(ms)
-            acc += frameTime
-            if (acc > 0.5) {
-                acc = 0
-                const s = frames.summarize(frames.ring)
-                frames.fps = Math.round(s.fps_avg); frames.p95 = s.ms_p95; frames.p99 = s.ms_p99; frames.jank = s.janks
-            }
-        }
-    }
     readonly property int videoFrames: ambience.framesDecoded
 
-    // ---------- Game mode test: VRAM before / during / after ----------
-    QtObject {
-        id: gameModeTest
-        function vram(cb) { win.api("GET", "/api/v1/diagnostics", null, function (d) { cb(d && d.vram_used_mb !== null ? d.vram_used_mb : "n/a") }) }
-        function begin() {
-            diag.vramTest = { running: true, before: "…", during: "…", after: "…", freed: "…" }
-            vram(function (before) {
-                win.gameMode = true
-                Qt.callLater(function () { win.releaseResources() })
-                gmTimer.step = 1; gmTimer.before = before; gmTimer.restart()
-            })
-        }
-    }
-    Timer {
-        id: gmTimer
-        interval: 3500
-        property int step: 0
-        property var before: 0
-        property var during: 0
-        onTriggered: {
-            if (step === 1) {
-                gameModeTest.vram(function (v) { gmTimer.during = v; win.gameMode = false; gmTimer.step = 2; gmTimer.restart() })
-            } else if (step === 2) {
-                gameModeTest.vram(function (v) {
-                    diag.vramTest = { running: false, before: gmTimer.before, during: gmTimer.during, after: v, freed: typeof gmTimer.before === "number" && typeof gmTimer.during === "number" ? gmTimer.before - gmTimer.during : "n/a" }
-                })
-            }
-        }
-    }
-
-    // ---------- Automatic benchmark ----------
-    QtObject {
-        id: bench
-        property bool running: false
-        property var queue: []
-        property int videoStart: 0
-        function start() {
-            running = true
-            win.overlay = ""
-            win.libTab = "home"; win.loadLibrary(true)
-            const q = [{ wait: 800 }, { record: true }]
-            const add = (a, times, every) => { if (!times) q.push({ wait: every }); for (let i = 0; i < times; i++) q.push({ action: a, wait: every }) }
-            add("right", 30, 90); add("down", 60, 85); add("right", 5, 300)
-            add(null, 0, 4500)
-            add("down", 25, 120); add("up", 25, 120)
-            add(null, 0, 3500)
-            add("rb", 4, 700); add("lb", 4, 700)
-            q.push({ finish: true, wait: 0 })
-            queue = q
-            benchTimer.interval = 10
-            benchTimer.start()
-        }
-        function step() {
-            const s = queue.shift()
-            if (!s) return
-            if (s.record) { frames.recording = []; videoStart = win.videoFrames }
-            if (s.action === "rb" || s.action === "lb") win.jumpGroup(s.action === "rb" ? 1 : -1)
-            else if (s.action) win.move(s.action)
-            if (s.finish) { finish(); return }
-            benchTimer.interval = Math.max(1, s.wait || 1)
-            benchTimer.start()
-        }
-        function finish() {
-            const f = frames.summarize(frames.recording || [])
-            frames.recording = null
-            const videoFrames = win.videoFrames - videoStart
-            win.api("GET", "/api/v1/diagnostics", null, function (d) {
-                const verdict = f.fps_avg >= 58 && f.ms_p99 <= 25 ? "OK — smooth (NFR-16)" : f.fps_avg >= 50 ? "Watch — a few stutters" : "Insufficient"
-                diag.report = {
-                    when: new Date().toISOString(), frontend: "qml", qt: win.qtVersion, platform: Qt.platform.pluginName,
-                    games: libModel.count, theme: "graphite", trailers: win.anyVideo,
-                    frames: f, video_frames: videoFrames,
-                    rss_mb: d ? Math.round(d.rss_mb) : null, vram_used_mb: d ? d.vram_used_mb : null,
-                    verdict: verdict, diagnostics: d, game_mode_test: diag.vramTest
-                }
-                diag.reportPath = ""
-                bench.running = false
-                diag.open()
-            })
-        }
-    }
-    Timer { id: benchTimer; onTriggered: bench.step() }
+    DevTools { id: devTools; win: win; diag: diag; toasts: toasts; libModel: libModel }
 
     property bool consolesAsked: false
     // Once the library is in (and its first import over): the player chooses their consoles.
@@ -1805,7 +1690,7 @@ Window {
             videoUrl: win.overlay === "game" ? win.pageTrailer : win.bgVideo
             // A game's video in full screen plays with its sound.
             sound: win.overlay === "game" && win.attract && !prefs.videoMuted
-            paused: menu.visible || downloadsPanel.shown || bench.running || nameEntry.visible || gameSettingsPage.visible
+            paused: menu.visible || downloadsPanel.shown || devTools.bench.running || nameEntry.visible || gameSettingsPage.visible
                     || !!(win.session && win.session.running)
             rest: win.videoRested
             scrims: win.overlay === ""
@@ -2373,9 +2258,9 @@ Window {
         z: 40
         Column {
             id: hudCol; x: 12; y: 8
-            Text { text: frames.fps + " fps"; color: frames.fps < 55 ? "#f87171" : "#e8edf5"; font { family: "DejaVu Sans Mono"; pixelSize: 18; bold: true } }
-            Text { text: "p95 " + frames.p95 + " ms · p99 " + frames.p99 + " ms"; color: "#e8edf5"; font { family: "DejaVu Sans Mono"; pixelSize: 15 } }
-            Text { text: "stutters >25 ms: " + frames.jank + " / 10 s"; color: frames.jank > 0 ? "#f87171" : "#e8edf5"; font { family: "DejaVu Sans Mono"; pixelSize: 15 } }
+            Text { text: devTools.frames.fps + " fps"; color: devTools.frames.fps < 55 ? "#f87171" : "#e8edf5"; font { family: "DejaVu Sans Mono"; pixelSize: 18; bold: true } }
+            Text { text: "p95 " + devTools.frames.p95 + " ms · p99 " + devTools.frames.p99 + " ms"; color: "#e8edf5"; font { family: "DejaVu Sans Mono"; pixelSize: 15 } }
+            Text { text: "stutters >25 ms: " + devTools.frames.jank + " / 10 s"; color: devTools.frames.jank > 0 ? "#f87171" : "#e8edf5"; font { family: "DejaVu Sans Mono"; pixelSize: 15 } }
             Text { text: "video: " + win.videoFrames + " frames"; color: "#e8edf5"; font { family: "DejaVu Sans Mono"; pixelSize: 15 } }
             Text { text: win.lastInput; color: "#8b97ab"; font { family: "DejaVu Sans Mono"; pixelSize: 15 } }
         }
@@ -2498,7 +2383,7 @@ Window {
     QtObject {
         id: sfx
         readonly property string base: win.uiRoot + "/sounds/" + theme.soundSet + "/"
-        readonly property bool on: prefs.sounds && !win.safeMode && theme.soundSet !== "" && !bench.running && !win.gameMode
+        readonly property bool on: prefs.sounds && !win.safeMode && theme.soundSet !== "" && !devTools.bench.running && !win.gameMode
                                    && !(win.session && win.session.running && !win.session.paused)
         function play(kind) {
             if (!on) return
@@ -2543,7 +2428,7 @@ Window {
         property string from: ""
         function open() { index = 0; refresh(); from = win.overlay === "diag" ? "" : win.overlay; win.overlay = "diag" }
         readonly property var items: [
-            { id: "bench", label: bench.running ? qsTr("Benchmark running…") : qsTr("Run the automatic benchmark (≈ 40 s)") },
+            { id: "bench", label: devTools.bench.running ? qsTr("Benchmark running…") : qsTr("Run the automatic benchmark (≈ 40 s)") },
             { id: "vram", label: vramTest && vramTest.running ? qsTr("Game mode test running…") : qsTr("Test game mode (VRAM freed)") },
             { id: "export", label: qsTr("Export the last report"), disabled: !report },
             { id: "fullscreen", label: qsTr("Toggle full screen") },
@@ -2556,8 +2441,8 @@ Window {
             if (a === "up") index = (index - 1 + n) % n
             else if (a === "down") index = (index + 1) % n
             else if (a === "a") {
-                if (id === "bench" && !bench.running) bench.start()
-                else if (id === "vram" && !(vramTest && vramTest.running)) gameModeTest.begin()
+                if (id === "bench" && !devTools.bench.running) devTools.bench.start()
+                else if (id === "vram" && !(vramTest && vramTest.running)) devTools.gameModeTest.begin()
                 else if (id === "export" && report) win.api("POST", "/api/v1/report", JSON.stringify(report, null, 2), function (r) { if (r) diag.reportPath = r.path })
                 else if (id === "fullscreen") win.visibility = win.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
                 else if (id === "quit") Qt.quit()
@@ -2623,7 +2508,7 @@ Window {
     }
 
     Rectangle {
-        visible: bench.running
+        visible: devTools.bench.running
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 12 }
         width: bb.implicitWidth + 36; height: 40; radius: 20; color: theme.accent
         Text { id: bb; anchors.centerIn: parent; text: qsTr("Benchmark running — don't touch anything"); color: theme.accentFg; font { family: theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
