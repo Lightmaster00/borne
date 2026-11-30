@@ -7,10 +7,11 @@
 import QtQuick
 import QtQuick.Effects
 import "Cases.js" as Cases
+import Borne.Theme
 
 Item {
     id: box
-    property QtObject theme
+    property Theme theme
     property var game: null
     property real yaw: -24
     property real pitch: 6

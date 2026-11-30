@@ -10,10 +10,11 @@ import "Display.js" as Display
 import "EmuOptions.js" as EmuOptions
 import "Controls.js" as Controls
 import "Devices.js" as Devices
+import Borne.Theme
 
 Item {
     id: page
-    property QtObject theme
+    property Theme theme
     property var game: null
     // Filled by Main.qml from the core (null while loading):
     property var emulator: null      // GET /games/<id>/emulator

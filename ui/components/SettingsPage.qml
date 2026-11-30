@@ -10,10 +10,11 @@ import "Display.js" as Display
 import "EmuOptions.js" as EmuOptions
 import "Controls.js" as Controls
 import "ConsoleNeeds.js" as Needs
+import Borne.Theme
 
 Item {
     id: page
-    property QtObject theme
+    property Theme theme
     property var settings: null          // GET /api/v1/settings
     property var status: null            // GET /api/v1/status
     // The interface's languages, each in its own name (ui/i18n/<code>.json).

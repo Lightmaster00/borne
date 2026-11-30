@@ -5,10 +5,11 @@
 // key (remembered).
 import QtQuick
 import QtCore
+import Borne.Theme
 
 Item {
     id: kb
-    property QtObject theme
+    property Theme theme
     property string text: ""
     property string placeholder: ""
     property bool secret: false         // passwords: dots instead of the letters

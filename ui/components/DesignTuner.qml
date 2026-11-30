@@ -2,10 +2,11 @@
 // ▲ ▼ choose a setting, ◀ ▶ change it, X puts it back to Borne's value, LB RB switch Home and
 // Store, LT RT move along the consoles, B closes. Every value is kept (prefs.look*).
 import QtQuick
+import Borne.Theme
 
 Item {
     id: tuner
-    property QtObject theme
+    property Theme theme
     property var prefs: null
     property int row: 0
     signal tab(string t)

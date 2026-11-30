@@ -2,9 +2,10 @@
 // behind a shape (buttons, chips, cards, panels, toasts). As the 3D cases' ink outline, it gives
 // every element the same drawn edge. Put it inside the shape with z: -1, or just before it.
 import QtQuick
+import Borne.Theme
 
 Rectangle {
-    property QtObject theme
+    property Theme theme
     readonly property real offset: theme ? theme.inkOffset : 4
     anchors {
         fill: parent

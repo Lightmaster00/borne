@@ -3,10 +3,11 @@
 // went wrong). When the profiles come next, the logo glides up to the place it holds on that
 // screen and the rest fades, so the start runs on into the first screen without a cut.
 import QtQuick
+import Borne.Theme
 
 Item {
     id: boot
-    property QtObject theme
+    property Theme theme
     property bool shown: true
     property string message: ""
     property bool failed: false

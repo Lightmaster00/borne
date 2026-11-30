@@ -3,10 +3,11 @@
 // are), its buttons, or its state and a chevron (a line that opens a page). The line selected is
 // light, its text dark.
 import QtQuick
+import Borne.Theme
 
 Rectangle {
     id: row
-    property QtObject theme
+    property Theme theme
     property string kind: "chips"        // "chips" | "buttons" | "link"
     property string title: ""
     property string desc: ""

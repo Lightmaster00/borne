@@ -1,9 +1,10 @@
 // First launch: RomM server address, typed with the on-screen keyboard.
 import QtQuick
+import Borne.Theme
 
 Item {
     id: setup
-    property QtObject theme
+    property Theme theme
     property bool busy: false
     property string error: ""
     property string initial: "http://"

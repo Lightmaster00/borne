@@ -2,10 +2,11 @@
 // its letter dark; round for a single letter (A, B, X, Y), a rounded tag for the others (LB,
 // Start, ← →).
 import QtQuick
+import Borne.Theme
 
 Rectangle {
     id: cap
-    property QtObject theme
+    property Theme theme
     property string text: ""
     property real size: 32
     property bool inverted: false     // dark on a light button

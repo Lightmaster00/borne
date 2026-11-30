@@ -1,9 +1,10 @@
 // Console-style profile picker at startup.
 import QtQuick
+import Borne.Theme
 
 Item {
     id: picker
-    property QtObject theme
+    property Theme theme
     property var profiles: []
     property string lastUsed: ""
     property int index: 0

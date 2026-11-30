@@ -3,10 +3,11 @@
 // Its words can be another question's (before playing a console whose games need what this
 // computer lacks): title, body, stayText, goText, footer.
 import QtQuick
+import Borne.Theme
 
 Item {
     id: ask
-    property QtObject theme
+    property Theme theme
     property string game: ""
     property bool shown: false
     property int choice: 0           // 0 keep playing, 1 quit

@@ -13,10 +13,11 @@ import "ConsoleNeeds.js" as Needs
 import "CoreText.js" as CoreText
 import "Cases.js" as Cases
 import "Devices.js" as Devices
+import Borne.Theme
 
 Item {
     id: page
-    property QtObject theme
+    property Theme theme
     property var row: null             // shown version, as a library row (cover, trailer, states…)
     property var download: null        // its download as it goes (Main.pageDownload), or null
     // The row with its download's progress laid over it: the page follows the download live.

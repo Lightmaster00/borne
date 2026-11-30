@@ -1,10 +1,11 @@
 // A choice explained: radio mark, title, a sentence, and what it brings or costs.
 // Selected = the current setting (filled radio); focused = ember ring outside the card.
 import QtQuick
+import Borne.Theme
 
 Rectangle {
     id: card
-    property QtObject theme
+    property Theme theme
     property string title: ""
     property string badge: ""
     property string summary: ""

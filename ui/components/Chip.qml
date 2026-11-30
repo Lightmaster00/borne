@@ -1,10 +1,11 @@
 // Selectable chip (game versions, languages): chosen = filled light, otherwise outlined.
 // Focus: ember ring outside the chip.
 import QtQuick
+import Borne.Theme
 
 Rectangle {
     id: chip
-    property QtObject theme
+    property Theme theme
     property string text: ""
     property string detail: ""
     property bool selected: false

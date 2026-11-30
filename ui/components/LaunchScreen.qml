@@ -5,10 +5,11 @@
 // phase: "" (hidden), "starting", "playing", "ending".
 import QtQuick
 import QtQuick.Effects
+import Borne.Theme
 
 Item {
     id: screen
-    property QtObject theme
+    property Theme theme
     property var game: null          // Main.qml's game object (art, art_kinds, name, cover)
     property string phase: ""
     property string emulator: ""

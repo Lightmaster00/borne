@@ -1,11 +1,12 @@
 // Option list navigable with the gamepad or the keyboard (used by menus and panels).
 import QtQuick
+import Borne.Theme
 
 Column {
     id: menu
     property var items: []          // [{ label, detail?, disabled? }]
     property int currentIndex: 0
-    property QtObject theme
+    property Theme theme
     spacing: 4
     function rowAt(i) { return rows.itemAt(i) }
 

@@ -12,10 +12,11 @@ import QtQuick.Shapes
 import QtMultimedia
 import QtQuick.Effects
 import "Cases.js" as Cases
+import Borne.Theme
 
 Item {
     id: amb
-    property QtObject theme
+    property Theme theme
     property var game: null
     property string override: ""      // a picture shown instead of the game's art
     property bool artShown: false     // the game's art rather than the lights

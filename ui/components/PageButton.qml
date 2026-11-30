@@ -2,10 +2,11 @@
 // Others: glass. Focus: a ring 5 px outside (accent around the white button, white otherwise).
 import QtQuick
 import QtQuick.Effects
+import Borne.Theme
 
 Item {
     id: btn
-    property QtObject theme
+    property Theme theme
     property string text: ""
     property string key: ""            // controller button shown at the start
     property string detail: ""         // a second, smaller line

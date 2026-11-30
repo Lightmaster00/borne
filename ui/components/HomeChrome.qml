@@ -3,10 +3,11 @@
 // server's state and the time.
 import QtQuick
 import QtQuick.Effects
+import Borne.Theme
 
 Item {
     id: chrome
-    property QtObject theme
+    property Theme theme
     property var items: []              // [{ id, label, icon }] top to bottom
     property int index: 0               // the item selected (when focused)
     property bool focused: false        // the rail has the focus

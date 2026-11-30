@@ -1,9 +1,10 @@
 // Pairing a profile with RomM: a code and a QR code to approve from a phone or a computer.
 import QtQuick
+import Borne.Theme
 
 Item {
     id: screen
-    property QtObject theme
+    property Theme theme
     property var pairing: null          // state returned by the core
     property string profileName: ""
     property string serverUrl: ""

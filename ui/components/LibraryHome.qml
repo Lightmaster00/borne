@@ -10,10 +10,11 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import "Cases.js" as Cases
+import Borne.Theme
 
 Item {
     id: root
-    property QtObject theme
+    property Theme theme
     property var rows: []
     property var indexByRom: ({})
     property string tab: "home"        // "home" | "store"

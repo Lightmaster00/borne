@@ -1,9 +1,10 @@
 // Short, non-blocking notifications. Errors stay longer and are announced as alerts.
 import QtQuick
+import Borne.Theme
 
 Column {
     id: toasts
-    property QtObject theme
+    property Theme theme
     spacing: 10
     width: 440
 

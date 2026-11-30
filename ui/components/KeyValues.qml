@@ -1,10 +1,11 @@
 // Compact key / value table for diagnostics. rows: [[key, value, state?]]; state = "ok" | "bad".
 import QtQuick
+import Borne.Theme
 
 Column {
     id: kv
     property var rows: []
-    property QtObject theme
+    property Theme theme
     property int keyWidth: 220
     property int size: 13
     spacing: 3

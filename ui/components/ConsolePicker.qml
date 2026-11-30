@@ -4,10 +4,11 @@
 // Gamepad: up/down to move, A to show or leave out, Start to confirm, B to go back.
 import QtQuick
 import "ConsoleNeeds.js" as Needs
+import Borne.Theme
 
 Item {
     id: picker
-    property QtObject theme
+    property Theme theme
     property var info: null          // GET /api/v1/consoles
     property var shown: ({})         // slug → shown, as being chosen
     property int row: 0

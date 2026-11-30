@@ -2,10 +2,11 @@
 // The keycap follows the input in use (theme.input): the gamepad button, or with the keyboard
 // the key that does the same action (the optional fourth item overrides it).
 import QtQuick
+import Borne.Theme
 
 Row {
     id: bar
-    property QtObject theme
+    property Theme theme
     property var hints: []
     spacing: 22
     readonly property bool keyboard: !!theme && theme.input === "keyboard"

@@ -5,10 +5,11 @@
 // The buttons' hints are shown by the app's foot bar (hints).
 import QtQuick
 import "CoreText.js" as CoreText
+import Borne.Theme
 
 Item {
     id: panel
-    property QtObject theme
+    property Theme theme
     property var downloads: []
     property var gameOf: function (romId) { return null }   // the library's row of a game, for its cover
     property real motion: 1

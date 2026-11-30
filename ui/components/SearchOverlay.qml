@@ -8,10 +8,11 @@
 // at least that many players: "4 players").
 import QtQuick
 import "Criteria.js" as Criteria
+import Borne.Theme
 
 Item {
     id: root
-    property QtObject theme
+    property Theme theme
     property var model: null          // the library ListModel
     // One search page: the on-screen keyboard stays, a physical keyboard types into the same field.
     property bool showKeyboard: true
@@ -339,7 +340,7 @@ Item {
                                     text: modelData.name
                                     elide: Text.ElideRight
                                     color: root.theme.fg
-                                    font { family: root.theme.fontFamily; pixelSize: 21; weight: row.cur ? Font.Bold : Font.SemiBold }
+                                    font { family: root.theme.fontFamily; pixelSize: 21; weight: row.cur ? Font.Bold : Font.DemiBold }
                                 }
                                 Text {
                                     width: parent.width

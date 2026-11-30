@@ -1,10 +1,11 @@
 // The bar at the foot of the home, a folder and a game's page: where you are (Store › Switch),
 // then the buttons and what they do.
 import QtQuick
+import Borne.Theme
 
 Rectangle {
     id: foot
-    property QtObject theme
+    property Theme theme
     property string where: ""
     property var hints: []
     height: 84

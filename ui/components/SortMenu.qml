@@ -2,10 +2,11 @@
 // Store's consoles: their order), each choice with what it does; the one in use carries a
 // filled dot. Up and down choose (across the sections), A applies, B closes.
 import QtQuick
+import Borne.Theme
 
 Rectangle {
     id: root
-    property QtObject theme
+    property Theme theme
     // [{ title, items: [{ id, label, hint, on }] }]
     property var sections: []
     property int index: 0             // among every section's items, in order
