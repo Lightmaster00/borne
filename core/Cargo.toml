@@ -33,7 +33,7 @@ quick-xml = "0.42"
 crc32fast = "1"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
-ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+ed25519-dalek = { version = "3", default-features = false, features = ["fast"] }
 
 # Free space, machine name, modes and the game's process group (src/sys/unix.rs).
 [target.'cfg(unix)'.dependencies]

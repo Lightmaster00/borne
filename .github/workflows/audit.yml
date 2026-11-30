@@ -1,0 +1,22 @@
+# The core's dependencies against the RustSec advisories: every week (advisories appear without
+# any change here) and whenever the dependencies change.
+name: Audit
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    paths: ["core/Cargo.toml", "core/Cargo.lock", ".github/workflows/audit.yml"]
+  workflow_dispatch:
+
+jobs:
+  audit:
+    name: Dependencies
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: Known vulnerabilities
+        run: cargo audit --file core/Cargo.lock --deny warnings
