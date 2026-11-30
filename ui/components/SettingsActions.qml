@@ -22,6 +22,22 @@ QtObject {
     required property var search
     required property var libReload
     // ScreenScraper account: user name then password; the core checks them with ScreenScraper.
+    // RetroAchievements: the account RetroArch signs in with (its password kept by the core).
+    function raSignIn() {
+        const acc = actions.settingsPage.raAccount
+        actions.nameEntry.open(qsTr("RetroAchievements user name"), acc ? acc.user : "", function (u) {
+            actions.nameEntry.open(qsTr("RetroAchievements password"), "", function (p) {
+                actions.win.api("POST", "/api/v1/retroachievements", { user: u, password: p, hardcore: acc ? acc.hardcore : false }, function (r, err) {
+                    if (err) { actions.toasts.show(qsTr("RetroAchievements: %1").arg(err), "error"); return }
+                    actions.settingsPage.raAccount = r.account
+                    actions.toasts.show(qsTr("RetroAchievements: RetroArch signs in as %1 at the next game.").arg(u), "ok")
+                })
+            }, qsTr("Password"), true)
+        }, qsTr("User name"))
+    }
+    function loadRa() {
+        actions.win.api("GET", "/api/v1/retroachievements", null, function (r) { if (r) actions.settingsPage.raAccount = r.account })
+    }
     function ssSignIn() {
         actions.nameEntry.open(qsTr("ScreenScraper user name"), "", function (u) {
             actions.nameEntry.open(qsTr("ScreenScraper password"), "", function (p) {
@@ -111,6 +127,7 @@ QtObject {
             return
         }
         actions.win.api("GET", "/api/v1/parent-code", null, function (r) { if (r) actions.settingsPage.parentCodeSet = r.set })
+        actions.loadRa()
         actions.loadSettings()
         actions.win.refreshStatus()
         actions.win.api("GET", "/api/v1/controls", null, function (r) { if (r) actions.settingsPage.controlsAll = r })
@@ -305,6 +322,14 @@ QtObject {
         else if (id === "ss-pause" || id === "ss-resume") actions.win.api("POST", "/api/v1/screenscraper/pause", { paused: id === "ss-pause" }, function () { actions.loadSettings() })
         else if (id === "ss-stop") actions.win.api("POST", "/api/v1/screenscraper/stop", {}, function () { actions.loadSettings() })
         else if (id === "ss-signin") actions.ssSignIn()
+        else if (id === "ra-signin") actions.raSignIn()
+        else if (id === "ra-signout") actions.win.api("POST", "/api/v1/retroachievements", { user: "" }, function () { actions.loadRa() })
+        else if (id === "ra-hardcore") {
+            const acc = actions.settingsPage.raAccount
+            if (acc) actions.win.api("POST", "/api/v1/retroachievements", { user: acc.user, hardcore: payload === "on" }, function (r, err) {
+                if (err) actions.toasts.show(err, "error"); else actions.settingsPage.raAccount = r.account
+            })
+        }
         else if (id === "ss-signout") actions.win.api("DELETE", "/api/v1/screenscraper", null, function () { actions.loadSettings() })
         else if (id === "ss-report") actions.ssReport()
         else if (id === "ss-fetch" || id === "ss-again") actions.win.api("POST", "/api/v1/screenscraper/fetch", { again: id === "ss-again" }, function (r, err) { if (err) actions.toasts.show(err, "error"); actions.loadSettings() })

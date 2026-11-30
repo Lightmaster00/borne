@@ -125,6 +125,13 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                             "manual": std::iter::once(rom_id)
                                 .chain(app.db.game(rom_id).map(|g| app.db.group(&g.group_key).into_iter().map(|v| v.rom_id).collect::<Vec<_>>()).unwrap_or_default())
                                 .any(|i| app.db.game_extra(i).and_then(|e| serde_json::from_str::<Value>(&e).ok()).map(|x| x["manual"].is_string()).unwrap_or(false)),
+                            // RetroAchievements RomM lists for it (GET …/achievements).
+                            "achievements": std::iter::once(rom_id)
+                                .chain(app.db.game(rom_id).map(|g| app.db.group(&g.group_key).into_iter().map(|v| v.rom_id).collect::<Vec<_>>()).unwrap_or_default())
+                                .filter_map(|i| app.db.game_extra(i).and_then(|e| serde_json::from_str::<Value>(&e).ok()))
+                                .map(|x| x["achievements"].as_array().map(|a| a.len()).unwrap_or(0))
+                                .max()
+                                .unwrap_or(0),
                         }),
                     )
                 }
@@ -182,6 +189,43 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
             (Err(_), _) => err(req, 400, "invalid identifier"),
             (_, None) => err(req, 400, "no profile"),
+        },
+        (Method::Get, ["api", "v1", "games", id, "achievements"]) => match id.parse::<i64>() {
+            Ok(rom_id) => match crate::achievements::list(app, rom_id) {
+                Ok(v) => ok(req, v),
+                Err(e) => err(req, 404, &e),
+            },
+            Err(_) => err(req, 400, "invalid identifier"),
+        },
+        (Method::Get, ["api", "v1", "games", id, "achievements", key, "badge"]) => {
+            let locked = query(q, "locked").as_deref() == Some("1");
+            match id.parse::<i64>().ok().map(|i| crate::achievements::badge(app, i, key, locked)) {
+                Some(Ok(p)) => serve_file(req, &p.to_string_lossy(), &[p.parent().map(Path::to_path_buf).unwrap_or_default()]),
+                Some(Err(e)) => err(req, 404, &e),
+                None => err(req, 400, "invalid identifier"),
+            }
+        }
+        // The active profile's RetroAchievements account: {user, hardcore} (never its password);
+        // set with {user, password, hardcore}, forgotten with {user: ""}.
+        (Method::Get, ["api", "v1", "retroachievements"]) => {
+            let p = app.active_profile().map(|p| p.id).unwrap_or_default();
+            ok(req, json!({ "account": crate::achievements::account(app, &p) }))
+        }
+        (Method::Post, ["api", "v1", "retroachievements"]) => match app.active_profile() {
+            Some(p) => {
+                let b = body_json(&mut req);
+                match crate::achievements::set_account(
+                    app,
+                    &p.id,
+                    b["user"].as_str().unwrap_or(""),
+                    b["password"].as_str(),
+                    b["hardcore"] == true,
+                ) {
+                    Ok(()) => ok(req, json!({ "account": crate::achievements::account(app, &p.id) })),
+                    Err(e) => err(req, 400, &e),
+                }
+            }
+            None => err(req, 400, "no profile"),
         },
         (Method::Get, ["api", "v1", "games", id, "manual"]) => match id.parse::<i64>() {
             Ok(rom_id) => match manual(app, rom_id) {

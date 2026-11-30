@@ -117,6 +117,7 @@ QtObject {
                           label: st.slot === "auto" ? qsTr("Where you left off") : qsTr("Slot %1").arg(st.slot) })), function (name) { actions.win.play(g, false, name) })
         }
         else if (id === "manual") actions.win.openManual(g)
+        else if (id === "achievements") actions.win.openAchievements(g)
         else if (id === "fav") actions.settingsActions.setFavourite(g, !g.favourite)
         else if (id === "lang") {
             // A language picks the version launched for it.

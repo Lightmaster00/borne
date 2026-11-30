@@ -19,6 +19,7 @@ Item {
     property var settings: null          // GET /api/v1/settings
     property var status: null            // GET /api/v1/status
     property bool parentCodeSet: false   // GET /api/v1/parent-code
+    property var raAccount: null         // GET /api/v1/retroachievements: {user, hardcore}
     // The active profile's limits when it is a child's (kids.rs).
     readonly property var kid: status && status.active_profile ? status.active_profile.kid : null
     // The interface's languages, each in its own name (ui/i18n/<code>.json).
@@ -566,6 +567,15 @@ Item {
               desc: parentCodeSet ? qsTr("Four buttons, asked to leave a child profile, open its settings or change its limits.")
                                   : qsTr("Not chosen yet: Borne asks for one when a profile is first set for a child."),
               items: [{ id: "parent-code", label: parentCodeSet ? qsTr("Change") : qsTr("Choose") }] },
+            group(qsTr("RetroAchievements")),
+            { id: "ra-account", kind: "buttons", title: qsTr("RetroAchievements account"),
+              desc: raAccount ? qsTr("RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.").arg(raAccount.user)
+                              : qsTr("Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page."),
+              items: raAccount ? [{ id: "ra-signin", label: qsTr("Change") }, { id: "ra-signout", label: qsTr("Sign out") }]
+                               : [{ id: "ra-signin", label: qsTr("Connect"), primary: true }] },
+            { id: "ra-hardcore", kind: "chips", title: qsTr("Hardcore mode"),
+              desc: qsTr("Achievements earned the hard way: no save states, rewind or cheats during the game."),
+              selected: raAccount && raAccount.hardcore ? "on" : "off", items: onOff() },
             group(qsTr("Game images")),
             { id: "ss-account", kind: "buttons", title: qsTr("ScreenScraper account"), desc: ssAccountText(),
               items: !(ss && ss.developer_access) ? []
@@ -579,7 +589,7 @@ Item {
                        .concat(devOn ? [{ id: "ss-again", label: qsTr("Fetch everything again"), disabled: !(ss && ss.configured) }] : []) },
             { id: "ss-report", kind: "buttons", title: qsTr("Games found, per console"), desc: qsTr("Which games ScreenScraper recognised, and those it did not: open one to correct its match"),
               items: [{ id: "ss-report", label: qsTr("See the report"), disabled: !(ss && ss.configured) }] }
-        ].filter(r => r.id !== "kid-unrated" || kid)
+        ].filter(r => (r.id !== "kid-unrated" || kid) && (r.id !== "ra-hardcore" || raAccount))
         return steamRows().concat([
             group(qsTr("When something goes wrong")),
             { id: "device-check", kind: "buttons", title: qsTr("Check this device"),
@@ -682,7 +692,7 @@ Item {
         else if (r.id === "channel") page.action("channel", item.id)
         else if (r.id === "auto") page.action("auto", item.id === "on")
         else if (r.id === "savesync") page.action("savesync", item.id === "on")
-        else if (r.id === "kid" || r.id === "kid-unrated") page.action(r.id, item.id)
+        else if (r.id === "kid" || r.id === "kid-unrated" || r.id === "ra-hardcore") page.action(r.id, item.id)
         else if (r.id.startsWith("pref:")) page.action("pref", { key: r.id.substring(5), value: item.value })
         else if (r.id.startsWith("disp:")) page.action("display", { console: "", key: r.id.substring(5), value: item.id })
         else if (r.id.startsWith("cdisp:")) page.action("display", { console: page.consoleSlug, key: r.id.substring(6), value: item.id })

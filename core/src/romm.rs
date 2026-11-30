@@ -358,6 +358,11 @@ impl Client {
         Ok(v.as_array().cloned().unwrap_or_default())
     }
 
+    /// The account as RomM describes it (RetroAchievements: `ra_username`, `ra_progression`).
+    pub fn me_json(&self) -> Result<Value> {
+        self.get_json("/api/users/me")
+    }
+
     pub fn me(&self) -> Result<(i64, String)> {
         let v = self.get_json("/api/users/me")?;
         Ok((v["id"].as_i64().unwrap_or(0), v["username"].as_str().unwrap_or("").to_string()))

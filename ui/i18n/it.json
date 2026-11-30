@@ -1527,5 +1527,31 @@
  "Together: pause, the Guide menu": "Insieme: pausa, il menu Guida",
  "What was not saved is lost": "Ciò che non è salvato va perso",
  "What was played since is lost": "Ciò che hai giocato da allora va perso",
- "Where you are now, to come back to it later": "Dove sei ora, per tornarci più tardi"
+ "Where you are now, to come back to it later": "Dove sei ora, per tornarci più tardi",
+ "RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.": "I giochi RetroArch ottengono obiettivi come %1. Quelli ottenuti compaiono nella pagina di ogni gioco, come li legge RomM.",
+ "Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.": "Il tuo account su retroachievements.org: i giochi RetroArch ottengono così obiettivi, mostrati nel gioco e nella sua pagina.",
+ "%1 of %2 earned · %3 of %4 points": "%1 su %2 ottenuti · %3 su %4 punti",
+ "%n achievement(s)": [
+  "%n obiettivo",
+  "%n obiettivi"
+ ],
+ "%n point(s)": [
+  "%n punto",
+  "%n punti"
+ ],
+ "Achievements earned the hard way: no save states, rewind or cheats during the game.": "Obiettivi nel modo difficile: niente stati salvati, riavvolgimento o trucchi durante la partita.",
+ "Achievements · %1": "Obiettivi · %1",
+ "Achievements": "Obiettivi",
+ "Connect your account in Settings › RomM & images": "Collega il tuo account in Impostazioni › RomM e immagini",
+ "Earned · hardcore": "Ottenuto · hardcore",
+ "Earned": "Ottenuto",
+ "Hardcore mode": "Modalità hardcore",
+ "RetroAchievements account": "Account RetroAchievements",
+ "RetroAchievements password": "Password RetroAchievements",
+ "RetroAchievements user name": "Nome utente RetroAchievements",
+ "RetroAchievements": "RetroAchievements",
+ "RetroAchievements: %1": "RetroAchievements: %1",
+ "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements: RetroArch accede come %1 alla prossima partita.",
+ "RomM lists no achievements for this game": "RomM non elenca obiettivi per questo gioco",
+ "To earn": "Da ottenere"
 }

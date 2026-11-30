@@ -1,6 +1,45 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="en" sourcelanguage="en">
 <context>
+    <name>AchievementsView</name>
+    <message>
+        <source>Achievements · %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 of %2 earned · %3 of %4 points</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Connect your account in Settings › RomM &amp; images</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n point(s)</source>
+        <translation><numerusform>%n point</numerusform><numerusform>%n points</numerusform></translation>
+    </message>
+    <message>
+        <source>To earn</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Earned · hardcore</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Earned</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Move</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>ActionMenu</name>
     <message>
         <source>Choose</source>
@@ -2952,6 +2991,14 @@
         <source>Memory</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Achievements</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n achievement(s)</source>
+        <translation><numerusform>%n achievement</numerusform><numerusform>%n achievements</numerusform></translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4062,6 +4109,10 @@
         <source>As the system</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4837,6 +4888,22 @@
     </message>
     <message>
         <source>A child profile's settings ask the parent code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroAchievements user name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroAchievements password</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroAchievements: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -6336,6 +6403,30 @@
     </message>
     <message>
         <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroAchievements</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroAchievements account</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hardcore mode</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
         <translation type="unfinished" />
     </message>
 </context>

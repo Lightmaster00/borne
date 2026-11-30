@@ -1496,5 +1496,29 @@
  "Together: pause, the Guide menu": "同时按下：暂停，指南菜单",
  "What was not saved is lost": "未保存的进度会丢失",
  "What was played since is lost": "之后玩的内容会丢失",
- "Where you are now, to come back to it later": "当前的位置，稍后可回到这里"
+ "Where you are now, to come back to it later": "当前的位置，稍后可回到这里",
+ "RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.": "RetroArch 游戏以 %1 的身份获得成就。已获得的成就会按 RomM 读取的结果显示在每个游戏的页面上。",
+ "Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.": "你在 retroachievements.org 的账号：RetroArch 游戏随后可获得成就，在游戏中和其页面上显示。",
+ "%1 of %2 earned · %3 of %4 points": "已获得 %1/%2 · %3/%4 分",
+ "%n achievement(s)": [
+  "%n 个成就"
+ ],
+ "%n point(s)": [
+  "%n 分"
+ ],
+ "Achievements earned the hard way: no save states, rewind or cheats during the game.": "硬核成就：游戏中不能使用即时存档、倒带或作弊。",
+ "Achievements · %1": "成就 · %1",
+ "Achievements": "成就",
+ "Connect your account in Settings › RomM & images": "请在 设置 › RomM 与图像 中连接账号",
+ "Earned · hardcore": "已获得 · 硬核",
+ "Earned": "已获得",
+ "Hardcore mode": "硬核模式",
+ "RetroAchievements account": "RetroAchievements 账号",
+ "RetroAchievements password": "RetroAchievements 密码",
+ "RetroAchievements user name": "RetroAchievements 用户名",
+ "RetroAchievements": "RetroAchievements",
+ "RetroAchievements: %1": "RetroAchievements：%1",
+ "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements：下一次游戏时 RetroArch 将以 %1 登录。",
+ "RomM lists no achievements for this game": "RomM 未列出此游戏的成就",
+ "To earn": "待获得"
 }

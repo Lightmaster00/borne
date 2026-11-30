@@ -631,6 +631,14 @@ Window {
     property var pageStates: []
     // The game's manual (RomM's): the core keeps a copy on disk; a PDF opens from it, a text
     // manual comes in the answer.
+    // A game's RetroAchievements (AchievementsView).
+    function openAchievements(g) {
+        sfx.play("accept")
+        api("GET", "/api/v1/games/" + g.rom_id + "/achievements", null, function (r, err) {
+            if (err || !r) { toasts.show(err || qsTr("RomM lists no achievements for this game"), "error"); return }
+            achievementsView.open(g.name, r)
+        })
+    }
     // The manual of the game being played, from the Guide menu.
     function openManualFor(g) {
         sfx.play("accept")
@@ -1225,6 +1233,7 @@ Window {
         if (devConsolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return devConsolePicker.handle(a) }
         if (importing && screen === "library" && overlay === "") { if (a === "a") { importing = false; maybeAskConsoles() } return }
         if (manualViewer.shown) { if (a === "b") sfx.play("back"); else sfx.play("move"); return manualViewer.handle(a) }
+        if (achievementsView.shown) { sfx.play(a === "b" ? "back" : "move"); return achievementsView.handle(a) }
         if (menu.visible) { if (a === "a") sfx.play("accept"); else if (a === "b") sfx.play("back"); else sfx.play("move"); return menu.handle(a) }
         if (nameEntry.visible) return nameEntry.handle(a)
         if (search.visible) { if (a !== "a" && a !== "b") sfx.play("move"); return search.handle(a) }
@@ -2132,6 +2141,7 @@ Window {
 
     DiagnosticsPanel { id: diag; win: win; devTools: devTools; libModel: libModel }
     ManualViewer { id: manualViewer; theme: win.theme }
+    AchievementsView { id: achievementsView; theme: win.theme; apiBase: win.apiBase }
     DeviceCheck { id: deviceCheck; win: win; sfx: sfx; toasts: toasts }
 
     Rectangle {

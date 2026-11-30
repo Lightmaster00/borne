@@ -122,5 +122,13 @@
  "Playing for %n minute(s)": [
   "Playing for %n minute",
   "Playing for %n minutes"
+ ],
+ "%n achievement(s)": [
+  "%n achievement",
+  "%n achievements"
+ ],
+ "%n point(s)": [
+  "%n point",
+  "%n points"
  ]
 }

@@ -139,6 +139,8 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   button does), cheats, language, cover.
 - **A Guide menu in every game** (Escape, or Select + Start): back to the game, save here and go back to
   it (RetroArch), the game's manual, quit.
+- **RetroAchievements**: your account signs RetroArch in; each game's page lists its achievements and
+  those you earned, as RomM knows them.
 - **Child profiles**: only the games rated for the child's age (3, 7, 12 or 16), no game settings, and a
   parent code of four controller buttons to leave the profile or change its limits.
 - **Saves on RomM**, per profile: fetched before a game when newer, sent after it, replaced copies

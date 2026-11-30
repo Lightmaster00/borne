@@ -1527,5 +1527,31 @@
  "Together: pause, the Guide menu": "Zusammen: Pause, das Guide-Menü",
  "What was not saved is lost": "Nicht Gespeichertes geht verloren",
  "What was played since is lost": "Was seitdem gespielt wurde, geht verloren",
- "Where you are now, to come back to it later": "Wo du gerade bist, um später dorthin zurückzukehren"
+ "Where you are now, to come back to it later": "Wo du gerade bist, um später dorthin zurückzukehren",
+ "RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.": "RetroArch-Spiele sammeln Erfolge als %1. Was du erreicht hast, steht auf der Seite jedes Spiels, so wie RomM es liest.",
+ "Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.": "Dein Konto auf retroachievements.org: RetroArch-Spiele sammeln dann Erfolge, angezeigt im Spiel und auf seiner Seite.",
+ "%1 of %2 earned · %3 of %4 points": "%1 von %2 erreicht · %3 von %4 Punkten",
+ "%n achievement(s)": [
+  "%n Erfolg",
+  "%n Erfolge"
+ ],
+ "%n point(s)": [
+  "%n Punkt",
+  "%n Punkte"
+ ],
+ "Achievements earned the hard way: no save states, rewind or cheats during the game.": "Erfolge auf die harte Tour: keine Spielstände, kein Zurückspulen, keine Cheats während des Spiels.",
+ "Achievements · %1": "Erfolge · %1",
+ "Achievements": "Erfolge",
+ "Connect your account in Settings › RomM & images": "Verbinde dein Konto unter Einstellungen › RomM & Bilder",
+ "Earned · hardcore": "Erreicht · Hardcore",
+ "Earned": "Erreicht",
+ "Hardcore mode": "Hardcore-Modus",
+ "RetroAchievements account": "RetroAchievements-Konto",
+ "RetroAchievements password": "RetroAchievements-Passwort",
+ "RetroAchievements user name": "RetroAchievements-Benutzername",
+ "RetroAchievements": "RetroAchievements",
+ "RetroAchievements: %1": "RetroAchievements: %1",
+ "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements: RetroArch meldet sich beim nächsten Spiel als %1 an.",
+ "RomM lists no achievements for this game": "RomM listet keine Erfolge für dieses Spiel",
+ "To earn": "Zu erreichen"
 }

@@ -18,6 +18,7 @@
 //!   --part-hashes <package>   prints the hash of each part of a package (updates; CI checks)
 //! Variables: BORNE_DATA_DIR (data root), BORNE_DEBUG_INPUT=1 (test route).
 
+mod achievements;
 mod api;
 mod catalog;
 mod cheats;

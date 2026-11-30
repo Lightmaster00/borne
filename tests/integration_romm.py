@@ -460,6 +460,16 @@ try:
     s, p = call(api, "PUT", f"/api/v1/profiles/{p2['id']}/kid", {"max_age": None, "code": "up,up,down,a"})
     check(s == 200 and p["kid"] is None, "child profile turned off")
 
+    print("RetroAchievements")
+    s, _ = call(api, "POST", "/api/v1/retroachievements", {"user": "player"})
+    check(s == 400, "a RetroAchievements account needs its password")
+    s, r = call(api, "POST", "/api/v1/retroachievements", {"user": "player", "password": "secret", "hardcore": True})
+    check(s == 200 and r["account"] == {"user": "player", "hardcore": True} and "secret" not in json.dumps(r), "RetroAchievements account kept, its password never answered")
+    s, r = call(api, "GET", f"/api/v1/games/{fr['rom_id']}/achievements")
+    check(s == 404, "a game RomM lists no achievements for has none")
+    s, r = call(api, "POST", "/api/v1/retroachievements", {"user": ""})
+    check(s == 200 and r["account"] is None, "RetroAchievements account forgotten")
+
     print("Signing in with a password")
     s, acc = call(api, "GET", "/api/v1/romm/accounts")
     check(s == 200 and acc["accounts"] is None, "no account list while no profile signed in with a password")

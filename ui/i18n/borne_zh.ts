@@ -1,6 +1,45 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="zh" sourcelanguage="en">
 <context>
+    <name>AchievementsView</name>
+    <message>
+        <source>Achievements · %1</source>
+        <translation>成就 · %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 earned · %3 of %4 points</source>
+        <translation>已获得 %1/%2 · %3/%4 分</translation>
+    </message>
+    <message>
+        <source>Connect your account in Settings › RomM &amp; images</source>
+        <translation>请在 设置 › RomM 与图像 中连接账号</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n point(s)</source>
+        <translation><numerusform>%n 分</numerusform></translation>
+    </message>
+    <message>
+        <source>To earn</source>
+        <translation>待获得</translation>
+    </message>
+    <message>
+        <source>Earned · hardcore</source>
+        <translation>已获得 · 硬核</translation>
+    </message>
+    <message>
+        <source>Earned</source>
+        <translation>已获得</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>移动</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+</context>
+<context>
     <name>ActionMenu</name>
     <message>
         <source>Choose</source>
@@ -2952,6 +2991,14 @@
         <source>Memory</source>
         <translation>内存</translation>
     </message>
+    <message>
+        <source>Achievements</source>
+        <translation>成就</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n achievement(s)</source>
+        <translation><numerusform>%n 个成就</numerusform></translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4062,6 +4109,10 @@
         <source>As the system</source>
         <translation>跟随系统</translation>
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation>RomM 未列出此游戏的成就</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4838,6 +4889,22 @@
     <message>
         <source>A child profile's settings ask the parent code.</source>
         <translation>儿童档案的设置需要家长密码。</translation>
+    </message>
+    <message>
+        <source>RetroAchievements user name</source>
+        <translation>RetroAchievements 用户名</translation>
+    </message>
+    <message>
+        <source>RetroAchievements password</source>
+        <translation>RetroAchievements 密码</translation>
+    </message>
+    <message>
+        <source>RetroAchievements: %1</source>
+        <translation>RetroAchievements：%1</translation>
+    </message>
+    <message>
+        <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
+        <translation>RetroAchievements：下一次游戏时 RetroArch 将以 %1 登录。</translation>
     </message>
 </context>
 <context>
@@ -6337,6 +6404,30 @@
     <message>
         <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
         <translation>尚未设置：第一次将档案设为儿童档案时，Borne 会要求设置。</translation>
+    </message>
+    <message>
+        <source>RetroAchievements</source>
+        <translation>RetroAchievements</translation>
+    </message>
+    <message>
+        <source>RetroAchievements account</source>
+        <translation>RetroAchievements 账号</translation>
+    </message>
+    <message>
+        <source>RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.</source>
+        <translation>RetroArch 游戏以 %1 的身份获得成就。已获得的成就会按 RomM 读取的结果显示在每个游戏的页面上。</translation>
+    </message>
+    <message>
+        <source>Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.</source>
+        <translation>你在 retroachievements.org 的账号：RetroArch 游戏随后可获得成就，在游戏中和其页面上显示。</translation>
+    </message>
+    <message>
+        <source>Hardcore mode</source>
+        <translation>硬核模式</translation>
+    </message>
+    <message>
+        <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
+        <translation>硬核成就：游戏中不能使用即时存档、倒带或作弊。</translation>
     </message>
 </context>
 <context>

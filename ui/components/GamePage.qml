@@ -249,6 +249,9 @@ Item {
         }
         // The game's manual, when RomM has one (read on screen, see ManualViewer).
         if (facts && facts.manual) out.push({ id: "manual", icon: "book", label: qsTr("Manual"), tip: qsTr("Read the manual") })
+        // Its RetroAchievements, when RomM lists some (AchievementsView).
+        if (facts && facts.achievements) out.push({ id: "achievements", icon: "trophy", label: qsTr("Achievements"),
+                                                    tip: qsTr("%n achievement(s)", "", facts.achievements) })
         out.push({ id: "info", icon: "info", label: qsTr("Fact sheet"), tip: infoShown ? qsTr("Back to the summary") : qsTr("Fact sheet") })
         return out
     }

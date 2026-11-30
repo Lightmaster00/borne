@@ -1,6 +1,45 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="it" sourcelanguage="en">
 <context>
+    <name>AchievementsView</name>
+    <message>
+        <source>Achievements · %1</source>
+        <translation>Obiettivi · %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 earned · %3 of %4 points</source>
+        <translation>%1 su %2 ottenuti · %3 su %4 punti</translation>
+    </message>
+    <message>
+        <source>Connect your account in Settings › RomM &amp; images</source>
+        <translation>Collega il tuo account in Impostazioni › RomM e immagini</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n point(s)</source>
+        <translation><numerusform>%n punto</numerusform><numerusform>%n punti</numerusform></translation>
+    </message>
+    <message>
+        <source>To earn</source>
+        <translation>Da ottenere</translation>
+    </message>
+    <message>
+        <source>Earned · hardcore</source>
+        <translation>Ottenuto · hardcore</translation>
+    </message>
+    <message>
+        <source>Earned</source>
+        <translation>Ottenuto</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Sposta</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+</context>
+<context>
     <name>ActionMenu</name>
     <message>
         <source>Choose</source>
@@ -2952,6 +2991,14 @@
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
+    <message>
+        <source>Achievements</source>
+        <translation>Obiettivi</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n achievement(s)</source>
+        <translation><numerusform>%n obiettivo</numerusform><numerusform>%n obiettivi</numerusform></translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4062,6 +4109,10 @@
         <source>As the system</source>
         <translation>Come il sistema</translation>
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation>RomM non elenca obiettivi per questo gioco</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4838,6 +4889,22 @@
     <message>
         <source>A child profile's settings ask the parent code.</source>
         <translation>Le impostazioni di un profilo bambino chiedono il codice genitori.</translation>
+    </message>
+    <message>
+        <source>RetroAchievements user name</source>
+        <translation>Nome utente RetroAchievements</translation>
+    </message>
+    <message>
+        <source>RetroAchievements password</source>
+        <translation>Password RetroAchievements</translation>
+    </message>
+    <message>
+        <source>RetroAchievements: %1</source>
+        <translation>RetroAchievements: %1</translation>
+    </message>
+    <message>
+        <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
+        <translation>RetroAchievements: RetroArch accede come %1 alla prossima partita.</translation>
     </message>
 </context>
 <context>
@@ -6337,6 +6404,30 @@
     <message>
         <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
         <translation>Non ancora scelto: Borne ne chiede uno la prima volta che un profilo viene impostato per un bambino.</translation>
+    </message>
+    <message>
+        <source>RetroAchievements</source>
+        <translation>RetroAchievements</translation>
+    </message>
+    <message>
+        <source>RetroAchievements account</source>
+        <translation>Account RetroAchievements</translation>
+    </message>
+    <message>
+        <source>RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.</source>
+        <translation>I giochi RetroArch ottengono obiettivi come %1. Quelli ottenuti compaiono nella pagina di ogni gioco, come li legge RomM.</translation>
+    </message>
+    <message>
+        <source>Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.</source>
+        <translation>Il tuo account su retroachievements.org: i giochi RetroArch ottengono così obiettivi, mostrati nel gioco e nella sua pagina.</translation>
+    </message>
+    <message>
+        <source>Hardcore mode</source>
+        <translation>Modalità hardcore</translation>
+    </message>
+    <message>
+        <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
+        <translation>Obiettivi nel modo difficile: niente stati salvati, riavvolgimento o trucchi durante la partita.</translation>
     </message>
 </context>
 <context>

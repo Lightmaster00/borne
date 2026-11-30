@@ -1527,5 +1527,31 @@
  "Together: pause, the Guide menu": "Juntos: pausa, o menu Guia",
  "What was not saved is lost": "O que não foi salvo é perdido",
  "What was played since is lost": "O que foi jogado desde então é perdido",
- "Where you are now, to come back to it later": "Onde você está agora, para voltar depois"
+ "Where you are now, to come back to it later": "Onde você está agora, para voltar depois",
+ "RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.": "Os jogos do RetroArch ganham conquistas como %1. O que você ganhou aparece na página de cada jogo, como o RomM lê.",
+ "Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.": "Sua conta no retroachievements.org: os jogos do RetroArch ganham conquistas, mostradas no jogo e na página dele.",
+ "%1 of %2 earned · %3 of %4 points": "%1 de %2 obtidas · %3 de %4 pontos",
+ "%n achievement(s)": [
+  "%n conquista",
+  "%n conquistas"
+ ],
+ "%n point(s)": [
+  "%n ponto",
+  "%n pontos"
+ ],
+ "Achievements earned the hard way: no save states, rewind or cheats during the game.": "Conquistas do jeito difícil: sem estados salvos, retrocesso ou trapaças durante o jogo.",
+ "Achievements · %1": "Conquistas · %1",
+ "Achievements": "Conquistas",
+ "Connect your account in Settings › RomM & images": "Conecte sua conta em Configurações › RomM e imagens",
+ "Earned · hardcore": "Obtida · hardcore",
+ "Earned": "Obtida",
+ "Hardcore mode": "Modo hardcore",
+ "RetroAchievements account": "Conta RetroAchievements",
+ "RetroAchievements password": "Senha do RetroAchievements",
+ "RetroAchievements user name": "Usuário do RetroAchievements",
+ "RetroAchievements": "RetroAchievements",
+ "RetroAchievements: %1": "RetroAchievements: %1",
+ "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements: o RetroArch entra como %1 no próximo jogo.",
+ "RomM lists no achievements for this game": "O RomM não lista conquistas para este jogo",
+ "To earn": "A obter"
 }

@@ -1,6 +1,45 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="ja" sourcelanguage="en">
 <context>
+    <name>AchievementsView</name>
+    <message>
+        <source>Achievements · %1</source>
+        <translation>実績 · %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2 earned · %3 of %4 points</source>
+        <translation>%2 個中 %1 個獲得 · %4 ポイント中 %3</translation>
+    </message>
+    <message>
+        <source>Connect your account in Settings › RomM &amp; images</source>
+        <translation>設定 › RomM と画像 でアカウントを接続してください</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n point(s)</source>
+        <translation><numerusform>%n ポイント</numerusform></translation>
+    </message>
+    <message>
+        <source>To earn</source>
+        <translation>未獲得</translation>
+    </message>
+    <message>
+        <source>Earned · hardcore</source>
+        <translation>獲得済み · ハードコア</translation>
+    </message>
+    <message>
+        <source>Earned</source>
+        <translation>獲得済み</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>移動</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+</context>
+<context>
     <name>ActionMenu</name>
     <message>
         <source>Choose</source>
@@ -2952,6 +2991,14 @@
         <source>Memory</source>
         <translation>メモリ</translation>
     </message>
+    <message>
+        <source>Achievements</source>
+        <translation>実績</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n achievement(s)</source>
+        <translation><numerusform>実績 %n 個</numerusform></translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4062,6 +4109,10 @@
         <source>As the system</source>
         <translation>システムと同じ</translation>
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation>RomM にはこのゲームの実績がありません</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4838,6 +4889,22 @@
     <message>
         <source>A child profile's settings ask the parent code.</source>
         <translation>子どもプロフィールの設定にはペアレンタルコードが必要です。</translation>
+    </message>
+    <message>
+        <source>RetroAchievements user name</source>
+        <translation>RetroAchievements のユーザー名</translation>
+    </message>
+    <message>
+        <source>RetroAchievements password</source>
+        <translation>RetroAchievements のパスワード</translation>
+    </message>
+    <message>
+        <source>RetroAchievements: %1</source>
+        <translation>RetroAchievements：%1</translation>
+    </message>
+    <message>
+        <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
+        <translation>RetroAchievements：次のゲームで RetroArch が %1 としてログインします。</translation>
     </message>
 </context>
 <context>
@@ -6337,6 +6404,30 @@
     <message>
         <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
         <translation>未設定：プロフィールを初めて子ども用にするときに Borne が尋ねます。</translation>
+    </message>
+    <message>
+        <source>RetroAchievements</source>
+        <translation>RetroAchievements</translation>
+    </message>
+    <message>
+        <source>RetroAchievements account</source>
+        <translation>RetroAchievements アカウント</translation>
+    </message>
+    <message>
+        <source>RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.</source>
+        <translation>RetroArch のゲームで %1 として実績を獲得します。獲得した実績は、RomM が読み取った内容のとおり各ゲームのページに表示されます。</translation>
+    </message>
+    <message>
+        <source>Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.</source>
+        <translation>retroachievements.org のアカウント：RetroArch のゲームで実績を獲得でき、ゲーム内とそのページに表示されます。</translation>
+    </message>
+    <message>
+        <source>Hardcore mode</source>
+        <translation>ハードコアモード</translation>
+    </message>
+    <message>
+        <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
+        <translation>ハードな実績：プレイ中はステートセーブ、巻き戻し、チートなし。</translation>
     </message>
 </context>
 <context>

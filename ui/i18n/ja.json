@@ -1496,5 +1496,29 @@
  "Together: pause, the Guide menu": "同時押し：ポーズ、ガイドメニュー",
  "What was not saved is lost": "セーブしていない進行は失われます",
  "What was played since is lost": "それ以降のプレイは失われます",
- "Where you are now, to come back to it later": "今いる場所。あとでここに戻れます"
+ "Where you are now, to come back to it later": "今いる場所。あとでここに戻れます",
+ "RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.": "RetroArch のゲームで %1 として実績を獲得します。獲得した実績は、RomM が読み取った内容のとおり各ゲームのページに表示されます。",
+ "Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.": "retroachievements.org のアカウント：RetroArch のゲームで実績を獲得でき、ゲーム内とそのページに表示されます。",
+ "%1 of %2 earned · %3 of %4 points": "%2 個中 %1 個獲得 · %4 ポイント中 %3",
+ "%n achievement(s)": [
+  "実績 %n 個"
+ ],
+ "%n point(s)": [
+  "%n ポイント"
+ ],
+ "Achievements earned the hard way: no save states, rewind or cheats during the game.": "ハードな実績：プレイ中はステートセーブ、巻き戻し、チートなし。",
+ "Achievements · %1": "実績 · %1",
+ "Achievements": "実績",
+ "Connect your account in Settings › RomM & images": "設定 › RomM と画像 でアカウントを接続してください",
+ "Earned · hardcore": "獲得済み · ハードコア",
+ "Earned": "獲得済み",
+ "Hardcore mode": "ハードコアモード",
+ "RetroAchievements account": "RetroAchievements アカウント",
+ "RetroAchievements password": "RetroAchievements のパスワード",
+ "RetroAchievements user name": "RetroAchievements のユーザー名",
+ "RetroAchievements": "RetroAchievements",
+ "RetroAchievements: %1": "RetroAchievements：%1",
+ "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements：次のゲームで RetroArch が %1 としてログインします。",
+ "RomM lists no achievements for this game": "RomM にはこのゲームの実績がありません",
+ "To earn": "未獲得"
 }

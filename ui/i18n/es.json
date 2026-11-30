@@ -1527,5 +1527,31 @@
  "Together: pause, the Guide menu": "Juntos: pausa, el menú Guía",
  "What was not saved is lost": "Lo que no se guardó se pierde",
  "What was played since is lost": "Lo jugado desde entonces se pierde",
- "Where you are now, to come back to it later": "Donde estás ahora, para volver más tarde"
+ "Where you are now, to come back to it later": "Donde estás ahora, para volver más tarde",
+ "RetroArch's games earn achievements as %1. What you earned shows on each game's page, as RomM reads it.": "Los juegos de RetroArch ganan logros como %1. Lo que ganaste aparece en la página de cada juego, tal como lo lee RomM.",
+ "Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.": "Tu cuenta en retroachievements.org: los juegos de RetroArch ganan logros, que se muestran en el juego y en su página.",
+ "%1 of %2 earned · %3 of %4 points": "%1 de %2 conseguidos · %3 de %4 puntos",
+ "%n achievement(s)": [
+  "%n logro",
+  "%n logros"
+ ],
+ "%n point(s)": [
+  "%n punto",
+  "%n puntos"
+ ],
+ "Achievements earned the hard way: no save states, rewind or cheats during the game.": "Logros a lo difícil: sin estados guardados, rebobinado ni trucos durante la partida.",
+ "Achievements · %1": "Logros · %1",
+ "Achievements": "Logros",
+ "Connect your account in Settings › RomM & images": "Conecta tu cuenta en Ajustes › RomM e imágenes",
+ "Earned · hardcore": "Conseguido · hardcore",
+ "Earned": "Conseguido",
+ "Hardcore mode": "Modo hardcore",
+ "RetroAchievements account": "Cuenta de RetroAchievements",
+ "RetroAchievements password": "Contraseña de RetroAchievements",
+ "RetroAchievements user name": "Usuario de RetroAchievements",
+ "RetroAchievements": "RetroAchievements",
+ "RetroAchievements: %1": "RetroAchievements: %1",
+ "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements: RetroArch inicia sesión como %1 en la próxima partida.",
+ "RomM lists no achievements for this game": "RomM no lista logros para este juego",
+ "To earn": "Por conseguir"
 }

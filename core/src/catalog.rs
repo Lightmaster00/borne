@@ -101,7 +101,7 @@ pub fn map_rom(v: &Value) -> Option<GameUpsert> {
 
 /// The version of what Borne reads of a game (`extra_of`…): raised with each field added, so the
 /// library is read again once (see the fingerprint in `sync`).
-const FIELDS: u32 = 3;
+const FIELDS: u32 = 4;
 
 /// What the catalog was listed from: the fields read, RomM's number of games, its consoles.
 fn listing_fingerprint(total: usize, consoles: &[(i64, String, String, String, i64)]) -> String {
@@ -130,6 +130,9 @@ pub fn extra_of(v: &Value) -> Value {
             .into_iter().take(40).collect::<Vec<_>>(),
         "multiplayer": crate::criteria::multiplayer(v),
         "age_ratings": strings(&v["metadatum"]["age_ratings"]),
+        // RetroAchievements, as RomM knows them (achievements.rs).
+        "ra_id": v["ra_id"],
+        "achievements": crate::achievements::of_rom(v),
         // RomM's average of the sources' ratings, out of 100 (null when none rated it).
         "rating": v["metadatum"]["average_rating"].as_f64().filter(|r| *r > 0.0).map(|r| r.round()),
         "screenshots": shots,

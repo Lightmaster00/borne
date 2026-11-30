@@ -491,7 +491,9 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
             lines.push(("input_joypad_driver".into(), "udev".into()));
         }
     }
-    // Per-console and per-game settings chosen in Borne come on top (see game_settings).
+    // The profile's RetroAchievements account (achievements.rs), then per-console and per-game
+    // settings chosen in Borne on top (see game_settings).
+    lines.extend(crate::achievements::retroarch_lines(app, profile));
     for (k, v) in crate::emulators::extra_retroarch(app, system).into_iter().chain(cheats) {
         lines.retain(|(key, _)| key != &k);
         lines.push((k, v));
