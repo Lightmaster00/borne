@@ -470,6 +470,16 @@ try:
     s, r = call(api, "POST", "/api/v1/retroachievements", {"user": ""})
     check(s == 200 and r["account"] is None, "RetroAchievements account forgotten")
 
+    print("Compatibility")
+    s, g = call(api, "GET", f"/api/v1/games/{fr['rom_id']}")
+    c = g["compat"]
+    check(s == 200 and c["level"] in ("met", "documented", "known_issue", "missing", "impossible") and c["rules_version"] >= 1, "a game's compatibility here, with Borne's rules version")
+    s, r = call(api, "POST", f"/api/v1/games/{fr['rom_id']}/report", {"outcome": "works"})
+    rep = [i for i in r["compat"]["items"] if i["code"] == "report"]
+    check(s == 200 and rep and rep[0]["report"]["outcome"] == "works", "the player says it works here")
+    s, r = call(api, "POST", f"/api/v1/games/{fr['rom_id']}/report", {"outcome": None})
+    check(s == 200 and not [i for i in r["compat"]["items"] if i["code"] == "report"], "and takes it back")
+
     print("Signing in with a password")
     s, acc = call(api, "GET", "/api/v1/romm/accounts")
     check(s == 200 and acc["accounts"] is None, "no account list while no profile signed in with a password")

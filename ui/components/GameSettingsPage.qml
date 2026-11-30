@@ -19,6 +19,7 @@ Item {
     property var game: null
     // Filled by Main.qml from the core (null while loading):
     property var emulator: null      // GET /games/<id>/emulator
+    property var report: null        // what the player said of the game here (compat.rs)
     property var emuOptions: null    // GET /games/<id>/emuoptions
     property var display: null       // GET /games/<id>/display
     property var cheats: null        // GET /games/<id>/cheats
@@ -118,7 +119,11 @@ Item {
             const r = [group(qsTr("Program")),
                 { id: "engine", kind: "chips", title: qsTr("Emulator"), desc: qsTr("The program that runs this game"),
                   selected: emulator.own || "",
-                  items: [{ id: "", label: qsTr("As for its console (%1)").arg(consoleName) }].concat(emulator.choices.map(c => ({ id: c.id, label: c.name }))) }]
+                  items: [{ id: "", label: qsTr("As for its console (%1)").arg(consoleName) }].concat(emulator.choices.map(c => ({ id: c.id, label: c.name }))) },
+                { id: "report", kind: "chips", title: qsTr("How it runs here"),
+                  desc: qsTr("Once you have played it: shown on its page, and in the diagnostic report"),
+                  selected: report ? report.outcome : "",
+                  items: [{ id: "", label: qsTr("Not said") }, { id: "works", label: qsTr("Works well") }, { id: "problem", label: qsTr("Has problems") }] }]
             const opts = emuOptions ? emuOptions.options : []
             if (!advanced) {
                 r.push(note("applied", qsTr("Applied the next time the game starts.")))
@@ -258,6 +263,7 @@ Item {
         if (!item || item.disabled) return
         if (r.kind === "chips" && item.id === r.selected && !r.id.startsWith("disp:")) return
         if (r.id === "engine") page.action("engine", item.id)
+        else if (r.id === "report") page.action("report", item.id)
         else if (r.id.startsWith("opt:")) page.action("opt", { key: r.id.substring(4), value: item.id })
         else if (r.id.startsWith("disp:")) page.action("display", { key: r.id.substring(5), value: item.id })
         else if (r.id.startsWith("ctl:")) page.action("controls", { key: r.id.substring(4), value: item.id })

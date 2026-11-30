@@ -65,6 +65,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 v["machine"] = json!({ "cpu": crate::perf::tidy(&hw.cpu), "gpu": crate::perf::tidy(&hw.gpu), "threads": hw.threads, "ram_gb": hw.ram_gb });
                 v
             });
+                    let compat = crate::compat::status(app, g.rom_id);
                     let space = (g.local_state != "local" && !g.linked)
                         .then(|| {
                             crate::perf::space(
@@ -85,6 +86,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                             "emu_language": prefs.1.unwrap_or_else(|| "auto".into()),
                             "warnings": warnings,
                             "performance": performance,
+                            // Its compatibility here, with the reasons (compat.rs).
+                            "compat": compat,
                             "space": space,
                             "equipment": equipment,
                             "emu_languages": library::EMU_LANGUAGES,
@@ -190,6 +193,17 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
             (Err(_), _) => err(req, 400, "invalid identifier"),
             (_, None) => err(req, 400, "no profile"),
+        },
+        // What the player says of the game on this machine: {outcome: works, problem or null}.
+        (Method::Post, ["api", "v1", "games", id, "report"]) => match id.parse::<i64>() {
+            Ok(rom_id) => {
+                let b = body_json(&mut req);
+                match crate::compat::set_report(app, rom_id, b["outcome"].as_str().unwrap_or("")) {
+                    Ok(_) => ok(req, json!({ "compat": crate::compat::status(app, rom_id) })),
+                    Err(e) => err(req, 404, &e),
+                }
+            }
+            Err(_) => err(req, 400, "invalid identifier"),
         },
         (Method::Get, ["api", "v1", "games", id, "achievements"]) => match id.parse::<i64>() {
             Ok(rom_id) => match crate::achievements::list(app, rom_id) {

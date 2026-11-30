@@ -240,6 +240,34 @@
         <source>Power: this computer runs these games well.</source>
         <translation>性能：このコンピューターはこれらのゲームを快適に動かせます。</translation>
     </message>
+    <message>
+        <source>Works here</source>
+        <translation>ここで動作</translation>
+    </message>
+    <message>
+        <source>Known issue</source>
+        <translation>既知の問題</translation>
+    </message>
+    <message>
+        <source>Something is missing here</source>
+        <translation>ここでは何かが不足しています</translation>
+    </message>
+    <message>
+        <source>Cannot be played here</source>
+        <translation>ここでは遊べません</translation>
+    </message>
+    <message>
+        <source>Requirements met (not a promise)</source>
+        <translation>要件を満たしています（保証ではありません）</translation>
+    </message>
+    <message>
+        <source>You said it works well here (%1, %2).</source>
+        <translation>ここでは快適に動くと回答しました（%1、%2）。</translation>
+    </message>
+    <message>
+        <source>You said it has problems here (%1, %2).</source>
+        <translation>ここでは問題があると回答しました（%1、%2）。</translation>
+    </message>
 </context>
 <context>
     <name>ConsolePicker</name>
@@ -2640,6 +2668,18 @@
         <source>Slot %1</source>
         <translation>スロット %1</translation>
     </message>
+    <message>
+        <source>Noted: it works well here.</source>
+        <translation>記録しました：ここでは快適に動きます。</translation>
+    </message>
+    <message>
+        <source>Noted: it has problems here.</source>
+        <translation>記録しました：ここでは問題があります。</translation>
+    </message>
+    <message>
+        <source>Forgotten.</source>
+        <translation>取り消しました。</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3067,6 +3107,10 @@
         <source>%n achievement(s)</source>
         <translation><numerusform>実績 %n 個</numerusform></translation>
     </message>
+    <message>
+        <source>Compatibility</source>
+        <translation>互換性</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3421,6 +3465,26 @@
     <message>
         <source>Default (%1)</source>
         <translation>デフォルト（%1）</translation>
+    </message>
+    <message>
+        <source>How it runs here</source>
+        <translation>ここでの動作</translation>
+    </message>
+    <message>
+        <source>Once you have played it: shown on its page, and in the diagnostic report</source>
+        <translation>遊んだあとで：ゲームのページと診断レポートに表示されます</translation>
+    </message>
+    <message>
+        <source>Not said</source>
+        <translation>未回答</translation>
+    </message>
+    <message>
+        <source>Works well</source>
+        <translation>快適に動く</translation>
+    </message>
+    <message>
+        <source>Has problems</source>
+        <translation>問題あり</translation>
     </message>
 </context>
 <context>

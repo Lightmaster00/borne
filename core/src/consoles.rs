@@ -83,6 +83,10 @@ pub fn before_play(app: &Shared, rom_id: i64, anyway: bool) -> Option<Value> {
     if let Some(n) = crate::equipment::before_play(app, &g.group_key, &slug, &g.name, &hw, anyway) {
         needs.push(n);
     }
+    // A known issue of Borne's rules (compat.rs), said once for the game.
+    if let Some(n) = crate::compat::before_play(app, rom_id, anyway) {
+        needs.push(n);
+    }
     let mut seen: Vec<String> = app.db.setting(SEEN).unwrap_or_default().split(',').filter(|s| !s.is_empty()).map(String::from).collect();
     if !seen.contains(&slug) {
         let missing: Vec<Value> = warnings(&slug, &hw).into_iter().filter(|w| w["missing"] == true && w["code"] != "power").collect();

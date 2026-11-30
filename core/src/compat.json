@@ -1,0 +1,56 @@
+{
+  "_comment": "Borne's compatibility rules (compat.rs). version: raised with each change of the format; updated: the date of the last rule. Each rule: id (unique), consoles (Borne's slugs), the game matched on its name squeezed to lower-case letters and digits (has, start, end, is; except) or its Switch title id (title_ids), emulators (program ids; none: any), status (documented, known_issue, impossible), text and fix (per language, English first), source and date. Every rule must say where it comes from: a fact about Borne's own setup, or a public source.",
+  "version": 1,
+  "updated": "2026-11-30",
+  "rules": [
+    {
+      "id": "n64-transfer-pak",
+      "consoles": [
+        "n64"
+      ],
+      "has": [
+        "pokemonstadium"
+      ],
+      "status": "known_issue",
+      "text": {
+        "en": "Parts of this game use the Transfer Pak with a Game Boy cartridge, which Borne does not set up: the rest plays normally.",
+        "fr": "Une partie du jeu utilise le Transfer Pak avec une cartouche Game Boy, que Borne ne configure pas : le reste se joue normalement."
+      },
+      "source": "Borne's setup: no Transfer Pak is configured for Mupen64Plus",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "ngc-gba-link",
+      "consoles": [
+        "ngc"
+      ],
+      "has": [
+        "fourswordsadventures",
+        "finalfantasycrystalchronicles"
+      ],
+      "status": "known_issue",
+      "text": {
+        "en": "Played together, this game uses Game Boy Advance consoles as controllers, which Borne does not set up: play it alone with a pad.",
+        "fr": "À plusieurs, ce jeu se joue avec des Game Boy Advance comme manettes, que Borne ne configure pas : joue-y seul, à la manette."
+      },
+      "source": "Borne's setup: Dolphin's Game Boy Advance link is not configured",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "ngc-pacman-vs",
+      "consoles": [
+        "ngc"
+      ],
+      "has": [
+        "pacmanvs"
+      ],
+      "status": "known_issue",
+      "text": {
+        "en": "Pac-Man's player plays on a Game Boy Advance linked to the console, which Borne does not set up.",
+        "fr": "Le joueur de Pac-Man joue sur une Game Boy Advance reliée à la console, que Borne ne configure pas."
+      },
+      "source": "Borne's setup: Dolphin's Game Boy Advance link is not configured",
+      "date": "2026-11-30"
+    }
+  ]
+}

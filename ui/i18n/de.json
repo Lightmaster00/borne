@@ -1571,5 +1571,21 @@
  "unknown badge": "unbekanntes Abzeichen",
  "unknown command": "unbekannter Befehl",
  "Start again with the controllers here now": "Mit den jetzt verbundenen Controllern neu starten",
- "Save in the game first: it starts again from the beginning": "Speichere zuerst im Spiel: es beginnt von vorn"
+ "Save in the game first: it starts again from the beginning": "Speichere zuerst im Spiel: es beginnt von vorn",
+ "Cannot be played here": "Kann hier nicht gespielt werden",
+ "Compatibility": "Kompatibilität",
+ "Forgotten.": "Vergessen.",
+ "Has problems": "Hat Probleme",
+ "How it runs here": "Wie es hier läuft",
+ "Known issue": "Bekanntes Problem",
+ "Not said": "Nicht angegeben",
+ "Noted: it has problems here.": "Notiert: es hat hier Probleme.",
+ "Noted: it works well here.": "Notiert: es läuft hier gut.",
+ "Once you have played it: shown on its page, and in the diagnostic report": "Sobald du es gespielt hast: auf seiner Seite und im Diagnosebericht",
+ "Requirements met (not a promise)": "Voraussetzungen erfüllt (keine Garantie)",
+ "Something is missing here": "Hier fehlt etwas",
+ "Works here": "Läuft hier",
+ "Works well": "Läuft gut",
+ "You said it has problems here (%1, %2).": "Du hast gesagt, dass es hier Probleme hat (%1, %2).",
+ "You said it works well here (%1, %2).": "Du hast gesagt, dass es hier gut läuft (%1, %2)."
 }

@@ -39,6 +39,7 @@ function performance(p, console) {
 // w: {code, missing} (+ level, parts for "power"; kind for a game's accessory).
 function text(w) {
     const missing = w.missing
+    if (w.code === "rule") return compatText(w)
     if (w.game) {
         const a = accessory(w.code)
         if (w.kind === "unsupported")
@@ -88,6 +89,33 @@ function text(w) {
 }
 
 // The missing needs of a console, as sentences.
+// A compatibility status, as said on a game's page (compat.rs: met → impossible).
+function compatLevel(level) {
+    switch (level) {
+    case "documented": return qsTr("Works here")
+    case "known_issue": return qsTr("Known issue")
+    case "missing": return qsTr("Something is missing here")
+    case "impossible": return qsTr("Cannot be played here")
+    default: return qsTr("Requirements met (not a promise)")
+    }
+}
+
+// One of its reasons: a rule of Borne's (its text in the interface's language, else English), or
+// what the player reported.
+function compatText(i) {
+    if (i.code === "rule") {
+        const lang = Qt.locale().name.slice(0, 2)
+        return (i.text && (i.text[lang] || i.text.en)) || ""
+    }
+    if (i.code === "report") {
+        const r = i.report || {}
+        const day = r.date ? new Date(r.date).toLocaleDateString(Qt.locale(), Locale.ShortFormat) : ""
+        return r.outcome === "works" ? qsTr("You said it works well here (%1, %2).").arg(r.emulator).arg(day)
+                                     : qsTr("You said it has problems here (%1, %2).").arg(r.emulator).arg(day)
+    }
+    return ""
+}
+
 function warnings(list) {
     return (list || []).filter(w => w.missing).map(w => text(w))
 }

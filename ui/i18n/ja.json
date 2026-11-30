@@ -1538,5 +1538,21 @@
  "unknown badge": "不明なバッジ",
  "unknown command": "不明なコマンド",
  "Start again with the controllers here now": "今つながっているコントローラーで再起動",
- "Save in the game first: it starts again from the beginning": "先にゲーム内でセーブしてください。最初からやり直しになります"
+ "Save in the game first: it starts again from the beginning": "先にゲーム内でセーブしてください。最初からやり直しになります",
+ "Cannot be played here": "ここでは遊べません",
+ "Compatibility": "互換性",
+ "Forgotten.": "取り消しました。",
+ "Has problems": "問題あり",
+ "How it runs here": "ここでの動作",
+ "Known issue": "既知の問題",
+ "Not said": "未回答",
+ "Noted: it has problems here.": "記録しました：ここでは問題があります。",
+ "Noted: it works well here.": "記録しました：ここでは快適に動きます。",
+ "Once you have played it: shown on its page, and in the diagnostic report": "遊んだあとで：ゲームのページと診断レポートに表示されます",
+ "Requirements met (not a promise)": "要件を満たしています（保証ではありません）",
+ "Something is missing here": "ここでは何かが不足しています",
+ "Works here": "ここで動作",
+ "Works well": "快適に動く",
+ "You said it has problems here (%1, %2).": "ここでは問題があると回答しました（%1、%2）。",
+ "You said it works well here (%1, %2).": "ここでは快適に動くと回答しました（%1、%2）。"
 }

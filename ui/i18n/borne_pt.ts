@@ -240,6 +240,34 @@
         <source>Power: this computer runs these games well.</source>
         <translation>Potência: este computador corre bem estes jogos.</translation>
     </message>
+    <message>
+        <source>Works here</source>
+        <translation>Roda aqui</translation>
+    </message>
+    <message>
+        <source>Known issue</source>
+        <translation>Problema conhecido</translation>
+    </message>
+    <message>
+        <source>Something is missing here</source>
+        <translation>Falta algo aqui</translation>
+    </message>
+    <message>
+        <source>Cannot be played here</source>
+        <translation>Não pode ser jogado aqui</translation>
+    </message>
+    <message>
+        <source>Requirements met (not a promise)</source>
+        <translation>Requisitos atendidos (não é uma promessa)</translation>
+    </message>
+    <message>
+        <source>You said it works well here (%1, %2).</source>
+        <translation>Você disse que roda bem aqui (%1, %2).</translation>
+    </message>
+    <message>
+        <source>You said it has problems here (%1, %2).</source>
+        <translation>Você disse que tem problemas aqui (%1, %2).</translation>
+    </message>
 </context>
 <context>
     <name>ConsolePicker</name>
@@ -2640,6 +2668,18 @@
         <source>Slot %1</source>
         <translation>Espaço %1</translation>
     </message>
+    <message>
+        <source>Noted: it works well here.</source>
+        <translation>Anotado: roda bem aqui.</translation>
+    </message>
+    <message>
+        <source>Noted: it has problems here.</source>
+        <translation>Anotado: tem problemas aqui.</translation>
+    </message>
+    <message>
+        <source>Forgotten.</source>
+        <translation>Esquecido.</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3067,6 +3107,10 @@
         <source>%n achievement(s)</source>
         <translation><numerusform>%n conquista</numerusform><numerusform>%n conquistas</numerusform></translation>
     </message>
+    <message>
+        <source>Compatibility</source>
+        <translation>Compatibilidade</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3421,6 +3465,26 @@
     <message>
         <source>Default (%1)</source>
         <translation>Predefinido (%1)</translation>
+    </message>
+    <message>
+        <source>How it runs here</source>
+        <translation>Como roda aqui</translation>
+    </message>
+    <message>
+        <source>Once you have played it: shown on its page, and in the diagnostic report</source>
+        <translation>Depois de jogar: mostrado na página dele e no relatório de diagnóstico</translation>
+    </message>
+    <message>
+        <source>Not said</source>
+        <translation>Não informado</translation>
+    </message>
+    <message>
+        <source>Works well</source>
+        <translation>Roda bem</translation>
+    </message>
+    <message>
+        <source>Has problems</source>
+        <translation>Tem problemas</translation>
     </message>
 </context>
 <context>

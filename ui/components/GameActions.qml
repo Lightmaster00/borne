@@ -45,6 +45,12 @@ QtObject {
             if (!failed(err)) actions.toasts.show(payload === "" ? qsTr("This game uses its console's emulator.") : qsTr("This game now uses %1.").arg(actions.gameSettingsPage.emulator.choices.find(c => c.id === payload).name), "info")
             actions.loadGameSettings(g, ["emulator", "emuoptions", "controls"])
         })
+        // How it runs here, said by the player (the page's compatibility follows).
+        else if (id === "report") actions.win.api("POST", base + "report", { outcome: payload || null }, function (r, err) {
+            if (failed(err)) return
+            if (actions.win.page) actions.win.page = Object.assign({}, actions.win.page, { compat: r.compat })
+            actions.toasts.show(payload === "works" ? qsTr("Noted: it works well here.") : payload === "problem" ? qsTr("Noted: it has problems here.") : qsTr("Forgotten."), "info")
+        })
         else if (id === "opt") actions.win.api("POST", base + "emuoptions", payload, function (r, err) { if (!failed(err)) actions.gameSettingsPage.emuOptions = r })
         else if (id === "opt-reset") {
             const own = actions.gameSettingsPage.emuOptions.options.filter(o => o.own)

@@ -1708,6 +1708,7 @@ Window {
             versions: win.page ? win.page.versions : []
             needs: win.page && win.page.warnings ? win.page.warnings : []
             performance: win.page && win.page.performance ? win.page.performance : null
+            compat: win.page && win.page.compat ? win.page.compat : null
             space: win.page && win.page.space ? win.page.space : null
             fileNote: win.page && win.page.file_notes && win.pageGame ? (win.page.file_notes[String(win.pageGame.rom_id)] || null) : null
             emuLanguage: win.page ? win.page.emu_language : "auto"
@@ -1817,6 +1818,11 @@ Window {
         GameSettingsPage {
             id: gameSettingsPage
             x: glassPanel.x; y: glassPanel.y; width: glassPanel.width; height: glassPanel.height
+            report: {
+                const c = win.page && win.page.compat
+                const r = c ? c.items.find(i => i.code === "report") : null
+                return r ? r.report : null
+            }
             clip: true
             z: 24
             theme: win.theme

@@ -240,6 +240,34 @@
         <source>Power: this computer runs these games well.</source>
         <translation>性能：这台电脑可以流畅运行这些游戏。</translation>
     </message>
+    <message>
+        <source>Works here</source>
+        <translation>在此可用</translation>
+    </message>
+    <message>
+        <source>Known issue</source>
+        <translation>已知问题</translation>
+    </message>
+    <message>
+        <source>Something is missing here</source>
+        <translation>此处缺少某些东西</translation>
+    </message>
+    <message>
+        <source>Cannot be played here</source>
+        <translation>无法在此运行</translation>
+    </message>
+    <message>
+        <source>Requirements met (not a promise)</source>
+        <translation>满足要求（不保证）</translation>
+    </message>
+    <message>
+        <source>You said it works well here (%1, %2).</source>
+        <translation>你说它在此运行良好（%1，%2）。</translation>
+    </message>
+    <message>
+        <source>You said it has problems here (%1, %2).</source>
+        <translation>你说它在此有问题（%1，%2）。</translation>
+    </message>
 </context>
 <context>
     <name>ConsolePicker</name>
@@ -2640,6 +2668,18 @@
         <source>Slot %1</source>
         <translation>槽位 %1</translation>
     </message>
+    <message>
+        <source>Noted: it works well here.</source>
+        <translation>已记录：在此运行良好。</translation>
+    </message>
+    <message>
+        <source>Noted: it has problems here.</source>
+        <translation>已记录：在此有问题。</translation>
+    </message>
+    <message>
+        <source>Forgotten.</source>
+        <translation>已取消。</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3067,6 +3107,10 @@
         <source>%n achievement(s)</source>
         <translation><numerusform>%n 个成就</numerusform></translation>
     </message>
+    <message>
+        <source>Compatibility</source>
+        <translation>兼容性</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3421,6 +3465,26 @@
     <message>
         <source>Default (%1)</source>
         <translation>默认（%1）</translation>
+    </message>
+    <message>
+        <source>How it runs here</source>
+        <translation>在此运行情况</translation>
+    </message>
+    <message>
+        <source>Once you have played it: shown on its page, and in the diagnostic report</source>
+        <translation>玩过之后：显示在游戏页面和诊断报告中</translation>
+    </message>
+    <message>
+        <source>Not said</source>
+        <translation>未说明</translation>
+    </message>
+    <message>
+        <source>Works well</source>
+        <translation>运行良好</translation>
+    </message>
+    <message>
+        <source>Has problems</source>
+        <translation>有问题</translation>
     </message>
 </context>
 <context>

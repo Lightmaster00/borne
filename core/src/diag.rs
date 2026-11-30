@@ -228,6 +228,19 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
             let _ = writeln!(r, "device check: never done (Settings → Help → Check this device)");
         }
     }
+    // What the player said of games on this machine (compat.rs): works, or a problem.
+    let _ = writeln!(r, "\n--- game reports ---");
+    for rep in crate::compat::reports(app) {
+        let _ = writeln!(
+            r,
+            "{} ({}): {} with {} ({})",
+            rep["game"].as_str().unwrap_or(""),
+            rep["console"].as_str().unwrap_or(""),
+            rep["outcome"].as_str().unwrap_or(""),
+            rep["emulator"].as_str().unwrap_or(""),
+            rep["date"].as_str().unwrap_or("")
+        );
+    }
     let _ = writeln!(r, "\n--- recent downloads ---");
     for d in app.db.downloads() {
         let _ =

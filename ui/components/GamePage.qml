@@ -37,6 +37,7 @@ Item {
     // null for a console that asks little), and, for a game not here yet, the disk space it
     // lacks ({need, free}, null when there is room).
     property var performance: null
+    property var compat: null          // its compatibility here: {level, items} (compat.rs)
     property var space: null
     property string emuLanguage: "auto"
     property var gameLanguages: []     // [{ code, version }]: the game's real languages
@@ -217,6 +218,8 @@ Item {
         add(qsTr("Versions"), playable.length > 1 ? String(playable.length) : "")
         add(qsTr("File"), fmtSize(g.fs_size))
         add(qsTr("Emulator"), emulator)
+        // Its compatibility here, and how Borne knows it.
+        if (compat) add(qsTr("Compatibility"), Needs.compatLevel(compat.level))
         if (device) add(qsTr("Controller"), Devices.label(device, g.platform_slug))
         // This machine, and how it fares with the console's games.
         const p = performance
@@ -528,6 +531,9 @@ Item {
                                                      .arg(page.fmtSize(page.space.need)).arg(page.fmtSize(page.space.free))
                     const perf = Needs.performance(page.performance, page.consoleName)
                     if (perf) return (page.performance.level === "below" ? "⚠ " : "") + perf
+                    // A known issue of Borne's rules, or the problem the player reported here.
+                    const issue = page.compat ? page.compat.items.find(i => i.code === "rule" || (i.code === "report" && i.level === "known_issue")) : null
+                    if (issue) return (issue.level === "documented" ? "" : "⚠ ") + Needs.compatText(issue)
                     if (page.deviceWanted !== "" && page.device === page.deviceWanted)
                         return Devices.wantedNote(page.deviceWanted, page.game ? page.game.platform_slug : "")
                     return ""

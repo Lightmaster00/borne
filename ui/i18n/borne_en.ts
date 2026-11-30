@@ -240,6 +240,34 @@
         <source>Power: this computer runs these games well.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Works here</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Known issue</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Something is missing here</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cannot be played here</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Requirements met (not a promise)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>You said it works well here (%1, %2).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>You said it has problems here (%1, %2).</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ConsolePicker</name>
@@ -2640,6 +2668,18 @@
         <source>Slot %1</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Noted: it works well here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Noted: it has problems here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Forgotten.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3067,6 +3107,10 @@
         <source>%n achievement(s)</source>
         <translation><numerusform>%n achievement</numerusform><numerusform>%n achievements</numerusform></translation>
     </message>
+    <message>
+        <source>Compatibility</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3420,6 +3464,26 @@
     </message>
     <message>
         <source>Default (%1)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>How it runs here</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Once you have played it: shown on its page, and in the diagnostic report</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Not said</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Works well</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Has problems</source>
         <translation type="unfinished" />
     </message>
 </context>

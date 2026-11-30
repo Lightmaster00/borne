@@ -22,6 +22,7 @@ mod achievements;
 mod api;
 mod catalog;
 mod cheats;
+mod compat;
 mod consoles;
 mod controls;
 mod criteria;

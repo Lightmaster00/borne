@@ -1538,5 +1538,21 @@
  "unknown badge": "未知徽章",
  "unknown command": "未知命令",
  "Start again with the controllers here now": "用现在连接的手柄重新开始",
- "Save in the game first: it starts again from the beginning": "请先在游戏中存档：游戏会从头开始"
+ "Save in the game first: it starts again from the beginning": "请先在游戏中存档：游戏会从头开始",
+ "Cannot be played here": "无法在此运行",
+ "Compatibility": "兼容性",
+ "Forgotten.": "已取消。",
+ "Has problems": "有问题",
+ "How it runs here": "在此运行情况",
+ "Known issue": "已知问题",
+ "Not said": "未说明",
+ "Noted: it has problems here.": "已记录：在此有问题。",
+ "Noted: it works well here.": "已记录：在此运行良好。",
+ "Once you have played it: shown on its page, and in the diagnostic report": "玩过之后：显示在游戏页面和诊断报告中",
+ "Requirements met (not a promise)": "满足要求（不保证）",
+ "Something is missing here": "此处缺少某些东西",
+ "Works here": "在此可用",
+ "Works well": "运行良好",
+ "You said it has problems here (%1, %2).": "你说它在此有问题（%1，%2）。",
+ "You said it works well here (%1, %2).": "你说它在此运行良好（%1，%2）。"
 }

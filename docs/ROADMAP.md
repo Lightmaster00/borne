@@ -18,11 +18,14 @@ What is left to build or to check. Done work is described in [`SPEC.md`](SPEC.md
   the GPU), the Store's console logos on the slanted cards, the trailer in the game's window.
 - Updates by parts between two published builds, on Linux and macOS.
 
+- The new features on real data: a save conflict between two devices, the Guide menu's save and
+  load in a RetroArch game (stdin on Linux and macOS, F2 and F4 on Windows), RetroAchievements
+  with a RomM that has its API key, the Flatpak and the AppImage on a real desktop.
+
 ## To build
 
-- RomM Device Sync for saves, and a conflict screen when both sides changed close together.
-- Compatibility rules engine (warned launch, launch anyway) and per-game reports.
-- Flatpak packaging.
+- More compatibility rules (`core/src/compat.json`), each with its source, as issues are found.
+- Publishing the Flatpak on Flathub (a submission to Flathub's own repository).
 - Signed releases (macOS notarization, Linux signature): needs an Apple developer account and a
   signing key.
 
