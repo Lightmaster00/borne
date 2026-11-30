@@ -1463,5 +1463,10 @@
  "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "Gib einen Titel ein oder worauf du Lust hast: ein Genre, eine Konsole, „Horror“, „4 Spieler“. Oder wähle Kriterien über der Tastatur (nach oben oder X). Die Bibliothek folgt dem markierten Spiel.",
  "invalid region": "ungültige Region",
  "no ScreenScraper record": "kein ScreenScraper-Eintrag",
- "no box for this region": "keine Hülle für diese Region"
+ "no box for this region": "keine Hülle für diese Region",
+ "%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.": "%1 · Jeder Spieler drückt A auf seinem Controller, um beizutreten, B, um zu gehen. Start oder erneut A auf dem Controller von Spieler 1 startet das Spiel.",
+ "Join": "Beitreten",
+ "Leave": "Verlassen",
+ "Player %1": "Spieler %1",
+ "Press A to join": "Drücke A zum Beitreten"
 }

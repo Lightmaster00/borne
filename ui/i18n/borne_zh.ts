@@ -6274,4 +6274,35 @@
         <translation>Esc</translation>
     </message>
 </context>
+<context>
+    <name>WhoPlays</name>
+    <message>
+        <source>Who's playing?</source>
+        <translation>谁来玩？</translation>
+    </message>
+    <message>
+        <source>%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.</source>
+        <translation>%1 · 每位玩家在自己的手柄上按 A 加入，按 B 退出。按 Start，或在玩家 1 的手柄上再按一次 A，开始游戏。</translation>
+    </message>
+    <message>
+        <source>Player %1</source>
+        <translation>玩家 %1</translation>
+    </message>
+    <message>
+        <source>Press A to join</source>
+        <translation>按 A 加入</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>加入</translation>
+    </message>
+    <message>
+        <source>Leave</source>
+        <translation>退出</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>开始游戏</translation>
+    </message>
+</context>
 </TS>

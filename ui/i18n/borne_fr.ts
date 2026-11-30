@@ -6274,4 +6274,35 @@
         <translation>Échap</translation>
     </message>
 </context>
+<context>
+    <name>WhoPlays</name>
+    <message>
+        <source>Who's playing?</source>
+        <translation>Qui joue ?</translation>
+    </message>
+    <message>
+        <source>%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.</source>
+        <translation>%1 · chaque joueur appuie sur A sur sa manette pour rejoindre, B pour partir. Start, ou A à nouveau sur la manette du joueur 1, lance la partie.</translation>
+    </message>
+    <message>
+        <source>Player %1</source>
+        <translation>Joueur %1</translation>
+    </message>
+    <message>
+        <source>Press A to join</source>
+        <translation>Appuie sur A pour rejoindre</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Rejoindre</translation>
+    </message>
+    <message>
+        <source>Leave</source>
+        <translation>Partir</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Jouer</translation>
+    </message>
+</context>
 </TS>

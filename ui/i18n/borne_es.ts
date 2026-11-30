@@ -6274,4 +6274,35 @@
         <translation>Esc</translation>
     </message>
 </context>
+<context>
+    <name>WhoPlays</name>
+    <message>
+        <source>Who's playing?</source>
+        <translation>¿Quién juega?</translation>
+    </message>
+    <message>
+        <source>%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.</source>
+        <translation>%1 · cada jugador pulsa A en su mando para unirse y B para salir. Start, o A otra vez en el mando del jugador 1, empieza la partida.</translation>
+    </message>
+    <message>
+        <source>Player %1</source>
+        <translation>Jugador %1</translation>
+    </message>
+    <message>
+        <source>Press A to join</source>
+        <translation>Pulsa A para unirte</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Unirse</translation>
+    </message>
+    <message>
+        <source>Leave</source>
+        <translation>Salir</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Jugar</translation>
+    </message>
+</context>
 </TS>

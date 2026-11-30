@@ -6274,4 +6274,35 @@
         <translation>Esc</translation>
     </message>
 </context>
+<context>
+    <name>WhoPlays</name>
+    <message>
+        <source>Who's playing?</source>
+        <translation>だれが遊ぶ？</translation>
+    </message>
+    <message>
+        <source>%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.</source>
+        <translation>%1 · 参加するには各プレイヤーが自分のコントローラーで A、抜けるには B を押します。Start、またはプレイヤー 1 のコントローラーでもう一度 A を押すとゲームが始まります。</translation>
+    </message>
+    <message>
+        <source>Player %1</source>
+        <translation>プレイヤー %1</translation>
+    </message>
+    <message>
+        <source>Press A to join</source>
+        <translation>A を押して参加</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>参加</translation>
+    </message>
+    <message>
+        <source>Leave</source>
+        <translation>抜ける</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>プレイ</translation>
+    </message>
+</context>
 </TS>

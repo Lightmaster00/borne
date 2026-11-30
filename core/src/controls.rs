@@ -90,6 +90,17 @@ pub fn players(app: &Shared, group: &str) -> Vec<crate::gamesettings::PadRef> {
     players_placed(app, group).into_iter().map(|(p, _)| p).collect()
 }
 
+/// The players chosen on the "Who's playing?" screen for the game being started: its group and
+/// the pads' places (PadState.pads), player 1 first. Set by each start of a game (POST …/play),
+/// cleared when the next one comes without it.
+static CHOSEN: std::sync::Mutex<Option<(String, Vec<usize>)>> = std::sync::Mutex::new(None);
+
+/// The players the next game starts with: Some(places) from the "Who's playing?" screen, None
+/// for every pad connected.
+pub fn choose_players(group: &str, places: Option<Vec<usize>>) {
+    *CHOSEN.lock().unwrap_or_else(|e| e.into_inner()) = places.map(|p| (group.to_string(), p));
+}
+
 /// The players, each with its pad's place among every pad connected (Steam's hidden ones too):
 /// RetroArch reads the pads itself and numbers them all.
 pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::PadRef, usize)> {
@@ -111,9 +122,24 @@ pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::Pa
     let last = last
         .and_then(|l| visible.iter().position(|i| *i == l))
         .or_else(|| last.and(visible.iter().position(|i| ids.get(*i).map(|x| x.0 == 0x28de).unwrap_or(false))));
-    let first = pad_index(app, group, &pads, &guids, last);
-    let order = std::iter::once(first).chain((0..pads.len()).filter(|i| *i != first));
+    // The players who joined on the "Who's playing?" screen, in that order (and only them); else
+    // the game's pad (or the one in hand) first, then every other one.
+    let chosen: Option<Vec<usize>> = CHOSEN
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .filter(|(g, _)| g == group)
+        .map(|(_, places)| places.iter().filter_map(|p| visible.iter().position(|v| v == p)).collect())
+        .filter(|v: &Vec<usize>| !v.is_empty());
+    let order: Vec<usize> = match chosen {
+        Some(v) => v,
+        None => {
+            let first = pad_index(app, group, &pads, &guids, last);
+            std::iter::once(first).chain((0..pads.len()).filter(|i| *i != first)).collect()
+        }
+    };
     order
+        .into_iter()
         .take(max_players(&group.strip_prefix("@console:").map(String::from).or_else(|| console_of(app, group)).unwrap_or_default()))
         .map(|i| {
             (
@@ -688,6 +714,14 @@ mod multitap_tests {
         let c = cfg("g5", "swanstation");
         let opt = device(&c, "core_options_path").unwrap();
         assert!(std::fs::read_to_string(opt).unwrap().contains("swanstation_ControllerPorts_MultitapMode = \"Port1Only\""));
+        // Chosen on the "Who's playing?" screen: the third pad then the first, and only them.
+        super::choose_players("g1", Some(vec![2, 0]));
+        let order: Vec<usize> = super::players(&app, "g1").iter().map(|p| p.index).collect();
+        assert_eq!(order, [2, 0]);
+        // Another game, or none chosen: every pad, as before.
+        assert_eq!(super::players(&app, "g4").len(), 3);
+        super::choose_players("g1", None);
+        assert_eq!(super::players(&app, "g1").len(), 3);
         // With two pads, no multitap anywhere.
         app.pads.lock().unwrap().pads.truncate(2);
         assert_eq!(super::multitap(&app, "g1", 2), None);

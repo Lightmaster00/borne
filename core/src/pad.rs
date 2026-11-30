@@ -15,6 +15,9 @@ struct PadEvent {
     kind: &'static str,
     action: &'static str,
     pad: String,
+    /// The pad's place in the list of pads (PadState.pads), to tell apart two pads of the same
+    /// kind (the "Who's playing?" screen); none for a held press repeated.
+    place: Option<usize>,
     repeat: bool,
 }
 
@@ -193,8 +196,8 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
             let emit_stick = |x: f32, y: f32| {
                 emit_json(format!(r#"{{"type":"stick","x":{x:.2},"y":{y:.2}}}"#));
             };
-            let emit = |action: &'static str, pad: &str, repeat: bool| {
-                let ev = PadEvent { kind: "pad", action, pad: pad.to_string(), repeat };
+            let emit = |action: &'static str, pad: &str, place: Option<usize>, repeat: bool| {
+                let ev = PadEvent { kind: "pad", action, pad: pad.to_string(), place, repeat };
                 if let Ok(s) = serde_json::to_string(&ev) {
                     emit_json(s);
                 }
@@ -246,6 +249,7 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                     let nintendo = ids.0 == 0x057e;
                     let pad = gp.name().to_string();
                     let pad_key = usize::from(ev.id);
+                    let place = gilrs.gamepads().position(|(id, _)| id == ev.id);
                     match ev.event {
                         EventType::ButtonPressed(b, _) if place_name(b).is_some() && CAPTURE.load(std::sync::atomic::Ordering::SeqCst) => {
                             CAPTURE.store(false, std::sync::atomic::Ordering::SeqCst);
@@ -254,7 +258,6 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                         }
                         EventType::ButtonPressed(b, _) => {
                             let now = Instant::now();
-                            let place = gilrs.gamepads().position(|(id, _)| id == ev.id);
                             state.lock().unwrap_or_else(|e| e.into_inner()).last = place;
                             match b {
                                 Button::Select => select_at = Some(now),
@@ -272,7 +275,7 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                                 }
                             }
                             if let Some(a) = map_button(if nintendo { by_label(b) } else { b }) {
-                                emit(a, &pad, false);
+                                emit(a, &pad, place, false);
                                 if repeatable(a) {
                                     held.insert(a, (Instant::now() + FIRST_REPEAT, pad));
                                 }
@@ -310,7 +313,7 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                                     // resting near the threshold never sends a stream of moves.
                                     let active = past || (was && v * sign > STICK_RELEASE);
                                     if active && !was {
-                                        emit(dir, &pad, false);
+                                        emit(dir, &pad, place, false);
                                         held.insert(dir, (Instant::now() + FIRST_REPEAT, pad.clone()));
                                     } else if !active && was {
                                         held.remove(dir);
@@ -326,7 +329,7 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                 let now = Instant::now();
                 for (action, (next, pad)) in held.iter_mut() {
                     if now >= *next {
-                        emit(action, pad, true);
+                        emit(action, pad, None, true);
                         *next = now + NEXT_REPEAT;
                     }
                 }

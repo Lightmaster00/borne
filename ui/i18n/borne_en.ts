@@ -6274,4 +6274,35 @@
         <translation type="unfinished" />
     </message>
 </context>
+<context>
+    <name>WhoPlays</name>
+    <message>
+        <source>Who's playing?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Player %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press A to join</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Leave</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished" />
+    </message>
+</context>
 </TS>

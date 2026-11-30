@@ -710,13 +710,44 @@ Window {
     property string launchNote: ""
     // `state`: from one of its save states (its name), else as the game itself starts.
     property string launchState: ""
+    // The pads chosen on "Who's playing?" for the game being started (their places, player 1
+    // first), null when not asked; forgotten when the game ends.
+    property var launchPlayers: null
+    // The most players a console's emulators take (core: controls::max_players).
+    function consoleMaxPlayers(slug) { return slug === "switch" ? 8 : slug === "snes" || slug === "sfam" ? 5 : 4 }
+    // The most players a game is made for: its library row's, else its player count ("1-4").
+    function gamePlayersMax(g) {
+        const i = indexByRom[g.rom_id]
+        const r = i !== undefined ? rows[i] : null
+        const counted = String(g.players || (r ? r.players : "") || "").split(/[^0-9]+/).map(Number).filter(n => n > 0 && n <= 100)
+        return Math.max(g.players_max || 0, r ? r.players_max || 0 : 0, counted.length ? Math.max.apply(null, counted) : 0)
+    }
+    // Play: a game made for several, with two pads or more connected, first asks who plays.
     function play(g, anyway, state) {
         if (session && session.running) return
+        const chosen = launchPlayers && launchGame && launchGame.rom_id === g.rom_id
+        const most = Math.min(gamePlayersMax(g), consoleMaxPlayers(g.platform_slug))
+        if (chosen || anyway || most < 2) { startPlay(g, anyway, state); return }
+        api("GET", "/api/v1/pads", null, function (p) {
+            const names = p && p.pads ? p.pads : []
+            if (names.length < 2) { startPlay(g, anyway, state); return }
+            sfx.play("accept")
+            whoPlays.open(g.name, most, names, p.last === undefined || p.last === null ? 0 : p.last, function (places) {
+                launchPlayers = places
+                launchGame = g
+                startPlay(g, anyway, state)
+            })
+        })
+    }
+    function startPlay(g, anyway, state) {
+        if (session && session.running) return
+        if (launchGame && launchGame.rom_id !== g.rom_id) launchPlayers = null
         sfx.play("accept")
         launchGame = g; launchNote = ""; launchPhase = "starting"; launchState = state || ""
         const body = {}
         if (anyway) body.anyway = true
         if (state) body.state = state
+        if (launchPlayers && launchPlayers.length) body.players = launchPlayers
         api("POST", "/api/v1/games/" + g.rom_id + "/play", body, function (r, err) {
             if (err) { launchPhase = ""; toasts.show(err, "error"); return }
             // This console's games need what this computer lacks: said before its first game.
@@ -772,6 +803,7 @@ Window {
             gameMode = true
             launchPhase = "starting"; launchStarted.restart()
         } else {
+            launchPlayers = null
             gameMode = false
             // The game moves to the other emulator, which must be installed or prepared first.
             if (s && s.waiting) {
@@ -1504,6 +1536,7 @@ Window {
     onFocusIndexChanged: lastActivity = Date.now()
 
     function dispatch(a, source) {
+        if (whoPlays.shown) return whoPlays.handle(a, -1)
         inputCounts[source] = (inputCounts[source] || 0) + 1
         if (source === "pad") win.inputSeen = "pad"
         inputCountsChanged()
@@ -1632,7 +1665,11 @@ Window {
             let m
             try { m = JSON.parse(msg) } catch (e) { return }
             if (m.type === "hello") win.coreOnline = true
-            else if (m.type === "pad") win.dispatch(m.action, "pad")
+            else if (m.type === "pad") {
+                // "Who's playing?" hears which pad pressed (its place), each press once.
+                if (whoPlays.shown) { if (!m.repeat) whoPlays.handle(m.action, m.place === undefined || m.place === null ? -1 : m.place) }
+                else win.dispatch(m.action, "pad")
+            }
             else if (m.type === "stick") {
                 // Only a deliberate push counts as activity: a stick drifting a little neither
                 // ends the full-screen video nor keeps it from starting.
@@ -2309,6 +2346,7 @@ Window {
         }
     }
     // Before the first game of a console whose games need what this computer lacks.
+    WhoPlays { id: whoPlays; anchors.fill: parent; theme: win.theme; z: 75 }
     QuitConfirm {
         id: needsAsk
         property var game: null

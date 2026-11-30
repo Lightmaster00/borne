@@ -807,6 +807,12 @@ blocks a launch just because a game was not tested or a community database rates
   Citron, Ryujinx and RPCS3; player 1 has the game's controls. The Switch's slots past the players
   are disconnected before each game (Eden and Citron's `player_N_connected`, Ryujinx's list), so a
   pad of an earlier game never stays a player.
+- "Who's playing?" (WhoPlays.qml): Play on a game made for several, with two pads or more connected,
+  first asks who plays. The pad that pressed Play is player 1; each other pad presses A to take the
+  next place (B to leave it); Start, or A again on player 1's pad, starts the game. The pads' places
+  go with the start (POST …/play {players}): only those pads play, in that order
+  (`controls::choose_players`, read by `players_placed` for that game). The pad events carry their
+  place in the pads' list for this (`place`).
 - Multitap: with three pads or more and a game made for more than two (its player count, IGDB's
   multiplayer modes: `controls::multitap`), the console's multitap is plugged in: Snes9x's Super
   Multitap in port 2 (`input_libretro_device_p2 = 257`, five players), Genesis Plus GX's Team

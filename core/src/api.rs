@@ -109,7 +109,8 @@
 //!   GET    /api/v1/device-check                  the last guided device check (null: never done)
 //!   POST   /api/v1/device-check                  {steps: [{id, result: ok|problem|skipped, note}]}
 //!   POST   /api/v1/ui/ready?stage=frame|library  the interface's first frame / library shown (startup time)
-//!   POST   /api/v1/debug/pad?action=…            automated tests (BORNE_DEBUG_INPUT=1)
+//!   POST   /api/v1/debug/pad?action=…[&place=N]  automated tests (BORNE_DEBUG_INPUT=1)
+//!   POST   /api/v1/debug/pads?names=A,B,C         automated tests: pads as connected
 //!   POST   /api/v1/debug/shot?name=…             automated tests: a picture of the window (reports/shots/)
 //!   POST   /api/v1/debug/stick?x=…&y=…           automated tests: the right stick
 
@@ -1058,6 +1059,11 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                 let anyway = body["anyway"] == true;
                 // {state}: from one of its save states (GET …/states).
                 let state = body["state"].as_str().map(String::from);
+                // {players}: the pads' places chosen on the "Who's playing?" screen, player 1 first.
+                if let Some(g) = app.db.game(rom_id) {
+                    let places = body["players"].as_array().map(|a| a.iter().filter_map(|p| p.as_u64().map(|p| p as usize)).collect());
+                    crate::controls::choose_players(&g.group_key, places);
+                }
                 match crate::consoles::before_play(app, rom_id, anyway) {
                     Some(ask) => ok(req, ask),
                     None => match crate::emulators::play_from(app, rom_id, state.as_deref()) {
@@ -1732,12 +1738,27 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
             app.emit(json!({ "type": "stick", "x": f("x"), "y": f("y") }));
             ok(req, json!({ "ok": true }))
         }
+        // Automated tests: pads as connected, by their names (?names=A,B,C); the real pads come
+        // back when one connects or goes.
+        (Method::Post, ["api", "v1", "debug", "pads"]) if app.debug_input => {
+            let names: Vec<String> =
+                query(&q, "names").unwrap_or_default().split(',').filter(|n| !n.is_empty()).map(String::from).collect();
+            let mut s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
+            s.guids = vec!["030000005e0400008e02000014010000".into(); names.len()];
+            s.ids = vec![(0x045e, 0x028e); names.len()];
+            s.os_names = names.clone();
+            s.pads = names;
+            s.last = Some(0);
+            ok(req, json!({ "ok": true }))
+        }
         (Method::Post, ["api", "v1", "debug", "pad"]) if app.debug_input => {
             const OK: [&str; 16] =
                 ["up", "down", "left", "right", "a", "b", "x", "y", "start", "select", "lb", "rb", "lt", "rt", "r3", "l3"];
             match query(&q, "action") {
                 Some(a) if OK.contains(&a.as_str()) => {
-                    app.emit(json!({ "type": "pad", "action": a, "pad": "test", "repeat": false }));
+                    // &place=N: as pressed on the pad at that place (debug/pads declares them).
+                    let place = query(&q, "place").and_then(|p| p.parse::<usize>().ok());
+                    app.emit(json!({ "type": "pad", "action": a, "pad": "test", "place": place, "repeat": false }));
                     ok(req, json!({ "ok": true }))
                 }
                 // A pad button pressed while the controls wait for one ("capture:x").

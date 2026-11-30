@@ -1463,5 +1463,10 @@
  "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "Tape un titre, ou ce que tu veux jouer : un genre, une console, « horreur », « 4 joueurs ». Ou choisis des critères au-dessus du clavier (haut, ou X). La ludothèque suit le jeu en surbrillance.",
  "invalid region": "région non valide",
  "no ScreenScraper record": "aucune fiche ScreenScraper",
- "no box for this region": "pas de boîte pour cette région"
+ "no box for this region": "pas de boîte pour cette région",
+ "%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.": "%1 · chaque joueur appuie sur A sur sa manette pour rejoindre, B pour partir. Start, ou A à nouveau sur la manette du joueur 1, lance la partie.",
+ "Join": "Rejoindre",
+ "Leave": "Partir",
+ "Player %1": "Joueur %1",
+ "Press A to join": "Appuie sur A pour rejoindre"
 }

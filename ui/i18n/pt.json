@@ -1463,5 +1463,10 @@
  "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "Escreve um título, ou o que queres jogar: um género, uma consola, «terror», «4 jogadores». Ou escolhe critérios acima do teclado (cima, ou X). A biblioteca acompanha o jogo destacado.",
  "invalid region": "região inválida",
  "no ScreenScraper record": "nenhum registo no ScreenScraper",
- "no box for this region": "não há caixa para esta região"
+ "no box for this region": "não há caixa para esta região",
+ "%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.": "%1 · cada jogador carrega em A no seu comando para entrar, B para sair. Start, ou A de novo no comando do jogador 1, começa o jogo.",
+ "Join": "Entrar",
+ "Leave": "Sair",
+ "Player %1": "Jogador %1",
+ "Press A to join": "Carrega em A para entrar"
 }

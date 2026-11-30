@@ -1434,5 +1434,10 @@
  "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "输入标题，或想玩的内容：类型、主机、“恐怖”、“4 人”。也可以在键盘上方选择条件（向上，或按 X）。游戏库会跟随高亮的游戏。",
  "invalid region": "无效的地区",
  "no ScreenScraper record": "ScreenScraper 中没有记录",
- "no box for this region": "该地区没有包装盒图片"
+ "no box for this region": "该地区没有包装盒图片",
+ "%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.": "%1 · 每位玩家在自己的手柄上按 A 加入，按 B 退出。按 Start，或在玩家 1 的手柄上再按一次 A，开始游戏。",
+ "Join": "加入",
+ "Leave": "退出",
+ "Player %1": "玩家 %1",
+ "Press A to join": "按 A 加入"
 }
