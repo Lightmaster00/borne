@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Lightmaster00/borne/security/advisories/new
+    about: Report it privately.
+  - name: Where Borne runs
+    url: https://github.com/Lightmaster00/borne/blob/main/docs/COMPATIBILITY.md
+    about: Systems, ways to install and what each can do.

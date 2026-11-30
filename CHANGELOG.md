@@ -1,0 +1,57 @@
+# Changelog
+
+Each release's notes are also on the [releases page](https://github.com/Lightmaster00/borne/releases);
+the `dev` pre-release is rebuilt on every change of `main`. What Borne does in detail is in
+[`docs/SPEC.md`](docs/SPEC.md) (its change log lists every step).
+
+## Next (0.3.0, in `dev`)
+
+Play together, keep every save, and let the youngest play safely: Borne grows up for the living room.
+
+- A Guide menu in every game (Escape, or Select + Start): back to the game, save here and go back to it, the game's manual, quit
+- Up to eight controllers on Switch, the console's multitap plugged in by itself for games made for more, "Who's playing?" before a game, and a pad plugged in during a RetroArch game joins it
+- Saves with RomM's Device Sync: when a save changed on two devices, Borne asks which one to keep, and the other is archived
+- Child profiles: only the games rated for the child's age, and a parent code of four controller buttons
+- A guided first start: the language, your server, who plays, the consoles
+- RetroAchievements through RetroArch, and each game's achievements on its page, as RomM knows them
+- Each game's compatibility on its page, Borne's rules for known issues, and how it runs here in your own words
+- Search by what a game is like: two players, online, four or more, horror, feel-good, a console
+- Game manuals read on screen, save states on the game's page, a warning when this machine is too weak for a console, the download's progress live
+- Windows builds, a Flatpak and an AppImage alongside the Linux archive and the macOS app
+- Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
+
+## 0.2.0 (2026-11-24)
+
+A new interface built for the couch, eight languages, and a launcher that is steadier from start to game.
+
+- A new home: recently played games and collections, the game in a glass window, its case in 3D turned with the stick and its video in full screen
+- The Store by console, as slanted cards lit from above; choose each console's picture (X), its order and its own folder
+- One loading ring from launch to library, and a library that stays usable while a large sync runs
+- Search reaches every match, across every console, from a single search page
+- Eight interface languages: English, French, Spanish, Italian, German, Portuguese, Japanese and Simplified Chinese
+- Fewer, clearer settings; the technical ones (every emulator option, a console's own picture and controls, each controller button) wait in developer mode
+- Developer mode: open an emulator on its own interface, give it extra arguments, add emulators of your own
+- Updates in one place: Borne and its emulators, with visible progress when an emulator updates
+- Controls on three levels (every game, a console, a game), buttons set by pressing them; games made for an accessory are told before playing
+- Switch: Eden and Ryubing stand in for each other; .nsz unpacked; updates and DLC; the player's keys checked first
+- PS Vita with Vita3K, Wii U with Cemu, Saturn and 3DS fixes, Flatpak emulators closed with the game
+- Safe mode no longer turns videos and sounds off for good; many fixes from testing on ChimeraOS and macOS
+
+## 0.1.0 (2026-11-16)
+
+The first stable release of Borne: a controller-driven launcher for your RomM library, on Linux
+(ChimeraOS, SteamOS, any desktop) and macOS.
+
+- Profiles ("Who's playing?") bound to RomM accounts, paired from the phone without a keyboard
+- Your library offline too: consoles, favourites, recently played, genres, search, play time
+- Download a game or play it straight from the network; archives extracted, multi-disc games handled
+- The right emulator installed, updated and configured for each console: RetroArch, PCSX2, DuckStation, Dolphin, melonDS, Azahar, RPCS3, shadPS4, Vita3K, Eden, Citron, Ryubing
+- Settings per console: its emulator, that emulator's options for all its games, picture and system files (BIOS from RomM, a file or a link); a game can have its own
+- Controllers set up in every emulator, several players, buttons for every game or one game
+- Escape or Select + Start: Borne asks before quitting a game, whatever the emulator
+- Saves kept on RomM for each profile, taken before a game and sent after it
+- Cheats from public databases (libretro, DeadSkullzJr's DS list, Dolphin, switch-cheats-db)
+- Case scans, cartridges and logos from ScreenScraper; titles and summaries in the interface's language
+- Added to Steam by itself, with its artwork (ChimeraOS through Chimera); uses the emulators already on your computer, AppImages in ~/Applications included
+- Updates signed and downloaded by parts: a usual update weighs a few MB
+- English and French interface

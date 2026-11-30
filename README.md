@@ -13,6 +13,12 @@ emulator, keeps each player's saves on RomM, and gets out of the way.
 [![CI](https://github.com/Lightmaster00/borne/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightmaster00/borne/actions/workflows/ci.yml)
 [![Website](https://img.shields.io/badge/website-lightmaster00.github.io%2Fborne-E60012)](https://lightmaster00.github.io/borne/)
 [![Release](https://github.com/Lightmaster00/borne/actions/workflows/release.yml/badge.svg)](https://github.com/Lightmaster00/borne/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/Lightmaster00/borne?label=release)](https://github.com/Lightmaster00/borne/releases/latest)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+
+<p align="center">
+  <img src="website/assets/shots/library-5fe6e4d8.webp" alt="Borne's home: the games played lately and the collections, framed in the console's colour" width="860">
+</p>
 
 ## Install
 
@@ -59,9 +65,10 @@ Windows says it protected your PC, then **More info** → **Run anyway**. Emulat
 have are used (on the PATH, in Program Files or AppData), otherwise Borne installs its own. Your
 games, saves and settings live in `%LOCALAPPDATA%\borne`.
 
-**First start**: type your RomM server's address (e.g. `http://192.168.1.20:8080`) with the
-on-screen keyboard, create a profile, then approve the pairing from RomM (QR code or the code shown),
-or sign in with the account's password.
+**First start** is guided: choose the language, type your RomM server's address (e.g.
+`http://192.168.1.20:8080`) with the on-screen keyboard, create a profile and approve the pairing
+from RomM (QR code or the code shown) or sign in with the account's password, then choose the
+consoles to show.
 
 ## Updates
 
@@ -73,8 +80,8 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
 
 ## What it does
 
-- **Profiles** ("Who's playing?"), each bound to a RomM account; pairing without a keyboard (code or
-  QR code approved from the phone). Tokens are kept outside the database, readable only by you.
+### Library
+
 - **A console's home, offline too**: over the selected game's art, the games you played lately
   in a row (the one selected large, its name under it), then your collections as folders:
   Favourites, Two players, one per console. A rail on the left for your profile, the Store,
@@ -96,35 +103,6 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   emulator, controller); its screenshots from RomM and ScreenScraper; its manual, when RomM has one
   (PDF, Markdown or text), read on screen with the controller: LB / RB turn the pages, the triggers
   zoom.
-- **Play together**: every controller connected is a player, set up by itself whatever its brand,
-  up to eight on the Switch and four elsewhere (five on the Super Nintendo). Games for more than two
-  on the Super Nintendo, Mega Drive, PlayStation and PS2 get the console's multitap by themselves.
-- **Each game its controller**: the version and the language, and the controller the console sees,
-  per console or per game: a Switch Pro Controller, a pair of Joy-Con or the console in hand (the
-  Pokémon Let's Go games get the console in hand, undocked, by themselves); a Wii Remote with its Nunchuk, alone, held
-  sideways or a Classic Controller; a Wii U GamePad or Pro Controller. A map shows what each of your
-  buttons (Xbox, PlayStation or Nintendo) does in the game, and every button can be changed.
-- **Will it run here?** Borne reads the machine (processor, graphics card, memory, free space)
-  and compares it with what each heavy console's emulator needs (Switch, PS3, PS4, Xbox 360,
-  Wii U, and the lighter PS2, GameCube, Wii, 3DS, Vita): below the least, the game's page warns
-  that it may run too slowly or not start, and names what falls short; between the least and the
-  recommended, that the heaviest games may slow down. A game that would not fit on the disk is
-  said too. The fact sheet shows the verdict with the processor, graphics and memory. A warning,
-  never a lock.
-- **Games made for an accessory** (a guitar, a Balance Board, PlayStation VR, Kinect, Joy-Con
-  shaken…) are recognised by name and checked against what is plugged in: when it is missing, the
-  game's page says so and Borne asks once before playing. Never a lock: Play anyway is remembered.
-- **Developer mode** (Settings → Help): shows the technical settings (every emulator option, a
-  console's own picture and controls, each controller button, the update channel, measurements),
-  opens any emulator on its own interface with Borne's setup,
-  gives it extra arguments, adds emulators of your own for any console. Borne copies an emulator's
-  settings before opening it (Undo my changes), and turned off it plays as before.
-- **Downloads** with resume after interruption, SHA-1 checks, pause, cancel and a tidy list; or
-  **play from the network**: on Linux only the games you pick are mounted, read from RomM on demand;
-  on macOS and Windows they are downloaded as temporary copies, the least recently played removed
-  first past the cache size.
-  Games stored as zip or 7z on RomM are extracted (arcade sets stay zipped), and downloaded rather
-  than played from the network.
 - **Your consoles, your choice**: after the first sync Borne asks which consoles of the RomM library it
   shows (Settings → Consoles → Choose to change it later); the others stay on RomM, and Borne installs
   no emulator for them. Borne looks at the machine it runs on (touch screen, mouse, motion-sensor pad,
@@ -132,6 +110,9 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   page and on each game's page what its games need that this machine lacks: the 3DS and DS touch
   screen, the Wii Remote and its sensor bar, Joy-Con-only Switch games, the Wii U GamePad's screen,
   or a computer too weak for the heaviest consoles.
+
+### Playing
+
 - **Emulators managed for you**: one per console, chosen on each console's page (Settings → Consoles), kept up to date from Settings → Updates — RetroArch cores
   (Mesen, Snes9x, Genesis Plus GX, melonDS DS, SwanStation, Flycast, PPSSPP…), Dolphin, PCSX2, DuckStation,
   Azahar (3DS), Cemu (Wii U), Eden, Citron Neo and Ryubing (Switch), RPCS3 (PS3), shadPS4 (PS4), Xenia Canary
@@ -140,40 +121,83 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   configures it (no first-run wizard, BIOS and keys put in place, fullscreen, the controller set for
   GameCube, Wii Remote and Nunchuk, PlayStation, Switch, 3DS…) and keeps it up to date; you never
   open it, and Borne sets each one's controller. A launch screen covers the passage to the
-  emulator and back; Select + Start together pauses the game and asks whether to quit, and an
-  emulator that cannot start the game is closed within a second, with the reason (read from its
-  output and its own log).
+  emulator and back, and an emulator that cannot start the game is closed within a second, with
+  the reason (read from its output and its own log).
+- **A Guide menu in every game** (Escape, or Select + Start): back to the game, save here and go back to
+  it (RetroArch), the game's manual, quit.
+- **Downloads** with resume after interruption, SHA-1 checks, pause, cancel and a tidy list; or
+  **play from the network**: on Linux only the games you pick are mounted, read from RomM on demand;
+  on macOS and Windows they are downloaded as temporary copies, the least recently played removed
+  first past the cache size.
+  Games stored as zip or 7z on RomM are extracted (arcade sets stay zipped), and downloaded rather
+  than played from the network.
+- **Play together**: every controller connected is a player, set up by itself whatever its brand,
+  up to eight on the Switch and four elsewhere (five on the Super Nintendo). Games for more than two
+  on the Super Nintendo, Mega Drive, PlayStation and PS2 get the console's multitap by themselves. "Who's playing?" lets each player take a place
+  before the game; a pad plugged in during a RetroArch game joins it.
+- **Each game its controller**: the version and the language, and the controller the console sees,
+  per console or per game: a Switch Pro Controller, a pair of Joy-Con or the console in hand (the
+  Pokémon Let's Go games get the console in hand, undocked, by themselves); a Wii Remote with its Nunchuk, alone, held
+  sideways or a Classic Controller; a Wii U GamePad or Pro Controller. A map shows what each of your
+  buttons (Xbox, PlayStation or Nintendo) does in the game, and every button can be changed.
 - **Per-game settings**: another emulator for one game, its options (rewind, run-ahead, widescreen
   hacks, CPU overclock, Switch docked or handheld…), picture (shape, resolution, sharp, smooth or CRT
   pixels), controls for every emulator (which controller plays, A/B and X/Y swapped, what each
   button does), cheats, language, cover.
-- **A Guide menu in every game** (Escape, or Select + Start): back to the game, save here and go back to
-  it (RetroArch), the game's manual, quit.
-- **RetroAchievements**: your account signs RetroArch in; each game's page lists its achievements and
-  those you earned, as RomM knows them.
+- **Cheats** from public databases (libretro, matched by the game's title and region;
+  DeadSkullzJr's DS codes, else libretro's; Dolphin's codes; switch-cheats-db), or a `.pnach` you
+  give for a PS2 game.
+- **System files** (BIOS, keys, firmware) taken from RomM or given by you, checked and placed for
+  each emulator; Borne never downloads them by itself.
+
+### Will it run here?
+
+- **Will it run here?** Borne reads the machine (processor, graphics card, memory, free space)
+  and compares it with what each heavy console's emulator needs (Switch, PS3, PS4, Xbox 360,
+  Wii U, and the lighter PS2, GameCube, Wii, 3DS, Vita): below the least, the game's page warns
+  that it may run too slowly or not start, and names what falls short; between the least and the
+  recommended, that the heaviest games may slow down. A game that would not fit on the disk is
+  said too. The fact sheet shows the verdict with the processor, graphics and memory. A warning,
+  never a lock.
+- **Each game's compatibility here** on its page: requirements met, works here, a known issue,
+  something missing or cannot be played here, with the reasons (an emulator, system files, the
+  machine's power, an accessory, Borne's rules for known issues, and what you said of it in its
+  settings). A known issue is said once before the first game; never a lock.
+- **Games made for an accessory** (a guitar, a Balance Board, PlayStation VR, Kinect, Joy-Con
+  shaken…) are recognised by name and checked against what is plugged in: when it is missing, the
+  game's page says so and Borne asks once before playing. Never a lock: Play anyway is remembered.
+
+### Players and saves
+
+- **Profiles** ("Who's playing?"), each bound to a RomM account; pairing without a keyboard (code or
+  QR code approved from the phone). Tokens are kept outside the database, readable only by you.
 - **Child profiles**: only the games rated for the child's age (3, 7, 12 or 16), no game settings, and a
   parent code of four controller buttons to leave the profile or change its limits.
 - **Saves on RomM**, per profile: fetched before a game when newer, sent after it, replaced copies
   archived. With RomM's Device Sync, a save changed on two devices is asked about ("Which save do
   you keep?"), never overwritten — for RetroArch, memory cards per game (Dolphin, PCSX2, DuckStation), Switch, PS3, PS4,
   Xbox 360 save folders. Profiles never share saves.
-- **Cheats** from public databases (libretro, matched by the game's title and region;
-  DeadSkullzJr's DS codes, else libretro's; Dolphin's codes; switch-cheats-db), or a `.pnach` you
-  give for a PS2 game.
-- **System files** (BIOS, keys, firmware) taken from RomM or given by you, checked and placed for
-  each emulator; Borne never downloads them by itself.
-- **Two languages**: the interface in one (English, French, Spanish, Italian, German, Portuguese,
-  Japanese, Chinese), the games in another if you like; any game can be set to its own.
+- **RetroAchievements**: your account signs RetroArch in; each game's page lists its achievements and
+  those you earned, as RomM knows them.
+
+### Settings
+
 - **Settings in plain words, only the useful ones**: installation and saves, the interface (videos,
   size, animations, clock, sounds), the picture in games, each console's emulator and system files,
   game images, RomM, updates of Borne and its emulators, help (diagnostics report without any
   password or token). The technical ones wait in developer mode.
-- **English, French, Spanish, Italian, German, Portuguese, Japanese and Simplified Chinese**, following
-  the system or chosen in Settings → Language (`BORNE_LANG=es` and so on forces one). Japanese and Chinese
-  use the system's CJK fonts (on Linux, `noto-fonts-cjk`).
+- **Languages**: the interface in English, French, Spanish, Italian, German, Portuguese, Japanese or
+  Simplified Chinese, following the system or chosen in Settings → Language (`BORNE_LANG=es` and so
+  on forces one); the games in another language if you like, and any game in its own. Japanese and
+  Chinese use the system's CJK fonts (on Linux, `noto-fonts-cjk`).
+- **Developer mode** (Settings → Help): shows the technical settings (every emulator option, a
+  console's own picture and controls, each controller button, the update channel, measurements),
+  opens any emulator on its own interface with Borne's setup,
+  gives it extra arguments, adds emulators of your own for any console. Borne copies an emulator's
+  settings before opening it (Undo my changes), and turned off it plays as before.
 
-Borne talks to nothing but your RomM server, ScreenScraper (game images) and GitHub (its own updates
-and the emulators' releases).
+For the library, Borne talks to your RomM server and ScreenScraper (game images) only; otherwise
+only to where it and the emulators are published (GitHub, libretro's buildbot, Flathub).
 
 ## Controls
 
@@ -189,7 +213,7 @@ and the emulators' releases).
 | LT / RT | R / C, Home / End | In a folder, previous / next group; in the Store, move the console selected |
 | R3 | Tab | Downloads |
 | Start | M or F1 | Settings |
-| Select + Start, together | Escape | Pause and ask whether to quit (any emulator) |
+| Select + Start, together (in a game) | Escape | Pause: the Guide menu (any emulator) |
 
 The hints on screen show the buttons of the device in use (or the one chosen in Settings →
 Screen and sound). Borne is played with a gamepad or a keyboard only: the mouse is ignored.
@@ -198,7 +222,11 @@ Screen and sound). Borne is played with a gamepad or a keyboard only: the mouse 
 
 - [`docs/SPEC.md`](docs/SPEC.md) — functional and technical specification.
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — building, testing, translating, releasing.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — where Borne runs, and what each way of installing can do.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — what is left to do and to check.
+- [`CHANGELOG.md`](CHANGELOG.md) — what changed in each release.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — reporting a problem, changing the code, translating.
+- [`SECURITY.md`](SECURITY.md) — reporting a vulnerability privately.
 
 ## License
 

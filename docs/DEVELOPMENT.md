@@ -6,15 +6,20 @@ English. The interface's source language is English too; French comes from `ui/i
 ## Layout
 
 ```
-core/                 Rust core: local HTTP + WebSocket API (api.rs documents every route), RomM,
-                      SQLite, downloads, sync, emulators, saves, cheats, media, updates
+core/                 Rust core: local HTTP + WebSocket API (api/mod.rs documents every route, one
+                      module per domain), RomM, SQLite, downloads, sync, emulators, saves, cheats,
+                      media, updates, profiles (kids.rs), achievements, compatibility (compat.rs)
+  src/compat.json     Borne's compatibility rules: versioned, each with its source and date
   src/emulators.json  emulators and RetroArch cores: sources, arguments, consoles
   src/emulators/      the catalog (mod.rs), finding a program (find.rs), its data (data.rs), game
                       formats to prepare (formats.rs), starting (launch.rs), the session (session.rs)
+  src/gamesettings/   a game's own settings, one module per kind (options, pads, players, Cemu…)
   src/sys/            the system's calls: unix.rs and windows.rs, the same functions
   src/systemfiles.json  BIOS, keys and firmware Borne recognizes
 ui/
-  Main.qml            the application: screens, input, calls to the core
+  Main.qml            the application: screens, input, calls to the core; its actions in
+                      components/SettingsActions.qml and GameActions.qml, the screens before the
+                      library in components/StartScreens.qml
   components/         views and pieces (library shelf, game page, settings, filter, border…)
   imports/Borne/Theme the look: colours, type, sizes, motion
   launcher/           minimal C++ launcher of the QML UI (borne-ui)
@@ -33,6 +38,7 @@ scripts/
   i18n/               translation refresh and fill
   ci/                 CI helpers
   romm-dev/           a development RomM with a generated test library
+  flatpak/            the crates of Cargo.lock as flatpak-builder sources
   assets/             UI sounds generator
   brand/make-font.py  Borne Blocks, the logo's lettering as a font (the website's titles)
 tests/
@@ -42,7 +48,9 @@ tests/
   shot_check.py       a picture of the window is the right size and not blank
   api_fuzz.py         every API route with odd ids and bodies: no crash, no 5xx/409, no panic
   update_test.sh      in-app updates: full archive, then by parts
-docs/                 specification, this guide, roadmap; assets/ holds the README logos
+packaging/flatpak/    the Flatpak manifest, desktop entry and metainfo (also used for the AppImage)
+docs/                 specification, this guide, roadmap, where Borne runs (COMPATIBILITY.md), the
+                      releases' notes (releases/); assets/ holds the README logos
 ```
 
 The UI never holds business logic: it talks to the core only through the local API, so a UI crash
@@ -122,9 +130,9 @@ translated by `ui/components/CoreText.js`.
   tests, QML syntax, translations, script syntax — and a native `windows-latest` job for the Rust
   code, which the Linux job cannot see (`cfg(windows)`, the windows-sys surface).
 - **Release** (`.github/workflows/release.yml`): on every push to `main`, after the same checks,
-  builds the Linux package, Borne.app and the Windows package, runs the startup tests (English,
-  French) and the update test on each, splits each package into parts, and replaces the **`dev`**
-  pre-release. A tag `vX.Y.Z` publishes a **stable** release instead.
+  builds the Linux package (and its AppImage), the Flatpak bundle, Borne.app and the Windows
+  package, runs the startup tests (English, French) and the update test on each, splits each
+  package into parts, and replaces the **`dev`** pre-release. A tag `vX.Y.Z` publishes a **stable** release instead.
 - **Website** (`.github/workflows/pages.yml`): publishes `website/` to GitHub Pages
   (https://lightmaster00.github.io/borne/) when it changes on `main`. The screenshots in
   `website/assets/shots` are captures of the app on macOS, in English, cut to the screen inside
@@ -136,7 +144,7 @@ write its notes in `docs/releases/vX.Y.Z.md` (a first paragraph, then `- ` point
 commit subjects since the previous tag), commit, then
 
 ```bash
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.3.0 && git push origin v0.3.0
 ```
 
 Each release holds:
@@ -144,6 +152,7 @@ Each release holds:
 | File | Use |
 |---|---|
 | `Borne-linux-x86_64.tar.gz`, `Borne-macos-arm64.zip`, `Borne-windows-x86_64.zip` | first install (`./Borne/install.sh` on Linux) |
+| `Borne-linux-x86_64.AppImage`, `Borne-linux-x86_64.flatpak` | other ways to install on Linux (outside the in-app updates) |
 | `Borne-<platform>-<build>-core.tar.gz` | the programs and the package's root files |
 | `Borne-<platform>-<build>-ui.tar.gz` | views, fonts, sounds, translations, icon |
 | `Borne-<platform>-<build>-runtime.tar.gz` | Qt libraries, plugins and QML modules |

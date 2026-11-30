@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Borne version
+      description: Settings › Updates shows it (for example 0.3.0 or 0.3.0-dev.412).
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - ChimeraOS
+        - SteamOS (Steam Deck)
+        - Another Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed as
+      options:
+        - The archive (install.sh)
+        - Flatpak
+        - AppImage
+        - macOS app
+        - Windows folder
+        - Built from the sources
+  - type: input
+    id: game
+    attributes:
+      label: Game, console and emulator
+      description: When it is about a game.
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostic report
+      description: Settings › Help › Diagnostic report, attached or pasted (it never holds passwords or tokens).
