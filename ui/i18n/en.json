@@ -114,5 +114,9 @@
  "%n save state(s) on this device": [
   "%n save state on this device",
   "%n save states on this device"
+ ],
+ "%n controller(s) ready: %1": [
+  "%n controller ready: %1",
+  "%n controllers ready: %1"
  ]
 }

@@ -34,7 +34,18 @@ Window {
     property string qtVersion: ""
 
     // ---------- State ----------
-    property string screen: "boot"       // boot | server | profiles | pairing | library
+    property string screen: "boot"       // boot | welcome | server | profiles | pairing | library
+    // The first start, guided from the welcome to the consoles (StepBar): which step is under way.
+    property bool onboarding: false
+    readonly property int onboardingStep: screen === "welcome" ? 0 : screen === "server" ? 1
+                                          : screen === "profiles" || screen === "pairing" ? 2
+                                          : consolePicker.visible ? 4 : 3
+    function finishOnboarding() {
+        if (!onboarding) return
+        onboarding = false
+        prefs.welcomed = true
+        toasts.show(qsTr("Everything is ready. Have fun!"), "ok")
+    }
     property var status: null
     property int focusIndex: 0           // the selected cover on the shelf (layout.tiles)
     property int focusRom: -1            // its game: kept when the shelf is laid out again
@@ -1029,6 +1040,12 @@ Window {
     // The parent code (ParentCode.qml): checked, or chosen twice; cb(code), or cb(null) on B.
     function askParentCode(why, cb) { parentCode.ask(why, cb) }
     function chooseParentCode(why, cb) { parentCode.choose(why, cb) }
+    function showWelcome() {
+        onboarding = true
+        welcomeScreen.open()
+        screen = "welcome"
+        api("GET", "/api/v1/pads", null, function (p) { if (p && p.pads) welcomeScreen.pads = p.pads })
+    }
     function showServer() {
         setup.reset(status && status.server_url ? status.server_url : "http://")
         screen = "server"
@@ -1228,6 +1245,7 @@ Window {
             return
         }
         if (overlay === "game") { if (a !== "a" && a !== "b") sfx.play("move"); return gamePage.handle(a) }
+        if (screen === "welcome") return welcomeScreen.handle(a)
         if (screen === "server") return setup.handle(a)
         if (screen === "profiles") return picker.handle(a)
         if (screen === "pairing") return pairingScreen.handle(a)
@@ -1369,6 +1387,7 @@ Window {
         consolesAsked = true
         api("GET", "/api/v1/consoles", null, function (d) {
             if (d && !d.chosen && d.consoles.length > 0) consolePicker.open(d, true)
+            else win.finishOnboarding()
         })
     }
     // Developer mode: the player's own emulators.
@@ -1804,11 +1823,30 @@ Window {
     }
 
     // ---------- Screens outside the library ----------
+    Welcome {
+        id: welcomeScreen
+        anchors.fill: parent
+        visible: win.screen === "welcome"
+        theme: win.theme
+        languages: [["auto", qsTr("As the system")]].concat(settingsPage.uiLanguages)
+        current: prefs.language
+        onPick: (code) => { prefs.language = code; sfx.play("move") }
+        onNext: { sfx.play("accept"); win.showServer() }
+    }
+    // The first start's steps, over its screens.
+    StepBar {
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 22 }
+        z: 70
+        theme: win.theme
+        step: win.onboardingStep
+        visible: win.onboarding && win.overlay === "" && (win.screen !== "library" || win.importing || consolePicker.visible)
+    }
     ServerSetup {
         id: setup
         anchors.fill: parent
         visible: win.screen === "server" && win.overlay !== "settings"
         theme: win.theme
+        brandShown: !win.onboarding
         function connect(url) {
             busy = true
             win.api("POST", "/api/v1/server", { url: url }, function (r, err) {
@@ -1851,6 +1889,7 @@ Window {
         Behavior on opacity { NumberAnimation { duration: 380 * graphite.motion; easing.type: Easing.InOutQuad } }
         loading: win.enteringProfile
         theme: win.theme
+        brandShown: !win.onboarding
         serverUrl: win.status && win.status.server_url ? win.status.server_url : ""
         online: win.status ? win.status.online : false
         onChoose: (p) => { if (p.paired) { win.enteringProfile = p.id; win.enterLibrary(p) } else win.startPairing(p) }
@@ -1863,6 +1902,7 @@ Window {
         anchors.fill: parent
         visible: win.screen === "pairing" && win.overlay !== "settings"
         theme: win.theme
+        brandShown: !win.onboarding
         serverUrl: win.status && win.status.server_url ? win.status.server_url : ""
         pairing: win.pairing
         profileName: win.pairingProfile ? win.pairingProfile.name : ""
@@ -1934,8 +1974,10 @@ Window {
     ConsolePicker {
         id: consolePicker
         anchors.fill: parent
+        topInset: win.onboarding ? 36 : 0
         z: 65
         theme: win.theme
+        onVisibleChanged: if (!visible) win.finishOnboarding()
         onDone: (slugs) => {
             win.api("POST", "/api/v1/consoles/chosen", { shown: slugs }, function () {
                 win.loadPlatforms(); libReload.restart()
@@ -2109,6 +2151,7 @@ Window {
         property bool controlsAdvanced: false // controls: each button shown and set by pressing it
         property int scaleVersion: 0          // 1: the larger default given once to older settings
         property string language: "auto"      // interface language: "auto" (the system's) | "en" | "fr"
+        property bool welcomed: false         // the first start's welcome done
         // Switched at once (the launcher reloads the translation); the library comes back in it.
         onLanguageChanged: {
             if (typeof uiLanguage !== "undefined" && uiLanguage) uiLanguage.set(language)
@@ -2168,8 +2211,11 @@ Window {
             // (Safe mode no longer turns the player's video and sound settings off for good.)
             refreshStatus(function (s) {
                 if (!s) { fatal = qsTr("Borne core unreachable"); return }
-                if (!s.server_url) showServer()
-                else showProfiles()
+                if (!s.server_url && !prefs.welcomed) showWelcome()
+                else if (!s.server_url) showServer()
+                // A first start left before its end goes on where it was (no profile paired yet).
+                else if (!prefs.welcomed && !(s.profiles || []).some(p => p.paired)) { onboarding = true; showProfiles() }
+                else { prefs.welcomed = true; showProfiles() }
             })
         })
     }

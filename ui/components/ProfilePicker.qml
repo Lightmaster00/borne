@@ -34,7 +34,8 @@ Item {
     }
 
     // The logo on top of the screen Borne opens on.
-    Brand { id: brand; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: picker.height < 900 ? 48 : 80 } size: 52 }
+    property bool brandShown: true      // hidden under the first start's steps
+    Brand { id: brand; visible: picker.brandShown; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: picker.height < 900 ? 48 : 80 } size: 52 }
     // Centred, below the logo on a short screen (a large interface size).
     Column {
         anchors.horizontalCenter: parent.horizontalCenter

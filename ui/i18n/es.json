@@ -1506,5 +1506,14 @@
  "That is not the code. Try again.": "Ese no es el código. Inténtalo de nuevo.",
  "The same code again": "El mismo código otra vez",
  "The two codes differ. Choose it again.": "Los dos códigos son distintos. Elígelo de nuevo.",
- "Up to age %1": "Hasta %1 años"
+ "Up to age %1": "Hasta %1 años",
+ "%n controller(s) ready: %1": [
+  "%n mando listo: %1",
+  "%n mandos listos: %1"
+ ],
+ "Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.": "Borne juega los juegos de tu servidor RomM, con un mando, en esta pantalla. Unos pasos y tu biblioteca está aquí: el idioma, tu servidor, quién juega y las consolas que preparar.",
+ "Controller ready: %1": "Mando listo: %1",
+ "Everything is ready. Have fun!": "Todo listo. ¡A jugar!",
+ "No controller yet: plug one in, or use the keyboard (arrows, Enter).": "Aún no hay mando: conecta uno o usa el teclado (flechas, Intro).",
+ "Welcome": "Bienvenido"
 }

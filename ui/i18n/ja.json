@@ -1477,5 +1477,13 @@
  "That is not the code. Try again.": "コードが違います。もう一度。",
  "The same code again": "もう一度同じコード",
  "The two codes differ. Choose it again.": "2 つのコードが違います。もう一度決めてください。",
- "Up to age %1": "%1 歳まで"
+ "Up to age %1": "%1 歳まで",
+ "%n controller(s) ready: %1": [
+  "コントローラー %n 台の準備完了：%1"
+ ],
+ "Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.": "Borne はこの画面で、コントローラーを使って RomM サーバーのゲームを遊べます。言語、サーバー、遊ぶ人、準備するゲーム機のいくつかの手順で、ライブラリが表示されます。",
+ "Controller ready: %1": "コントローラーの準備完了：%1",
+ "Everything is ready. Have fun!": "準備完了。楽しんでね！",
+ "No controller yet: plug one in, or use the keyboard (arrows, Enter).": "まだコントローラーがありません。接続するか、キーボード（矢印キー、Enter）を使ってください。",
+ "Welcome": "ようこそ"
 }

@@ -5,6 +5,7 @@ import Borne.Theme
 
 Item {
     id: screen
+    property bool brandShown: true      // hidden under the first start's steps
     property Theme theme
     property var pairing: null          // state returned by the core
     property string profileName: ""
@@ -32,7 +33,7 @@ Item {
         y: 72
         spacing: 40
 
-        Brand { anchors.horizontalCenter: parent.horizontalCenter; size: 44 }
+        Brand { anchors.horizontalCenter: parent.horizontalCenter; size: 44; opacity: screen.brandShown ? 1 : 0 }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12

@@ -3995,6 +3995,14 @@
         <source>Leaving a child profile asks the parent code.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Everything is ready. Have fun!</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -6476,6 +6484,29 @@
     </message>
 </context>
 <context>
+    <name>StepBar</name>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Library</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>Theme</name>
     <message>
         <source>Enter</source>
@@ -6483,6 +6514,37 @@
     </message>
     <message>
         <source>Esc</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>Welcome</name>
+    <message>
+        <source>Welcome</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Controller ready: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s) ready: %1</source>
+        <translation><numerusform>%n controller ready: %1</numerusform><numerusform>%n controllers ready: %1</numerusform></translation>
+    </message>
+    <message>
+        <source>No controller yet: plug one in, or use the keyboard (arrows, Enter).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Continue</source>
         <translation type="unfinished" />
     </message>
 </context>

@@ -3995,6 +3995,14 @@
         <source>Leaving a child profile asks the parent code.</source>
         <translation>Quitter un profil enfant demande le code parent.</translation>
     </message>
+    <message>
+        <source>Everything is ready. Have fun!</source>
+        <translation>Tout est prêt. Bon jeu !</translation>
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation>Comme le système</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -6476,6 +6484,29 @@
     </message>
 </context>
 <context>
+    <name>StepBar</name>
+    <message>
+        <source>Language</source>
+        <translation>Langue</translation>
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation>Serveur RomM</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>Consoles</translation>
+    </message>
+</context>
+<context>
     <name>Theme</name>
     <message>
         <source>Enter</source>
@@ -6484,6 +6515,37 @@
     <message>
         <source>Esc</source>
         <translation>Échap</translation>
+    </message>
+</context>
+<context>
+    <name>Welcome</name>
+    <message>
+        <source>Welcome</source>
+        <translation>Bienvenue</translation>
+    </message>
+    <message>
+        <source>Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.</source>
+        <translation>Borne lance les jeux de ton serveur RomM, à la manette, sur cet écran. Quelques étapes et ta bibliothèque est là : la langue, ton serveur, qui joue, puis les consoles à préparer.</translation>
+    </message>
+    <message>
+        <source>Controller ready: %1</source>
+        <translation>Manette prête : %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s) ready: %1</source>
+        <translation><numerusform>%n manette prête : %1</numerusform><numerusform>%n manettes prêtes : %1</numerusform></translation>
+    </message>
+    <message>
+        <source>No controller yet: plug one in, or use the keyboard (arrows, Enter).</source>
+        <translation>Pas encore de manette : branches-en une, ou utilise le clavier (flèches, Entrée).</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Langue</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuer</translation>
     </message>
 </context>
 <context>

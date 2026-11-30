@@ -3995,6 +3995,14 @@
         <source>Leaving a child profile asks the parent code.</source>
         <translation>Ein Kinderprofil zu verlassen fragt nach dem Elterncode.</translation>
     </message>
+    <message>
+        <source>Everything is ready. Have fun!</source>
+        <translation>Alles bereit. Viel Spaß!</translation>
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation>Wie das System</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -6476,6 +6484,29 @@
     </message>
 </context>
 <context>
+    <name>StepBar</name>
+    <message>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation>RomM-Server</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Bibliothek</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>Konsolen</translation>
+    </message>
+</context>
+<context>
     <name>Theme</name>
     <message>
         <source>Enter</source>
@@ -6484,6 +6515,37 @@
     <message>
         <source>Esc</source>
         <translation>Esc</translation>
+    </message>
+</context>
+<context>
+    <name>Welcome</name>
+    <message>
+        <source>Welcome</source>
+        <translation>Willkommen</translation>
+    </message>
+    <message>
+        <source>Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.</source>
+        <translation>Borne spielt die Spiele deines RomM-Servers, mit dem Controller, auf diesem Bildschirm. Ein paar Schritte und deine Bibliothek ist da: die Sprache, dein Server, wer spielt, dann die einzurichtenden Konsolen.</translation>
+    </message>
+    <message>
+        <source>Controller ready: %1</source>
+        <translation>Controller bereit: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s) ready: %1</source>
+        <translation><numerusform>%n Controller bereit: %1</numerusform><numerusform>%n Controller bereit: %1</numerusform></translation>
+    </message>
+    <message>
+        <source>No controller yet: plug one in, or use the keyboard (arrows, Enter).</source>
+        <translation>Noch kein Controller: schließe einen an oder nutze die Tastatur (Pfeiltasten, Eingabe).</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsetzen</translation>
     </message>
 </context>
 <context>

@@ -3995,6 +3995,14 @@
         <source>Leaving a child profile asks the parent code.</source>
         <translation>Sair de um perfil infantil pede o código dos pais.</translation>
     </message>
+    <message>
+        <source>Everything is ready. Have fun!</source>
+        <translation>Tudo pronto. Divirta-se!</translation>
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation>Como o sistema</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -6476,6 +6484,29 @@
     </message>
 </context>
 <context>
+    <name>StepBar</name>
+    <message>
+        <source>Language</source>
+        <translation>Idioma</translation>
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation>Servidor RomM</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Perfil</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Biblioteca</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>Consolas</translation>
+    </message>
+</context>
+<context>
     <name>Theme</name>
     <message>
         <source>Enter</source>
@@ -6484,6 +6515,37 @@
     <message>
         <source>Esc</source>
         <translation>Esc</translation>
+    </message>
+</context>
+<context>
+    <name>Welcome</name>
+    <message>
+        <source>Welcome</source>
+        <translation>Boas-vindas</translation>
+    </message>
+    <message>
+        <source>Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.</source>
+        <translation>O Borne joga os jogos do seu servidor RomM, com um controle, nesta tela. Alguns passos e sua biblioteca está aqui: o idioma, seu servidor, quem joga e os consoles a preparar.</translation>
+    </message>
+    <message>
+        <source>Controller ready: %1</source>
+        <translation>Controle pronto: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s) ready: %1</source>
+        <translation><numerusform>%n controle pronto: %1</numerusform><numerusform>%n controles prontos: %1</numerusform></translation>
+    </message>
+    <message>
+        <source>No controller yet: plug one in, or use the keyboard (arrows, Enter).</source>
+        <translation>Ainda sem controle: conecte um ou use o teclado (setas, Enter).</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Idioma</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
     </message>
 </context>
 <context>

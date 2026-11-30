@@ -1477,5 +1477,13 @@
  "That is not the code. Try again.": "密码不对，请重试。",
  "The same code again": "再输入一次同样的密码",
  "The two codes differ. Choose it again.": "两次密码不同，请重新设置。",
- "Up to age %1": "%1 岁及以下"
+ "Up to age %1": "%1 岁及以下",
+ "%n controller(s) ready: %1": [
+  "%n 个手柄已就绪：%1"
+ ],
+ "Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.": "Borne 在这块屏幕上用手柄运行你的 RomM 服务器里的游戏。只需几步，游戏库就在这里：语言、服务器、谁在玩，然后是要准备的主机。",
+ "Controller ready: %1": "手柄已就绪：%1",
+ "Everything is ready. Have fun!": "一切就绪，玩得开心！",
+ "No controller yet: plug one in, or use the keyboard (arrows, Enter).": "还没有手柄：接上一个，或使用键盘（方向键、回车）。",
+ "Welcome": "欢迎"
 }

@@ -53,11 +53,12 @@ Item {
     }
 
     visible: false
+    property int topInset: 0            // room for the first start's steps above
     Rectangle { anchors.fill: parent; color: picker.theme.bg }
 
     Column {
         id: head
-        x: 84; y: 64
+        x: 84; y: 64 + picker.topInset
         width: parent.width - 168
         spacing: 10
         Text {

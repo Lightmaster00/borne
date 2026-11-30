@@ -26,7 +26,9 @@ Item {
 
     Rectangle { anchors.fill: parent; color: setup.theme.bg }
     // First start: Borne's logo above the server's address.
-    Brand { id: brand; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.min(72, setup.height * 0.06) } size: 48 }
+    // (Hidden during the first start: its steps are shown there, and the welcome had the logo.)
+    property bool brandShown: true
+    Brand { id: brand; visible: setup.brandShown; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.min(72, setup.height * 0.06) } size: 48 }
     // The form below the logo, as large as the room left allows (up to 1.4×): on a small or
     // 16:10 screen with a large interface size, it shrinks rather than going past the edges.
     Item {

@@ -3995,6 +3995,14 @@
         <source>Leaving a child profile asks the parent code.</source>
         <translation>子どもプロフィールからの切り替えにはペアレンタルコードが必要です。</translation>
     </message>
+    <message>
+        <source>Everything is ready. Have fun!</source>
+        <translation>準備完了。楽しんでね！</translation>
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation>システムと同じ</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -6476,6 +6484,29 @@
     </message>
 </context>
 <context>
+    <name>StepBar</name>
+    <message>
+        <source>Language</source>
+        <translation>言語</translation>
+    </message>
+    <message>
+        <source>RomM server</source>
+        <translation>RomM サーバー</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>プロフィール</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>ライブラリ</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>ゲーム機</translation>
+    </message>
+</context>
+<context>
     <name>Theme</name>
     <message>
         <source>Enter</source>
@@ -6484,6 +6515,37 @@
     <message>
         <source>Esc</source>
         <translation>Esc</translation>
+    </message>
+</context>
+<context>
+    <name>Welcome</name>
+    <message>
+        <source>Welcome</source>
+        <translation>ようこそ</translation>
+    </message>
+    <message>
+        <source>Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.</source>
+        <translation>Borne はこの画面で、コントローラーを使って RomM サーバーのゲームを遊べます。言語、サーバー、遊ぶ人、準備するゲーム機のいくつかの手順で、ライブラリが表示されます。</translation>
+    </message>
+    <message>
+        <source>Controller ready: %1</source>
+        <translation>コントローラーの準備完了：%1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s) ready: %1</source>
+        <translation><numerusform>コントローラー %n 台の準備完了：%1</numerusform></translation>
+    </message>
+    <message>
+        <source>No controller yet: plug one in, or use the keyboard (arrows, Enter).</source>
+        <translation>まだコントローラーがありません。接続するか、キーボード（矢印キー、Enter）を使ってください。</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>言語</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>つづきから</translation>
     </message>
 </context>
 <context>
