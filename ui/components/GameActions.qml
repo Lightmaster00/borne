@@ -1,0 +1,136 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import "CoreText.js" as CoreText
+// A game's own actions, out of Main.qml: its settings page (emulator and options, picture,
+// cheats, language, cover, storage) and the actions of its page. Main hands over itself (win)
+// and the screens these actions open or speak through.
+QtObject {
+    id: actions
+    required property var win
+    required property var ambience
+    required property var gamePage
+    required property var gameSettingsPage
+    required property var menu
+    required property var nameEntry
+    required property var settingsActions
+    required property var sfx
+    required property var toasts
+    // A game's own settings (GameSettingsPage): emulator and its options, picture, cheats,
+    // language, cover, storage. Each part is fetched from the core and refreshed after a change.
+    function gameSettings(g) {
+        actions.gameSettingsPage.emulator = null; actions.gameSettingsPage.emuOptions = null; actions.gameSettingsPage.display = null
+        actions.gameSettingsPage.cheats = null; actions.gameSettingsPage.images = null; actions.gameSettingsPage.controls = null
+        actions.gameSettingsPage.open()
+        actions.loadGameSettings(g, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper"])
+    }
+    function loadGameSettings(g, parts) {
+        const target = { emulator: "emulator", emuoptions: "emuOptions", display: "display", controls: "controls", cheats: "cheats", screenscraper: "images" }
+        for (const p of parts) {
+            if (p === "cheats" && !(g.local_state === "local" || g.linked)) continue
+            actions.win.api("GET", "/api/v1/games/" + g.rom_id + "/" + p, null, function (r, err) {
+                if (!actions.win.pageGame || actions.win.pageGame.rom_id !== g.rom_id) return
+                if (err && p !== "screenscraper") { actions.toasts.show(CoreText.tr(err), "error"); return }
+                actions.gameSettingsPage[target[p]] = r || {}
+            })
+        }
+    }
+    function gameSettingsAction(id, payload) {
+        const g = actions.win.pageGame
+        if (id === "close") { actions.sfx.play("back"); actions.gameSettingsPage.close(); return }
+        if (!g) return
+        actions.sfx.play("accept")
+        const base = "/api/v1/games/" + g.rom_id + "/"
+        const failed = function (err) { if (err) actions.toasts.show(CoreText.tr(err), "error"); return !!err }
+        if (id === "engine") actions.win.api("POST", base + "emulator", { engine: payload === "" ? null : payload }, function (r, err) {
+            if (!failed(err)) actions.toasts.show(payload === "" ? qsTr("This game uses its console's emulator.") : qsTr("This game now uses %1.").arg(actions.gameSettingsPage.emulator.choices.find(c => c.id === payload).name), "info")
+            actions.loadGameSettings(g, ["emulator", "emuoptions", "controls"])
+        })
+        else if (id === "opt") actions.win.api("POST", base + "emuoptions", payload, function (r, err) { if (!failed(err)) actions.gameSettingsPage.emuOptions = r })
+        else if (id === "opt-reset") {
+            const own = actions.gameSettingsPage.emuOptions.options.filter(o => o.own)
+            let left = own.length
+            for (const o of own) actions.win.api("POST", base + "emuoptions", { key: o.key, value: "default" }, function (r, err) {
+                failed(err)
+                if (--left === 0) actions.loadGameSettings(g, ["emuoptions"])
+            })
+        }
+        else if (id === "display") actions.win.api("POST", base + "display", payload, function (r, err) { if (!failed(err)) actions.gameSettingsPage.display = r })
+        else if (id === "controls") actions.win.controlsChange("game:" + g.rom_id, payload)
+        else if (id === "controls-capture") actions.win.startCapture("game:" + g.rom_id, payload.button, payload.name)
+        else if (id === "cheat" || id === "cheats-off") {
+            const list = actions.gameSettingsPage.cheats.cheats
+            const on = id === "cheats-off" ? [] : list.filter((x, i) => i === payload.index ? payload.on : x.on).map(x => x.name)
+            actions.win.api("POST", base + "cheats", { on: on }, function (r, err) { failed(err); actions.loadGameSettings(g, ["cheats"]) })
+        }
+        else if (id.indexOf("pnach-") === 0) {
+            const send = function (body) {
+                actions.win.api("POST", base + "cheats/file", body, function (r, err) {
+                    if (!failed(err)) actions.toasts.show(qsTr("%n cheat(s) found in the file.", "", r.cheats), "info")
+                    actions.loadGameSettings(g, ["cheats"])
+                })
+            }
+            if (id === "pnach-pick") send({ pick: true })
+            else if (id === "pnach-path") actions.nameEntry.open(qsTr("Path of the .pnach file"), "", function (t) { send({ path: t }) }, "/home/…/game.pnach")
+            else if (id === "pnach-url") actions.nameEntry.open(qsTr("Link to the .pnach file"), "", function (t) { send({ url: t }) }, "https://…")
+        }
+        else if (id === "lang") actions.pageAction("lang", payload)
+        else if (id === "version") actions.pageAction("version", payload)
+        else if (id === "region") {
+            actions.settingsActions.correctImages(g, { region: payload })
+            const im = Object.assign({}, actions.gameSettingsPage.images); im.chosen = payload; actions.gameSettingsPage.images = im
+        }
+        else if (id === "ss-search") actions.nameEntry.open(qsTr("Search ScreenScraper"), g.name, function (name) { actions.settingsActions.searchScreenScraper(g, name) }, qsTr("Game name"))
+        else if (id === "sound") actions.gamePage.sound = payload
+        else if (id === "delete") actions.win.deleteLocal(g)
+        else if (id === "unlink") actions.win.unlink(g)
+    }
+    // The settings follow the version shown (a language can open another one).
+    property Connections followVersion: Connections {
+        target: actions.win
+        function onPageGameChanged() {
+            if (!actions.gameSettingsPage.visible) return
+            if (actions.win.pageGame) actions.loadGameSettings(actions.win.pageGame, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper"])
+            else actions.gameSettingsPage.close()
+        }
+    }
+    function pageAction(id, payload) {
+        const g = actions.win.pageGame
+        if (id === "back") { actions.sfx.play("back"); actions.win.closeGame(); return }
+        if (id === "rail") { actions.sfx.play("move"); actions.win.railIndex = Math.max(0, actions.win.railItems.findIndex(r => r.id === actions.win.libTab)); actions.win.pageRail = true; return }
+        if (!g) return
+        if (id === "settings") actions.gameSettings(g)
+        else if (id === "watch") {
+            if (actions.ambience.videoShown) { actions.win.videoRested = false; actions.win.attract = true }
+            else if (actions.win.pageTrailerState.indexOf("error") === 0) actions.toasts.show(qsTr("No video for this game: %1").arg(actions.win.pageTrailerState.slice(7) || qsTr("none found")), "info")
+            else actions.toasts.show(qsTr("The video is still loading."), "info")
+        }
+        else if (id === "download") actions.win.download(g)
+        else if (id === "link") actions.win.link(g)
+        else if (id === "unlink") actions.win.unlink(g)
+        else if (id === "delete") actions.win.deleteLocal(g)
+        else if (id === "cancel") actions.win.cancelDownload(g)
+        else if (id === "play") actions.win.play(g)
+        else if (id === "continue" && actions.gamePage.resumeState) actions.win.play(g, false, actions.gamePage.resumeState.name)
+        else if (id === "states") {
+            const when = t => new Date(t * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat)
+            actions.menu.open(qsTr("Save states"), g.name, actions.win.pageStates.map(st => ({ id: st.name, detail: when(st.modified),
+                          label: st.slot === "auto" ? qsTr("Where you left off") : qsTr("Slot %1").arg(st.slot) })), function (name) { actions.win.play(g, false, name) })
+        }
+        else if (id === "manual") actions.win.openManual(g)
+        else if (id === "fav") actions.settingsActions.setFavourite(g, !g.favourite)
+        else if (id === "lang") {
+            // A language picks the version launched for it.
+            actions.win.api("POST", "/api/v1/games/" + g.rom_id + "/prefs", { version: payload.version, emu_language: payload.code }, function (r, err) {
+                if (err) { actions.toasts.show(err, "error"); return }
+                if (payload.version !== g.rom_id) actions.win.openGame(payload.version); else actions.win.reloadGame()
+            })
+        }
+        else if (id === "version" || id === "language") {
+            const body = id === "version" ? { version: payload } : { emu_language: payload }
+            actions.win.api("POST", "/api/v1/games/" + g.rom_id + "/prefs", body, function (r, err) {
+                if (err) { actions.toasts.show(err, "error"); return }
+                if (id === "version") actions.win.openGame(payload); else actions.win.reloadGame()
+            })
+        }
+    }
+}

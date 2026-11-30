@@ -2480,6 +2480,61 @@
     </message>
 </context>
 <context>
+    <name>GameActions</name>
+    <message>
+        <source>This game uses its console's emulator.</source>
+        <translation>このゲームはゲーム機のエミュレーターを使います。</translation>
+    </message>
+    <message>
+        <source>This game now uses %1.</source>
+        <translation>このゲームは %1 を使うようになりました。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cheat(s) found in the file.</source>
+        <translation><numerusform>ファイルにチートが %n 件見つかりました。</numerusform></translation>
+    </message>
+    <message>
+        <source>Path of the .pnach file</source>
+        <translation>.pnach ファイルのパス</translation>
+    </message>
+    <message>
+        <source>Link to the .pnach file</source>
+        <translation>.pnach ファイルへのリンク</translation>
+    </message>
+    <message>
+        <source>Search ScreenScraper</source>
+        <translation>ScreenScraper で検索</translation>
+    </message>
+    <message>
+        <source>Game name</source>
+        <translation>ゲーム名</translation>
+    </message>
+    <message>
+        <source>No video for this game: %1</source>
+        <translation>このゲームの動画はありません：%1</translation>
+    </message>
+    <message>
+        <source>none found</source>
+        <translation>見つかりませんでした</translation>
+    </message>
+    <message>
+        <source>The video is still loading.</source>
+        <translation>動画はまだ読み込み中です。</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>ステートセーブ</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>前回の続き</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>スロット %1</translation>
+    </message>
+</context>
+<context>
     <name>GamePage</name>
     <message>
         <source>%1 GB</source>
@@ -3485,46 +3540,6 @@
         <translation>RomM に接続できません：セーブは後で送信されます。</translation>
     </message>
     <message>
-        <source>This game uses its console's emulator.</source>
-        <translation>このゲームはゲーム機のエミュレーターを使います。</translation>
-    </message>
-    <message>
-        <source>This game now uses %1.</source>
-        <translation>このゲームは %1 を使うようになりました。</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n cheat(s) found in the file.</source>
-        <translation><numerusform>ファイルにチートが %n 件見つかりました。</numerusform></translation>
-    </message>
-    <message>
-        <source>Path of the .pnach file</source>
-        <translation>.pnach ファイルのパス</translation>
-    </message>
-    <message>
-        <source>Link to the .pnach file</source>
-        <translation>.pnach ファイルへのリンク</translation>
-    </message>
-    <message>
-        <source>Search ScreenScraper</source>
-        <translation>ScreenScraper で検索</translation>
-    </message>
-    <message>
-        <source>Game name</source>
-        <translation>ゲーム名</translation>
-    </message>
-    <message>
-        <source>No video for this game: %1</source>
-        <translation>このゲームの動画はありません：%1</translation>
-    </message>
-    <message>
-        <source>none found</source>
-        <translation>見つかりませんでした</translation>
-    </message>
-    <message>
-        <source>The video is still loading.</source>
-        <translation>動画はまだ読み込み中です。</translation>
-    </message>
-    <message>
         <source>Password</source>
         <translation>パスワード</translation>
     </message>
@@ -3959,18 +3974,6 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Borne のコアが時間内に応答しませんでした</translation>
-    </message>
-    <message>
-        <source>Save states</source>
-        <translation>ステートセーブ</translation>
-    </message>
-    <message>
-        <source>Where you left off</source>
-        <translation>前回の続き</translation>
-    </message>
-    <message>
-        <source>Slot %1</source>
-        <translation>スロット %1</translation>
     </message>
     <message>
         <source>no manual in RomM for this game</source>

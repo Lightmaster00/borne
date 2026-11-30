@@ -86,7 +86,7 @@ Item {
         if (g.dl_state === "failed") return [{ id: "download", label: qsTr("Retry download"), primary: true }, { id: "cancel", label: qsTr("Give up") }]
         if (g.dl_state === "paused") return [{ id: "download", label: qsTr("Resume download"), primary: true }, { id: "cancel", label: qsTr("Cancel download") }]
         // Play (or get the game), the favourite, and the game's own settings (emulator, display,
-        // cheats, language, cover, removal: see Main.gameSettings).
+        // cheats, language, cover, removal: see GameActions.gameSettings).
         const fav = { id: "fav", label: g.favourite ? qsTr("Remove from favourites") : qsTr("Add to favourites") }
         const set = { id: "settings", label: qsTr("Game settings"), key: "Y", detail: settingsLine }
         if (g.local_state === "local" || g.linked) {

@@ -2480,6 +2480,61 @@
     </message>
 </context>
 <context>
+    <name>GameActions</name>
+    <message>
+        <source>This game uses its console's emulator.</source>
+        <translation>Ce jeu utilise l'émulateur de sa console.</translation>
+    </message>
+    <message>
+        <source>This game now uses %1.</source>
+        <translation>Ce jeu utilise maintenant %1.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cheat(s) found in the file.</source>
+        <translation><numerusform>%n cheat trouvé dans le fichier.</numerusform><numerusform>%n cheats trouvés dans le fichier.</numerusform></translation>
+    </message>
+    <message>
+        <source>Path of the .pnach file</source>
+        <translation>Chemin du fichier .pnach</translation>
+    </message>
+    <message>
+        <source>Link to the .pnach file</source>
+        <translation>Lien vers le fichier .pnach</translation>
+    </message>
+    <message>
+        <source>Search ScreenScraper</source>
+        <translation>Chercher sur ScreenScraper</translation>
+    </message>
+    <message>
+        <source>Game name</source>
+        <translation>Nom du jeu</translation>
+    </message>
+    <message>
+        <source>No video for this game: %1</source>
+        <translation>Pas de vidéo pour ce jeu : %1</translation>
+    </message>
+    <message>
+        <source>none found</source>
+        <translation>aucune trouvée</translation>
+    </message>
+    <message>
+        <source>The video is still loading.</source>
+        <translation>La vidéo se charge encore.</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>Sauvegardes d’état</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>Là où tu t’es arrêté</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>Emplacement %1</translation>
+    </message>
+</context>
+<context>
     <name>GamePage</name>
     <message>
         <source>%1 GB</source>
@@ -3577,14 +3632,6 @@
         <translation>RomM injoignable : la sauvegarde sera envoyée plus tard.</translation>
     </message>
     <message>
-        <source>Search ScreenScraper</source>
-        <translation>Chercher sur ScreenScraper</translation>
-    </message>
-    <message>
-        <source>Game name</source>
-        <translation>Nom du jeu</translation>
-    </message>
-    <message>
         <source>Sign in with the password</source>
         <translation>Se connecter avec le mot de passe</translation>
     </message>
@@ -3656,29 +3703,9 @@
         <source>RomM: %1</source>
         <translation>RomM : %1</translation>
     </message>
-    <message numerus="yes">
-        <source>%n cheat(s) found in the file.</source>
-        <translation><numerusform>%n cheat trouvé dans le fichier.</numerusform><numerusform>%n cheats trouvés dans le fichier.</numerusform></translation>
-    </message>
-    <message>
-        <source>Path of the .pnach file</source>
-        <translation>Chemin du fichier .pnach</translation>
-    </message>
-    <message>
-        <source>Link to the .pnach file</source>
-        <translation>Lien vers le fichier .pnach</translation>
-    </message>
     <message>
         <source>Game mode (test) — Esc to go back</source>
         <translation>Mode jeu (test) — Échap pour revenir</translation>
-    </message>
-    <message>
-        <source>This game uses its console's emulator.</source>
-        <translation>Ce jeu utilise l'émulateur de sa console.</translation>
-    </message>
-    <message>
-        <source>This game now uses %1.</source>
-        <translation>Ce jeu utilise maintenant %1.</translation>
     </message>
     <message>
         <source>Change the RomM server?</source>
@@ -3877,10 +3904,6 @@
         <translation>Collections</translation>
     </message>
     <message>
-        <source>The video is still loading.</source>
-        <translation>La vidéo se charge encore.</translation>
-    </message>
-    <message>
         <source>Sound off</source>
         <translation>Couper le son</translation>
     </message>
@@ -3917,14 +3940,6 @@
         <translation>Les consoles de ta bibliothèque que cet émulateur joue : il est proposé à côté de ceux de Borne pour elles, et pour chacun de leurs jeux. A pour choisir, Start pour confirmer.</translation>
     </message>
     <message>
-        <source>No video for this game: %1</source>
-        <translation>Pas de vidéo pour ce jeu : %1</translation>
-    </message>
-    <message>
-        <source>none found</source>
-        <translation>aucune trouvée</translation>
-    </message>
-    <message>
         <source>ScreenScraper has no other picture of this console.</source>
         <translation>ScreenScraper n'a pas d'autre image de cette console.</translation>
     </message>
@@ -3959,18 +3974,6 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Le cœur de Borne n'a pas répondu à temps</translation>
-    </message>
-    <message>
-        <source>Save states</source>
-        <translation>Sauvegardes d’état</translation>
-    </message>
-    <message>
-        <source>Where you left off</source>
-        <translation>Là où tu t’es arrêté</translation>
-    </message>
-    <message>
-        <source>Slot %1</source>
-        <translation>Emplacement %1</translation>
     </message>
     <message>
         <source>no manual in RomM for this game</source>

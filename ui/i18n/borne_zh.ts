@@ -2480,6 +2480,61 @@
     </message>
 </context>
 <context>
+    <name>GameActions</name>
+    <message>
+        <source>This game uses its console's emulator.</source>
+        <translation>此游戏使用其主机的模拟器。</translation>
+    </message>
+    <message>
+        <source>This game now uses %1.</source>
+        <translation>此游戏现在使用 %1。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cheat(s) found in the file.</source>
+        <translation><numerusform>在文件中找到 %n 个金手指。</numerusform></translation>
+    </message>
+    <message>
+        <source>Path of the .pnach file</source>
+        <translation>.pnach 文件路径</translation>
+    </message>
+    <message>
+        <source>Link to the .pnach file</source>
+        <translation>.pnach 文件的链接</translation>
+    </message>
+    <message>
+        <source>Search ScreenScraper</source>
+        <translation>在 ScreenScraper 搜索</translation>
+    </message>
+    <message>
+        <source>Game name</source>
+        <translation>游戏名称</translation>
+    </message>
+    <message>
+        <source>No video for this game: %1</source>
+        <translation>此游戏没有视频：%1</translation>
+    </message>
+    <message>
+        <source>none found</source>
+        <translation>未找到</translation>
+    </message>
+    <message>
+        <source>The video is still loading.</source>
+        <translation>视频仍在加载。</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>即时存档</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>上次停下的地方</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>槽位 %1</translation>
+    </message>
+</context>
+<context>
     <name>GamePage</name>
     <message>
         <source>%1 GB</source>
@@ -3485,46 +3540,6 @@
         <translation>无法访问 RomM：存档稍后上传。</translation>
     </message>
     <message>
-        <source>This game uses its console's emulator.</source>
-        <translation>此游戏使用其主机的模拟器。</translation>
-    </message>
-    <message>
-        <source>This game now uses %1.</source>
-        <translation>此游戏现在使用 %1。</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n cheat(s) found in the file.</source>
-        <translation><numerusform>在文件中找到 %n 个金手指。</numerusform></translation>
-    </message>
-    <message>
-        <source>Path of the .pnach file</source>
-        <translation>.pnach 文件路径</translation>
-    </message>
-    <message>
-        <source>Link to the .pnach file</source>
-        <translation>.pnach 文件的链接</translation>
-    </message>
-    <message>
-        <source>Search ScreenScraper</source>
-        <translation>在 ScreenScraper 搜索</translation>
-    </message>
-    <message>
-        <source>Game name</source>
-        <translation>游戏名称</translation>
-    </message>
-    <message>
-        <source>No video for this game: %1</source>
-        <translation>此游戏没有视频：%1</translation>
-    </message>
-    <message>
-        <source>none found</source>
-        <translation>未找到</translation>
-    </message>
-    <message>
-        <source>The video is still loading.</source>
-        <translation>视频仍在加载。</translation>
-    </message>
-    <message>
         <source>Password</source>
         <translation>密码</translation>
     </message>
@@ -3959,18 +3974,6 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>Borne 核心未及时响应</translation>
-    </message>
-    <message>
-        <source>Save states</source>
-        <translation>即时存档</translation>
-    </message>
-    <message>
-        <source>Where you left off</source>
-        <translation>上次停下的地方</translation>
-    </message>
-    <message>
-        <source>Slot %1</source>
-        <translation>槽位 %1</translation>
     </message>
     <message>
         <source>no manual in RomM for this game</source>

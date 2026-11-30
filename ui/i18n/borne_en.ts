@@ -2480,6 +2480,61 @@
     </message>
 </context>
 <context>
+    <name>GameActions</name>
+    <message>
+        <source>This game uses its console's emulator.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This game now uses %1.</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n cheat(s) found in the file.</source>
+        <translation><numerusform>%n cheat found in the file.</numerusform><numerusform>%n cheats found in the file.</numerusform></translation>
+    </message>
+    <message>
+        <source>Path of the .pnach file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Link to the .pnach file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Search ScreenScraper</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Game name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No video for this game: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>none found</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The video is still loading.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>GamePage</name>
     <message>
         <source>%1 GB</source>
@@ -3577,14 +3632,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Search ScreenScraper</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Game name</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Sign in with the password</source>
         <translation type="unfinished" />
     </message>
@@ -3656,28 +3703,8 @@
         <source>RomM: %1</source>
         <translation type="unfinished" />
     </message>
-    <message numerus="yes">
-        <source>%n cheat(s) found in the file.</source>
-        <translation><numerusform>%n cheat found in the file.</numerusform><numerusform>%n cheats found in the file.</numerusform></translation>
-    </message>
-    <message>
-        <source>Path of the .pnach file</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Link to the .pnach file</source>
-        <translation type="unfinished" />
-    </message>
     <message>
         <source>Game mode (test) — Esc to go back</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>This game uses its console's emulator.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>This game now uses %1.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3877,10 +3904,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>The video is still loading.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Sound off</source>
         <translation type="unfinished" />
     </message>
@@ -3917,14 +3940,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>No video for this game: %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>none found</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>ScreenScraper has no other picture of this console.</source>
         <translation type="unfinished" />
     </message>
@@ -3958,18 +3973,6 @@
     </message>
     <message>
         <source>Borne's core did not answer in time</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Save states</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Where you left off</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Slot %1</source>
         <translation type="unfinished" />
     </message>
     <message>

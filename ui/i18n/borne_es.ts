@@ -2480,6 +2480,61 @@
     </message>
 </context>
 <context>
+    <name>GameActions</name>
+    <message>
+        <source>This game uses its console's emulator.</source>
+        <translation>Este juego usa el emulador de su consola.</translation>
+    </message>
+    <message>
+        <source>This game now uses %1.</source>
+        <translation>Este juego usa ahora %1.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cheat(s) found in the file.</source>
+        <translation><numerusform>%n truco encontrado en el archivo.</numerusform><numerusform>%n trucos encontrados en el archivo.</numerusform></translation>
+    </message>
+    <message>
+        <source>Path of the .pnach file</source>
+        <translation>Ruta del archivo .pnach</translation>
+    </message>
+    <message>
+        <source>Link to the .pnach file</source>
+        <translation>Enlace al archivo .pnach</translation>
+    </message>
+    <message>
+        <source>Search ScreenScraper</source>
+        <translation>Buscar en ScreenScraper</translation>
+    </message>
+    <message>
+        <source>Game name</source>
+        <translation>Nombre del juego</translation>
+    </message>
+    <message>
+        <source>No video for this game: %1</source>
+        <translation>No hay vídeo para este juego: %1</translation>
+    </message>
+    <message>
+        <source>none found</source>
+        <translation>no se encontró ninguno</translation>
+    </message>
+    <message>
+        <source>The video is still loading.</source>
+        <translation>El vídeo aún se está cargando.</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>Estados guardados</translation>
+    </message>
+    <message>
+        <source>Where you left off</source>
+        <translation>Donde lo dejaste</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>Ranura %1</translation>
+    </message>
+</context>
+<context>
     <name>GamePage</name>
     <message>
         <source>%1 GB</source>
@@ -3485,46 +3540,6 @@
         <translation>RomM inaccesible: la partida guardada se enviará más tarde.</translation>
     </message>
     <message>
-        <source>This game uses its console's emulator.</source>
-        <translation>Este juego usa el emulador de su consola.</translation>
-    </message>
-    <message>
-        <source>This game now uses %1.</source>
-        <translation>Este juego usa ahora %1.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n cheat(s) found in the file.</source>
-        <translation><numerusform>%n truco encontrado en el archivo.</numerusform><numerusform>%n trucos encontrados en el archivo.</numerusform></translation>
-    </message>
-    <message>
-        <source>Path of the .pnach file</source>
-        <translation>Ruta del archivo .pnach</translation>
-    </message>
-    <message>
-        <source>Link to the .pnach file</source>
-        <translation>Enlace al archivo .pnach</translation>
-    </message>
-    <message>
-        <source>Search ScreenScraper</source>
-        <translation>Buscar en ScreenScraper</translation>
-    </message>
-    <message>
-        <source>Game name</source>
-        <translation>Nombre del juego</translation>
-    </message>
-    <message>
-        <source>No video for this game: %1</source>
-        <translation>No hay vídeo para este juego: %1</translation>
-    </message>
-    <message>
-        <source>none found</source>
-        <translation>no se encontró ninguno</translation>
-    </message>
-    <message>
-        <source>The video is still loading.</source>
-        <translation>El vídeo aún se está cargando.</translation>
-    </message>
-    <message>
         <source>Password</source>
         <translation>Contraseña</translation>
     </message>
@@ -3959,18 +3974,6 @@
     <message>
         <source>Borne's core did not answer in time</source>
         <translation>El núcleo de Borne no respondió a tiempo</translation>
-    </message>
-    <message>
-        <source>Save states</source>
-        <translation>Estados guardados</translation>
-    </message>
-    <message>
-        <source>Where you left off</source>
-        <translation>Donde lo dejaste</translation>
-    </message>
-    <message>
-        <source>Slot %1</source>
-        <translation>Ranura %1</translation>
     </message>
     <message>
         <source>no manual in RomM for this game</source>

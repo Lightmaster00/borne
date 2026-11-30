@@ -837,119 +837,17 @@ Window {
     // The emulator's window covers the screen within a few seconds; then "playing".
     Timer { id: launchStarted; interval: 4000; onTriggered: if (win.launchPhase === "starting") win.launchPhase = "playing" }
     Timer { id: launchEnded; interval: 1400; onTriggered: if (win.launchPhase === "ending") win.launchPhase = "" }
-    // A game's own settings (GameSettingsPage): emulator and its options, picture, cheats,
-    // language, cover, storage. Each part is fetched from the core and refreshed after a change.
-    function gameSettings(g) {
-        gameSettingsPage.emulator = null; gameSettingsPage.emuOptions = null; gameSettingsPage.display = null
-        gameSettingsPage.cheats = null; gameSettingsPage.images = null; gameSettingsPage.controls = null
-        gameSettingsPage.open()
-        loadGameSettings(g, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper"])
-    }
-    function loadGameSettings(g, parts) {
-        const target = { emulator: "emulator", emuoptions: "emuOptions", display: "display", controls: "controls", cheats: "cheats", screenscraper: "images" }
-        for (const p of parts) {
-            if (p === "cheats" && !(g.local_state === "local" || g.linked)) continue
-            api("GET", "/api/v1/games/" + g.rom_id + "/" + p, null, function (r, err) {
-                if (!pageGame || pageGame.rom_id !== g.rom_id) return
-                if (err && p !== "screenscraper") { toasts.show(CoreText.tr(err), "error"); return }
-                gameSettingsPage[target[p]] = r || {}
-            })
-        }
-    }
-    function gameSettingsAction(id, payload) {
-        const g = pageGame
-        if (id === "close") { sfx.play("back"); gameSettingsPage.close(); return }
-        if (!g) return
-        sfx.play("accept")
-        const base = "/api/v1/games/" + g.rom_id + "/"
-        const failed = function (err) { if (err) toasts.show(CoreText.tr(err), "error"); return !!err }
-        if (id === "engine") api("POST", base + "emulator", { engine: payload === "" ? null : payload }, function (r, err) {
-            if (!failed(err)) toasts.show(payload === "" ? qsTr("This game uses its console's emulator.") : qsTr("This game now uses %1.").arg(gameSettingsPage.emulator.choices.find(c => c.id === payload).name), "info")
-            loadGameSettings(g, ["emulator", "emuoptions", "controls"])
-        })
-        else if (id === "opt") api("POST", base + "emuoptions", payload, function (r, err) { if (!failed(err)) gameSettingsPage.emuOptions = r })
-        else if (id === "opt-reset") {
-            const own = gameSettingsPage.emuOptions.options.filter(o => o.own)
-            let left = own.length
-            for (const o of own) api("POST", base + "emuoptions", { key: o.key, value: "default" }, function (r, err) {
-                failed(err)
-                if (--left === 0) loadGameSettings(g, ["emuoptions"])
-            })
-        }
-        else if (id === "display") api("POST", base + "display", payload, function (r, err) { if (!failed(err)) gameSettingsPage.display = r })
-        else if (id === "controls") controlsChange("game:" + g.rom_id, payload)
-        else if (id === "controls-capture") startCapture("game:" + g.rom_id, payload.button, payload.name)
-        else if (id === "cheat" || id === "cheats-off") {
-            const list = gameSettingsPage.cheats.cheats
-            const on = id === "cheats-off" ? [] : list.filter((x, i) => i === payload.index ? payload.on : x.on).map(x => x.name)
-            api("POST", base + "cheats", { on: on }, function (r, err) { failed(err); loadGameSettings(g, ["cheats"]) })
-        }
-        else if (id.indexOf("pnach-") === 0) {
-            const send = function (body) {
-                api("POST", base + "cheats/file", body, function (r, err) {
-                    if (!failed(err)) toasts.show(qsTr("%n cheat(s) found in the file.", "", r.cheats), "info")
-                    loadGameSettings(g, ["cheats"])
-                })
-            }
-            if (id === "pnach-pick") send({ pick: true })
-            else if (id === "pnach-path") nameEntry.open(qsTr("Path of the .pnach file"), "", function (t) { send({ path: t }) }, "/home/…/game.pnach")
-            else if (id === "pnach-url") nameEntry.open(qsTr("Link to the .pnach file"), "", function (t) { send({ url: t }) }, "https://…")
-        }
-        else if (id === "lang") pageAction("lang", payload)
-        else if (id === "version") pageAction("version", payload)
-        else if (id === "region") {
-            settingsActions.correctImages(g, { region: payload })
-            const im = Object.assign({}, gameSettingsPage.images); im.chosen = payload; gameSettingsPage.images = im
-        }
-        else if (id === "ss-search") nameEntry.open(qsTr("Search ScreenScraper"), g.name, function (name) { settingsActions.searchScreenScraper(g, name) }, qsTr("Game name"))
-        else if (id === "sound") gamePage.sound = payload
-        else if (id === "delete") deleteLocal(g)
-        else if (id === "unlink") unlink(g)
-    }
-    // The settings follow the version shown (a language can open another one).
-    onPageGameChanged: if (gameSettingsPage.visible) {
-        if (pageGame) loadGameSettings(pageGame, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper"])
-        else gameSettingsPage.close()
-    }
-    function pageAction(id, payload) {
-        const g = pageGame
-        if (id === "back") { sfx.play("back"); closeGame(); return }
-        if (id === "rail") { sfx.play("move"); railIndex = Math.max(0, railItems.findIndex(r => r.id === libTab)); pageRail = true; return }
-        if (!g) return
-        if (id === "settings") gameSettings(g)
-        else if (id === "watch") {
-            if (ambience.videoShown) { videoRested = false; attract = true }
-            else if (pageTrailerState.indexOf("error") === 0) toasts.show(qsTr("No video for this game: %1").arg(pageTrailerState.slice(7) || qsTr("none found")), "info")
-            else toasts.show(qsTr("The video is still loading."), "info")
-        }
-        else if (id === "download") download(g)
-        else if (id === "link") link(g)
-        else if (id === "unlink") unlink(g)
-        else if (id === "delete") deleteLocal(g)
-        else if (id === "cancel") cancelDownload(g)
-        else if (id === "play") play(g)
-        else if (id === "continue" && gamePage.resumeState) play(g, false, gamePage.resumeState.name)
-        else if (id === "states") {
-            const when = t => new Date(t * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat)
-            menu.open(qsTr("Save states"), g.name, pageStates.map(st => ({ id: st.name, detail: when(st.modified),
-                          label: st.slot === "auto" ? qsTr("Where you left off") : qsTr("Slot %1").arg(st.slot) })), function (name) { play(g, false, name) })
-        }
-        else if (id === "manual") openManual(g)
-        else if (id === "fav") settingsActions.setFavourite(g, !g.favourite)
-        else if (id === "lang") {
-            // A language picks the version launched for it.
-            api("POST", "/api/v1/games/" + g.rom_id + "/prefs", { version: payload.version, emu_language: payload.code }, function (r, err) {
-                if (err) { toasts.show(err, "error"); return }
-                if (payload.version !== g.rom_id) openGame(payload.version); else reloadGame()
-            })
-        }
-        else if (id === "version" || id === "language") {
-            const body = id === "version" ? { version: payload } : { emu_language: payload }
-            api("POST", "/api/v1/games/" + g.rom_id + "/prefs", body, function (r, err) {
-                if (err) { toasts.show(err, "error"); return }
-                if (id === "version") openGame(payload); else reloadGame()
-            })
-        }
+    GameActions {
+        id: gameActions
+        win: win
+        ambience: ambience
+        gamePage: gamePage
+        gameSettingsPage: gameSettingsPage
+        menu: menu
+        nameEntry: nameEntry
+        settingsActions: settingsActions
+        sfx: sfx
+        toasts: toasts
     }
     // The core restarts on the new version once the UI has quit.
     Timer { id: quitForUpdate; interval: 800; onTriggered: Qt.quit() }
@@ -1734,7 +1632,7 @@ Window {
             consoleLogo: pageConsole ? pageConsole.logo || "" : ""
             consoleName: pageConsole ? pageConsole.name : win.pageGame ? win.pageGame.platform_short : ""
             crumb: win.folder ? win.folder.name : win.libTab === "store" ? qsTr("Store") : qsTr("Recently played")
-            onAction: (id, payload) => win.pageAction(id, payload)
+            onAction: (id, payload) => gameActions.pageAction(id, payload)
         }
 
         // A game's video in full screen: its sound, X to turn it off or on.
@@ -1836,7 +1734,7 @@ Window {
             defaultLang: win.gameLang
             languageName: function (c) { return gamePage.languageName(c) }
             regionName: function (c) { return settingsActions.regionName(c) }
-            onAction: (id, payload) => win.gameSettingsAction(id, payload)
+            onAction: (id, payload) => gameActions.gameSettingsAction(id, payload)
         }
         SettingsPage {
             id: settingsPage
