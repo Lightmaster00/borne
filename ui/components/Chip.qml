@@ -31,29 +31,29 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: chip.text
-            color: chip.selected ? theme.bg : theme.fg
-            font { family: theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
+            color: chip.selected ? chip.theme.bg : chip.theme.fg
+            font { family: chip.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
         }
         Text {
             visible: chip.detail !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: chip.detail
-            color: chip.selected ? "#4A4F5C" : theme.fgFaint
-            font { family: theme.fontFamily; pixelSize: 17; weight: Font.Medium }
+            color: chip.selected ? "#4A4F5C" : chip.theme.fgFaint
+            font { family: chip.theme.fontFamily; pixelSize: 17; weight: Font.Medium }
         }
         Rectangle {
             visible: chip.badge
             anchors.verticalCenter: parent.verticalCenter
             width: 10; height: 10; radius: 5
-            color: chip.selected ? theme.bg : theme.accent
+            color: chip.selected ? chip.theme.bg : chip.theme.accent
         }
     }
     Rectangle {
-        anchors { fill: parent; margins: -(theme.ringGap + theme.ringWidth) }
+        anchors { fill: parent; margins: -(chip.theme.ringGap + chip.theme.ringWidth) }
         radius: height / 2
         color: "transparent"
-        border { width: theme.ringWidth; color: theme.focusRing }
+        border { width: chip.theme.ringWidth; color: chip.theme.focusRing }
         opacity: chip.focused ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: theme.focusMs } }
+        Behavior on opacity { NumberAnimation { duration: chip.theme.focusMs } }
     }
 }

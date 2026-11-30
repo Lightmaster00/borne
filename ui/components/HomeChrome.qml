@@ -137,14 +137,14 @@ Item {
                 color: Qt.rgba(1, 1, 1, 0.2)
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(1, chrome.downloadsProgress)); height: parent.height; radius: 3
-                    color: theme.fg
+                    color: chrome.theme.fg
                 }
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: chrome.downloadsText
-                color: theme.fg
-                font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                color: chrome.theme.fg
+                font { family: chrome.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
             }
         }
         // The server: shown only when it cannot be reached.
@@ -160,16 +160,16 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: chrome.serverText
-                color: theme.fg
-                font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                color: chrome.theme.fg
+                font { family: chrome.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
             }
         }
         Text {
             visible: chrome.clockText !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: chrome.clockText
-            color: theme.fg
-            font { family: theme.fontFamily; pixelSize: 20; weight: Font.Bold; features: { "tnum": 1 } }
+            color: chrome.theme.fg
+            font { family: chrome.theme.fontFamily; pixelSize: 20; weight: Font.Bold; features: { "tnum": 1 } }
         }
     }
 }

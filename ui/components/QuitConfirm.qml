@@ -52,15 +52,15 @@ Item {
                 width: parent.width
                 text: ask.title
                 wrapMode: Text.WordWrap
-                color: theme ? theme.fg : "white"
-                font { family: theme ? theme.displayFont : "Bricolage Grotesque"; pixelSize: 34; weight: Font.Bold }
+                color: ask.theme ? ask.theme.fg : "white"
+                font { family: ask.theme ? ask.theme.displayFont : "Bricolage Grotesque"; pixelSize: 34; weight: Font.Bold }
             }
             Text {
                 width: parent.width
                 text: ask.body
                 wrapMode: Text.WordWrap
-                color: theme ? theme.fgSoft : "#ccc"
-                font { family: theme ? theme.fontFamily : "Manrope"; pixelSize: 17 }
+                color: ask.theme ? ask.theme.fgSoft : "#ccc"
+                font { family: ask.theme ? ask.theme.fontFamily : "Manrope"; pixelSize: 17 }
             }
             Item { width: 1; height: 10 }
             Row {
@@ -81,9 +81,9 @@ Item {
             Text {
                 visible: ask.footer !== ""
                 text: ask.footer
-                color: theme ? theme.fgSoft : "#ccc"
+                color: ask.theme ? ask.theme.fgSoft : "#ccc"
                 opacity: 0.8
-                font { family: theme ? theme.fontFamily : "Manrope"; pixelSize: 16 }
+                font { family: ask.theme ? ask.theme.fontFamily : "Manrope"; pixelSize: 16 }
             }
         }
     }

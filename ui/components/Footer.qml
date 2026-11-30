@@ -26,7 +26,7 @@ Rectangle {
         elide: Text.ElideRight
         text: foot.where
         color: Qt.rgba(1, 1, 1, 0.8)
-        font { family: theme.fontFamily; pixelSize: 17; weight: Font.ExtraBold }
+        font { family: foot.theme.fontFamily; pixelSize: 17; weight: Font.ExtraBold }
     }
     HintBar {
         id: bar

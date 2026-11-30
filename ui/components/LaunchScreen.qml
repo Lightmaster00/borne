@@ -21,7 +21,7 @@ Item {
 
     visible: opacity > 0
     opacity: shown ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: theme ? Math.round(320 * theme.motion) : 320; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: screen.theme ? Math.round(320 * screen.theme.motion) : 320; easing.type: Easing.OutCubic } }
 
     Rectangle { anchors.fill: parent; color: "#05060A" }
 
@@ -47,7 +47,7 @@ Item {
         opacity: art.status === Image.Ready ? 0.85 : 0
         Behavior on opacity { NumberAnimation { duration: 500 } }
         scale: screen.shown ? 1.0 : 1.06
-        Behavior on scale { NumberAnimation { duration: theme ? Math.round(1600 * theme.motion) : 1600; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: screen.theme ? Math.round(1600 * screen.theme.motion) : 1600; easing.type: Easing.OutCubic } }
     }
     Rectangle {
         anchors.fill: parent
@@ -80,8 +80,8 @@ Item {
             width: block.width
             text: screen.game ? screen.game.name : ""
             wrapMode: Text.WordWrap
-            color: theme ? theme.fg : "white"
-            font { family: theme ? theme.displayFont : "Bricolage Grotesque"; pixelSize: 58; weight: Font.Bold }
+            color: screen.theme ? screen.theme.fg : "white"
+            font { family: screen.theme ? screen.theme.displayFont : "Bricolage Grotesque"; pixelSize: 58; weight: Font.Bold }
             style: Text.Raised; styleColor: "#05060A"
         }
 
@@ -91,8 +91,8 @@ Item {
                 text: screen.phase === "ending" ? qsTr("Back to Borne")
                     : screen.phase === "playing" ? qsTr("Playing in %1").arg(screen.emulator)
                     : screen.emulator ? qsTr("Starting %1…").arg(screen.emulator) : qsTr("Starting the game…")
-                color: theme ? theme.fg : "white"
-                font { family: theme ? theme.fontFamily : "Manrope"; pixelSize: 22; weight: Font.DemiBold }
+                color: screen.theme ? screen.theme.fg : "white"
+                font { family: screen.theme ? screen.theme.fontFamily : "Manrope"; pixelSize: 22; weight: Font.DemiBold }
             }
             // Indeterminate progress while the emulator opens; full once the game runs.
             Rectangle {
@@ -102,7 +102,7 @@ Item {
                 Rectangle {
                     id: runner
                     height: parent.height; radius: 3
-                    color: theme ? theme.accent : "#8CCBFF"
+                    color: screen.theme ? screen.theme.accent : "#8CCBFF"
                     width: screen.phase === "starting" ? parent.width * 0.32 : parent.width
                     x: screen.phase === "starting" ? sweep.value : 0
                     Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
@@ -118,8 +118,8 @@ Item {
             Text {
                 visible: screen.note !== "" && screen.phase === "ending"
                 text: screen.note
-                color: theme ? theme.fgSoft : "#ccc"
-                font { family: theme ? theme.fontFamily : "Manrope"; pixelSize: 17 }
+                color: screen.theme ? screen.theme.fgSoft : "#ccc"
+                font { family: screen.theme ? screen.theme.fontFamily : "Manrope"; pixelSize: 17 }
             }
         }
     }
@@ -150,8 +150,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: screen.keyboard ? qsTr("Pause and quit the game")
                                   : qsTr("Together: pause and quit the game")
-            color: theme ? theme.fgSoft : "#ccc"
-            font { family: theme ? theme.fontFamily : "Manrope"; pixelSize: 18 }
+            color: screen.theme ? screen.theme.fgSoft : "#ccc"
+            font { family: screen.theme ? screen.theme.fontFamily : "Manrope"; pixelSize: 18 }
         }
     }
 }

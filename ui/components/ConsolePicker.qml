@@ -61,15 +61,15 @@ Item {
         spacing: 10
         Text {
             text: picker.title
-            color: theme.fg
-            font { family: theme.displayFont; pixelSize: 40; weight: Font.Bold }
+            color: picker.theme.fg
+            font { family: picker.theme.displayFont; pixelSize: 40; weight: Font.Bold }
         }
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
             text: picker.intro
-            color: theme.fgMuted
-            font { family: theme.fontFamily; pixelSize: 19 }
+            color: picker.theme.fgMuted
+            font { family: picker.theme.fontFamily; pixelSize: 19 }
         }
     }
 
@@ -134,24 +134,24 @@ Item {
         Text {
             width: parent.width
             text: picker.current ? picker.current.name : ""
-            color: theme.fg
-            font { family: theme.displayFont; pixelSize: 30; weight: Font.Bold }
+            color: picker.theme.fg
+            font { family: picker.theme.displayFont; pixelSize: 30; weight: Font.Bold }
         }
         Text {
             visible: !!picker.current && !picker.current.supported
             width: parent.width
             wrapMode: Text.WordWrap
             text: qsTr("Borne cannot start these games yet: no emulator for this console.")
-            color: theme.fgMuted
-            font { family: theme.fontFamily; pixelSize: 18 }
+            color: picker.theme.fgMuted
+            font { family: picker.theme.fontFamily; pixelSize: 18 }
         }
         Text {
             visible: !!picker.current && picker.current.supported && !(picker.current.warnings || []).length
             width: parent.width
             wrapMode: Text.WordWrap
             text: qsTr("Nothing particular: a pad is enough.")
-            color: theme.fgMuted
-            font { family: theme.fontFamily; pixelSize: 18 }
+            color: picker.theme.fgMuted
+            font { family: picker.theme.fontFamily; pixelSize: 18 }
         }
         Repeater {
             model: picker.current && picker.current.supported ? picker.current.warnings : []

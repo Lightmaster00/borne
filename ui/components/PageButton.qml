@@ -23,7 +23,7 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: text
 
-    Rectangle { id: haloSource; anchors.fill: face; radius: face.radius; color: theme.halo; visible: false }
+    Rectangle { id: haloSource; anchors.fill: face; radius: face.radius; color: btn.theme.halo; visible: false }
     MultiEffect {
         anchors.fill: haloSource
         source: haloSource
@@ -36,8 +36,8 @@ Item {
         id: face
         anchors.fill: parent
         radius: height / 2
-        color: btn.primary ? theme.accent : theme.glass
-        border { width: btn.primary ? 0 : 1; color: theme.glassEdge }
+        color: btn.primary ? btn.theme.accent : btn.theme.glass
+        border { width: btn.primary ? 0 : 1; color: btn.theme.glassEdge }
         Behavior on color { ColorAnimation { duration: 150 } }
     }
     Row {
@@ -57,25 +57,25 @@ Item {
             spacing: 2
             Text {
                 text: btn.text
-                color: btn.primary ? theme.accentFg : theme.fg
-                font { family: theme.fontFamily; pixelSize: btn.primary ? 20 : 18; weight: btn.primary ? Font.Bold : Font.DemiBold }
+                color: btn.primary ? btn.theme.accentFg : btn.theme.fg
+                font { family: btn.theme.fontFamily; pixelSize: btn.primary ? 20 : 18; weight: btn.primary ? Font.Bold : Font.DemiBold }
             }
             Text {
                 visible: btn.detail !== ""
                 width: Math.min(implicitWidth, btn.width - 90)
                 elide: Text.ElideRight
                 text: btn.detail
-                color: btn.primary ? theme.accentFg : theme.fgMuted
-                font { family: theme.fontFamily; pixelSize: 14; weight: Font.DemiBold }
+                color: btn.primary ? btn.theme.accentFg : btn.theme.fgMuted
+                font { family: btn.theme.fontFamily; pixelSize: 14; weight: Font.DemiBold }
             }
         }
     }
     Rectangle {
-        anchors { fill: parent; margins: -(theme.ringGap + theme.ringWidth) }
+        anchors { fill: parent; margins: -(btn.theme.ringGap + btn.theme.ringWidth) }
         radius: height / 2
         color: "transparent"
-        border { width: theme.ringWidth; color: theme.focusRing }
+        border { width: btn.theme.ringWidth; color: btn.theme.focusRing }
         opacity: btn.focused ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: theme.focusMs } }
+        Behavior on opacity { NumberAnimation { duration: btn.theme.focusMs } }
     }
 }

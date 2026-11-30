@@ -137,8 +137,8 @@ Item {
                 Text {
                     id: title
                     text: qsTr("Downloads")
-                    color: theme.fg
-                    font { family: theme.displayFont; pixelSize: 36; weight: Font.ExtraBold; letterSpacing: -0.7 }
+                    color: panel.theme.fg
+                    font { family: panel.theme.displayFont; pixelSize: 36; weight: Font.ExtraBold; letterSpacing: -0.7 }
                 }
                 Rectangle { visible: sub.text !== ""; anchors.verticalCenter: title.verticalCenter; width: 2; height: 28; color: Qt.rgba(1, 1, 1, 0.3) }
                 Text {
@@ -146,14 +146,14 @@ Item {
                     anchors.baseline: title.baseline
                     text: panel.activeCount ? qsTr("%n in progress", "", panel.activeCount) + (panel.totalSpeed > 0 ? "  ·  " + panel.fmtSpeed(panel.totalSpeed) : "") : ""
                     color: Qt.rgba(1, 1, 1, 0.85)
-                    font { family: theme.fontFamily; pixelSize: 22; weight: Font.Bold }
+                    font { family: panel.theme.fontFamily; pixelSize: 22; weight: Font.Bold }
                 }
             }
             Text {
                 anchors { right: parent.right; top: parent.top; topMargin: 14 }
                 text: panel.downloads.length ? qsTr("%n download(s)", "", panel.downloads.length) : ""
                 color: Qt.rgba(1, 1, 1, 0.6)
-                font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                font { family: panel.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
             }
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1.5; color: Qt.rgba(1, 1, 1, 0.18) }
         }
@@ -169,8 +169,8 @@ Item {
                 color: Qt.rgba(1, 1, 1, 0.06); border { width: 1; color: Qt.rgba(1, 1, 1, 0.12) }
                 Icon { anchors.centerIn: parent; name: "download"; size: 42; color: Qt.rgba(1, 1, 1, 0.7) }
             }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("No downloads"); color: theme.fg; font { family: theme.displayFont; pixelSize: 28; weight: Font.Bold } }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("The games you install from the Store appear here."); color: theme.fgMuted; font { family: theme.fontFamily; pixelSize: 19 } }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("No downloads"); color: panel.theme.fg; font { family: panel.theme.displayFont; pixelSize: 28; weight: Font.Bold } }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("The games you install from the Store appear here."); color: panel.theme.fgMuted; font { family: panel.theme.fontFamily; pixelSize: 19 } }
         }
 
         Flickable {

@@ -26,7 +26,7 @@ Rectangle {
     transformOrigin: Item.TopRight
     scale: visible ? 1 : 0.94
     opacity: visible ? 1 : 0
-    Behavior on scale { NumberAnimation { duration: 320 * theme.motion; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: 320 * root.theme.motion; easing.type: Easing.OutCubic } }
     Behavior on opacity { NumberAnimation { duration: 200 } }
 
     Column {

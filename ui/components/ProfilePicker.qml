@@ -39,7 +39,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max((parent.height - height) / 2, brand.y + brand.height + 40)
         spacing: 40
-        Text { opacity: picker.loading === "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 300 } } anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Who's playing?"); color: theme.fg; font { family: theme.displayFont; pixelSize: 64; weight: Font.ExtraBold; letterSpacing: -1.5 } }
+        Text { opacity: picker.loading === "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 300 } } anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Who's playing?"); color: picker.theme.fg; font { family: picker.theme.displayFont; pixelSize: 64; weight: Font.ExtraBold; letterSpacing: -1.5 } }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 48
@@ -102,8 +102,8 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 300 } }
             anchors.horizontalCenter: parent.horizontalCenter
             text: (picker.serverUrl ? picker.serverUrl + "  ·  " + (picker.online ? qsTr("online") : qsTr("offline")) : "")
-            color: picker.online ? theme.fgFaint : theme.bad
-            font { family: theme.fontFamily; pixelSize: 18 }
+            color: picker.online ? picker.theme.fgFaint : picker.theme.bad
+            font { family: picker.theme.fontFamily; pixelSize: 18 }
         }
         HintBar {
             opacity: picker.loading === "" ? 1 : 0

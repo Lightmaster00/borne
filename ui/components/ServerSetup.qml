@@ -23,7 +23,7 @@ Item {
     function typeText(t) { if (!busy) kb.typeText(t) }
     function backspace() { if (!busy) kb.backspace() }
 
-    Rectangle { anchors.fill: parent; color: theme.bg }
+    Rectangle { anchors.fill: parent; color: setup.theme.bg }
     // First start: Borne's logo above the server's address.
     Brand { id: brand; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.min(72, setup.height * 0.06) } size: 48 }
     // The form below the logo, as large as the room left allows (up to 1.4×): on a small or
@@ -39,13 +39,13 @@ Item {
         scale: Math.min(1.4, (room.height - 8) / Math.max(1, height), (setup.width - 80) / Math.max(1, width))
         spacing: 22
         width: kb.implicitWidth
-        Text { text: qsTr("RomM server"); color: theme.fg; font { family: theme.displayFont; pixelSize: 34; weight: Font.ExtraBold } }
+        Text { text: qsTr("RomM server"); color: setup.theme.fg; font { family: setup.theme.displayFont; pixelSize: 34; weight: Font.ExtraBold } }
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
             text: qsTr("Enter the address of your RomM server, for example http://192.168.1.20:8080 or https://romm.home.lan.")
-            color: theme.fgMuted
-            font { family: theme.fontFamily; pixelSize: 18 }
+            color: setup.theme.fgMuted
+            font { family: setup.theme.fontFamily; pixelSize: 18 }
         }
         OnScreenKeyboard {
             id: kb
@@ -64,16 +64,16 @@ Item {
                   : setup.found.length === 1 ? qsTr("RomM found on your network: %1. Press Start to connect.").arg(setup.found[0].url)
                   : setup.found.length > 1 ? qsTr("RomM servers found: %1. The first is filled in; press Start to connect.").arg(setup.found.map(f => f.url).join(", "))
                   : ""
-            color: theme.accent
-            font { family: theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
+            color: setup.theme.accent
+            font { family: setup.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
         }
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
             text: setup.busy ? qsTr("Connecting to the server…") : setup.error
             visible: text !== ""
-            color: setup.busy ? theme.fgMuted : theme.bad
-            font { family: theme.fontFamily; pixelSize: 17 }
+            color: setup.busy ? setup.theme.fgMuted : setup.theme.bad
+            font { family: setup.theme.fontFamily; pixelSize: 17 }
         }
         HintBar {
             theme: setup.theme

@@ -84,21 +84,21 @@ Item {
     Rectangle {
         id: field
         width: parent.width; height: 56; radius: 10
-        color: theme.bg2
-        border { color: theme.accent; width: 2 }
+        color: kb.theme.bg2
+        border { color: kb.theme.accent; width: 2 }
         Text {
             id: fieldText
             anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
             text: kb.text.length ? (kb.secret ? "•".repeat(kb.text.length) : kb.text) : kb.placeholder
-            color: kb.text.length ? theme.fg : theme.fgMuted
+            color: kb.text.length ? kb.theme.fg : kb.theme.fgMuted
             elide: Text.ElideLeft
-            font { family: theme.fontFamily; pixelSize: 22 }
+            font { family: kb.theme.fontFamily; pixelSize: 22 }
         }
         Rectangle {
             visible: kb.text.length > 0
             x: Math.min(fieldText.x + fieldText.contentWidth + 2, parent.width - 14)
             anchors.verticalCenter: parent.verticalCenter
-            width: 2; height: 28; color: theme.accent
+            width: 2; height: 28; color: kb.theme.accent
             SequentialAnimation on opacity { loops: Animation.Infinite; NumberAnimation { to: 0; duration: 500 } NumberAnimation { to: 1; duration: 500 } }
         }
     }

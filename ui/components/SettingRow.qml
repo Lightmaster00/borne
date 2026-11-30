@@ -41,7 +41,7 @@ Rectangle {
             text: row.title
             elide: Text.ElideRight
             color: row.ink
-            font { family: theme.fontFamily; pixelSize: 22; weight: Font.ExtraBold }
+            font { family: row.theme.fontFamily; pixelSize: 22; weight: Font.ExtraBold }
         }
         Text {
             visible: text !== ""
@@ -52,7 +52,7 @@ Rectangle {
             elide: Text.ElideRight
             lineHeight: 1.2
             color: row.soft
-            font { family: theme.fontFamily; pixelSize: 17; weight: Font.DemiBold }
+            font { family: row.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold }
         }
     }
 
@@ -77,7 +77,7 @@ Rectangle {
                     text: "‹"
                     opacity: row.current && row.items.length > 1 ? 1 : 0
                     color: row.ink
-                    font { family: theme.fontFamily; pixelSize: 26; weight: Font.Bold }
+                    font { family: row.theme.fontFamily; pixelSize: 26; weight: Font.Bold }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
@@ -88,14 +88,14 @@ Rectangle {
                         elide: Text.ElideRight
                         text: row.picked ? row.picked.label : ""
                         color: row.ink
-                        font { family: theme.fontFamily; pixelSize: 21; weight: Font.ExtraBold }
+                        font { family: row.theme.fontFamily; pixelSize: 21; weight: Font.ExtraBold }
                     }
                     Text {
                         visible: !!row.picked && !!row.picked.detail
                         anchors.right: parent.right
                         text: row.picked && row.picked.detail ? row.picked.detail : ""
                         color: row.soft
-                        font { family: theme.fontFamily; pixelSize: 14; weight: Font.Bold }
+                        font { family: row.theme.fontFamily; pixelSize: 14; weight: Font.Bold }
                     }
                 }
                 Text {
@@ -103,7 +103,7 @@ Rectangle {
                     text: "›"
                     opacity: row.current && row.items.length > 1 ? 1 : 0
                     color: row.ink
-                    font { family: theme.fontFamily; pixelSize: 26; weight: Font.Bold }
+                    font { family: row.theme.fontFamily; pixelSize: 26; weight: Font.Bold }
                 }
             }
             Row {
@@ -134,13 +134,13 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 height: 34; radius: 17
                 width: badgeText.implicitWidth + 28
-                color: row.tone === "bad" ? theme.badTint : row.tone === "ok" ? theme.accentSoft : row.lit ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.08)
+                color: row.tone === "bad" ? row.theme.badTint : row.tone === "ok" ? row.theme.accentSoft : row.lit ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.08)
                 Text {
                     id: badgeText
                     anchors.centerIn: parent
                     text: row.badge
-                    color: row.tone === "bad" ? theme.badSoft : row.tone === "ok" ? theme.accent : row.soft
-                    font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                    color: row.tone === "bad" ? row.theme.badSoft : row.tone === "ok" ? row.theme.accent : row.soft
+                    font { family: row.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
                 }
             }
             Text {
@@ -148,7 +148,7 @@ Rectangle {
                 text: "›"
                 color: row.ink
                 opacity: row.current ? 1 : 0.5
-                font { family: theme.fontFamily; pixelSize: 32; weight: Font.Medium }
+                font { family: row.theme.fontFamily; pixelSize: 32; weight: Font.Medium }
             }
         }
 

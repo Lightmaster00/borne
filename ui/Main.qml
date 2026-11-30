@@ -2255,16 +2255,16 @@ Window {
     Rectangle {
         visible: !win.coreOnline && win.screen !== "boot"
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 12 }
-        width: rc.implicitWidth + 36; height: 40; radius: 20; color: theme.bad
+        width: rc.implicitWidth + 36; height: 40; radius: 20; color: win.theme.bad
         z: 50
-        Text { id: rc; anchors.centerIn: parent; text: qsTr("Borne core unreachable — reconnecting…"); color: "white"; font { family: theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
+        Text { id: rc; anchors.centerIn: parent; text: qsTr("Borne core unreachable — reconnecting…"); color: "white"; font { family: win.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
     }
     Rectangle {
         visible: win.safeMode
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 60 }
-        width: sm.implicitWidth + 36; height: 40; radius: 20; color: theme.accent
+        width: sm.implicitWidth + 36; height: 40; radius: 20; color: win.theme.accent
         z: 50
-        Text { id: sm; anchors.centerIn: parent; text: qsTr("Safe mode: trailers and sounds off (the UI crashed %n time(s))", "", win.uiRestarts); color: theme.accentFg; font { family: theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
+        Text { id: sm; anchors.centerIn: parent; text: qsTr("Safe mode: trailers and sounds off (the UI crashed %n time(s))", "", win.uiRestarts); color: win.theme.accentFg; font { family: win.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
     }
 
     // Measurement HUD
@@ -2332,16 +2332,16 @@ Window {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: win.capture ? qsTr("Press the button that should do “%1”").arg(win.capture.name) : ""
-                color: theme.fg
-                font { family: theme.displayFont; pixelSize: 44; weight: Font.Bold }
+                color: win.theme.fg
+                font { family: win.theme.displayFont; pixelSize: 44; weight: Font.Bold }
             }
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: qsTr("On your controller. The button it replaces takes the old place. Nothing pressed in ten seconds: nothing changes.")
-                color: theme.fgMuted
-                font { family: theme.fontFamily; pixelSize: 22 }
+                color: win.theme.fgMuted
+                font { family: win.theme.fontFamily; pixelSize: 22 }
             }
         }
     }
@@ -2394,15 +2394,15 @@ Window {
             anchors.centerIn: parent
             text: graphite.input === "keyboard" ? qsTr("Game mode (test) — Esc to go back") : qsTr("Game mode (test) — B to go back")
             color: "#8b97ab"
-            font { family: theme.fontFamily; pixelSize: 18 }
+            font { family: win.theme.fontFamily; pixelSize: 18 }
         }
     }
 
     // UI sounds (theme.soundSet), short and quiet; off in the settings.
     QtObject {
         id: sfx
-        readonly property string base: win.uiRoot + "/sounds/" + theme.soundSet + "/"
-        readonly property bool on: prefs.sounds && !win.safeMode && theme.soundSet !== "" && !devTools.bench.running && !win.gameMode
+        readonly property string base: win.uiRoot + "/sounds/" + win.theme.soundSet + "/"
+        readonly property bool on: prefs.sounds && !win.safeMode && win.theme.soundSet !== "" && !devTools.bench.running && !win.gameMode
                                    && !(win.session && win.session.running && !win.session.paused)
         function play(kind) {
             if (!on) return
@@ -2410,9 +2410,9 @@ Window {
             e.play()
         }
     }
-    SoundEffect { id: sMove; source: theme.soundSet ? sfx.base + "move.wav" : ""; volume: theme.soundVolume * 0.7 }
-    SoundEffect { id: sAccept; source: theme.soundSet ? sfx.base + "accept.wav" : ""; volume: theme.soundVolume }
-    SoundEffect { id: sBack; source: theme.soundSet ? sfx.base + "back.wav" : ""; volume: theme.soundVolume }
+    SoundEffect { id: sMove; source: win.theme.soundSet ? sfx.base + "move.wav" : ""; volume: win.theme.soundVolume * 0.7 }
+    SoundEffect { id: sAccept; source: win.theme.soundSet ? sfx.base + "accept.wav" : ""; volume: win.theme.soundVolume }
+    SoundEffect { id: sBack; source: win.theme.soundSet ? sfx.base + "back.wav" : ""; volume: win.theme.soundVolume }
 
     SearchOverlay {
         id: search
@@ -2437,8 +2437,8 @@ Window {
     Rectangle {
         visible: devTools.bench.running
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 12 }
-        width: bb.implicitWidth + 36; height: 40; radius: 20; color: theme.accent
-        Text { id: bb; anchors.centerIn: parent; text: qsTr("Benchmark running — don't touch anything"); color: theme.accentFg; font { family: theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
+        width: bb.implicitWidth + 36; height: 40; radius: 20; color: win.theme.accent
+        Text { id: bb; anchors.centerIn: parent; text: qsTr("Benchmark running — don't touch anything"); color: win.theme.accentFg; font { family: win.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
     }
     }
 

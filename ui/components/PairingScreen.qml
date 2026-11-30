@@ -24,7 +24,7 @@ Item {
         else if (a === "a" && failed) retry()
     }
 
-    Rectangle { anchors.fill: parent; color: theme.bg }
+    Rectangle { anchors.fill: parent; color: screen.theme.bg }
 
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -65,30 +65,30 @@ Item {
                     text: qsTr("Approve “%1” from RomM").arg(screen.profileName)
                     wrapMode: Text.WordWrap
                     lineHeight: 1.05
-                    color: theme.fg
-                    font { family: theme.displayFont; pixelSize: 56; weight: Font.ExtraBold; letterSpacing: -1.5 }
+                    color: screen.theme.fg
+                    font { family: screen.theme.displayFont; pixelSize: 56; weight: Font.ExtraBold; letterSpacing: -1.5 }
                 }
                 Text {
                     width: 620
                     wrapMode: Text.WordWrap
                     lineHeight: 1.45
                     text: qsTr("Scan the QR code with your phone, or open the address below and sign in with this profile's RomM account, then confirm the code.")
-                    color: theme.fgSoft
-                    font { family: theme.fontFamily; pixelSize: 20 }
+                    color: screen.theme.fgSoft
+                    font { family: screen.theme.fontFamily; pixelSize: 20 }
                 }
                 Text {
                     visible: screen.state_ === "waiting"
                     width: parent.width
                     wrapMode: Text.WrapAnywhere
                     text: screen.pairing ? screen.pairing.verification_url : ""
-                    color: theme.fgMuted
-                    font { family: theme.fontFamily; pixelSize: 17 }
+                    color: screen.theme.fgMuted
+                    font { family: screen.theme.fontFamily; pixelSize: 17 }
                 }
                 Text {
                     visible: screen.state_ === "waiting"
                     text: screen.pairing ? screen.pairing.user_code : ""
-                    color: theme.accent
-                    font { family: theme.displayFont; pixelSize: 88; weight: Font.ExtraBold; letterSpacing: 12 }
+                    color: screen.theme.accent
+                    font { family: screen.theme.displayFont; pixelSize: 88; weight: Font.ExtraBold; letterSpacing: 12 }
                     Accessible.name: qsTr("Pairing code %1").arg(text)
                 }
                 Row {
@@ -96,7 +96,7 @@ Item {
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 10; height: 10; radius: 5
-                        color: screen.state_ === "approved" ? theme.status : screen.failed ? theme.bad : theme.accent
+                        color: screen.state_ === "approved" ? screen.theme.status : screen.failed ? screen.theme.bad : screen.theme.accent
                     }
                     Text {
                         width: 760
@@ -111,8 +111,8 @@ Item {
                             default: return qsTr("Error: %1. %2 to retry.").arg(screen.pairing && screen.pairing.error ? screen.pairing.error : qsTr("unknown")).arg(screen.theme.key("a"))
                             }
                         }
-                        color: screen.failed ? theme.bad : theme.fgMuted
-                        font { family: theme.fontFamily; pixelSize: 18 }
+                        color: screen.failed ? screen.theme.bad : screen.theme.fgMuted
+                        font { family: screen.theme.fontFamily; pixelSize: 18 }
                     }
                 }
             }
@@ -134,15 +134,15 @@ Item {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 1280; height: 72; radius: 16
-            color: theme.surface
-            Icon { x: 24; anchors.verticalCenter: parent.verticalCenter; name: "info"; size: 24; stroke: 2; color: theme.statusSoft }
+            color: screen.theme.surface
+            Icon { x: 24; anchors.verticalCenter: parent.verticalCenter; name: "info"; size: 24; stroke: 2; color: screen.theme.statusSoft }
             Text {
                 x: 68; anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 92
                 wrapMode: Text.WordWrap
                 text: qsTr("No place to enter the code in RomM? Pairing by code needs a recent RomM: update the server, then try again.")
-                color: theme.fgSoft
-                font { family: theme.fontFamily; pixelSize: 17 }
+                color: screen.theme.fgSoft
+                font { family: screen.theme.fontFamily; pixelSize: 17 }
             }
         }
     }
@@ -150,8 +150,8 @@ Item {
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 64
-        color: theme.bg
-        Rectangle { width: parent.width; height: 1; color: theme.raised }
+        color: screen.theme.bg
+        Rectangle { width: parent.width; height: 1; color: screen.theme.raised }
         HintBar {
             x: 52; anchors.verticalCenter: parent.verticalCenter
             theme: screen.theme
@@ -160,8 +160,8 @@ Item {
         Text {
             anchors { right: parent.right; rightMargin: 64; verticalCenter: parent.verticalCenter }
             text: screen.serverUrl
-            color: theme.fgFaint
-            font { family: theme.fontFamily; pixelSize: 17 }
+            color: screen.theme.fgFaint
+            font { family: screen.theme.fontFamily; pixelSize: 17 }
         }
     }
 }

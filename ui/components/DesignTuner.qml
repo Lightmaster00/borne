@@ -73,15 +73,15 @@ Item {
             spacing: 4
             Text {
                 text: qsTr("Light and cards")
-                color: theme.fg
-                font { family: theme.displayFont; pixelSize: 24; weight: Font.ExtraBold }
+                color: tuner.theme.fg
+                font { family: tuner.theme.displayFont; pixelSize: 24; weight: Font.ExtraBold }
             }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: qsTr("▲ ▼ choose · ◀ ▶ change · X Borne's value · LB RB Home / Store · LT RT consoles · B close")
-                color: theme.fgMuted
-                font { family: theme.fontFamily; pixelSize: 14 }
+                color: tuner.theme.fgMuted
+                font { family: tuner.theme.fontFamily; pixelSize: 14 }
             }
             Item { width: 1; height: 8 }
             Repeater {

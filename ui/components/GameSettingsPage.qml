@@ -317,8 +317,8 @@ Item {
             x: 56; y: 44
             width: parent.width - 88
             spacing: 4
-            Text { text: qsTr("Game settings"); color: theme.fg; font { family: theme.displayFont; pixelSize: 40; weight: Font.ExtraBold; letterSpacing: -1 } }
-            Text { width: parent.width; text: page.game ? page.game.name : ""; elide: Text.ElideRight; color: theme.fgMuted; font { family: theme.fontFamily; pixelSize: 18; weight: Font.Medium } }
+            Text { text: qsTr("Game settings"); color: page.theme.fg; font { family: page.theme.displayFont; pixelSize: 40; weight: Font.ExtraBold; letterSpacing: -1 } }
+            Text { width: parent.width; text: page.game ? page.game.name : ""; elide: Text.ElideRight; color: page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 18; weight: Font.Medium } }
         }
         Column {
             x: 40; y: 150
@@ -361,7 +361,7 @@ Item {
         contentHeight: rowsCol.height + 50
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        Behavior on contentY { NumberAnimation { duration: theme.scrollMs; easing.type: Easing.OutCubic } }
+        Behavior on contentY { NumberAnimation { duration: page.theme.scrollMs; easing.type: Easing.OutCubic } }
         function ensure(item) {
             const top = item.y, bottom = item.y + item.height
             if (top - 24 < contentY) contentY = Math.max(0, top - 24)
@@ -373,7 +373,7 @@ Item {
             x: 14; y: 10
             width: parent.width - 28
             spacing: 18
-            Text { text: page.sections[Math.min(page.section, page.sections.length - 1)].name; color: theme.fg; font { family: theme.displayFont; pixelSize: 34; weight: Font.Bold } }
+            Text { text: page.sections[Math.min(page.section, page.sections.length - 1)].name; color: page.theme.fg; font { family: page.theme.displayFont; pixelSize: 34; weight: Font.Bold } }
             Repeater {
                 model: page.rows
                 Item {
@@ -437,13 +437,13 @@ Item {
         anchors { right: parent.right; rightMargin: 72; top: parent.top; topMargin: 72 }
         width: parent.width > 1700 ? 460 : 300
         spacing: 16
-        Text { width: parent.width; wrapMode: Text.WordWrap; text: page.aside.title; color: theme.fg; font { family: theme.displayFont; pixelSize: 26; weight: Font.ExtraBold } }
-        Text { width: parent.width; wrapMode: Text.WordWrap; text: page.aside.text; lineHeight: 1.3; color: theme.fgMuted; font { family: theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
+        Text { width: parent.width; wrapMode: Text.WordWrap; text: page.aside.title; color: page.theme.fg; font { family: page.theme.displayFont; pixelSize: 26; weight: Font.ExtraBold } }
+        Text { width: parent.width; wrapMode: Text.WordWrap; text: page.aside.text; lineHeight: 1.3; color: page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold } }
         Rectangle {
             visible: !!page.aside.note
             width: parent.width; height: noteBox.height + 28; radius: 18
-            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
-            Text { id: noteBox; x: 18; y: 14; width: parent.width - 36; wrapMode: Text.WordWrap; text: page.aside.note || ""; color: theme.fg; font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold } }
+            color: Qt.rgba(page.theme.accent.r, page.theme.accent.g, page.theme.accent.b, 0.22)
+            Text { id: noteBox; x: 18; y: 14; width: parent.width - 36; wrapMode: Text.WordWrap; text: page.aside.note || ""; color: page.theme.fg; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Bold } }
         }
         // The boxes of every edition (Cover section).
         Flow {
@@ -490,8 +490,8 @@ Item {
                 width: parent.width - 36
                 Item {
                     width: parent.width; height: 32
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: page.aside.left || ""; color: theme.fgFaint; font { family: theme.fontFamily; pixelSize: 13; weight: Font.ExtraBold } }
-                    Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: page.aside.right || ""; color: theme.fgFaint; font { family: theme.fontFamily; pixelSize: 13; weight: Font.ExtraBold } }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: page.aside.left || ""; color: page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 13; weight: Font.ExtraBold } }
+                    Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: page.aside.right || ""; color: page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 13; weight: Font.ExtraBold } }
                 }
                 Repeater {
                     model: page.aside.map || []

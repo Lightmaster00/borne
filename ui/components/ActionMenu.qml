@@ -54,14 +54,14 @@ Rectangle {
         width: Math.min(760, parent.width - 80)
         height: col.height + 72
         radius: 28
-        color: theme.panel
+        color: menu.theme.panel
         Ink { z: -1; theme: menu.theme; radius: 28 }
-        border.color: theme.panelBorder
+        border.color: menu.theme.panelBorder
         Column {
             id: col
             x: 36; y: 36; width: parent.width - 72; spacing: 18
-            Text { width: parent.width; text: menu.title; elide: Text.ElideRight; color: theme.fg; font { family: theme.displayFont; pixelSize: 34; weight: Font.ExtraBold } }
-            Text { visible: menu.subtitle !== ""; width: parent.width; text: menu.subtitle; wrapMode: Text.WordWrap; color: theme.fgMuted; font { family: theme.fontFamily; pixelSize: 18 } }
+            Text { width: parent.width; text: menu.title; elide: Text.ElideRight; color: menu.theme.fg; font { family: menu.theme.displayFont; pixelSize: 34; weight: Font.ExtraBold } }
+            Text { visible: menu.subtitle !== ""; width: parent.width; text: menu.subtitle; wrapMode: Text.WordWrap; color: menu.theme.fgMuted; font { family: menu.theme.fontFamily; pixelSize: 18 } }
             // Long lists (cheats) scroll to follow the selection.
             Flickable {
                 id: listView

@@ -350,9 +350,9 @@ Item {
         id: body
         anchors.fill: parent
         opacity: page.visible ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 450 * theme.motion } }
+        Behavior on opacity { NumberAnimation { duration: 450 * page.theme.motion } }
         // Rising into place as it opens.
-        transform: Translate { y: page.visible ? 0 : 40; Behavior on y { NumberAnimation { duration: 600 * theme.motion; easing.type: Easing.OutCubic } } }
+        transform: Translate { y: page.visible ? 0 : 40; Behavior on y { NumberAnimation { duration: 600 * page.theme.motion; easing.type: Easing.OutCubic } } }
         readonly property real leftX: 196
         readonly property real textW: Math.min(820, width * 0.46)
 
@@ -384,7 +384,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: page.consoleName || (page.game ? page.game.platform_short : "")
                     color: "#ffffff"
-                    font { family: theme.displayFont; pixelSize: 22; weight: Font.ExtraBold }
+                    font { family: page.theme.displayFont; pixelSize: 22; weight: Font.ExtraBold }
                 }
             }
             // Where it was opened from, unless that is its console (already shown).
@@ -398,7 +398,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: page.crumb
                 color: Qt.rgba(1, 1, 1, 0.8)
-                font { family: theme.fontFamily; pixelSize: 17; weight: Font.ExtraBold }
+                font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.ExtraBold }
             }
             Rectangle { visible: head.stateShown; anchors.verticalCenter: parent.verticalCenter; width: 1.5; height: 22; color: Qt.rgba(1, 1, 1, 0.35) }
             Text {
@@ -406,7 +406,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: page.stateText()
                 color: page.game && page.game.dl_state === "failed" ? theme.badSoft : Qt.rgba(1, 1, 1, 0.8)
-                font { family: theme.fontFamily; pixelSize: 17; weight: Font.Bold }
+                font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.Bold }
             }
             Rectangle {
                 visible: page.busy
@@ -414,7 +414,7 @@ Item {
                 width: 140; height: 6; radius: 3
                 color: Qt.rgba(1, 1, 1, 0.2)
                 Rectangle {
-                    height: parent.height; radius: 3; color: theme.fg
+                    height: parent.height; radius: 3; color: page.theme.fg
                     width: parent.width * page.progress
                     Behavior on width { NumberAnimation { duration: 300 } }
                 }
@@ -437,8 +437,8 @@ Item {
                 maximumLineCount: 2
                 elide: Text.ElideRight
                 lineHeight: 0.95
-                color: theme.fg
-                font { family: theme.displayFont; pixelSize: page.game && page.game.name.length > 24 ? 60 : 78; weight: Font.ExtraBold; letterSpacing: -2.5 }
+                color: page.theme.fg
+                font { family: page.theme.displayFont; pixelSize: page.game && page.game.name.length > 24 ? 60 : 78; weight: Font.ExtraBold; letterSpacing: -2.5 }
             }
             Text {
                 id: summary
@@ -451,7 +451,7 @@ Item {
                 elide: Text.ElideRight
                 lineHeight: 1.4
                 color: Qt.rgba(1, 1, 1, 0.9)
-                font { family: theme.fontFamily; pixelSize: 19 }
+                font { family: page.theme.fontFamily; pixelSize: 19 }
             }
             Column {
                 id: factLines
@@ -539,8 +539,8 @@ Item {
                     maximumLineCount: 3
                     elide: Text.ElideRight
                     text: note.text
-                    color: theme.fg
-                    font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                    color: page.theme.fg
+                    font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
                 }
             }
             // The buttons.
@@ -621,7 +621,7 @@ Item {
                 text: page.zone === "buttons" ? (page.buttons[page.buttonIndex] ? page.buttons[page.buttonIndex].tip : "")
                     : qsTr("Screenshot %1 of %2 · A to see it in large").arg(page.shotOf(page.galleryIndex) + 1).arg(page.shotCount)
                 color: Qt.rgba(1, 1, 1, 0.75)
-                font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
             }
         }
 
@@ -636,7 +636,7 @@ Item {
             property real bob
             SequentialAnimation on bob {
                 loops: Animation.Infinite
-                running: page.visible && !page.paused && theme.motion > 0.5 && theme.live
+                running: page.visible && !page.paused && page.theme.motion > 0.5 && page.theme.live
                 NumberAnimation { from: 0; to: -8; duration: 3200; easing.type: Easing.InOutSine }
                 NumberAnimation { from: -8; to: 0; duration: 3200; easing.type: Easing.InOutSine }
             }
@@ -676,7 +676,7 @@ Item {
                 x: 24
                 text: qsTr("Screenshots")
                 color: Qt.rgba(1, 1, 1, 0.8)
-                font { family: theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
+                font { family: page.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
             }
             Item {
                 y: 26
@@ -686,7 +686,7 @@ Item {
                     x: 24 - Math.max(0, (page.galleryIndex + 1) * 274 - (parent.width - 60))
                     y: 22
                     spacing: 18
-                    Behavior on x { NumberAnimation { duration: 400 * theme.motion; easing.type: Easing.OutCubic } }
+                    Behavior on x { NumberAnimation { duration: 400 * page.theme.motion; easing.type: Easing.OutCubic } }
                     Repeater {
                         model: page.galleryCount
                         Item {
@@ -729,7 +729,7 @@ Item {
         color: Qt.rgba(0.02, 0.02, 0.03, 0.94)
         opacity: page.shotOpen ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 300 * theme.motion } }
+        Behavior on opacity { NumberAnimation { duration: 300 * page.theme.motion } }
         Image {
             anchors { fill: parent; leftMargin: 160; rightMargin: 120; topMargin: 110; bottomMargin: 130 }
             source: page.shotOpen && page.shotOf(page.galleryIndex) >= 0 ? page.shotBase + page.shotOf(page.galleryIndex) : ""

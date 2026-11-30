@@ -37,25 +37,25 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 28; height: 28; radius: 14
                 color: "transparent"
-                border { width: card.selected ? 8 : 2.5; color: card.selected ? theme.accent : theme.fgFaint }
+                border { width: card.selected ? 8 : 2.5; color: card.selected ? card.theme.accent : card.theme.fgFaint }
             }
             Text {
                 x: 42; anchors.verticalCenter: parent.verticalCenter
                 text: card.title
-                color: theme.fg
-                font { family: theme.fontFamily; pixelSize: 26; weight: Font.Bold }
+                color: card.theme.fg
+                font { family: card.theme.fontFamily; pixelSize: 26; weight: Font.Bold }
             }
             Rectangle {
                 visible: card.badge !== ""
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 width: bl.implicitWidth + 24; height: 30; radius: 15
-                color: card.selected ? theme.accentSoft : theme.glass
+                color: card.selected ? card.theme.accentSoft : card.theme.glass
                 Text {
                     id: bl
                     anchors.centerIn: parent
                     text: card.badge
-                    color: card.selected ? theme.accent : theme.fgMuted
-                    font { family: theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
+                    color: card.selected ? card.theme.accent : card.theme.fgMuted
+                    font { family: card.theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
                 }
             }
         }
@@ -64,8 +64,8 @@ Rectangle {
             text: card.summary
             wrapMode: Text.WordWrap
             lineHeight: 1.4
-            color: theme.fgSoft
-            font { family: theme.fontFamily; pixelSize: 18 }
+            color: card.theme.fgSoft
+            font { family: card.theme.fontFamily; pixelSize: 18 }
         }
         Column {
             width: parent.width
@@ -91,16 +91,16 @@ Rectangle {
             width: parent.width
             text: card.note
             wrapMode: Text.WordWrap
-            color: theme.fgFaint
-            font { family: theme.fontFamily; pixelSize: 17 }
+            color: card.theme.fgFaint
+            font { family: card.theme.fontFamily; pixelSize: 17 }
         }
     }
     Rectangle {
-        anchors { fill: parent; margins: -(theme.ringGap + theme.ringWidth) }
-        radius: card.radius + theme.ringGap + theme.ringWidth
+        anchors { fill: parent; margins: -(card.theme.ringGap + card.theme.ringWidth) }
+        radius: card.radius + card.theme.ringGap + card.theme.ringWidth
         color: "transparent"
-        border { width: theme.ringWidth; color: theme.focusRing }
+        border { width: card.theme.ringWidth; color: card.theme.focusRing }
         opacity: card.focused ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: theme.focusMs } }
+        Behavior on opacity { NumberAnimation { duration: card.theme.focusMs } }
     }
 }

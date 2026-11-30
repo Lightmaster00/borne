@@ -736,8 +736,8 @@ Item {
         Text {
             x: 56; y: 48
             text: qsTr("Settings")
-            color: theme.fg
-            font { family: theme.displayFont; pixelSize: 44; weight: Font.ExtraBold; letterSpacing: -1 }
+            color: page.theme.fg
+            font { family: page.theme.displayFont; pixelSize: 44; weight: Font.ExtraBold; letterSpacing: -1 }
         }
         Column {
             id: sectionsCol
@@ -788,8 +788,8 @@ Item {
             text: qsTr("Version %1").arg(page.version) + (page.status && page.status.server_url ? "\n" + page.status.server_url : "")
             wrapMode: Text.WrapAnywhere
             lineHeight: 1.4
-            color: theme.fgFaint
-            font { family: theme.fontFamily; pixelSize: 15 }
+            color: page.theme.fgFaint
+            font { family: page.theme.fontFamily; pixelSize: 15 }
         }
     }
 
@@ -823,18 +823,18 @@ Item {
             Text {
                 visible: page.consoleSlug !== ""
                 text: "‹  " + qsTr("Consoles")
-                color: theme.fgFaint
-                font { family: theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
+                color: page.theme.fgFaint
+                font { family: page.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
             }
             Text {
                 text: page.consoleSlug ? (page.consoleOf(page.consoleSlug) ? page.consoleOf(page.consoleSlug).name : "") : page.sections[page.section].name
-                color: theme.fg; font { family: theme.displayFont; pixelSize: 34; weight: Font.Bold }
+                color: page.theme.fg; font { family: page.theme.displayFont; pixelSize: 34; weight: Font.Bold }
             }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap
                 text: page.consoleSlug ? qsTr("These settings apply to every game of this console; a game can have its own, from its page.")
                                        : page.sections[page.section].intro || ""
-                color: theme.fgMuted; font { family: theme.fontFamily; pixelSize: 18 }
+                color: page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 18 }
             }
         }
 

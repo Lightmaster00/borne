@@ -113,7 +113,7 @@ Item {
                 x: root.leftX; y: 186
                 text: qsTr("Recently played")
                 color: Qt.rgba(1, 1, 1, 0.75)
-                font { family: theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
+                font { family: root.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
             }
 
             // ---------- the row ----------
@@ -172,8 +172,8 @@ Item {
                     width: Math.min(760, parent.width - x - 48)
                     wrapMode: Text.WordWrap
                     text: root.emptyText
-                    color: theme.fgSoft
-                    font { family: theme.fontFamily; pixelSize: 24; weight: Font.DemiBold }
+                    color: root.theme.fgSoft
+                    font { family: root.theme.fontFamily; pixelSize: 24; weight: Font.DemiBold }
                 }
             }
 
@@ -197,14 +197,14 @@ Item {
                         return g.last_played > 0 ? qsTr("%1 · played %2").arg(c).arg(root.agoText(g.last_played).toLowerCase()) : qsTr("%1 · never played").arg(c)
                     }
                     color: Qt.lighter(root.curGame ? Cases.tint(root.curGame.platform_slug) : theme.fg, 1.35)
-                    font { family: theme.fontFamily; pixelSize: 20; weight: Font.ExtraBold }
+                    font { family: root.theme.fontFamily; pixelSize: 20; weight: Font.ExtraBold }
                 }
                 Text {
                     width: parent.width
                     text: root.curGame ? root.curGame.name : qsTr("See all")
                     elide: Text.ElideRight
-                    color: theme.fg
-                    font { family: theme.displayFont; pixelSize: 66; weight: Font.ExtraBold; letterSpacing: -2.2 }
+                    color: root.theme.fg
+                    font { family: root.theme.displayFont; pixelSize: 66; weight: Font.ExtraBold; letterSpacing: -2.2 }
                 }
                 Text {
                     text: {
@@ -218,7 +218,7 @@ Item {
                         return bits.join(" · ")
                     }
                     color: Qt.rgba(1, 1, 1, 0.78)
-                    font { family: theme.fontFamily; pixelSize: 19; weight: Font.DemiBold }
+                    font { family: root.theme.fontFamily; pixelSize: 19; weight: Font.DemiBold }
                 }
             }
 
@@ -228,7 +228,7 @@ Item {
                 x: root.leftX; y: 886
                 text: qsTr("Collections")
                 color: Qt.rgba(1, 1, 1, 0.75)
-                font { family: theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
+                font { family: root.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
             }
             Item {
                 x: root.leftX - 20; y: 910
@@ -268,13 +268,13 @@ Item {
             spacing: 6
             Text {
                 text: qsTr("Store")
-                color: theme.fg
-                font { family: theme.displayFont; pixelSize: 52; weight: Font.ExtraBold; letterSpacing: -1.8 }
+                color: root.theme.fg
+                font { family: root.theme.displayFont; pixelSize: 52; weight: Font.ExtraBold; letterSpacing: -1.8 }
             }
             Text {
                 text: root.storeLine
                 color: Qt.rgba(1, 1, 1, 0.75)
-                font { family: theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
+                font { family: root.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
             }
         }
         Item {
@@ -306,8 +306,8 @@ Item {
             width: Math.min(900, parent.width - 400)
             wrapMode: Text.WordWrap
             text: root.emptyText
-            color: theme.fgSoft
-            font { family: theme.fontFamily; pixelSize: 24; weight: Font.DemiBold }
+            color: root.theme.fgSoft
+            font { family: root.theme.fontFamily; pixelSize: 24; weight: Font.DemiBold }
         }
         Reveal {
             x: root.leftX; y: 862
@@ -320,8 +320,8 @@ Item {
             readonly property var w: root.wall[root.wallIndex] || null
             Text {
                 text: parent.w ? parent.w.name : ""
-                color: theme.fg
-                font { family: theme.displayFont; pixelSize: 44; weight: Font.ExtraBold; letterSpacing: -1.3 }
+                color: root.theme.fg
+                font { family: root.theme.displayFont; pixelSize: 44; weight: Font.ExtraBold; letterSpacing: -1.3 }
             }
             Text {
                 text: {
@@ -333,7 +333,7 @@ Item {
                     return bits.join(" · ")
                 }
                 color: Qt.rgba(1, 1, 1, 0.78)
-                font { family: theme.fontFamily; pixelSize: 19; weight: Font.DemiBold }
+                font { family: root.theme.fontFamily; pixelSize: 19; weight: Font.DemiBold }
             }
         }
         }
@@ -369,8 +369,8 @@ Item {
                 Text {
                     id: folderName
                     text: root.folder ? root.folder.name : ""
-                    color: theme.fg
-                    font { family: theme.displayFont; pixelSize: 36; weight: Font.ExtraBold; letterSpacing: -0.7 }
+                    color: root.theme.fg
+                    font { family: root.theme.displayFont; pixelSize: 36; weight: Font.ExtraBold; letterSpacing: -0.7 }
                 }
                 Rectangle { anchors.verticalCenter: folderName.verticalCenter; width: 2; height: 28; color: Qt.rgba(1, 1, 1, 0.3) }
                 Text {
@@ -379,7 +379,7 @@ Item {
                     elide: Text.ElideRight
                     text: root.folderGame ? root.folderGame.name : ""
                     color: Qt.rgba(1, 1, 1, 0.85)
-                    font { family: theme.fontFamily; pixelSize: 22; weight: Font.Bold }
+                    font { family: root.theme.fontFamily; pixelSize: 22; weight: Font.Bold }
                 }
             }
             Text {
@@ -387,7 +387,7 @@ Item {
                 anchors { right: parent.right; top: parent.top; topMargin: 14 }
                 text: root.folderLine
                 color: Qt.rgba(1, 1, 1, 0.6)
-                font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                font { family: root.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
             }
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1.5; color: Qt.rgba(1, 1, 1, 0.18) }
         }
@@ -463,8 +463,8 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.folder && root.folder.kind === "fav" ? qsTr("No favourite yet. On a game's page, the heart adds it here.") : root.emptyText
-                color: theme.fgSoft
-                font { family: theme.fontFamily; pixelSize: 22; weight: Font.DemiBold }
+                color: root.theme.fgSoft
+                font { family: root.theme.fontFamily; pixelSize: 22; weight: Font.DemiBold }
             }
         }
         // The order, at the foot.
@@ -480,7 +480,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.folderFoot
                     color: Qt.rgba(1, 1, 1, 0.8)
-                    font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                    font { family: root.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
                 }
             }
         }
