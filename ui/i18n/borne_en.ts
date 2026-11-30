@@ -3991,6 +3991,10 @@
         <source>Save kept. The other copy is in the archive.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Leaving a child profile asks the parent code.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4149,6 +4153,45 @@
     </message>
 </context>
 <context>
+    <name>ParentCode</name>
+    <message>
+        <source>Parent code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The same code again</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>That is not the code. Try again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The two codes differ. Choose it again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Four presses among the directions, A, X and Y. It keeps a child profile's limits: only you can change them or leave the profile.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press the same four buttons to confirm.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>ProfilePicker</name>
     <message>
         <source>Who's playing?</source>
@@ -4188,6 +4231,10 @@
     </message>
     <message>
         <source>Opening your library…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Child profile · up to age %1</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4695,6 +4742,34 @@
     </message>
     <message>
         <source>%1 removed from your favourites.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 is no longer a child profile.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 now shows the games for ages up to %2.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Changing a child profile asks the parent code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Parent code saved.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Changing the parent code asks the current one.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A child profile's settings ask the parent code.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -6158,6 +6233,42 @@
     </message>
     <message>
         <source>Start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Child profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Profile for a child</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only the games rated for this age or younger (the strictest rating RomM knows for the game). Leaving the profile, its settings and these limits ask the parent code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Up to age %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Games without an age rating</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Many older games have none: shown, or hidden with the games rated too old.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Parent code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Four buttons, asked to leave a child profile, open its settings or change its limits.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
         <translation type="unfinished" />
     </message>
 </context>

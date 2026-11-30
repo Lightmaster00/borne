@@ -1,0 +1,187 @@
+//! Child profiles. A profile set for a child sees only the games its age allows (the strictest
+//! age rating RomM knows for the game, any of its versions), and unrated games only if allowed.
+//! Leaving it for another profile, or changing what it allows, asks the parent code: a short
+//! sequence of controller buttons, kept hashed. Settings of a child profile: `kid.<profile id>`
+//! = {"max_age": 7, "unrated": true}; the code: `parent_code` (salted SHA-256).
+
+use crate::state::Shared;
+use serde_json::{json, Value};
+
+/// The ages offered (a child profile allows games rated up to that age).
+pub const AGES: [u8; 4] = [3, 7, 12, 16];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Limits {
+    pub max_age: u8,
+    /// Games without any age rating shown.
+    pub unrated: bool,
+}
+
+fn key(profile: &str) -> String {
+    format!("kid.{profile}")
+}
+
+/// A profile's limits (None: not a child profile).
+pub fn limits(app: &Shared, profile: &str) -> Option<Limits> {
+    let v: Value = serde_json::from_str(&app.db.setting(&key(profile))?).ok()?;
+    Some(Limits { max_age: v["max_age"].as_u64()?.min(18) as u8, unrated: v["unrated"].as_bool().unwrap_or(true) })
+}
+
+pub fn to_json(l: Option<Limits>) -> Value {
+    l.map(|l| json!({ "max_age": l.max_age, "unrated": l.unrated })).unwrap_or(Value::Null)
+}
+
+/// The active profile's limits.
+pub fn active(app: &Shared) -> Option<Limits> {
+    app.active_profile().and_then(|p| limits(app, &p.id))
+}
+
+pub fn set(app: &Shared, profile: &str, l: Option<Limits>) {
+    match l {
+        Some(l) => app.db.set_setting(&key(profile), &to_json(Some(l)).to_string()),
+        None => app.db.delete_setting(&key(profile)),
+    }
+}
+
+/// The youngest age one rating admits, from its text alone (RomM lists the ratings without their
+/// board): ESRB, PEGI, CERO, USK, ACB, ClassInd and GRAC as IGDB and ScreenScraper give them.
+/// An ambiguous letter takes the stricter board (M: ESRB's 17 rather than ACB's 15).
+pub fn rating_age(rating: &str) -> Option<u8> {
+    let r = rating.trim().to_ascii_uppercase().replace(['+', '-'], "").replace(' ', "");
+    let r = r.strip_prefix("PEGI").or_else(|| r.strip_prefix("USK")).or_else(|| r.strip_prefix("CERO")).unwrap_or(&r).to_string();
+    let letters = match r.as_str() {
+        "EC" => Some(3),
+        "E" | "KA" => Some(6),
+        "E10" => Some(10),
+        "T" => Some(13),
+        "M" => Some(17),
+        "AO" => Some(18),
+        "A" | "G" | "L" | "ALL" | "U" => Some(0),
+        "B" => Some(12),
+        "C" => Some(15),
+        "D" => Some(17),
+        "Z" | "RC" | "X18" => Some(18),
+        "PG" => Some(8),
+        "MA15" => Some(15),
+        "R18" => Some(18),
+        _ => None,
+    };
+    if letters.is_some() {
+        return letters;
+    }
+    // Digits: PEGI, USK, ClassInd, GRAC… (RP, "rating pending", and TESTING say nothing).
+    let digits: String = r.chars().filter(|c| c.is_ascii_digit()).collect();
+    digits.parse::<u8>().ok().filter(|a| *a <= 21)
+}
+
+/// The strictest age the game's ratings set, over its versions' metadata (None: no rating).
+pub fn min_age(extras: &[Value]) -> Option<u8> {
+    extras
+        .iter()
+        .flat_map(|e| e["age_ratings"].as_array().cloned().unwrap_or_default())
+        .filter_map(|r| r.as_str().and_then(rating_age))
+        .max()
+}
+
+pub fn allows(l: &Limits, min_age: Option<u8>) -> bool {
+    match min_age {
+        Some(a) => a <= l.max_age,
+        None => l.unrated,
+    }
+}
+
+/// Whether the active profile may see and play a game (always, outside a child profile).
+pub fn may_play(app: &Shared, rom_id: i64) -> bool {
+    let Some(l) = active(app) else { return true };
+    let Some(g) = app.db.game(rom_id) else { return true };
+    let extras: Vec<Value> = app
+        .db
+        .group(&g.group_key)
+        .iter()
+        .filter_map(|v| app.db.game_extra(v.rom_id))
+        .filter_map(|e| serde_json::from_str(&e).ok())
+        .collect();
+    allows(&l, min_age(&extras))
+}
+
+// ---------- the parent code ----------
+
+const CODE: &str = "parent_code";
+/// The buttons a code is made of.
+const BUTTONS: [&str; 8] = ["up", "down", "left", "right", "a", "b", "x", "y"];
+
+fn hashed(salt: &str, code: &str) -> String {
+    crate::emuinstall::sha256_bytes(format!("{salt}:{code}").as_bytes())
+}
+
+/// A code of 4 to 8 buttons, written "up,up,a,x".
+pub fn valid(code: &str) -> bool {
+    let parts: Vec<&str> = code.split(',').collect();
+    (4..=8).contains(&parts.len()) && parts.iter().all(|p| BUTTONS.contains(p))
+}
+
+pub fn has_code(app: &Shared) -> bool {
+    app.db.setting(CODE).is_some()
+}
+
+pub fn set_code(app: &Shared, code: &str) -> Result<(), String> {
+    if !valid(code) {
+        return Err("a parent code is 4 to 8 buttons".into());
+    }
+    let salt = format!("{:016x}", rand::random::<u64>());
+    app.db.set_setting(CODE, &format!("{salt}${}", hashed(&salt, code)));
+    Ok(())
+}
+
+pub fn check_code(app: &Shared, code: &str) -> bool {
+    let Some(stored) = app.db.setting(CODE) else { return true };
+    let Some((salt, h)) = stored.split_once('$') else { return false };
+    hashed(salt, code) == h
+}
+
+/// Leaving the active child profile, or changing a child profile: the parent code when one is set.
+pub fn unlocked(app: &Shared, code: Option<&str>) -> bool {
+    !has_code(app) || code.map(|c| check_code(app, c)).unwrap_or(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ratings_read_as_ages() {
+        assert_eq!(rating_age("E"), Some(6));
+        assert_eq!(rating_age("E10+"), Some(10));
+        assert_eq!(rating_age("T"), Some(13));
+        assert_eq!(rating_age("M"), Some(17));
+        assert_eq!(rating_age("3"), Some(3));
+        assert_eq!(rating_age("PEGI 16"), Some(16));
+        assert_eq!(rating_age("12+"), Some(12));
+        assert_eq!(rating_age("MA 15+"), Some(15));
+        assert_eq!(rating_age("R 18+"), Some(18));
+        assert_eq!(rating_age("A"), Some(0));
+        assert_eq!(rating_age("L"), Some(0));
+        assert_eq!(rating_age("RP"), None);
+        assert_eq!(rating_age("TESTING"), None);
+    }
+
+    #[test]
+    fn the_strictest_rating_of_every_version_counts() {
+        let extras = vec![json!({ "age_ratings": ["E", "7"] }), json!({ "age_ratings": ["12"] }), json!({})];
+        assert_eq!(min_age(&extras), Some(12));
+        assert_eq!(min_age(&[json!({ "age_ratings": ["RP"] })]), None);
+        let seven = Limits { max_age: 7, unrated: false };
+        assert!(allows(&seven, Some(6)));
+        assert!(!allows(&seven, Some(12)));
+        assert!(!allows(&seven, None));
+        assert!(allows(&Limits { max_age: 7, unrated: true }, None));
+    }
+
+    #[test]
+    fn codes_are_a_few_buttons() {
+        assert!(valid("up,up,a,x"));
+        assert!(!valid("up,a,x"));
+        assert!(!valid("up,up,a,start"));
+        assert!(!valid("up,up,up,up,up,up,up,up,up"));
+    }
+}

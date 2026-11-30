@@ -36,6 +36,7 @@ mod events;
 mod gamesettings;
 mod hardware;
 mod hygiene;
+mod kids;
 mod library;
 mod logfile;
 mod media;

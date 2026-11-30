@@ -3991,6 +3991,10 @@
         <source>Save kept. The other copy is in the archive.</source>
         <translation>セーブを残しました。もう一方のコピーはアーカイブにあります。</translation>
     </message>
+    <message>
+        <source>Leaving a child profile asks the parent code.</source>
+        <translation>子どもプロフィールからの切り替えにはペアレンタルコードが必要です。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4149,6 +4153,45 @@
     </message>
 </context>
 <context>
+    <name>ParentCode</name>
+    <message>
+        <source>Parent code</source>
+        <translation>ペアレンタルコード</translation>
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation>ペアレンタルコードを決める</translation>
+    </message>
+    <message>
+        <source>The same code again</source>
+        <translation>もう一度同じコード</translation>
+    </message>
+    <message>
+        <source>That is not the code. Try again.</source>
+        <translation>コードが違います。もう一度。</translation>
+    </message>
+    <message>
+        <source>The two codes differ. Choose it again.</source>
+        <translation>2 つのコードが違います。もう一度決めてください。</translation>
+    </message>
+    <message>
+        <source>Four presses among the directions, A, X and Y. It keeps a child profile's limits: only you can change them or leave the profile.</source>
+        <translation>方向キー、A、X、Y から 4 回押します。子どもプロフィールの制限を守ります。変更やプロフィールの切り替えはあなただけができます。</translation>
+    </message>
+    <message>
+        <source>Press the same four buttons to confirm.</source>
+        <translation>確認のため同じ 4 つのボタンを押してください。</translation>
+    </message>
+    <message>
+        <source>Code</source>
+        <translation>コード</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
     <name>ProfilePicker</name>
     <message>
         <source>Who's playing?</source>
@@ -4189,6 +4232,10 @@
     <message>
         <source>Settings</source>
         <translation>設定</translation>
+    </message>
+    <message>
+        <source>Child profile · up to age %1</source>
+        <translation>子どもプロフィール · %1 歳まで</translation>
     </message>
 </context>
 <context>
@@ -4696,6 +4743,34 @@
     <message>
         <source>%1 removed from your favourites.</source>
         <translation>%1 をお気に入りから外しました。</translation>
+    </message>
+    <message>
+        <source>%1 is no longer a child profile.</source>
+        <translation>%1 は子どもプロフィールではなくなりました。</translation>
+    </message>
+    <message>
+        <source>%1 now shows the games for ages up to %2.</source>
+        <translation>%1 は %2 歳以下向けのゲームを表示します。</translation>
+    </message>
+    <message>
+        <source>Changing a child profile asks the parent code.</source>
+        <translation>子どもプロフィールの変更にはペアレンタルコードが必要です。</translation>
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation>ペアレンタルコードを決める</translation>
+    </message>
+    <message>
+        <source>Parent code saved.</source>
+        <translation>ペアレンタルコードを保存しました。</translation>
+    </message>
+    <message>
+        <source>Changing the parent code asks the current one.</source>
+        <translation>ペアレンタルコードの変更には現在のコードが必要です。</translation>
+    </message>
+    <message>
+        <source>A child profile's settings ask the parent code.</source>
+        <translation>子どもプロフィールの設定にはペアレンタルコードが必要です。</translation>
     </message>
 </context>
 <context>
@@ -6159,6 +6234,42 @@
     <message>
         <source>Start</source>
         <translation>開始</translation>
+    </message>
+    <message>
+        <source>Child profile</source>
+        <translation>子どもプロフィール</translation>
+    </message>
+    <message>
+        <source>Profile for a child</source>
+        <translation>子ども用プロフィール</translation>
+    </message>
+    <message>
+        <source>Only the games rated for this age or younger (the strictest rating RomM knows for the game). Leaving the profile, its settings and these limits ask the parent code.</source>
+        <translation>この年齢以下向けに区分されたゲームのみ（RomM が知る最も厳しい区分）。プロフィールの切り替え、その設定、これらの制限にはペアレンタルコードが必要です。</translation>
+    </message>
+    <message>
+        <source>Up to age %1</source>
+        <translation>%1 歳まで</translation>
+    </message>
+    <message>
+        <source>Games without an age rating</source>
+        <translation>年齢区分のないゲーム</translation>
+    </message>
+    <message>
+        <source>Many older games have none: shown, or hidden with the games rated too old.</source>
+        <translation>古いゲームの多くは区分がありません。表示するか、対象年齢が高いゲームと一緒に隠します。</translation>
+    </message>
+    <message>
+        <source>Parent code</source>
+        <translation>ペアレンタルコード</translation>
+    </message>
+    <message>
+        <source>Four buttons, asked to leave a child profile, open its settings or change its limits.</source>
+        <translation>4 つのボタン。子どもプロフィールからの切り替え、その設定、制限の変更で求められます。</translation>
+    </message>
+    <message>
+        <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
+        <translation>未設定：プロフィールを初めて子ども用にするときに Borne が尋ねます。</translation>
     </message>
 </context>
 <context>

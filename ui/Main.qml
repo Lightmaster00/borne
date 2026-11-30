@@ -370,7 +370,13 @@ Window {
     Timer { id: importCap; interval: 120000; onTriggered: { win.importing = false; win.maybeAskConsoles() } }
     // On a game's page, the rail has the focus (reached with left from the first button).
     property bool pageRail: false
-    onOverlayChanged: if (overlay !== "game") pageRail = false
+    onOverlayChanged: {
+        if (overlay !== "game") pageRail = false
+        // A child profile's settings are unlocked while they are open.
+        if (overlay !== "settings") settingsActions.parentCode = ""
+    }
+    // The parent code typed in a child profile's settings, for "Switch profile" from there.
+    property string leaveCode: ""
     property int libSeq: 0
     property double libShownAt: 0
     property int libShownSeq: 0
@@ -1020,6 +1026,9 @@ Window {
     Timer { id: downloadsRefresh; interval: 400; onTriggered: win.refreshDownloads() }
 
     // ---------- Screens ----------
+    // The parent code (ParentCode.qml): checked, or chosen twice; cb(code), or cb(null) on B.
+    function askParentCode(why, cb) { parentCode.ask(why, cb) }
+    function chooseParentCode(why, cb) { parentCode.choose(why, cb) }
     function showServer() {
         setup.reset(status && status.server_url ? status.server_url : "http://")
         screen = "server"
@@ -1039,8 +1048,16 @@ Window {
     // Never held there long: a library slow to answer is shown as it comes.
     onEnteringProfileChanged: if (enteringProfile !== "") enterCap.restart()
     Timer { id: enterCap; interval: 6000; onTriggered: if (win.enteringProfile !== "") { win.ready = true; win.enteringProfile = "" } }
-    function enterLibrary(profile) {
-        api("POST", "/api/v1/profiles/" + profile.id + "/activate", {}, function (r, err) {
+    function enterLibrary(profile, code) {
+        if (!code && leaveCode) code = leaveCode
+        leaveCode = ""
+        api("POST", "/api/v1/profiles/" + profile.id + "/activate", code ? { code: code } : {}, function (r, err) {
+            // Leaving a child profile: the parent code, then again.
+            if (err && err.indexOf("parent code") >= 0) {
+                enteringProfile = ""
+                askParentCode(qsTr("Leaving a child profile asks the parent code."), function (c) { if (c) win.enterLibrary(profile, c) })
+                return
+            }
             if (err) { enteringProfile = ""; toasts.show(err, "error"); return }
             refreshStatus()
             settingsActions.loadSettings()
@@ -1152,6 +1169,7 @@ Window {
     onFocusIndexChanged: lastActivity = Date.now()
 
     function dispatch(a, source) {
+        if (parentCode.shown) return parentCode.handle(a)
         if (whoPlays.shown) return whoPlays.handle(a, -1)
         if (saveConflict.shown) return saveConflict.handle(a)
         inputCounts[source] = (inputCounts[source] || 0) + 1
@@ -1624,6 +1642,7 @@ Window {
         GamePage {
             id: gamePage
             anchors.fill: parent
+            kid: !!(win.status && win.status.active_profile && win.status.active_profile.kid)
             railFocused: win.pageRail
             z: 20
             // Hidden under the game's settings (their glass would show it through).
@@ -1965,6 +1984,7 @@ Window {
     // Before the first game of a console whose games need what this computer lacks.
     WhoPlays { id: whoPlays; anchors.fill: parent; theme: win.theme; z: 75 }
     SaveConflict { id: saveConflict; anchors.fill: parent; theme: win.theme; z: 76 }
+    ParentCode { id: parentCode; anchors.fill: parent; theme: win.theme; win: win; z: 90 }
     QuitConfirm {
         id: needsAsk
         property var game: null

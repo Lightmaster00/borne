@@ -56,7 +56,61 @@ QtObject {
         else if (d && d.what === "updated") actions.toasts.show(d.version === "flatpak" ? qsTr("%1 updated with Flathub.").arg(name) : qsTr("%1 updated to version %2.").arg(name).arg(d.version), "ok")
         else if (d && d.what === "installed") actions.toasts.show(qsTr("%1 installed.").arg(name), "ok")
     }
+    // The parent code typed to open a child profile's settings, kept while they are open.
+    property string parentCode: ""
+    // A child profile's limits (PUT /api/v1/profiles/{id}/kid), the parent code asked or chosen first.
+    function setKid(id, payload) {
+        const p = actions.win.status ? actions.win.status.active_profile : null
+        if (!p) return
+        const kid = p.kid
+        const body = id === "kid"
+            ? (payload === "off" ? { max_age: null } : { max_age: Number(payload), unrated: kid ? kid.unrated : true })
+            : { max_age: kid ? kid.max_age : null, unrated: payload === "on" }
+        if (body.max_age === null && !kid) return
+        const send = function (code) {
+            if (code) body.code = code
+            actions.win.api("PUT", "/api/v1/profiles/" + p.id + "/kid", body, function (r, err) {
+                if (err) { actions.toasts.show(err, "error"); return }
+                actions.parentCode = code || ""
+                actions.win.refreshStatus()
+                actions.win.loadLibrary(true)
+                actions.toasts.show(body.max_age === null ? qsTr("%1 is no longer a child profile.").arg(p.name)
+                                                         : qsTr("%1 now shows the games for ages up to %2.").arg(p.name).arg(body.max_age), "ok")
+            })
+        }
+        if (actions.settingsPage.parentCodeSet) {
+            if (actions.parentCode) send(actions.parentCode)
+            else actions.win.askParentCode(qsTr("Changing a child profile asks the parent code."), function (c) { if (c) send(c) })
+        } else actions.chooseParentCode(send)
+    }
+    // Chooses (or changes, after the current one) the parent code; then `then(code)`.
+    function chooseParentCode(then) {
+        const choose = function (old) {
+            actions.win.chooseParentCode(qsTr("Choose a parent code"), function (c) {
+                if (!c) return
+                actions.win.api("POST", "/api/v1/parent-code", { code: c, old: old }, function (r, err) {
+                    if (err) { actions.toasts.show(err, "error"); return }
+                    actions.settingsPage.parentCodeSet = true
+                    actions.parentCode = c
+                    actions.toasts.show(qsTr("Parent code saved."), "ok")
+                    if (then) then(c)
+                })
+            })
+        }
+        if (actions.settingsPage.parentCodeSet && !actions.parentCode)
+            actions.win.askParentCode(qsTr("Changing the parent code asks the current one."), function (c) { if (c) choose(c) })
+        else choose(actions.parentCode)
+    }
     function settingsMenu() {
+        // A child profile's settings: the parent code first.
+        const kid = actions.win.status && actions.win.status.active_profile ? actions.win.status.active_profile.kid : null
+        if (kid && !actions.parentCode) {
+            actions.win.askParentCode(qsTr("A child profile's settings ask the parent code."), function (c) {
+                if (c) { actions.parentCode = c; actions.settingsMenu() }
+            })
+            return
+        }
+        actions.win.api("GET", "/api/v1/parent-code", null, function (r) { if (r) actions.settingsPage.parentCodeSet = r.set })
         actions.loadSettings()
         actions.win.refreshStatus()
         actions.win.api("GET", "/api/v1/controls", null, function (r) { if (r) actions.settingsPage.controlsAll = r })
@@ -86,6 +140,8 @@ QtObject {
         else if (id === "channel") post({ update_channel: payload })
         else if (id === "auto") post({ update_auto: payload })
         else if (id === "savesync") post({ save_sync: payload })
+        else if (id === "kid" || id === "kid-unrated") actions.setKid(id, payload)
+        else if (id === "parent-code") actions.chooseParentCode(null)
         else if (id === "needs-forget") actions.win.api("POST", "/api/v1/needs/forget", {}, function (r, err) {
             if (err) actions.toasts.show(err, "error"); else actions.toasts.show(qsTr("Borne asks again before those games."), "info")
         })
@@ -255,7 +311,7 @@ QtObject {
         else if (id === "media-refresh") actions.win.api("POST", "/api/v1/media/refresh", {}, function (r, err) { if (err) actions.toasts.show(err, "error"); else { actions.toasts.show(qsTr("Fetching the game media again."), "info"); actions.win.refreshStatus() } })
         else if (id === "sync") actions.win.api("POST", "/api/v1/sync", {}, function (r, err) { if (err) actions.toasts.show(err, "error"); else { actions.toasts.show(qsTr("Sync started."), "info"); actions.win.refreshStatus() } })
         else if (id === "server") { actions.win.overlay = ""; actions.win.showServer() }
-        else if (id === "profile") { actions.win.overlay = ""; actions.win.showProfiles() }
+        else if (id === "profile") { actions.win.leaveCode = actions.parentCode; actions.win.overlay = ""; actions.win.showProfiles() }
         else if (id === "diag") actions.diag.open()
         else if (id === "device-check") actions.deviceCheck.open()
         else if (id === "quit") Qt.quit()

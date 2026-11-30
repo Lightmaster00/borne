@@ -431,6 +431,35 @@ try:
     devices = romm("GET", "/api/devices")
     check(any(d.get("client") == "borne" for d in devices), "Borne device registered in RomM")
 
+    print("Child profile")
+    s, _ = call(api, "PUT", f"/api/v1/profiles/{p2['id']}/kid", {"max_age": 7, "unrated": False})
+    check(s == 400, "a child profile needs a parent code first")
+    s, _ = call(api, "POST", "/api/v1/parent-code", {"code": "up,up,a"})
+    check(s == 400, "a parent code is at least four buttons")
+    s, r = call(api, "POST", "/api/v1/parent-code", {"code": "up,up,down,a"})
+    check(s == 200 and call(api, "GET", "/api/v1/parent-code")[1]["set"], "parent code set")
+    s, _ = call(api, "PUT", f"/api/v1/profiles/{p2['id']}/kid", {"max_age": 7, "unrated": False})
+    check(s == 403, "changing a child profile asks the parent code")
+    s, kid = call(api, "PUT", f"/api/v1/profiles/{p2['id']}/kid", {"max_age": 7, "unrated": False, "code": "up,up,down,a"})
+    check(s == 200 and kid["kid"]["max_age"] == 7, "profile set for a child up to 7")
+    call(api, "POST", f"/api/v1/profiles/{p2['id']}/activate")
+    lib_kid = call(api, "GET", "/api/v1/library")[1]
+    check(lib_kid == [], "unrated games hidden from the child profile")
+    s, _ = call(api, "GET", f"/api/v1/games/{fr['rom_id']}")
+    check(s == 404, "a hidden game's page is not served")
+    s, _ = call(api, "POST", f"/api/v1/games/{fr['rom_id']}/play")
+    check(s == 403, "a hidden game cannot be started")
+    call(api, "PUT", f"/api/v1/profiles/{p2['id']}/kid", {"max_age": 7, "unrated": True, "code": "up,up,down,a"})
+    check(len(call(api, "GET", "/api/v1/library")[1]) == 29, "unrated games shown when allowed")
+    s, _ = call(api, "POST", f"/api/v1/profiles/{p1['id']}/activate")
+    check(s == 403 and call(api, "GET", "/api/v1/status")[1]["active_profile"]["id"] == p2["id"], "leaving the child profile asks the parent code")
+    s, _ = call(api, "POST", f"/api/v1/profiles/{p1['id']}/activate", {"code": "down,down,down,down"})
+    check(s == 403, "a wrong code keeps the child profile")
+    s, _ = call(api, "POST", f"/api/v1/profiles/{p1['id']}/activate", {"code": "up,up,down,a"})
+    check(s == 200, "the parent code leaves it")
+    s, p = call(api, "PUT", f"/api/v1/profiles/{p2['id']}/kid", {"max_age": None, "code": "up,up,down,a"})
+    check(s == 200 and p["kid"] is None, "child profile turned off")
+
     print("Signing in with a password")
     s, acc = call(api, "GET", "/api/v1/romm/accounts")
     check(s == 200 and acc["accounts"] is None, "no account list while no profile signed in with a password")
@@ -525,8 +554,6 @@ try:
     s, e = call(api, "POST", f"/api/v1/games/{rid}/gameplay", {})
     check((s == 200 and e["path"].endswith((".mp4", ".webm", ".mkv", ".m4v"))) or (s == 404 and "trailer" in e.get("error", "")),
           "gameplay video served (ScreenScraper, else the trailer) or reported missing")
-    s, _ = call(api, "POST", "/api/v1/debug/stick?x=1&y=0")
-    check(s != 200, "debug input closed outside tests")
     s, _ = call(api, "GET", f"/api/v1/games/{rid}/screenshots/9")
     check(s == 400, "screenshot index out of range refused")
 
@@ -569,8 +596,11 @@ try:
     # Make the server unreachable: point the database at a dead address.
     import sqlite3
     c = sqlite3.connect(os.path.join(data_dir, "state.db")); c.execute("UPDATE settings SET value='http://127.0.0.1:1' WHERE key='romm_url'"); c.commit(); c.close()
+    env.pop("BORNE_DEBUG_INPUT")  # the tests' routes, closed in normal use
     core, api = start_core()
     time.sleep(2)
+    s, _ = call(api, "POST", "/api/v1/debug/stick?x=1&y=0")
+    check(s != 200, "debug input closed outside tests")
     lib = call(api, "GET", "/api/v1/library")[1]
     check(len(lib) == 29 and sum(g["local_state"] == "local" for g in lib) >= 2, "catalog and local games available offline")
     st = call(api, "GET", "/api/v1/status")[1]

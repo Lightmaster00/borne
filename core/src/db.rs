@@ -188,6 +188,8 @@ pub struct Profile {
     pub paired: bool,
     pub device_id: Option<String>,
     pub last_used_at: Option<i64>,
+    /// A child profile's limits (kids.rs), null for the others.
+    pub kid: serde_json::Value,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -421,19 +423,31 @@ impl Db {
     pub fn profiles(&self) -> Vec<Profile> {
         let c = self.r();
         let mut st = c.prepare("SELECT id, name, romm_user, paired, device_id, last_used_at FROM profiles ORDER BY created_at").unwrap();
-        st.query_map([], |r| {
-            Ok(Profile {
-                id: r.get(0)?,
-                name: r.get(1)?,
-                romm_user: r.get(2)?,
-                paired: r.get::<_, i64>(3)? != 0,
-                device_id: r.get(4)?,
-                last_used_at: r.get(5)?,
+        let list: Vec<Profile> = st
+            .query_map([], |r| {
+                Ok(Profile {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    romm_user: r.get(2)?,
+                    paired: r.get::<_, i64>(3)? != 0,
+                    device_id: r.get(4)?,
+                    last_used_at: r.get(5)?,
+                    kid: serde_json::Value::Null,
+                })
             })
-        })
-        .unwrap()
-        .filter_map(Result::ok)
-        .collect()
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        // Read once the connection is free (`setting` takes it again).
+        drop(st);
+        drop(c);
+        list.into_iter()
+            .map(|mut p| {
+                p.kid =
+                    self.setting(&format!("kid.{}", p.id)).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(serde_json::Value::Null);
+                p
+            })
+            .collect()
     }
     pub fn profile(&self, id: &str) -> Option<Profile> {
         self.profiles().into_iter().find(|p| p.id == id)

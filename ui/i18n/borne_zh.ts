@@ -3991,6 +3991,10 @@
         <source>Save kept. The other copy is in the archive.</source>
         <translation>已保留存档。另一份在归档中。</translation>
     </message>
+    <message>
+        <source>Leaving a child profile asks the parent code.</source>
+        <translation>离开儿童档案需要家长密码。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4149,6 +4153,45 @@
     </message>
 </context>
 <context>
+    <name>ParentCode</name>
+    <message>
+        <source>Parent code</source>
+        <translation>家长密码</translation>
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation>设置家长密码</translation>
+    </message>
+    <message>
+        <source>The same code again</source>
+        <translation>再输入一次同样的密码</translation>
+    </message>
+    <message>
+        <source>That is not the code. Try again.</source>
+        <translation>密码不对，请重试。</translation>
+    </message>
+    <message>
+        <source>The two codes differ. Choose it again.</source>
+        <translation>两次密码不同，请重新设置。</translation>
+    </message>
+    <message>
+        <source>Four presses among the directions, A, X and Y. It keeps a child profile's limits: only you can change them or leave the profile.</source>
+        <translation>在方向键、A、X、Y 中按四次。它保护儿童档案的限制：只有你能更改或离开该档案。</translation>
+    </message>
+    <message>
+        <source>Press the same four buttons to confirm.</source>
+        <translation>按同样的四个按键确认。</translation>
+    </message>
+    <message>
+        <source>Code</source>
+        <translation>密码</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
     <name>ProfilePicker</name>
     <message>
         <source>Who's playing?</source>
@@ -4189,6 +4232,10 @@
     <message>
         <source>Settings</source>
         <translation>设置</translation>
+    </message>
+    <message>
+        <source>Child profile · up to age %1</source>
+        <translation>儿童档案 · %1 岁及以下</translation>
     </message>
 </context>
 <context>
@@ -4696,6 +4743,34 @@
     <message>
         <source>%1 removed from your favourites.</source>
         <translation>已将 %1 移出收藏。</translation>
+    </message>
+    <message>
+        <source>%1 is no longer a child profile.</source>
+        <translation>%1 不再是儿童档案。</translation>
+    </message>
+    <message>
+        <source>%1 now shows the games for ages up to %2.</source>
+        <translation>%1 现在显示 %2 岁及以下的游戏。</translation>
+    </message>
+    <message>
+        <source>Changing a child profile asks the parent code.</source>
+        <translation>更改儿童档案需要家长密码。</translation>
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation>设置家长密码</translation>
+    </message>
+    <message>
+        <source>Parent code saved.</source>
+        <translation>家长密码已保存。</translation>
+    </message>
+    <message>
+        <source>Changing the parent code asks the current one.</source>
+        <translation>更改家长密码需要当前密码。</translation>
+    </message>
+    <message>
+        <source>A child profile's settings ask the parent code.</source>
+        <translation>儿童档案的设置需要家长密码。</translation>
     </message>
 </context>
 <context>
@@ -6159,6 +6234,42 @@
     <message>
         <source>Start</source>
         <translation>开始</translation>
+    </message>
+    <message>
+        <source>Child profile</source>
+        <translation>儿童档案</translation>
+    </message>
+    <message>
+        <source>Profile for a child</source>
+        <translation>儿童用档案</translation>
+    </message>
+    <message>
+        <source>Only the games rated for this age or younger (the strictest rating RomM knows for the game). Leaving the profile, its settings and these limits ask the parent code.</source>
+        <translation>只显示分级为此年龄或更低的游戏（RomM 所知该游戏最严格的分级）。离开档案、其设置和这些限制都需要家长密码。</translation>
+    </message>
+    <message>
+        <source>Up to age %1</source>
+        <translation>%1 岁及以下</translation>
+    </message>
+    <message>
+        <source>Games without an age rating</source>
+        <translation>无年龄分级的游戏</translation>
+    </message>
+    <message>
+        <source>Many older games have none: shown, or hidden with the games rated too old.</source>
+        <translation>许多老游戏没有分级：显示，或与分级过高的游戏一起隐藏。</translation>
+    </message>
+    <message>
+        <source>Parent code</source>
+        <translation>家长密码</translation>
+    </message>
+    <message>
+        <source>Four buttons, asked to leave a child profile, open its settings or change its limits.</source>
+        <translation>四个按键，离开儿童档案、打开其设置或更改其限制时需要。</translation>
+    </message>
+    <message>
+        <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
+        <translation>尚未设置：第一次将档案设为儿童档案时，Borne 会要求设置。</translation>
     </message>
 </context>
 <context>

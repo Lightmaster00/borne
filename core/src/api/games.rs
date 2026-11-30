@@ -16,91 +16,93 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 _ => err(req, 404, "unknown game or no profile"),
             }
         }
-        (Method::Get, ["api", "v1", "games", id]) => match id.parse::<i64>().ok().and_then(|i| app.db.game(i)) {
-            Some(g) => {
-                let versions = app.db.group(&g.group_key);
-                let prefs = app.active_profile().and_then(|p| app.db.game_prefs(&p.id).remove(&g.group_key)).unwrap_or((None, None));
-                let mut game = library::version_json(&g);
-                // The profile's record of the game: favourite, last played, time played.
-                let (last, secs, fav) =
-                    app.active_profile().and_then(|p| app.db.play_stats(&p.id).get(&g.group_key).cloned()).unwrap_or((None, 0, false));
-                game["favourite"] = json!(fav);
-                game["last_played"] = json!(last);
-                game["play_seconds"] = json!(secs);
-                let lang = query(q, "lang").unwrap_or_else(|| "en".into());
-                game["group_key"] = json!(g.group_key);
-                crate::screenscraper::localize(app, &mut game, &lang);
-                let all = if versions.is_empty() { vec![g.clone()] } else { versions.clone() };
-                library::fill_media(&mut game, &versions);
-                let ids: Vec<i64> = std::iter::once(g.rom_id).chain(versions.iter().map(|v| v.rom_id)).collect();
-                let m = crate::media::summary(app, &g.group_key);
-                let mut kinds = m["kinds"].as_array().cloned().unwrap_or_default();
-                kinds.extend(art_kinds(app, &ids).into_iter().map(Value::String));
-                game["art_kinds"] = json!(kinds);
-                game["media_sizes"] = m["sizes"].clone();
-                game["spine_color"] = m["spine_color"].clone();
-                if let Some(r) = game["cover_local"].as_str().and_then(cover_ratio) {
-                    game["cover_ar"] = json!(r);
-                }
-                // The emulator the game opens in (its own choice, else the console's).
-                let emulator = crate::emulators::chosen_for_game(app, &g.platform_slug, &g.group_key).map(|e| e.name);
-                // The controller the console sees for this game ("" when it has no choice), and
-                // the one the game is known to want.
-                let device = crate::controls::device(app, &g.group_key);
-                let device_wanted = crate::controls::wanted_device(&g.platform_slug, &g.name);
-                // What this console's games need that this machine lacks, the accessory the game
-                // is made for first; and that accessory, found here or not.
-                let hw = crate::consoles::hardware(app);
-                let equipment = crate::equipment::view(&g.platform_slug, &g.name, &hw);
-                let warnings: Vec<Value> = equipment
-                    .clone()
-                    .into_iter()
-                    .chain(crate::consoles::warnings(&g.platform_slug, &hw))
-                    .filter(|w| w["missing"] == true)
-                    .collect();
-                // Whether this machine runs the console's games well (perf.rs), with what it has;
-                // and, for a game not here yet, whether the disk has room for it.
-                let performance = crate::perf::verdict(&g.platform_slug, &hw).map(|mut v| {
+        (Method::Get, ["api", "v1", "games", id]) => {
+            match id.parse::<i64>().ok().and_then(|i| app.db.game(i)).filter(|g| crate::kids::may_play(app, g.rom_id)) {
+                Some(g) => {
+                    let versions = app.db.group(&g.group_key);
+                    let prefs = app.active_profile().and_then(|p| app.db.game_prefs(&p.id).remove(&g.group_key)).unwrap_or((None, None));
+                    let mut game = library::version_json(&g);
+                    // The profile's record of the game: favourite, last played, time played.
+                    let (last, secs, fav) =
+                        app.active_profile().and_then(|p| app.db.play_stats(&p.id).get(&g.group_key).cloned()).unwrap_or((None, 0, false));
+                    game["favourite"] = json!(fav);
+                    game["last_played"] = json!(last);
+                    game["play_seconds"] = json!(secs);
+                    let lang = query(q, "lang").unwrap_or_else(|| "en".into());
+                    game["group_key"] = json!(g.group_key);
+                    crate::screenscraper::localize(app, &mut game, &lang);
+                    let all = if versions.is_empty() { vec![g.clone()] } else { versions.clone() };
+                    library::fill_media(&mut game, &versions);
+                    let ids: Vec<i64> = std::iter::once(g.rom_id).chain(versions.iter().map(|v| v.rom_id)).collect();
+                    let m = crate::media::summary(app, &g.group_key);
+                    let mut kinds = m["kinds"].as_array().cloned().unwrap_or_default();
+                    kinds.extend(art_kinds(app, &ids).into_iter().map(Value::String));
+                    game["art_kinds"] = json!(kinds);
+                    game["media_sizes"] = m["sizes"].clone();
+                    game["spine_color"] = m["spine_color"].clone();
+                    if let Some(r) = game["cover_local"].as_str().and_then(cover_ratio) {
+                        game["cover_ar"] = json!(r);
+                    }
+                    // The emulator the game opens in (its own choice, else the console's).
+                    let emulator = crate::emulators::chosen_for_game(app, &g.platform_slug, &g.group_key).map(|e| e.name);
+                    // The controller the console sees for this game ("" when it has no choice), and
+                    // the one the game is known to want.
+                    let device = crate::controls::device(app, &g.group_key);
+                    let device_wanted = crate::controls::wanted_device(&g.platform_slug, &g.name);
+                    // What this console's games need that this machine lacks, the accessory the game
+                    // is made for first; and that accessory, found here or not.
+                    let hw = crate::consoles::hardware(app);
+                    let equipment = crate::equipment::view(&g.platform_slug, &g.name, &hw);
+                    let warnings: Vec<Value> = equipment
+                        .clone()
+                        .into_iter()
+                        .chain(crate::consoles::warnings(&g.platform_slug, &hw))
+                        .filter(|w| w["missing"] == true)
+                        .collect();
+                    // Whether this machine runs the console's games well (perf.rs), with what it has;
+                    // and, for a game not here yet, whether the disk has room for it.
+                    let performance = crate::perf::verdict(&g.platform_slug, &hw).map(|mut v| {
                 v["machine"] = json!({ "cpu": crate::perf::tidy(&hw.cpu), "gpu": crate::perf::tidy(&hw.gpu), "threads": hw.threads, "ram_gb": hw.ram_gb });
                 v
             });
-                let space = (g.local_state != "local" && !g.linked)
-                    .then(|| {
-                        crate::perf::space(
-                            g.fs_size.max(0) as u64,
-                            crate::sys::free_space(&app.paths.library()).or_else(|| crate::sys::free_space(&app.paths.root)),
-                        )
-                    })
-                    .flatten();
-                ok(
-                    req,
-                    json!({
-                        "game": game,
-                        "chosen_version": prefs.0,
-                        "versions": if versions.is_empty() { vec![g] } else { versions }
-                            .iter()
-                            .map(library::version_json)
-                            .collect::<Vec<_>>(),
-                        "emu_language": prefs.1.unwrap_or_else(|| "auto".into()),
-                        "warnings": warnings,
-                        "performance": performance,
-                        "space": space,
-                        "equipment": equipment,
-                        "emu_languages": library::EMU_LANGUAGES,
-                        "languages": library::game_languages(&all),
-                        "install_mode": install_mode(app),
-                        "stream": stream::status(app),
-                        // What the downloaded files say about themselves (a 3DS dump encrypted or
-                        // not), per version: known before pressing Play.
-                        "file_notes": all.iter().filter_map(|v| crate::emulators::file_note(v).map(|n| (v.rom_id.to_string(), n))).collect::<serde_json::Map<_, _>>(),
-                        "emulator": emulator,
-                        "device": device,
-                        "device_wanted": device_wanted,
-                    }),
-                )
+                    let space = (g.local_state != "local" && !g.linked)
+                        .then(|| {
+                            crate::perf::space(
+                                g.fs_size.max(0) as u64,
+                                crate::sys::free_space(&app.paths.library()).or_else(|| crate::sys::free_space(&app.paths.root)),
+                            )
+                        })
+                        .flatten();
+                    ok(
+                        req,
+                        json!({
+                            "game": game,
+                            "chosen_version": prefs.0,
+                            "versions": if versions.is_empty() { vec![g] } else { versions }
+                                .iter()
+                                .map(library::version_json)
+                                .collect::<Vec<_>>(),
+                            "emu_language": prefs.1.unwrap_or_else(|| "auto".into()),
+                            "warnings": warnings,
+                            "performance": performance,
+                            "space": space,
+                            "equipment": equipment,
+                            "emu_languages": library::EMU_LANGUAGES,
+                            "languages": library::game_languages(&all),
+                            "install_mode": install_mode(app),
+                            "stream": stream::status(app),
+                            // What the downloaded files say about themselves (a 3DS dump encrypted or
+                            // not), per version: known before pressing Play.
+                            "file_notes": all.iter().filter_map(|v| crate::emulators::file_note(v).map(|n| (v.rom_id.to_string(), n))).collect::<serde_json::Map<_, _>>(),
+                            "emulator": emulator,
+                            "device": device,
+                            "device_wanted": device_wanted,
+                        }),
+                    )
+                }
+                None => err(req, 404, "unknown game"),
             }
-            None => err(req, 404, "unknown game"),
-        },
+        }
         (Method::Get, ["api", "v1", "games", id, "facts"]) => {
             match id.parse::<i64>().ok().filter(|i| app.db.game(*i).is_some()) {
                 Some(rom_id) => {
@@ -151,6 +153,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     let places = body["players"].as_array().map(|a| a.iter().filter_map(|p| p.as_u64().map(|p| p as usize)).collect());
                     crate::controls::choose_players(&g.group_key, places);
                 }
+                if !crate::kids::may_play(app, rom_id) {
+                    return err(req, 403, "this game is not for this profile");
+                }
                 match crate::consoles::before_play(app, rom_id, anyway) {
                     Some(ask) => ok(req, ask),
                     None => match crate::emulators::play_from(app, rom_id, state.as_deref(), &saves) {
@@ -176,7 +181,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 }
             }
             (Err(_), _) => err(req, 400, "invalid identifier"),
-            (_, None) => err(req, 409, "no profile"),
+            (_, None) => err(req, 400, "no profile"),
         },
         (Method::Get, ["api", "v1", "games", id, "manual"]) => match id.parse::<i64>() {
             Ok(rom_id) => match manual(app, rom_id) {

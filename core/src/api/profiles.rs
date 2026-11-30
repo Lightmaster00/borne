@@ -49,6 +49,11 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         (Method::Post, ["api", "v1", "profiles", id, "activate"]) => match app.db.profile(id) {
             Some(p) => {
+                // Leaving a child profile: the parent code ({code}).
+                let leaving = app.active_profile().filter(|a| a.id != p.id && crate::kids::limits(app, &a.id).is_some()).is_some();
+                if leaving && !crate::kids::unlocked(app, body_json(&mut req)["code"].as_str()) {
+                    return err(req, 403, "parent code needed");
+                }
                 app.db.set_setting("active_profile", &p.id);
                 app.db.touch_profile(&p.id);
                 app.emit(json!({ "type": "profiles", "profiles": app.db.profiles() }));
@@ -59,6 +64,45 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             }
             None => err(req, 404, "unknown profile"),
         },
+        // A child profile ({max_age, unrated}, or {max_age: null} for none), with the parent code.
+        (Method::Put, ["api", "v1", "profiles", id, "kid"]) => {
+            let body = body_json(&mut req);
+            if app.db.profile(id).is_none() {
+                return err(req, 404, "unknown profile");
+            }
+            if !crate::kids::unlocked(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            let limits = match body["max_age"].as_u64() {
+                Some(a) if crate::kids::AGES.contains(&(a as u8)) => {
+                    if !crate::kids::has_code(app) {
+                        return err(req, 400, "set a parent code first");
+                    }
+                    Some(crate::kids::Limits { max_age: a as u8, unrated: body["unrated"].as_bool().unwrap_or(true) })
+                }
+                Some(_) => return err(req, 400, "max_age: 3, 7, 12 or 16"),
+                None => None,
+            };
+            crate::kids::set(app, id, limits);
+            app.emit(json!({ "type": "profiles", "profiles": app.db.profiles() }));
+            ok(req, json!(app.db.profile(id)))
+        }
+        // The parent code: whether one is set; set or changed ({code, old}); checked ({code}).
+        (Method::Get, ["api", "v1", "parent-code"]) => ok(req, json!({ "set": crate::kids::has_code(app) })),
+        (Method::Post, ["api", "v1", "parent-code"]) => {
+            let body = body_json(&mut req);
+            if !crate::kids::unlocked(app, body["old"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            match crate::kids::set_code(app, body["code"].as_str().unwrap_or("")) {
+                Ok(()) => ok(req, json!({ "set": true })),
+                Err(e) => err(req, 400, &e),
+            }
+        }
+        (Method::Post, ["api", "v1", "parent-code", "check"]) => {
+            let body = body_json(&mut req);
+            ok(req, json!({ "ok": crate::kids::unlocked(app, body["code"].as_str()) }))
+        }
         // The server's accounts, to add one as a profile (null when no profile may list them).
         (Method::Get, ["api", "v1", "romm", "accounts"]) => ok(req, json!({ "accounts": pairing::accounts(app) })),
         // Adds (or signs in again) a profile with a RomM account's name and password.

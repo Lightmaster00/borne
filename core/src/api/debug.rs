@@ -23,7 +23,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         // game (?action=pull|push; body {rom_id, system, program, rom, emulator, choices}).
         (Method::Post, ["api", "v1", "debug", "savesync"]) if app.debug_input => {
             let b = body_json(&mut req);
-            let Some(p) = app.active_profile() else { return err(req, 409, "no profile") };
+            let Some(p) = app.active_profile() else { return err(req, 400, "no profile") };
             let (rom_id, system, program, emulator) = (
                 b["rom_id"].as_i64().unwrap_or(0),
                 b["system"].as_str().unwrap_or(""),

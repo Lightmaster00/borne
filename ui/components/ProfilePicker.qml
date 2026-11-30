@@ -90,6 +90,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             visible: !parent.parent.isAdd
                             text: parent.parent.opening ? qsTr("Opening your library…")
+                                  : parent.parent.p && parent.parent.p.kid ? qsTr("Child profile · up to age %1").arg(parent.parent.p.kid.max_age)
                                   : parent.parent.p ? (parent.parent.p.paired ? qsTr("RomM: %1").arg(parent.parent.p.romm_user) : qsTr("Not paired")) : ""
                             color: parent.parent.p && !parent.parent.p.paired ? picker.theme.bad : picker.theme.fgMuted
                             font { family: picker.theme.fontFamily; pixelSize: 18 }

@@ -179,11 +179,16 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 let (most, codes, themes) =
                     crate::criteria::of(&parsed, v["players"].as_str().unwrap_or(""), v["genres"].as_str().unwrap_or(""));
                 v["players_max"] = json!(most);
+                v["min_age"] = json!(crate::kids::min_age(&parsed));
                 v["criteria"] = json!(codes);
                 v["themes"] = json!(themes.join(", "));
                 if let Some(r) = v["cover_local"].as_str().and_then(cover_ratio) {
                     v["cover_ar"] = json!(r);
                 }
+            }
+            // A child profile: only the games its age allows (kids.rs).
+            if let Some(l) = crate::kids::active(app) {
+                list.retain(|v| crate::kids::allows(&l, v["min_age"].as_u64().map(|a| a as u8)));
             }
             ok_tagged(req, json!(list))
         }

@@ -3991,6 +3991,10 @@
         <source>Save kept. The other copy is in the archive.</source>
         <translation>Jogo salvo mantido. A outra cópia está no arquivo.</translation>
     </message>
+    <message>
+        <source>Leaving a child profile asks the parent code.</source>
+        <translation>Sair de um perfil infantil pede o código dos pais.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4149,6 +4153,45 @@
     </message>
 </context>
 <context>
+    <name>ParentCode</name>
+    <message>
+        <source>Parent code</source>
+        <translation>Código dos pais</translation>
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation>Escolha um código dos pais</translation>
+    </message>
+    <message>
+        <source>The same code again</source>
+        <translation>O mesmo código de novo</translation>
+    </message>
+    <message>
+        <source>That is not the code. Try again.</source>
+        <translation>Esse não é o código. Tente de novo.</translation>
+    </message>
+    <message>
+        <source>The two codes differ. Choose it again.</source>
+        <translation>Os dois códigos são diferentes. Escolha de novo.</translation>
+    </message>
+    <message>
+        <source>Four presses among the directions, A, X and Y. It keeps a child profile's limits: only you can change them or leave the profile.</source>
+        <translation>Quatro toques entre as direções, A, X e Y. Ele protege os limites de um perfil infantil: só você pode mudá-los ou sair do perfil.</translation>
+    </message>
+    <message>
+        <source>Press the same four buttons to confirm.</source>
+        <translation>Pressione os mesmos quatro botões para confirmar.</translation>
+    </message>
+    <message>
+        <source>Code</source>
+        <translation>Código</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
     <name>ProfilePicker</name>
     <message>
         <source>Who's playing?</source>
@@ -4189,6 +4232,10 @@
     <message>
         <source>Settings</source>
         <translation>Definições</translation>
+    </message>
+    <message>
+        <source>Child profile · up to age %1</source>
+        <translation>Perfil infantil · até %1 anos</translation>
     </message>
 </context>
 <context>
@@ -4696,6 +4743,34 @@
     <message>
         <source>%1 removed from your favourites.</source>
         <translation>%1 removido dos favoritos.</translation>
+    </message>
+    <message>
+        <source>%1 is no longer a child profile.</source>
+        <translation>%1 não é mais um perfil infantil.</translation>
+    </message>
+    <message>
+        <source>%1 now shows the games for ages up to %2.</source>
+        <translation>%1 agora mostra os jogos até %2 anos.</translation>
+    </message>
+    <message>
+        <source>Changing a child profile asks the parent code.</source>
+        <translation>Mudar um perfil infantil pede o código dos pais.</translation>
+    </message>
+    <message>
+        <source>Choose a parent code</source>
+        <translation>Escolha um código dos pais</translation>
+    </message>
+    <message>
+        <source>Parent code saved.</source>
+        <translation>Código dos pais salvo.</translation>
+    </message>
+    <message>
+        <source>Changing the parent code asks the current one.</source>
+        <translation>Mudar o código dos pais pede o atual.</translation>
+    </message>
+    <message>
+        <source>A child profile's settings ask the parent code.</source>
+        <translation>As configurações de um perfil infantil pedem o código dos pais.</translation>
     </message>
 </context>
 <context>
@@ -6159,6 +6234,42 @@
     <message>
         <source>Start</source>
         <translation>Começar</translation>
+    </message>
+    <message>
+        <source>Child profile</source>
+        <translation>Perfil infantil</translation>
+    </message>
+    <message>
+        <source>Profile for a child</source>
+        <translation>Perfil para uma criança</translation>
+    </message>
+    <message>
+        <source>Only the games rated for this age or younger (the strictest rating RomM knows for the game). Leaving the profile, its settings and these limits ask the parent code.</source>
+        <translation>Só os jogos classificados para esta idade ou menos (a classificação mais rígida que o RomM conhece para o jogo). Sair do perfil, suas configurações e estes limites pedem o código dos pais.</translation>
+    </message>
+    <message>
+        <source>Up to age %1</source>
+        <translation>Até %1 anos</translation>
+    </message>
+    <message>
+        <source>Games without an age rating</source>
+        <translation>Jogos sem classificação etária</translation>
+    </message>
+    <message>
+        <source>Many older games have none: shown, or hidden with the games rated too old.</source>
+        <translation>Muitos jogos antigos não têm: mostrados, ou ocultos com os jogos de idade maior.</translation>
+    </message>
+    <message>
+        <source>Parent code</source>
+        <translation>Código dos pais</translation>
+    </message>
+    <message>
+        <source>Four buttons, asked to leave a child profile, open its settings or change its limits.</source>
+        <translation>Quatro botões, pedidos para sair de um perfil infantil, abrir suas configurações ou mudar seus limites.</translation>
+    </message>
+    <message>
+        <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
+        <translation>Ainda não escolhido: o Borne pede um na primeira vez que um perfil é configurado para uma criança.</translation>
     </message>
 </context>
 <context>

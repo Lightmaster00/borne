@@ -26,6 +26,7 @@ Item {
     // Its save states here (GET /api/v1/games/{id}/states), newest first; and the core's address,
     // for their pictures.
     property var saveStates: []
+    property bool kid: false           // a child profile's page: no game settings
     property string apiBase: ""
     // Where the player left off (RetroArch writes it when the game ends): Continue.
     readonly property var resumeState: saveStates.find(st => st.slot === "auto") || null
@@ -88,19 +89,20 @@ Item {
         // Play (or get the game), the favourite, and the game's own settings (emulator, display,
         // cheats, language, cover, removal: see GameActions.gameSettings).
         const fav = { id: "fav", label: g.favourite ? qsTr("Remove from favourites") : qsTr("Add to favourites") }
-        const set = { id: "settings", label: qsTr("Game settings"), key: "Y", detail: settingsLine }
+        // A child profile has no game settings (emulator, cheats, removal…).
+        const set = kid ? null : { id: "settings", label: qsTr("Game settings"), key: "Y", detail: settingsLine }
         if (g.local_state === "local" || g.linked) {
             // Where the player left off first, when there is one; every save state from a menu.
             const more = saveStates.length > (resumeState ? 1 : 0) ? [{ id: "states", label: qsTr("Save states") }] : []
             return (resumeState ? [{ id: "continue", label: qsTr("Continue"), primary: true }, { id: "play", label: qsTr("Play") }]
-                                : [{ id: "play", label: qsTr("Play"), primary: true }]).concat(more, [fav, set])
+                                : [{ id: "play", label: qsTr("Play"), primary: true }]).concat(more, [fav, set].filter(x => x))
         }
-        if (g.local_state === "missing") return [{ id: "download", label: qsTr("Download again"), primary: true }, fav, set]
+        if (g.local_state === "missing") return [{ id: "download", label: qsTr("Download again"), primary: true }, fav, set].filter(x => x)
         const dl = { id: "download", label: qsTr("Download · %1").arg(fmtSize(g.fs_size)) }
         const net = { id: "link", label: qsTr("Play from the network"), disabled: !streamAvailable }
-        if (installMode === "stream" && streamAvailable) { net.primary = true; return [net, dl, fav, set] }
+        if (installMode === "stream" && streamAvailable) { net.primary = true; return [net, dl, fav, set].filter(x => x) }
         dl.primary = true
-        return [dl, net, fav, set]
+        return [dl, net, fav, set].filter(x => x)
     }
     // Under "Game settings": what this game is set to (version, language, controller).
     readonly property string settingsLine: {
