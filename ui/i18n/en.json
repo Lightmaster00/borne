@@ -27,10 +27,6 @@
   "%n file taken from RomM.",
   "%n files taken from RomM."
  ],
- "%n filter(s)": [
-  "%n filter",
-  "%n filters"
- ],
  "%n frame(s)": [
   "%n frame",
   "%n frames"
@@ -42,10 +38,6 @@
  "%n game(s) of your server to discover": [
   "%n game of your server to discover",
   "%n games of your server to discover"
- ],
- "%n game(s) ready to play": [
-  "%n game ready to play",
-  "%n games ready to play"
  ],
  "%n game(s) ready to play, the last played first": [
   "%n game ready to play",
@@ -99,10 +91,6 @@
   "%n to fix",
   "%n to fix"
  ],
- "%n version(s)": [
-  "%n version",
-  "%n versions"
- ],
  "%n week(s) ago": [
   "%n week ago",
   "%n weeks ago"
@@ -122,10 +110,6 @@
  "Settings put back as they were before it was opened (%n file(s)).": [
   "Settings put back as they were before it was opened (%n file).",
   "Settings put back as they were before it was opened (%n files)."
- ],
- "Synced at %1 · %n game(s)": [
-  "Synced at %1 · %n game",
-  "Synced at %1 · %n games"
  ],
  "%n save state(s) on this device": [
   "%n save state on this device",
