@@ -16,6 +16,7 @@ opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # everyth
 data_dir = tempfile.mkdtemp(prefix="borne-it-")
 env = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()}
 env["BORNE_DATA_DIR"] = data_dir
+env["BORNE_DEBUG_INPUT"] = "1"  # the tests' own routes (save sync)
 passed = []
 
 def check(cond, label):
@@ -72,6 +73,20 @@ def romm_form(method, path, fields, user=ADMIN, pwd=PWD, headers=None):
                                  headers={"Authorization": auth, "Content-Type": f"multipart/form-data; boundary={b}", **(headers or {})})
     with opener.open(req, timeout=30) as r:
         return json.loads(r.read() or b"null")
+
+def romm_upload(path, file_name, content, user=ADMIN, pwd=PWD):
+    """A save sent to RomM as another device would (multipart saveFile). Returns (status, answer)."""
+    auth = "Basic " + base64.b64encode(f"{user}:{pwd}".encode()).decode()
+    b = "borne-test-boundary"
+    data = (f'--{b}\r\nContent-Disposition: form-data; name="saveFile"; filename="{file_name}"\r\n'
+            f'Content-Type: application/octet-stream\r\n\r\n').encode() + content + f"\r\n--{b}--\r\n".encode()
+    req = urllib.request.Request(ROMM + path, data=data, method="POST",
+                                 headers={"Authorization": auth, "Content-Type": f"multipart/form-data; boundary={b}"})
+    try:
+        with opener.open(req, timeout=30) as r:
+            return r.status, json.loads(r.read() or b"null")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode(errors="replace")
 
 def wait(fn, timeout, label):
     deadline = time.time() + timeout
@@ -347,6 +362,59 @@ try:
     check(s == 200 and st["install_mode"] == "stream", "install mode setting")
     s, _ = call(api, "POST", "/api/v1/settings", {"install_mode": "nfs"})
     check(s == 400, "unknown install mode refused")
+
+    print("Save sync with RomM's Device Sync")
+    me = [p for p in call(api, "GET", "/api/v1/profiles")[1] if p["id"] == p1["id"]][0]
+    game = lib[0]
+    rid = game["rom_id"]
+    sync = {"rom_id": rid, "system": "nes", "program": "retroarch", "emulator": "fceumm",
+            "rom": os.path.join(data_dir, "roms", "Sync Test.nes")}
+    srm = os.path.join(data_dir, "profiles", p1["id"], "saves", "nes", "Sync Test.srm")
+    os.makedirs(os.path.dirname(srm), exist_ok=True)
+    def local(content):
+        with open(srm, "wb") as f:
+            f.write(content)
+        t = time.time() + 2
+        os.utime(srm, (t, t))
+    def remote():
+        saves = [x for x in romm("GET", f"/api/saves?rom_id={rid}") if x["file_name"] == "Sync Test.srm"]
+        newest = max(saves, key=lambda x: x["updated_at"])
+        auth = "Basic " + base64.b64encode(f"{ADMIN}:{PWD}".encode()).decode()
+        with opener.open(urllib.request.Request(ROMM + f"/api/saves/{newest['id']}/content", headers={"Authorization": auth}), timeout=30) as r:
+            return r.read()
+    local(b"here 1")
+    s, r = call(api, "POST", "/api/v1/debug/savesync?action=push", sync)
+    check(s == 200 and r["sent"] == 1 and remote() == b"here 1", "a save sent to RomM as this device")
+    other = romm("POST", "/api/devices", {"name": "Steam Deck", "platform": "linux", "client": "test", "allow_duplicate": True})["device_id"]
+    time.sleep(1.1)
+    s, _ = romm_upload(f"/api/saves?rom_id={rid}&emulator=fceumm&device_id={other}&overwrite=true", "Sync Test.srm", b"there 1")
+    check(s in (200, 201), "the same save changed on another device")
+    local(b"here 2")
+    s, r = call(api, "POST", "/api/v1/debug/savesync?action=push", sync)
+    check(s == 200 and r["error"] and len(r["conflicts"]) == 1 and remote() == b"there 1", "RomM refuses this device's copy: a conflict, nothing overwritten")
+    c = r["conflicts"][0]
+    check(c["name"] == "Sync Test.srm" and c["device"] == "Steam Deck" and c["here"] > 0 and c["there"] > 0, "the conflict names the other device and both dates")
+    s, l = call(api, "GET", "/api/v1/saves/conflicts")
+    check(s == 200 and len(l) == 1 and l[0]["rom_id"] == rid, "conflicts listed for the profile")
+    s, r = call(api, "POST", "/api/v1/debug/savesync?action=pull", sync)
+    check(s == 200 and len(r["conflicts"]) == 1, "asked again before the game starts")
+    s, r = call(api, "POST", f"/api/v1/games/{rid}/saves", {"choices": {"Sync Test.srm": "there"}})
+    with open(srm, "rb") as f:
+        check(s == 200 and r["conflicts"] == [] and f.read() == b"there 1", "the other device's copy kept")
+    archived = os.listdir(os.path.join(data_dir, "profiles", p1["id"], "archive", "saves"))
+    check(any(a.startswith("Sync Test.srm.") for a in archived), "this device's copy archived")
+    time.sleep(1.1)
+    s, _ = romm_upload(f"/api/saves?rom_id={rid}&emulator=fceumm&device_id={other}&overwrite=true", "Sync Test.srm", b"there 2")
+    local(b"here 3")
+    s, r = call(api, "POST", "/api/v1/debug/savesync?action=pull", sync)
+    check(s == 200 and len(r["conflicts"]) == 1, "a save changed on both sides before a game: asked")
+    s, r = call(api, "POST", "/api/v1/debug/savesync?action=pull", {**sync, "choices": {"Sync Test.srm": "here"}})
+    check(s == 200 and r["conflicts"] == [], "this device's copy chosen")
+    s, r = call(api, "POST", "/api/v1/debug/savesync?action=push", sync)
+    check(s == 200 and r["sent"] == 1 and remote() == b"here 3", "this device's copy replaces RomM's after the game")
+    archived = os.listdir(os.path.join(data_dir, "profiles", p1["id"], "archive", "saves"))
+    check(any(".romm." in a for a in archived), "RomM's copy archived here first")
+    check(me["paired"], "the profile's device known to RomM")
 
     print("Second profile")
     s, p2 = call(api, "POST", "/api/v1/profiles", {"name": "Guest"})

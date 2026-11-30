@@ -1468,5 +1468,19 @@
  "Join": "Unirse",
  "Leave": "Salir",
  "Player %1": "Jugador %1",
- "Press A to join": "Pulsa A para unirte"
+ "Press A to join": "Pulsa A para unirte",
+ "Which save do you keep?": "¿Qué partida guardada conservas?",
+ "%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.": "%1 se guardó aquí y en otro dispositivo desde la última sincronización. La otra copia no se pierde: Borne la conserva en el archivo del perfil.",
+ "Another device": "Otro dispositivo",
+ "Most recent": "La más reciente",
+ "Save %1 of %2": "Partida guardada %1 de %2",
+ "Keep this one": "Conservar esta",
+ "Don't play now": "No jugar ahora",
+ "Decide later": "Decidir más tarde",
+ "Today at %1": "Hoy a las %1",
+ "Yesterday at %1": "Ayer a las %1",
+ "%1 at %2": "%1 a las %2",
+ "A save changed on another device.": "Una partida guardada cambió en otro dispositivo.",
+ "RomM unreachable: Borne asks again before the next game.": "RomM inaccesible: Borne volverá a preguntar antes de la próxima partida.",
+ "Save kept. The other copy is in the archive.": "Partida conservada. La otra copia está en el archivo."
 }

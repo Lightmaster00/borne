@@ -144,6 +144,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 let anyway = body["anyway"] == true;
                 // {state}: from one of its save states (GET …/states).
                 let state = body["state"].as_str().map(String::from);
+                // {saves}: the player's choice for saves changed here and on RomM.
+                let saves = body["saves"].clone();
                 // {players}: the pads' places chosen on the "Who's playing?" screen, player 1 first.
                 if let Some(g) = app.db.game(rom_id) {
                     let places = body["players"].as_array().map(|a| a.iter().filter_map(|p| p.as_u64().map(|p| p as usize)).collect());
@@ -151,13 +153,30 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 }
                 match crate::consoles::before_play(app, rom_id, anyway) {
                     Some(ask) => ok(req, ask),
-                    None => match crate::emulators::play_from(app, rom_id, state.as_deref()) {
+                    None => match crate::emulators::play_from(app, rom_id, state.as_deref(), &saves) {
                         Ok(s) => ok(req, s),
                         Err(e) => err(req, 400, &e),
                     },
                 }
             }
             Err(_) => err(req, 400, "invalid identifier"),
+        },
+        // Saves changed here and on RomM since they were last in step, waiting for the player.
+        (Method::Get, ["api", "v1", "saves", "conflicts"]) => match app.active_profile() {
+            Some(p) => ok(req, json!(crate::savesync::conflicts(app, &p.id, None))),
+            None => ok(req, json!([])),
+        },
+        // The player's choice after a game: {choices: {name: "here" or "there"}}.
+        (Method::Post, ["api", "v1", "games", id, "saves"]) => match (id.parse::<i64>(), app.active_profile()) {
+            (Ok(rom_id), Some(p)) => {
+                let body = body_json(&mut req);
+                match crate::savesync::resolve(app, &p.id, rom_id, &body["choices"]) {
+                    Ok(left) => ok(req, json!({ "conflicts": left })),
+                    Err(e) => err(req, 503, &e),
+                }
+            }
+            (Err(_), _) => err(req, 400, "invalid identifier"),
+            (_, None) => err(req, 409, "no profile"),
         },
         (Method::Get, ["api", "v1", "games", id, "manual"]) => match id.parse::<i64>() {
             Ok(rom_id) => match manual(app, rom_id) {

@@ -400,14 +400,33 @@ impl Client {
 
     /// The profile's saves ("saves") or save states ("states") of a game on RomM.
     pub fn assets(&self, kind: &str, rom_id: i64) -> Result<Vec<Value>> {
-        match self.get_json(&format!("/api/{kind}?rom_id={rom_id}"))? {
+        self.assets_for(kind, rom_id, None)
+    }
+
+    /// A game's saves or states; with this device's id (RomM's Device Sync, saves only), each save
+    /// says which devices have its current version (`device_syncs`).
+    pub fn assets_for(&self, kind: &str, rom_id: i64, device: Option<&str>) -> Result<Vec<Value>> {
+        let dev = device.map(|d| format!("&device_id={}", percent_encode(d))).unwrap_or_default();
+        match self.get_json(&format!("/api/{kind}?rom_id={rom_id}{dev}"))? {
             Value::Array(a) => Ok(a),
             other => Err(RommError::Parse(format!("expected a list of saves, got {other}"))),
         }
     }
 
-    /// Sends a save or a state to RomM (multipart), replacing the one of the same name.
-    pub fn upload_asset(&self, kind: &str, rom_id: i64, emulator: &str, file_name: &str, data: &[u8]) -> Result<Value> {
+    /// Sends a save or a state to RomM (multipart), replacing the one of the same name. With this
+    /// device's id and without `overwrite`, RomM refuses (409) a save changed by another device
+    /// since this one last had it: Device Sync's conflict.
+    #[allow(clippy::too_many_arguments)]
+    pub fn upload_asset_as(
+        &self,
+        kind: &str,
+        rom_id: i64,
+        emulator: &str,
+        file_name: &str,
+        data: &[u8],
+        device: Option<&str>,
+        overwrite: bool,
+    ) -> Result<Value> {
         let field = if kind == "states" { "stateFile" } else { "saveFile" };
         let boundary = format!("borne{:016x}", rand::random::<u64>());
         let safe_name: String = file_name.chars().filter(|c| *c != '"' && *c != '\r' && *c != '\n').collect();
@@ -415,7 +434,8 @@ impl Client {
         body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{safe_name}\"\r\nContent-Type: application/octet-stream\r\n\r\n").as_bytes());
         body.extend_from_slice(data);
         body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
-        let url = format!("{}/api/{kind}?rom_id={rom_id}&emulator={}&overwrite=true", self.base, percent_encode(emulator));
+        let dev = device.map(|d| format!("&device_id={}", percent_encode(d))).unwrap_or_default();
+        let url = format!("{}/api/{kind}?rom_id={rom_id}&emulator={}&overwrite={overwrite}{dev}", self.base, percent_encode(emulator));
         let mut req = self.dl.post(url).header("Content-Type", &format!("multipart/form-data; boundary={boundary}"));
         if let Some(a) = self.auth() {
             req = req.header("Authorization", a);

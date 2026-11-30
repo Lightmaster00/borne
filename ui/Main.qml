@@ -740,7 +740,7 @@ Window {
             })
         })
     }
-    function startPlay(g, anyway, state) {
+    function startPlay(g, anyway, state, saves) {
         if (session && session.running) return
         if (launchGame && launchGame.rom_id !== g.rom_id) launchPlayers = null
         sfx.play("accept")
@@ -749,8 +749,17 @@ Window {
         if (anyway) body.anyway = true
         if (state) body.state = state
         if (launchPlayers && launchPlayers.length) body.players = launchPlayers
+        if (saves) body.saves = saves
         api("POST", "/api/v1/games/" + g.rom_id + "/play", body, function (r, err) {
             if (err) { launchPhase = ""; toasts.show(err, "error"); return }
+            // A save changed here and on another device: which one to keep, then the game starts.
+            if (r && r.conflicts) {
+                launchPhase = ""
+                saveConflict.open(r.conflicts, true, function (choices) {
+                    if (choices) win.startPlay(g, anyway, state, choices)
+                })
+                return
+            }
             // This console's games need what this computer lacks: said before its first game.
             if (r && r.needs) {
                 launchPhase = ""
@@ -829,7 +838,27 @@ Window {
             reloadGame(); libReload.restart()
         }
     }
-    function onSaves(note) {
+    function onSaves(m) {
+        const note = m.note
+        // A save changed on another device meanwhile: asked once back in Borne (or, for a game
+        // that was waiting for its download, before it starts).
+        if (m.conflicts && m.conflicts.length) {
+            if (m.before_play) {
+                saveConflict.open(m.conflicts, true, function (choices) {
+                    if (choices) win.startPlay({ rom_id: m.rom_id, name: m.conflicts[0].game }, false, "", choices)
+                })
+            } else {
+                if (launchPhase === "ending") launchNote = qsTr("A save changed on another device.")
+                saveConflict.open(m.conflicts, false, function (choices) {
+                    if (!choices) return
+                    win.api("POST", "/api/v1/games/" + m.rom_id + "/saves", { choices: choices }, function (r, err) {
+                        if (err) toasts.show(qsTr("RomM unreachable: Borne asks again before the next game."), "info")
+                        else toasts.show(qsTr("Save kept. The other copy is in the archive."), "info")
+                    })
+                })
+            }
+            return
+        }
         const text = !note ? "" : note === "save sent to RomM" ? qsTr("Save sent to RomM.") : qsTr("RomM unreachable: the save will be sent later.")
         if (launchPhase === "ending") launchNote = text
         else if (note && note !== "save sent to RomM") toasts.show(text, "info")
@@ -1124,6 +1153,7 @@ Window {
 
     function dispatch(a, source) {
         if (whoPlays.shown) return whoPlays.handle(a, -1)
+        if (saveConflict.shown) return saveConflict.handle(a)
         inputCounts[source] = (inputCounts[source] || 0) + 1
         if (source === "pad") win.inputSeen = "pad"
         inputCountsChanged()
@@ -1278,7 +1308,7 @@ Window {
             // A game that waited for its file or its emulator could not start: told, nothing else.
             else if (m.type === "play_failed") { if (!win.gameMode) toasts.show(CoreText.tr(m.error), "error") }
             // The save of the game just ended, sent after it (another game can start meanwhile).
-            else if (m.type === "saves") win.onSaves(m.note)
+            else if (m.type === "saves") win.onSaves(m)
             else if (m.type === "emulators" || m.type === "systemfiles") { if (win.overlay === "settings" || settingsActions.emuAsked !== "") settingsActions.loadSettings() }
             else if (m.type === "facts") { if (win.page && win.overlay === "game") win.loadFacts(win.page.game.rom_id) }
             else if (m.type === "update") settingsActions.onUpdateEvent(m.update)
@@ -1934,6 +1964,7 @@ Window {
     }
     // Before the first game of a console whose games need what this computer lacks.
     WhoPlays { id: whoPlays; anchors.fill: parent; theme: win.theme; z: 75 }
+    SaveConflict { id: saveConflict; anchors.fill: parent; theme: win.theme; z: 76 }
     QuitConfirm {
         id: needsAsk
         property var game: null

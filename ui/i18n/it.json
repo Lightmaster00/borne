@@ -1468,5 +1468,19 @@
  "Join": "Unisciti",
  "Leave": "Esci",
  "Player %1": "Giocatore %1",
- "Press A to join": "Premi A per unirti"
+ "Press A to join": "Premi A per unirti",
+ "Which save do you keep?": "Quale salvataggio tieni?",
+ "%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.": "%1 è stato salvato qui e su un altro dispositivo dall’ultima sincronizzazione. L’altra copia non va persa: Borne la conserva nell’archivio del profilo.",
+ "Another device": "Un altro dispositivo",
+ "Most recent": "Il più recente",
+ "Save %1 of %2": "Salvataggio %1 di %2",
+ "Keep this one": "Tieni questo",
+ "Don't play now": "Non giocare ora",
+ "Decide later": "Decidi dopo",
+ "Today at %1": "Oggi alle %1",
+ "Yesterday at %1": "Ieri alle %1",
+ "%1 at %2": "%1 alle %2",
+ "A save changed on another device.": "Un salvataggio è cambiato su un altro dispositivo.",
+ "RomM unreachable: Borne asks again before the next game.": "RomM non raggiungibile: Borne lo chiederà di nuovo prima della prossima partita.",
+ "Save kept. The other copy is in the archive.": "Salvataggio tenuto. L’altra copia è nell’archivio."
 }

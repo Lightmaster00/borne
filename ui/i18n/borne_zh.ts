@@ -3979,6 +3979,18 @@
         <source>no manual in RomM for this game</source>
         <translation>RomM 中没有这款游戏的说明书</translation>
     </message>
+    <message>
+        <source>A save changed on another device.</source>
+        <translation>另一台设备上的存档已更改。</translation>
+    </message>
+    <message>
+        <source>RomM unreachable: Borne asks again before the next game.</source>
+        <translation>无法连接 RomM：下一次游戏前 Borne 会再次询问。</translation>
+    </message>
+    <message>
+        <source>Save kept. The other copy is in the archive.</source>
+        <translation>已保留存档。另一份在归档中。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4200,6 +4212,61 @@
     <message>
         <source>Select + Start again: quit at once</source>
         <translation>再次 Select + Start：立即退出</translation>
+    </message>
+</context>
+<context>
+    <name>SaveConflict</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>日期未知</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>今天 %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>昨天 %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 %2</translation>
+    </message>
+    <message>
+        <source>Which save do you keep?</source>
+        <translation>保留哪个存档？</translation>
+    </message>
+    <message>
+        <source>%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.</source>
+        <translation>自上次同步以来，%1 在本设备和另一台设备上都有存档。另一份不会丢失：Borne 会把它保存在档案的归档中。</translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation>此设备</translation>
+    </message>
+    <message>
+        <source>Another device</source>
+        <translation>另一台设备</translation>
+    </message>
+    <message>
+        <source>Most recent</source>
+        <translation>最新</translation>
+    </message>
+    <message>
+        <source>Save %1 of %2</source>
+        <translation>存档 %1/%2</translation>
+    </message>
+    <message>
+        <source>Keep this one</source>
+        <translation>保留这个</translation>
+    </message>
+    <message>
+        <source>Don't play now</source>
+        <translation>暂不游玩</translation>
+    </message>
+    <message>
+        <source>Decide later</source>
+        <translation>稍后决定</translation>
     </message>
 </context>
 <context>

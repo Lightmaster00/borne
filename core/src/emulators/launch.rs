@@ -639,8 +639,13 @@ pub fn install_failed(app: &Shared, program_id: &str) -> bool {
 /// failure is told as a notice, never as the end of a session: a game may be running.
 pub fn play_waiting(app: &Shared, rom_id: Option<i64>) {
     let Some(id) = take_waiting(rom_id) else { return };
-    if let Err(e) = play(app, id) {
-        app.emit(json!({ "type": "play_failed", "rom_id": id, "error": e }));
+    match play(app, id) {
+        Err(e) => app.emit(json!({ "type": "play_failed", "rom_id": id, "error": e })),
+        // A save changed here and elsewhere: the player chooses, then starts it again.
+        Ok(v) if v["conflicts"].is_array() => {
+            app.emit(json!({ "type": "saves", "rom_id": id, "conflicts": v["conflicts"], "before_play": true }))
+        }
+        Ok(_) => {}
     }
 }
 
@@ -654,11 +659,13 @@ pub(super) static STARTING: std::sync::atomic::AtomicBool = std::sync::atomic::A
 /// Starts the game. Returns when the emulator is running; the session is then followed in the
 /// background and its end announced with a "session" event.
 pub fn play(app: &Shared, rom_id: i64) -> Result<Value, String> {
-    play_from(app, rom_id, None)
+    play_from(app, rom_id, None, &Value::Null)
 }
 
 /// Starts a game; with `state` (one of its save states, by name: see `states`), from there.
-pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>) -> Result<Value, String> {
+/// `saves` answers the saves changed both here and on RomM ({name: "here" or "there"}); one not
+/// answered stops the start: the answer is then `{conflicts}`, for the player to choose.
+pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) -> Result<Value, String> {
     if SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
         return Err("a game is already running".into());
     }
@@ -835,10 +842,14 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>) -> Result<Value
     drop(SAVING.lock().unwrap_or_else(|e| e.into_inner()));
     crate::savesync::claim(app, &profile, &p.id);
     crate::savesync::retry_pending(app);
-    match crate::savesync::pull(app, &profile, rom_id, &system, &p.id, &rom) {
-        Ok(notes) => {
-            for n in notes {
+    match crate::savesync::pull(app, &profile, rom_id, &system, &p.id, &rom, saves) {
+        Ok(pulled) => {
+            for n in pulled.notes {
                 app.db.log("saves", &format!("{}: {n}", g.name));
+            }
+            if !pulled.conflicts.is_empty() {
+                app.db.log("saves", &format!("{}: a save changed here and on RomM: asking which to keep", g.name));
+                return Ok(json!({ "running": false, "rom_id": rom_id, "game": g.name, "conflicts": pulled.conflicts }));
             }
         }
         Err(err) => app.db.log("saves", &format!("{}: no sync before playing ({err})", g.name)),

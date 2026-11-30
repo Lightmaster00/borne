@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(super) fn route(req: Request, app: &Shared, roots: &[PathBuf], method: &Method, parts: &[&str], q: &str) -> Option<Request> {
+pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &Method, parts: &[&str], q: &str) -> Option<Request> {
     match (method, parts) {
         // Automated tests: the interface saves a picture of its window (reports/shots/<name>.png).
         (Method::Post, ["api", "v1", "debug", "shot"]) if app.debug_input => {
@@ -18,6 +18,35 @@ pub(super) fn route(req: Request, app: &Shared, roots: &[PathBuf], method: &Meth
             let _ = std::fs::remove_file(&path);
             app.emit(json!({ "type": "shot", "path": path }));
             ok(req, json!({ "path": path }))
+        }
+        // Automated tests: a game's saves pulled from RomM or pushed to it as before and after a
+        // game (?action=pull|push; body {rom_id, system, program, rom, emulator, choices}).
+        (Method::Post, ["api", "v1", "debug", "savesync"]) if app.debug_input => {
+            let b = body_json(&mut req);
+            let Some(p) = app.active_profile() else { return err(req, 409, "no profile") };
+            let (rom_id, system, program, emulator) = (
+                b["rom_id"].as_i64().unwrap_or(0),
+                b["system"].as_str().unwrap_or(""),
+                b["program"].as_str().unwrap_or(""),
+                b["emulator"].as_str().unwrap_or(""),
+            );
+            let rom = PathBuf::from(b["rom"].as_str().unwrap_or(""));
+            match query(q, "action").as_deref() {
+                Some("pull") => match crate::savesync::pull(app, &p.id, rom_id, system, program, &rom, &b["choices"]) {
+                    Ok(r) => ok(req, json!({ "notes": r.notes, "conflicts": r.conflicts })),
+                    Err(e) => err(req, 503, &e),
+                },
+                Some("push") => {
+                    let r = crate::savesync::push(app, &p.id, rom_id, system, program, &rom, emulator);
+                    let conflicts = crate::savesync::conflicts(app, &p.id, Some(rom_id));
+                    // As after a game: the interface asks which copy to keep.
+                    if !conflicts.is_empty() {
+                        app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": null, "conflicts": conflicts }));
+                    }
+                    ok(req, json!({ "sent": r.as_ref().ok(), "error": r.err(), "conflicts": conflicts }))
+                }
+                _ => err(req, 400, "action: pull or push"),
+            }
         }
         (Method::Post, ["api", "v1", "debug", "stick"]) if app.debug_input => {
             let f = |k: &str| query(q, k).and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0).clamp(-1.0, 1.0);

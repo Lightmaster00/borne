@@ -3979,6 +3979,18 @@
         <source>no manual in RomM for this game</source>
         <translation>nessun manuale in RomM per questo gioco</translation>
     </message>
+    <message>
+        <source>A save changed on another device.</source>
+        <translation>Un salvataggio è cambiato su un altro dispositivo.</translation>
+    </message>
+    <message>
+        <source>RomM unreachable: Borne asks again before the next game.</source>
+        <translation>RomM non raggiungibile: Borne lo chiederà di nuovo prima della prossima partita.</translation>
+    </message>
+    <message>
+        <source>Save kept. The other copy is in the archive.</source>
+        <translation>Salvataggio tenuto. L’altra copia è nell’archivio.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4200,6 +4212,61 @@
     <message>
         <source>Select + Start again: quit at once</source>
         <translation>Select + Start di nuovo: esci subito</translation>
+    </message>
+</context>
+<context>
+    <name>SaveConflict</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>Data sconosciuta</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>Oggi alle %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>Ieri alle %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 alle %2</translation>
+    </message>
+    <message>
+        <source>Which save do you keep?</source>
+        <translation>Quale salvataggio tieni?</translation>
+    </message>
+    <message>
+        <source>%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.</source>
+        <translation>%1 è stato salvato qui e su un altro dispositivo dall’ultima sincronizzazione. L’altra copia non va persa: Borne la conserva nell’archivio del profilo.</translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation>Questo dispositivo</translation>
+    </message>
+    <message>
+        <source>Another device</source>
+        <translation>Un altro dispositivo</translation>
+    </message>
+    <message>
+        <source>Most recent</source>
+        <translation>Il più recente</translation>
+    </message>
+    <message>
+        <source>Save %1 of %2</source>
+        <translation>Salvataggio %1 di %2</translation>
+    </message>
+    <message>
+        <source>Keep this one</source>
+        <translation>Tieni questo</translation>
+    </message>
+    <message>
+        <source>Don't play now</source>
+        <translation>Non giocare ora</translation>
+    </message>
+    <message>
+        <source>Decide later</source>
+        <translation>Decidi dopo</translation>
     </message>
 </context>
 <context>

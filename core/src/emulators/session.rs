@@ -351,7 +351,9 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                 if let Some(n) = &save_note {
                     app.db.log("saves", &format!("{name}: {n}"));
                 }
-                app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note }));
+                // A save RomM refused (changed on another device meanwhile): the player chooses.
+                let conflicts = app.active_profile().map(|p| crate::savesync::conflicts(&app, &p.id, Some(rom_id))).unwrap_or_default();
+                app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note, "conflicts": conflicts }));
                 return;
             }
             Err(e) => {

@@ -1439,5 +1439,19 @@
  "Join": "加入",
  "Leave": "退出",
  "Player %1": "玩家 %1",
- "Press A to join": "按 A 加入"
+ "Press A to join": "按 A 加入",
+ "Which save do you keep?": "保留哪个存档？",
+ "%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.": "自上次同步以来，%1 在本设备和另一台设备上都有存档。另一份不会丢失：Borne 会把它保存在档案的归档中。",
+ "Another device": "另一台设备",
+ "Most recent": "最新",
+ "Save %1 of %2": "存档 %1/%2",
+ "Keep this one": "保留这个",
+ "Don't play now": "暂不游玩",
+ "Decide later": "稍后决定",
+ "Today at %1": "今天 %1",
+ "Yesterday at %1": "昨天 %1",
+ "%1 at %2": "%1 %2",
+ "A save changed on another device.": "另一台设备上的存档已更改。",
+ "RomM unreachable: Borne asks again before the next game.": "无法连接 RomM：下一次游戏前 Borne 会再次询问。",
+ "Save kept. The other copy is in the archive.": "已保留存档。另一份在归档中。"
 }

@@ -509,14 +509,88 @@ fn newest_remote(list: &[Value], name: &str) -> Option<Value> {
         .cloned()
 }
 
-/// Before a game: RomM's copies when they are newer. Returns notes for the log.
-pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path) -> Result<Vec<String>, String> {
+/// This profile's device on RomM (given at pairing), for RomM's Device Sync of saves.
+fn device(app: &Shared, profile: &str) -> Option<String> {
+    app.db.profile(profile).and_then(|p| p.device_id).filter(|d| !d.is_empty())
+}
+
+/// The device that last sent a save to RomM, by its name: the other device whose copy is current.
+fn other_device(remote: &Value, mine: Option<&str>) -> String {
+    remote["device_syncs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|d| d["is_current"] == true && d["device_id"].as_str() != mine)
+        .max_by_key(|d| parse_time(d["last_synced_at"].as_str().unwrap_or("")))
+        .and_then(|d| d["device_name"].as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+/// A save changed both here and on RomM since they were last in step: the player chooses.
+fn conflict_of(app: &Shared, rom_id: i64, it: &Item, remote_time: i64, remote_id: i64, device: &str) -> Value {
+    json!({
+        "rom_id": rom_id,
+        "game": app.db.game(rom_id).map(|g| g.name).unwrap_or_default(),
+        "name": it.remote_name,
+        "kind": it.kind,
+        "here": mtime(&it.local),
+        "there": remote_time,
+        "remote_id": remote_id,
+        "device": device,
+    })
+}
+
+/// Replaces the local copy with RomM's (the local one archived first).
+fn take(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, remote_id: i64, dev: Option<&str>) -> Result<(), String> {
+    let safe: String = it.remote_name.chars().map(|c| if c == '/' || c == '\\' { '_' } else { c }).collect();
+    let tmp = app.paths.profiles().join(profile).join(format!(".download-{safe}"));
+    let _ = std::fs::create_dir_all(tmp.parent().unwrap());
+    // With the device's id, RomM notes that this device now has that version.
+    let dev = dev.filter(|_| it.kind == "saves").map(|d| format!("?device_id={}", crate::romm::percent_encode(d))).unwrap_or_default();
+    client.fetch_to_file(&format!("/api/{}/{remote_id}/content{dev}", it.kind), &tmp, 512 << 20).map_err(|e| e.to_string())?;
+    archive(app, profile, it);
+    if it.folder {
+        let staging = it.local.with_extension("borne-new");
+        let _ = std::fs::remove_dir_all(&staging);
+        crate::downloads::extract_zip(&tmp, &staging, &std::sync::atomic::AtomicBool::new(false))?;
+        let _ = std::fs::remove_dir_all(&it.local);
+        std::fs::rename(&staging, &it.local).map_err(|e| e.to_string())?;
+        let _ = std::fs::remove_file(&tmp);
+    } else {
+        std::fs::create_dir_all(it.local.parent().unwrap()).map_err(|e| e.to_string())?;
+        std::fs::rename(&tmp, &it.local).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Keeps RomM's copy in the archive before this device's replaces it (nothing is lost).
+fn archive_remote(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, remote_id: i64) {
+    let dir = app.paths.profiles().join(profile).join("archive").join(it.kind);
+    if std::fs::create_dir_all(&dir).is_ok() {
+        let dest = dir.join(format!("{}.romm.{}", it.remote_name.replace(['/', '\\'], "_"), now()));
+        let _ = client.fetch_to_file(&format!("/api/{}/{remote_id}/content", it.kind), &dest, 512 << 20);
+    }
+}
+
+/// What `pull` did: notes for the log, and the saves that changed on both sides, to ask about.
+#[derive(Default)]
+pub struct Pulled {
+    pub notes: Vec<String>,
+    pub conflicts: Vec<Value>,
+}
+
+/// Before a game: RomM's copies when they are newer. A save changed both here and elsewhere since
+/// they were last in step is asked about (`conflicts`) unless `choices` answers it ({name: "here"
+/// or "there"}); save states keep the newest (the other archived).
+pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, choices: &Value) -> Result<Pulled, String> {
+    let mut out = Pulled::default();
     if !enabled(app) {
-        return Ok(vec![]);
+        return Ok(out);
     }
     let client = app.client().ok_or("offline")?;
-    let mut notes = vec![];
-    let saves = client.assets("saves", rom_id).map_err(|e| e.to_string())?;
+    let dev = device(app, profile);
+    let saves = client.assets_for("saves", rom_id, dev.as_deref()).map_err(|e| e.to_string())?;
     let mut list: Vec<(Item, Value)> = vec![];
     for it in items(app, profile, system, program, rom) {
         if let Some(r) = newest_remote(&saves, &it.remote_name) {
@@ -544,37 +618,46 @@ pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
         if remote_time <= prev["remote"].as_i64().unwrap_or(0) {
             continue;
         }
+        let id = remote["id"].as_i64().ok_or("asset without id")?;
         let local_hash = hash(&it);
         let local_changed = local_hash.is_some() && local_hash.as_deref() != prev["hash"].as_str();
-        if local_changed && mtime(&it.local) > remote_time {
-            notes.push(format!("{}: the local copy is newer", it.remote_name));
-            continue;
+        if local_changed {
+            if it.kind == "states" {
+                if mtime(&it.local) > remote_time {
+                    out.notes.push(format!("{}: the local copy is newer", it.remote_name));
+                    continue;
+                }
+            } else {
+                match choices[&it.remote_name].as_str() {
+                    Some("there") => {}
+                    Some("here") => {
+                        // This device's copy goes to RomM after the game, RomM's kept in the archive.
+                        archive_remote(app, &client, profile, &it, id);
+                        let mut v = prev.clone();
+                        v["remote"] = json!(remote_time);
+                        v["force"] = json!(true);
+                        v["conflict"] = Value::Null;
+                        app.db.set_setting(&key, &v.to_string());
+                        out.notes.push(format!("{}: this device's copy kept", it.remote_name));
+                        continue;
+                    }
+                    _ => {
+                        out.conflicts.push(conflict_of(app, rom_id, &it, remote_time, id, &other_device(&remote, dev.as_deref())));
+                        continue;
+                    }
+                }
+            }
         }
-        let id = remote["id"].as_i64().ok_or("asset without id")?;
-        let safe: String = it.remote_name.chars().map(|c| if c == '/' || c == '\\' { '_' } else { c }).collect();
-        let tmp = app.paths.profiles().join(profile).join(format!(".download-{safe}"));
-        let _ = std::fs::create_dir_all(tmp.parent().unwrap());
-        client.fetch_to_file(&format!("/api/{}/{id}/content", it.kind), &tmp, 512 << 20).map_err(|e| e.to_string())?;
-        archive(app, profile, &it);
-        if it.folder {
-            let staging = it.local.with_extension("borne-new");
-            let _ = std::fs::remove_dir_all(&staging);
-            crate::downloads::extract_zip(&tmp, &staging, &std::sync::atomic::AtomicBool::new(false))?;
-            let _ = std::fs::remove_dir_all(&it.local);
-            std::fs::rename(&staging, &it.local).map_err(|e| e.to_string())?;
-            let _ = std::fs::remove_file(&tmp);
-        } else {
-            std::fs::create_dir_all(it.local.parent().unwrap()).map_err(|e| e.to_string())?;
-            std::fs::rename(&tmp, &it.local).map_err(|e| e.to_string())?;
-        }
+        take(app, &client, profile, &it, id, dev.as_deref())?;
         app.db.set_setting(&key, &json!({ "hash": hash(&it), "remote": remote_time }).to_string());
-        notes.push(format!("{}: taken from RomM", it.remote_name));
+        out.notes.push(format!("{}: taken from RomM", it.remote_name));
     }
-    Ok(notes)
+    Ok(out)
 }
 
 /// After a game: what changed goes to RomM (and what was still waiting). Returns how many files
-/// were sent, or why some wait.
+/// were sent, or why some wait. A save RomM refuses because another device changed it meanwhile
+/// (Device Sync) waits for the player's choice (`conflicts`, `resolve`).
 pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, emulator: &str) -> Result<usize, String> {
     if !enabled(app) {
         return Ok(0);
@@ -583,35 +666,60 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
     if program == "retroarch" {
         list.extend(local_states(app, profile, system, rom));
     }
+    let dev = device(app, profile);
     let mut sent = 0;
     let mut waiting: Option<String> = None;
     for it in list {
         let Some(h) = hash(&it) else { continue };
         let key = state_key(profile, rom_id, &it);
         let prev = last(app, &key);
+        if !prev["conflict"].is_null() {
+            waiting = Some("a save changed on another device: Borne asks which to keep".into());
+            continue;
+        }
         if prev["hash"].as_str() == Some(h.as_str()) && prev["pending"] != true {
             continue;
         }
-        let mark_pending = || {
-            app.db.set_setting(
-                &key,
-                &json!({ "hash": prev["hash"], "remote": prev["remote"], "pending": true, "system": system, "program": program, "rom": rom, "emulator": emulator }).to_string(),
-            );
+        let keep = |extra: Value| {
+            let mut v = json!({ "hash": prev["hash"], "remote": prev["remote"], "pending": true, "system": system, "program": program, "rom": rom, "emulator": emulator });
+            if prev["force"] == true {
+                v["force"] = json!(true);
+            }
+            if let (Some(o), Some(e)) = (v.as_object_mut(), extra.as_object()) {
+                o.extend(e.clone());
+            }
+            app.db.set_setting(&key, &v.to_string());
         };
         let Some(client) = app.client() else {
-            mark_pending();
+            keep(json!({}));
             waiting = Some("RomM unreachable".into());
             continue;
         };
         let data = if it.folder { zip_dir(&it.local)? } else { std::fs::read(&it.local).map_err(|e| e.to_string())? };
-        match client.upload_asset(it.kind, rom_id, emulator, &it.remote_name, &data) {
+        let as_device = dev.as_deref().filter(|_| it.kind == "saves");
+        let overwrite = as_device.is_none() || prev["force"] == true;
+        match client.upload_asset_as(it.kind, rom_id, emulator, &it.remote_name, &data, as_device, overwrite) {
             Ok(v) => {
                 let t = parse_time(v["updated_at"].as_str().unwrap_or(""));
                 app.db.set_setting(&key, &json!({ "hash": h, "remote": if t > 0 { t } else { now() } }).to_string());
                 sent += 1;
             }
+            Err(crate::romm::RommError::Http(409, _)) => {
+                let saves = client.assets_for("saves", rom_id, as_device).unwrap_or_default();
+                let remote = newest_remote(&saves, &it.remote_name).unwrap_or(Value::Null);
+                let c = conflict_of(
+                    app,
+                    rom_id,
+                    &it,
+                    parse_time(remote["updated_at"].as_str().unwrap_or("")),
+                    remote["id"].as_i64().unwrap_or(0),
+                    &other_device(&remote, as_device),
+                );
+                keep(json!({ "conflict": c }));
+                waiting = Some("a save changed on another device: Borne asks which to keep".into());
+            }
             Err(e) => {
-                mark_pending();
+                keep(json!({}));
                 waiting = Some(e.to_string());
             }
         }
@@ -622,6 +730,68 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
     }
 }
 
+/// The saves waiting for the player's choice (a game's, or all of the profile's).
+pub fn conflicts(app: &Shared, profile: &str, rom_id: Option<i64>) -> Vec<Value> {
+    let prefix = format!("savesync.{profile}.");
+    let mut out: Vec<Value> = app
+        .db
+        .settings_with_prefix(&prefix)
+        .into_iter()
+        .filter_map(|(_, v)| serde_json::from_str::<Value>(&v).ok())
+        .filter_map(|v| v.get("conflict").filter(|c| c.is_object()).cloned())
+        .filter(|c| rom_id.is_none() || c["rom_id"].as_i64() == rom_id)
+        .collect();
+    out.sort_by_key(|c| (c["rom_id"].as_i64(), c["name"].as_str().map(String::from)));
+    out
+}
+
+/// The player's choice for saves RomM refused after a game ({name: "here" or "there"}): this
+/// device's copy replaces RomM's (RomM's archived here first), or RomM's replaces this one (this
+/// one archived). Returns what is still waiting.
+pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Result<Vec<Value>, String> {
+    let client = app.client().ok_or("RomM unreachable")?;
+    let dev = device(app, profile);
+    let prefix = format!("savesync.{profile}.{rom_id}.");
+    let mut push_again: Option<(String, String, String, String)> = None;
+    for (key, v) in app.db.settings_with_prefix(&prefix) {
+        let Ok(v) = serde_json::from_str::<Value>(&v) else { continue };
+        let c = &v["conflict"];
+        let (Some(name), Some(choice)) = (c["name"].as_str(), c["name"].as_str().and_then(|n| choices[n].as_str())) else { continue };
+        let (Some(system), Some(program), Some(rom), Some(emu)) =
+            (v["system"].as_str(), v["program"].as_str(), v["rom"].as_str(), v["emulator"].as_str())
+        else {
+            continue;
+        };
+        let Some(it) = items(app, profile, system, program, Path::new(rom)).into_iter().find(|i| i.remote_name == name) else { continue };
+        let remote_id = c["remote_id"].as_i64().unwrap_or(0);
+        let remote_time = c["there"].as_i64().unwrap_or(0);
+        match choice {
+            "here" => {
+                if remote_id > 0 {
+                    archive_remote(app, &client, profile, &it, remote_id);
+                }
+                let mut n = v.clone();
+                n["conflict"] = Value::Null;
+                n["force"] = json!(true);
+                n["pending"] = json!(true);
+                n["remote"] = json!(remote_time);
+                app.db.set_setting(&key, &n.to_string());
+                push_again = Some((system.into(), program.into(), rom.into(), emu.into()));
+            }
+            "there" if remote_id > 0 => {
+                take(app, &client, profile, &it, remote_id, dev.as_deref())?;
+                app.db.set_setting(&key, &json!({ "hash": hash(&it), "remote": remote_time }).to_string());
+                app.db.log("saves", &format!("{name}: RomM's copy kept, this device's archived"));
+            }
+            _ => {}
+        }
+    }
+    if let Some((system, program, rom, emu)) = push_again {
+        push(app, profile, rom_id, &system, &program, Path::new(&rom), &emu)?;
+    }
+    Ok(conflicts(app, profile, Some(rom_id)))
+}
+
 /// Sends what is still waiting (RomM was unreachable), for the active profile.
 pub fn retry_pending(app: &Shared) {
     let Some(p) = app.active_profile() else { return };
@@ -629,7 +799,7 @@ pub fn retry_pending(app: &Shared) {
     let mut done = std::collections::HashSet::new();
     for (k, v) in app.db.settings_with_prefix(&prefix) {
         let Ok(v) = serde_json::from_str::<Value>(&v) else { continue };
-        if v["pending"] != true {
+        if v["pending"] != true || !v["conflict"].is_null() {
             continue;
         }
         let Some(rom_id) = k.strip_prefix(&prefix).and_then(|r| r.split('.').next()).and_then(|r| r.parse::<i64>().ok()) else { continue };

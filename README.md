@@ -138,7 +138,8 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   pixels), controls for every emulator (which controller plays, A/B and X/Y swapped, what each
   button does), cheats, language, cover.
 - **Saves on RomM**, per profile: fetched before a game when newer, sent after it, replaced copies
-  archived — for RetroArch, memory cards per game (Dolphin, PCSX2, DuckStation), Switch, PS3, PS4,
+  archived. With RomM's Device Sync, a save changed on two devices is asked about ("Which save do
+  you keep?"), never overwritten — for RetroArch, memory cards per game (Dolphin, PCSX2, DuckStation), Switch, PS3, PS4,
   Xbox 360 save folders. Profiles never share saves.
 - **Cheats** from public databases (libretro, matched by the game's title and region;
   DeadSkullzJr's DS codes, else libretro's; Dolphin's codes; switch-cheats-db), or a `.pnach` you

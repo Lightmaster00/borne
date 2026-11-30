@@ -3979,6 +3979,18 @@
         <source>no manual in RomM for this game</source>
         <translation>RomMにこのゲームの説明書がありません</translation>
     </message>
+    <message>
+        <source>A save changed on another device.</source>
+        <translation>別の端末でセーブが変更されました。</translation>
+    </message>
+    <message>
+        <source>RomM unreachable: Borne asks again before the next game.</source>
+        <translation>RomM に接続できません。次のゲームの前にもう一度確認します。</translation>
+    </message>
+    <message>
+        <source>Save kept. The other copy is in the archive.</source>
+        <translation>セーブを残しました。もう一方のコピーはアーカイブにあります。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -4200,6 +4212,61 @@
     <message>
         <source>Select + Start again: quit at once</source>
         <translation>もう一度 Select + Start：すぐに終了</translation>
+    </message>
+</context>
+<context>
+    <name>SaveConflict</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>日付不明</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>今日 %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>昨日 %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 %2</translation>
+    </message>
+    <message>
+        <source>Which save do you keep?</source>
+        <translation>どちらのセーブを残しますか？</translation>
+    </message>
+    <message>
+        <source>%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.</source>
+        <translation>前回の同期以降、%1 はこの端末と別の端末の両方でセーブされました。もう一方のコピーは失われません。Borne がプロフィールのアーカイブに保管します。</translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation>このデバイス</translation>
+    </message>
+    <message>
+        <source>Another device</source>
+        <translation>別の端末</translation>
+    </message>
+    <message>
+        <source>Most recent</source>
+        <translation>最新</translation>
+    </message>
+    <message>
+        <source>Save %1 of %2</source>
+        <translation>セーブ %1 / %2</translation>
+    </message>
+    <message>
+        <source>Keep this one</source>
+        <translation>これを残す</translation>
+    </message>
+    <message>
+        <source>Don't play now</source>
+        <translation>今は遊ばない</translation>
+    </message>
+    <message>
+        <source>Decide later</source>
+        <translation>あとで決める</translation>
     </message>
 </context>
 <context>

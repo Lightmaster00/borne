@@ -1439,5 +1439,19 @@
  "Join": "参加",
  "Leave": "抜ける",
  "Player %1": "プレイヤー %1",
- "Press A to join": "A を押して参加"
+ "Press A to join": "A を押して参加",
+ "Which save do you keep?": "どちらのセーブを残しますか？",
+ "%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.": "前回の同期以降、%1 はこの端末と別の端末の両方でセーブされました。もう一方のコピーは失われません。Borne がプロフィールのアーカイブに保管します。",
+ "Another device": "別の端末",
+ "Most recent": "最新",
+ "Save %1 of %2": "セーブ %1 / %2",
+ "Keep this one": "これを残す",
+ "Don't play now": "今は遊ばない",
+ "Decide later": "あとで決める",
+ "Today at %1": "今日 %1",
+ "Yesterday at %1": "昨日 %1",
+ "%1 at %2": "%1 %2",
+ "A save changed on another device.": "別の端末でセーブが変更されました。",
+ "RomM unreachable: Borne asks again before the next game.": "RomM に接続できません。次のゲームの前にもう一度確認します。",
+ "Save kept. The other copy is in the archive.": "セーブを残しました。もう一方のコピーはアーカイブにあります。"
 }
