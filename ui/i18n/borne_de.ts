@@ -158,12 +158,48 @@
         <translation>Manche PS-Vita-Spiele nutzen den vorderen Touchscreen oder das hintere Touchpad: hier gibt es keine, der rechte Stick ersetzt sie.</translation>
     </message>
     <message>
-        <source>Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).</source>
-        <translation>Aufwendig zu emulieren: dieser Computer könnte zu langsam sein (%1 Threads, %2 GB Speicher).</translation>
+        <source>the processor, %1</source>
+        <translation>der Prozessor, %1</translation>
     </message>
     <message>
-        <source>Power: this computer should run these games.</source>
-        <translation>Leistung: Dieser Computer sollte diese Spiele schaffen.</translation>
+        <source>the graphics, %1</source>
+        <translation>die Grafik, %1</translation>
+    </message>
+    <message>
+        <source>%1 threads, %2 wanted</source>
+        <translation>%1 Threads, %2 empfohlen</translation>
+    </message>
+    <message>
+        <source>%1 GB of memory, %2 wanted</source>
+        <translation>%1 GB Arbeitsspeicher, %2 empfohlen</translation>
+    </message>
+    <message>
+        <source>a processor without AVX, which the emulator needs</source>
+        <translation>ein Prozessor ohne AVX, das der Emulator braucht</translation>
+    </message>
+    <message>
+        <source>a processor without AVX2</source>
+        <translation>ein Prozessor ohne AVX2</translation>
+    </message>
+    <message>
+        <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
+        <translation>Dieser Computer liegt unter dem, was %1-Spiele brauchen: %2. Dieses Spiel läuft womöglich zu langsam oder startet nicht.</translation>
+    </message>
+    <message>
+        <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
+        <translation>Dieses Spiel kann hier ruckeln, wie die anspruchsvollsten %1-Spiele: %2.</translation>
+    </message>
+    <message>
+        <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
+        <translation>Aufwendig zu emulieren: Dieser Computer liegt unter dem, was diese Spiele brauchen (%1). Sie laufen womöglich zu langsam oder starten nicht.</translation>
+    </message>
+    <message>
+        <source>Power: most games run here; the heaviest may slow down (%1).</source>
+        <translation>Leistung: Die meisten Spiele laufen hier; die anspruchsvollsten können ruckeln (%1).</translation>
+    </message>
+    <message>
+        <source>Power: this computer runs these games well.</source>
+        <translation>Leistung: Dieser Computer spielt diese Spiele flüssig.</translation>
     </message>
 </context>
 <context>
@@ -2621,6 +2657,38 @@
     <message>
         <source>Read the manual</source>
         <translation>Handbuch lesen</translation>
+    </message>
+    <message>
+        <source>too weak for these games</source>
+        <translation>zu schwach für diese Spiele</translation>
+    </message>
+    <message>
+        <source>the heaviest games may slow down</source>
+        <translation>die anspruchsvollsten Spiele können ruckeln</translation>
+    </message>
+    <message>
+        <source>runs these games well</source>
+        <translation>spielt diese Spiele flüssig</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Dieser Computer</translation>
+    </message>
+    <message>
+        <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
+        <translation>Nicht genug Platz auf dem Laufwerk zum Herunterladen: %1 nötig, %2 frei.</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Prozessor</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Grafik</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Arbeitsspeicher</translation>
     </message>
 </context>
 <context>

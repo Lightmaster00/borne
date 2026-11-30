@@ -89,6 +89,13 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   Pokémon Let's Go games get the console in hand, undocked, by themselves); a Wii Remote with its Nunchuk, alone, held
   sideways or a Classic Controller; a Wii U GamePad or Pro Controller. A map shows what each of your
   buttons (Xbox, PlayStation or Nintendo) does in the game, and every button can be changed.
+- **Will it run here?** Borne reads the machine (processor, graphics card, memory, free space)
+  and compares it with what each heavy console's emulator needs (Switch, PS3, PS4, Xbox 360,
+  Wii U, and the lighter PS2, GameCube, Wii, 3DS, Vita): below the least, the game's page warns
+  that it may run too slowly or not start, and names what falls short; between the least and the
+  recommended, that the heaviest games may slow down. A game that would not fit on the disk is
+  said too. The fact sheet shows the verdict with the processor, graphics and memory. A warning,
+  never a lock.
 - **Games made for an accessory** (a guitar, a Balance Board, PlayStation VR, Kinect, Joy-Con
   shaken…) are recognised by name and checked against what is plugged in: when it is missing, the
   game's page says so and Borne asks once before playing. Never a lock: Play anyway is remembered.

@@ -41,9 +41,8 @@ pub fn mark_chosen(app: &Shared) {
 }
 
 /// What a console's games need, each with when it is missing: (code, missing on this machine).
-/// The interface words them (consoles.js on the page side, CoreText).
+/// The interface words them (ConsoleNeeds.js). Power is perf.rs's (see `warnings`).
 fn needs(slug: &str, hw: &Hardware) -> Vec<(&'static str, bool)> {
-    let heavy = |threads: usize, ram: u64| hw.threads < threads || hw.ram_gb < ram;
     match slug {
         // Lower screen: touched in many games (the right stick moves a pointer otherwise).
         "nds" => vec![("touch", !hw.touchscreen), ("two_screens", false)],
@@ -51,33 +50,25 @@ fn needs(slug: &str, hw: &Hardware) -> Vec<(&'static str, bool)> {
         // The Wii Remote pointed at the screen, and shaken.
         "wii" => vec![("wiimote", !hw.wiimote), ("motion", !hw.motion_pad && !hw.wiimote)],
         // The GamePad's touch screen and its motion; a strong machine.
-        "wiiu" => vec![("touch_gamepad", !hw.touchscreen), ("motion_some", !hw.motion_pad), ("power", heavy(4, 8))],
+        "wiiu" => vec![("touch_gamepad", !hw.touchscreen), ("motion_some", !hw.motion_pad)],
         // Some games only with Joy-Con (motion, separate halves) or the touch screen.
-        "switch" => vec![("joycon_some", !hw.motion_pad), ("touch_some", !hw.touchscreen), ("power", heavy(4, 8))],
+        "switch" => vec![("joycon_some", !hw.motion_pad), ("touch_some", !hw.touchscreen)],
         // Front touch screen and rear pad.
         "psvita" => vec![("touch_vita", !hw.touchscreen)],
-        "ps3" => vec![("power", heavy(6, 8))],
-        "ps4" => vec![("power", heavy(8, 16))],
-        "xbox360" => vec![("power", heavy(6, 8))],
-        "ps2" | "ngc" => vec![("power", heavy(4, 4))],
         _ => vec![],
     }
 }
 
-/// The warnings of a console on this machine: [{code, missing}], those missing first.
+/// The warnings of a console on this machine: [{code, missing}], those missing first. Power
+/// ({code: "power", level, parts}, perf.rs) is missing when the machine is below what the
+/// console's games need.
 pub fn warnings(slug: &str, hw: &Hardware) -> Vec<Value> {
-    let mut v = needs(slug, hw);
-    v.sort_by_key(|(_, missing)| !missing);
-    v.into_iter()
-        .map(|(code, missing)| {
-            let mut w = json!({ "code": code, "missing": missing });
-            if code == "power" {
-                w["threads"] = json!(hw.threads);
-                w["ram_gb"] = json!(hw.ram_gb);
-            }
-            w
-        })
-        .collect()
+    let mut v: Vec<Value> = needs(slug, hw).into_iter().map(|(code, missing)| json!({ "code": code, "missing": missing })).collect();
+    if let Some(p) = crate::perf::verdict(slug, hw) {
+        v.push(json!({ "code": "power", "missing": p["level"] == "below", "level": p["level"], "parts": p["parts"] }));
+    }
+    v.sort_by_key(|w| w["missing"] != true);
+    v
 }
 
 /// Before a game: what it is made for (an accessory, equipment.rs) and what its console's games

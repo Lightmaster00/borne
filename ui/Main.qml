@@ -1961,6 +1961,8 @@ Window {
             apiBase: win.apiBase
             versions: win.page ? win.page.versions : []
             needs: win.page && win.page.warnings ? win.page.warnings : []
+            performance: win.page && win.page.performance ? win.page.performance : null
+            space: win.page && win.page.space ? win.page.space : null
             fileNote: win.page && win.page.file_notes && win.pageGame ? (win.page.file_notes[String(win.pageGame.rom_id)] || null) : null
             emuLanguage: win.page ? win.page.emu_language : "auto"
             gameLanguages: win.page && win.page.languages ? win.page.languages : []

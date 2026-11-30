@@ -158,12 +158,48 @@
         <translation>Alguns jogos da PS Vita usam o ecrã tátil frontal ou o painel traseiro: aqui não há, o analógico direito substitui-os.</translation>
     </message>
     <message>
-        <source>Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).</source>
-        <translation>Exigente de emular: este computador pode ser demasiado lento (%1 threads, %2 GB de memória).</translation>
+        <source>the processor, %1</source>
+        <translation>o processador, %1</translation>
     </message>
     <message>
-        <source>Power: this computer should run these games.</source>
-        <translation>Potência: este computador deve conseguir correr estes jogos.</translation>
+        <source>the graphics, %1</source>
+        <translation>a gráfica, %1</translation>
+    </message>
+    <message>
+        <source>%1 threads, %2 wanted</source>
+        <translation>%1 threads, %2 recomendados</translation>
+    </message>
+    <message>
+        <source>%1 GB of memory, %2 wanted</source>
+        <translation>%1 GB de memória, %2 recomendados</translation>
+    </message>
+    <message>
+        <source>a processor without AVX, which the emulator needs</source>
+        <translation>um processador sem AVX, de que o emulador precisa</translation>
+    </message>
+    <message>
+        <source>a processor without AVX2</source>
+        <translation>um processador sem AVX2</translation>
+    </message>
+    <message>
+        <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
+        <translation>Este computador está abaixo do que os jogos de %1 pedem: %2. Este jogo pode ficar demasiado lento ou não arrancar.</translation>
+    </message>
+    <message>
+        <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
+        <translation>Este jogo pode abrandar aqui, como os jogos de %1 mais pesados: %2.</translation>
+    </message>
+    <message>
+        <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
+        <translation>Pesada de emular: este computador está abaixo do que estes jogos pedem (%1). Podem ficar demasiado lentos ou não arrancar.</translation>
+    </message>
+    <message>
+        <source>Power: most games run here; the heaviest may slow down (%1).</source>
+        <translation>Potência: a maioria dos jogos corre aqui; os mais pesados podem abrandar (%1).</translation>
+    </message>
+    <message>
+        <source>Power: this computer runs these games well.</source>
+        <translation>Potência: este computador corre bem estes jogos.</translation>
     </message>
 </context>
 <context>
@@ -2621,6 +2657,38 @@
     <message>
         <source>Read the manual</source>
         <translation>Ler o manual</translation>
+    </message>
+    <message>
+        <source>too weak for these games</source>
+        <translation>demasiado fraco para estes jogos</translation>
+    </message>
+    <message>
+        <source>the heaviest games may slow down</source>
+        <translation>os jogos mais pesados podem abrandar</translation>
+    </message>
+    <message>
+        <source>runs these games well</source>
+        <translation>corre bem estes jogos</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Este computador</translation>
+    </message>
+    <message>
+        <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
+        <translation>Não há espaço suficiente no disco para o transferir: %1 necessários, %2 livres.</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Processador</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Gráfica</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Memória</translation>
     </message>
 </context>
 <context>

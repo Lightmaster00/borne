@@ -13,7 +13,30 @@ function accessory(code) {
               camera: qsTr("a PlayStation camera"), rocksmith: qsTr("a real guitar and its Rocksmith cable") })[code] || code
 }
 
-// w: {code, missing} (+ threads, ram_gb for "power"; kind for a game's accessory).
+// What falls short of a console's needs (core/src/perf.rs), in a few words each.
+function parts(list) {
+    return (list || []).map(p => {
+        switch (p.part) {
+        case "cpu": return qsTr("the processor, %1").arg(p.name)
+        case "gpu": return qsTr("the graphics, %1").arg(p.name)
+        case "threads": return qsTr("%1 threads, %2 wanted").arg(p.have).arg(p.need)
+        case "ram": return qsTr("%1 GB of memory, %2 wanted").arg(p.have).arg(p.need)
+        case "avx": return qsTr("a processor without AVX, which the emulator needs")
+        case "avx2": return qsTr("a processor without AVX2")
+        }
+        return p.part
+    }).join("; ")
+}
+
+// On a game's page: how this machine fares with its console's games (perf.rs's verdict), "" when well.
+function performance(p, console) {
+    if (!p || p.level === "ok") return ""
+    if (p.level === "below")
+        return qsTr("This computer is below what %1 games need: %2. This game may run too slowly, or not start.").arg(console).arg(parts(p.parts))
+    return qsTr("This game may slow down here, as the heaviest %1 games do: %2.").arg(console).arg(parts(p.parts))
+}
+
+// w: {code, missing} (+ level, parts for "power"; kind for a game's accessory).
 function text(w) {
     const missing = w.missing
     if (w.game) {
@@ -55,8 +78,11 @@ function text(w) {
         return missing ? qsTr("Some PS Vita games use the front touch screen or the rear touch pad: there is none here, the right stick stands in for them.")
                        : qsTr("Touch screen: found.")
     case "power":
-        return missing ? qsTr("Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).").arg(w.threads).arg(w.ram_gb)
-                       : qsTr("Power: this computer should run these games.")
+        if (w.level === "below")
+            return qsTr("Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.").arg(parts(w.parts))
+        if (w.level === "short")
+            return qsTr("Power: most games run here; the heaviest may slow down (%1).").arg(parts(w.parts))
+        return qsTr("Power: this computer runs these games well.")
     }
     return w.code
 }

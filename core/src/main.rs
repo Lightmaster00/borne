@@ -42,6 +42,7 @@ mod nsz;
 mod pad;
 mod pairing;
 mod paths;
+mod perf;
 mod quitkey;
 mod romm;
 mod savesync;

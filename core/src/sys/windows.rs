@@ -178,32 +178,56 @@ pub fn choose_file(title: &str) -> Result<String, String> {
 
 /// A text value of the current user's registry (`Software\Valve\Steam`, `SteamPath`).
 pub fn user_registry_string(key: &str, value: &str) -> Option<String> {
-    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+    registry_string(windows_sys::Win32::System::Registry::HKEY_CURRENT_USER, key, value)
+}
+
+/// A text value of the machine's registry (HKEY_LOCAL_MACHINE): the processor's name, a
+/// graphics card's.
+pub fn machine_registry_string(key: &str, value: &str) -> Option<String> {
+    registry_string(windows_sys::Win32::System::Registry::HKEY_LOCAL_MACHINE, key, value)
+}
+
+fn registry_string(root: windows_sys::Win32::System::Registry::HKEY, key: &str, value: &str) -> Option<String> {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, RRF_RT_REG_SZ};
     let (k, v) = (wide(key.as_ref()), wide(value.as_ref()));
     let mut len = 0u32;
-    let rc = unsafe {
-        RegGetValueW(HKEY_CURRENT_USER, k.as_ptr(), v.as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), std::ptr::null_mut(), &mut len)
-    };
+    let rc = unsafe { RegGetValueW(root, k.as_ptr(), v.as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), std::ptr::null_mut(), &mut len) };
     if rc != 0 || len < 2 {
         return None;
     }
     let mut buf = vec![0u16; len as usize / 2];
     let rc = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            k.as_ptr(),
-            v.as_ptr(),
-            RRF_RT_REG_SZ,
-            std::ptr::null_mut(),
-            buf.as_mut_ptr() as *mut c_void,
-            &mut len,
-        )
+        RegGetValueW(root, k.as_ptr(), v.as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), buf.as_mut_ptr() as *mut c_void, &mut len)
     };
     if rc != 0 {
         return None;
     }
     let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
     Some(String::from_utf16_lossy(&buf[..end]))
+}
+
+/// A number of the machine's registry, stored as a DWORD, a QWORD or 4 to 8 bytes (a graphics
+/// card's memory is kept either way, by driver).
+pub fn machine_registry_u64(key: &str, value: &str) -> Option<u64> {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_ANY};
+    let (k, v) = (wide(key.as_ref()), wide(value.as_ref()));
+    let mut buf = [0u8; 8];
+    let mut len = buf.len() as u32;
+    let rc = unsafe {
+        RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            k.as_ptr(),
+            v.as_ptr(),
+            RRF_RT_ANY,
+            std::ptr::null_mut(),
+            buf.as_mut_ptr() as *mut c_void,
+            &mut len,
+        )
+    };
+    if rc != 0 || !(4..=8).contains(&len) {
+        return None;
+    }
+    Some(u64::from_le_bytes(buf))
 }
 
 // ---------- processes ----------

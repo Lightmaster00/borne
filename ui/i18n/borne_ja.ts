@@ -158,12 +158,48 @@
         <translation>一部の PS Vita ゲームは前面タッチ画面や背面タッチパッドを使います：ここにはないため、右スティックで代用します。</translation>
     </message>
     <message>
-        <source>Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).</source>
-        <translation>エミュレーションの負荷が高い：このコンピューターでは遅すぎる可能性があります（%1 スレッド、メモリ %2 GB）。</translation>
+        <source>the processor, %1</source>
+        <translation>プロセッサー（%1）</translation>
     </message>
     <message>
-        <source>Power: this computer should run these games.</source>
-        <translation>性能：このコンピューターでこれらのゲームを動かせるはずです。</translation>
+        <source>the graphics, %1</source>
+        <translation>グラフィックス（%1）</translation>
+    </message>
+    <message>
+        <source>%1 threads, %2 wanted</source>
+        <translation>%1 スレッド（推奨 %2）</translation>
+    </message>
+    <message>
+        <source>%1 GB of memory, %2 wanted</source>
+        <translation>メモリ %1 GB（推奨 %2 GB）</translation>
+    </message>
+    <message>
+        <source>a processor without AVX, which the emulator needs</source>
+        <translation>エミュレーターに必要な AVX に非対応のプロセッサー</translation>
+    </message>
+    <message>
+        <source>a processor without AVX2</source>
+        <translation>AVX2 非対応のプロセッサー</translation>
+    </message>
+    <message>
+        <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
+        <translation>このコンピューターは %1 のゲームに必要な性能を下回っています：%2。このゲームは動作が遅すぎるか、起動しない可能性があります。</translation>
+    </message>
+    <message>
+        <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
+        <translation>%1 の重いゲームと同様に、このゲームはここで遅くなることがあります：%2。</translation>
+    </message>
+    <message>
+        <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
+        <translation>エミュレーションが重い機種です：このコンピューターはこれらのゲームに必要な性能を下回っています（%1）。動作が遅すぎるか、起動しない可能性があります。</translation>
+    </message>
+    <message>
+        <source>Power: most games run here; the heaviest may slow down (%1).</source>
+        <translation>性能：ほとんどのゲームは動作しますが、最も重いゲームは遅くなることがあります（%1）。</translation>
+    </message>
+    <message>
+        <source>Power: this computer runs these games well.</source>
+        <translation>性能：このコンピューターはこれらのゲームを快適に動かせます。</translation>
     </message>
 </context>
 <context>
@@ -2621,6 +2657,38 @@
     <message>
         <source>Read the manual</source>
         <translation>説明書を読む</translation>
+    </message>
+    <message>
+        <source>too weak for these games</source>
+        <translation>これらのゲームには性能不足です</translation>
+    </message>
+    <message>
+        <source>the heaviest games may slow down</source>
+        <translation>最も重いゲームは遅くなることがあります</translation>
+    </message>
+    <message>
+        <source>runs these games well</source>
+        <translation>これらのゲームを快適に動かせます</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>このコンピューター</translation>
+    </message>
+    <message>
+        <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
+        <translation>ダウンロードするにはディスクの空きが足りません：必要 %1、空き %2。</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>プロセッサー</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>グラフィックス</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>メモリ</translation>
     </message>
 </context>
 <context>

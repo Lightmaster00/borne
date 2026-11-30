@@ -158,12 +158,48 @@
         <translation>Alcuni giochi PS Vita usano il touch screen frontale o il pannello posteriore: qui non ci sono, la levetta destra li sostituisce.</translation>
     </message>
     <message>
-        <source>Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).</source>
-        <translation>Pesante da emulare: questo computer potrebbe essere troppo lento (%1 thread, %2 GB di memoria).</translation>
+        <source>the processor, %1</source>
+        <translation>il processore, %1</translation>
     </message>
     <message>
-        <source>Power: this computer should run these games.</source>
-        <translation>Potenza: questo computer dovrebbe far girare questi giochi.</translation>
+        <source>the graphics, %1</source>
+        <translation>la grafica, %1</translation>
+    </message>
+    <message>
+        <source>%1 threads, %2 wanted</source>
+        <translation>%1 thread, %2 consigliati</translation>
+    </message>
+    <message>
+        <source>%1 GB of memory, %2 wanted</source>
+        <translation>%1 GB di memoria, %2 consigliati</translation>
+    </message>
+    <message>
+        <source>a processor without AVX, which the emulator needs</source>
+        <translation>un processore senza AVX, che serve all’emulatore</translation>
+    </message>
+    <message>
+        <source>a processor without AVX2</source>
+        <translation>un processore senza AVX2</translation>
+    </message>
+    <message>
+        <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
+        <translation>Questo computer è sotto quanto chiedono i giochi %1: %2. Questo gioco potrebbe andare troppo lento o non avviarsi.</translation>
+    </message>
+    <message>
+        <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
+        <translation>Questo gioco può rallentare qui, come i giochi %1 più pesanti: %2.</translation>
+    </message>
+    <message>
+        <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
+        <translation>Pesante da emulare: questo computer è sotto quanto chiedono questi giochi (%1). Potrebbero andare troppo lenti o non avviarsi.</translation>
+    </message>
+    <message>
+        <source>Power: most games run here; the heaviest may slow down (%1).</source>
+        <translation>Potenza: la maggior parte dei giochi gira qui; i più pesanti possono rallentare (%1).</translation>
+    </message>
+    <message>
+        <source>Power: this computer runs these games well.</source>
+        <translation>Potenza: questo computer fa girare bene questi giochi.</translation>
     </message>
 </context>
 <context>
@@ -2621,6 +2657,38 @@
     <message>
         <source>Read the manual</source>
         <translation>Leggi il manuale</translation>
+    </message>
+    <message>
+        <source>too weak for these games</source>
+        <translation>troppo debole per questi giochi</translation>
+    </message>
+    <message>
+        <source>the heaviest games may slow down</source>
+        <translation>i giochi più pesanti possono rallentare</translation>
+    </message>
+    <message>
+        <source>runs these games well</source>
+        <translation>fa girare bene questi giochi</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Questo computer</translation>
+    </message>
+    <message>
+        <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
+        <translation>Spazio insufficiente sul disco per scaricarlo: servono %1, liberi %2.</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Processore</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Grafica</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Memoria</translation>
     </message>
 </context>
 <context>

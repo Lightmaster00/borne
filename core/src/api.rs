@@ -965,6 +965,20 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                     .chain(crate::consoles::warnings(&g.platform_slug, &hw))
                     .filter(|w| w["missing"] == true)
                     .collect();
+                // Whether this machine runs the console's games well (perf.rs), with what it has;
+                // and, for a game not here yet, whether the disk has room for it.
+                let performance = crate::perf::verdict(&g.platform_slug, &hw).map(|mut v| {
+                    v["machine"] = json!({ "cpu": crate::perf::tidy(&hw.cpu), "gpu": crate::perf::tidy(&hw.gpu), "threads": hw.threads, "ram_gb": hw.ram_gb });
+                    v
+                });
+                let space = (g.local_state != "local" && !g.linked)
+                    .then(|| {
+                        crate::perf::space(
+                            g.fs_size.max(0) as u64,
+                            crate::sys::free_space(&app.paths.library()).or_else(|| crate::sys::free_space(&app.paths.root)),
+                        )
+                    })
+                    .flatten();
                 ok(
                     req,
                     json!({
@@ -976,6 +990,8 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                             .collect::<Vec<_>>(),
                         "emu_language": prefs.1.unwrap_or_else(|| "auto".into()),
                         "warnings": warnings,
+                        "performance": performance,
+                        "space": space,
                         "equipment": equipment,
                         "emu_languages": library::EMU_LANGUAGES,
                         "languages": library::game_languages(&all),

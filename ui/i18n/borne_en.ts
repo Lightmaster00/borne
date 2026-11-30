@@ -74,14 +74,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Power: this computer should run these games.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>a guitar controller</source>
         <translation type="unfinished" />
     </message>
@@ -163,6 +155,50 @@
     </message>
     <message>
         <source>This game needs %1: none was found, and without it the game cannot be played.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the processor, %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the graphics, %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 threads, %2 wanted</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 GB of memory, %2 wanted</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>a processor without AVX, which the emulator needs</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>a processor without AVX2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Power: most games run here; the heaviest may slow down (%1).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Power: this computer runs these games well.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -2620,6 +2656,38 @@
     </message>
     <message>
         <source>Read the manual</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>too weak for these games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the heaviest games may slow down</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>runs these games well</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Memory</source>
         <translation type="unfinished" />
     </message>
 </context>

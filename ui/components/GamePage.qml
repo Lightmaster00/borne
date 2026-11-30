@@ -27,6 +27,11 @@ Item {
     property var versions: []          // every version of the game (raw API rows)
     property var needs: []             // what its console's games need that is missing here
     property var fileNote: null        // { ok, text }: what the downloaded file says of itself
+    // How this machine fares with its console's games ({level, parts, machine}, core/src/perf.rs;
+    // null for a console that asks little), and, for a game not here yet, the disk space it
+    // lacks ({need, free}, null when there is room).
+    property var performance: null
+    property var space: null
     property string emuLanguage: "auto"
     property var gameLanguages: []     // [{ code, version }]: the game's real languages
     property string uiLang: "en"         // the games' language (Settings → Language)
@@ -206,6 +211,17 @@ Item {
         add(qsTr("File"), fmtSize(g.fs_size))
         add(qsTr("Emulator"), emulator)
         if (device) add(qsTr("Controller"), Devices.label(device, g.platform_slug))
+        // This machine, and how it fares with the console's games.
+        const p = performance
+        if (p && p.machine) {
+            const m = p.machine
+            const verdict = p.level === "below" ? qsTr("too weak for these games") : p.level === "short" ? qsTr("the heaviest games may slow down")
+                          : qsTr("runs these games well")
+            add(qsTr("This computer"), verdict)
+            add(qsTr("Processor"), m.cpu)
+            add(qsTr("Graphics"), m.gpu)
+            if (m.ram_gb > 0) add(qsTr("Memory"), qsTr("%1 GB").arg(m.ram_gb))
+        }
         return out
     }
 
@@ -497,6 +513,10 @@ Item {
                 id: note
                 readonly property string text: {
                     if (page.fileNote && !page.fileNote.ok) return "⚠ " + CoreText.tr(page.fileNote.text)
+                    if (page.space) return "⚠ " + qsTr("Not enough room on the disk to download it: %1 needed, %2 free.")
+                                                     .arg(page.fmtSize(page.space.need)).arg(page.fmtSize(page.space.free))
+                    const perf = Needs.performance(page.performance, page.consoleName)
+                    if (perf) return (page.performance.level === "below" ? "⚠ " : "") + perf
                     if (page.deviceWanted !== "" && page.device === page.deviceWanted)
                         return Devices.wantedNote(page.deviceWanted, page.game ? page.game.platform_slug : "")
                     return ""

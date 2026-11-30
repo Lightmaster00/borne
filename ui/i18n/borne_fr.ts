@@ -74,14 +74,6 @@
         <translation>Certains jeux PS Vita utilisent l'écran tactile avant ou le pavé arrière : il n'y en a pas ici, le stick droit les remplace.</translation>
     </message>
     <message>
-        <source>Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).</source>
-        <translation>Lourde à émuler : cet ordinateur risque d'être trop lent (%1 threads, %2 Go de mémoire).</translation>
-    </message>
-    <message>
-        <source>Power: this computer should run these games.</source>
-        <translation>Puissance : cet ordinateur devrait faire tourner ces jeux.</translation>
-    </message>
-    <message>
         <source>a guitar controller</source>
         <translation>une manette guitare</translation>
     </message>
@@ -164,6 +156,50 @@
     <message>
         <source>This game needs %1: none was found, and without it the game cannot be played.</source>
         <translation>Ce jeu demande %1 : rien de tel n'a été trouvé, et sans cela le jeu ne peut pas être joué.</translation>
+    </message>
+    <message>
+        <source>the processor, %1</source>
+        <translation>le processeur, %1</translation>
+    </message>
+    <message>
+        <source>the graphics, %1</source>
+        <translation>la carte graphique, %1</translation>
+    </message>
+    <message>
+        <source>%1 threads, %2 wanted</source>
+        <translation>%1 threads, %2 conseillés</translation>
+    </message>
+    <message>
+        <source>%1 GB of memory, %2 wanted</source>
+        <translation>%1 Go de mémoire, %2 conseillés</translation>
+    </message>
+    <message>
+        <source>a processor without AVX, which the emulator needs</source>
+        <translation>un processeur sans AVX, dont l’émulateur a besoin</translation>
+    </message>
+    <message>
+        <source>a processor without AVX2</source>
+        <translation>un processeur sans AVX2</translation>
+    </message>
+    <message>
+        <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
+        <translation>Cet ordinateur est en dessous de ce que demandent les jeux %1 : %2. Ce jeu risque d’être trop lent, ou de ne pas démarrer.</translation>
+    </message>
+    <message>
+        <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
+        <translation>Ce jeu peut ralentir ici, comme les jeux %1 les plus lourds : %2.</translation>
+    </message>
+    <message>
+        <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
+        <translation>Lourde à émuler : cet ordinateur est en dessous de ce que demandent ces jeux (%1). Ils risquent d’être trop lents, ou de ne pas démarrer.</translation>
+    </message>
+    <message>
+        <source>Power: most games run here; the heaviest may slow down (%1).</source>
+        <translation>Puissance : la plupart des jeux tournent ici ; les plus lourds peuvent ralentir (%1).</translation>
+    </message>
+    <message>
+        <source>Power: this computer runs these games well.</source>
+        <translation>Puissance : cet ordinateur fait bien tourner ces jeux.</translation>
     </message>
 </context>
 <context>
@@ -2621,6 +2657,38 @@
     <message>
         <source>Read the manual</source>
         <translation>Lire le manuel</translation>
+    </message>
+    <message>
+        <source>too weak for these games</source>
+        <translation>trop faible pour ces jeux</translation>
+    </message>
+    <message>
+        <source>the heaviest games may slow down</source>
+        <translation>les jeux les plus lourds peuvent ralentir</translation>
+    </message>
+    <message>
+        <source>runs these games well</source>
+        <translation>fait bien tourner ces jeux</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
+        <translation>Pas assez de place sur le disque pour le télécharger : %1 nécessaires, %2 libres.</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Processeur</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Carte graphique</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Mémoire</translation>
     </message>
 </context>
 <context>

@@ -158,12 +158,48 @@
         <translation>部分 PS Vita 游戏使用前触摸屏或背面触摸板：此处没有，由右摇杆代替。</translation>
     </message>
     <message>
-        <source>Heavy to emulate: this computer may be too slow (%1 threads, %2 GB of memory).</source>
-        <translation>模拟负载高：此电脑可能太慢（%1 线程，%2 GB 内存）。</translation>
+        <source>the processor, %1</source>
+        <translation>处理器（%1）</translation>
     </message>
     <message>
-        <source>Power: this computer should run these games.</source>
-        <translation>性能：此电脑应能运行这些游戏。</translation>
+        <source>the graphics, %1</source>
+        <translation>显卡（%1）</translation>
+    </message>
+    <message>
+        <source>%1 threads, %2 wanted</source>
+        <translation>%1 个线程，建议 %2 个</translation>
+    </message>
+    <message>
+        <source>%1 GB of memory, %2 wanted</source>
+        <translation>内存 %1 GB，建议 %2 GB</translation>
+    </message>
+    <message>
+        <source>a processor without AVX, which the emulator needs</source>
+        <translation>处理器不支持模拟器所需的 AVX</translation>
+    </message>
+    <message>
+        <source>a processor without AVX2</source>
+        <translation>处理器不支持 AVX2</translation>
+    </message>
+    <message>
+        <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
+        <translation>这台电脑低于 %1 游戏的需求：%2。这款游戏可能运行过慢，甚至无法启动。</translation>
+    </message>
+    <message>
+        <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
+        <translation>和最吃配置的 %1 游戏一样，这款游戏在这里可能会卡顿：%2。</translation>
+    </message>
+    <message>
+        <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
+        <translation>模拟负担重：这台电脑低于这些游戏的需求（%1）。游戏可能运行过慢，甚至无法启动。</translation>
+    </message>
+    <message>
+        <source>Power: most games run here; the heaviest may slow down (%1).</source>
+        <translation>性能：大多数游戏可以运行，最吃配置的游戏可能会卡顿（%1）。</translation>
+    </message>
+    <message>
+        <source>Power: this computer runs these games well.</source>
+        <translation>性能：这台电脑可以流畅运行这些游戏。</translation>
     </message>
 </context>
 <context>
@@ -2621,6 +2657,38 @@
     <message>
         <source>Read the manual</source>
         <translation>阅读说明书</translation>
+    </message>
+    <message>
+        <source>too weak for these games</source>
+        <translation>不足以运行这些游戏</translation>
+    </message>
+    <message>
+        <source>the heaviest games may slow down</source>
+        <translation>最吃配置的游戏可能会卡顿</translation>
+    </message>
+    <message>
+        <source>runs these games well</source>
+        <translation>可以流畅运行这些游戏</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>这台电脑</translation>
+    </message>
+    <message>
+        <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
+        <translation>磁盘空间不足，无法下载：需要 %1，剩余 %2。</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>处理器</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation>显卡</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>内存</translation>
     </message>
 </context>
 <context>
