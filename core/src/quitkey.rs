@@ -274,5 +274,6 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(300));
         assert!(hidden.iter().all(|w| state(*w) == MapState::VIEWABLE));
         let _ = child.kill();
+        let _ = child.wait();
     }
 }

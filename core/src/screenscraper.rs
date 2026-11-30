@@ -1239,70 +1239,13 @@ pub fn start(app: &Shared, again: bool) {
         .expect("screenscraper thread");
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn description_in_the_interface_language() {
-        let rec = serde_json::json!({ "jeu": { "synopsis": [
-            { "langue": "en", "text": "A plumber." }, { "langue": "fr", "text": " Un plombier. " }, { "langue": "jp", "text": "配管工" }
-        ] } });
-        assert_eq!(super::synopsis_in(&rec, "fr").as_deref(), Some("Un plombier."));
-        assert_eq!(super::synopsis_in(&rec, "ja").as_deref(), Some("配管工"));
-        assert_eq!(super::synopsis_in(&rec, "de"), None);
-    }
-
-    use super::*;
-
-    #[test]
-    fn spine_cut_sits_on_the_folds() {
-        // back 300 px | spine 40 px | front 280 px, 400 px high; the front scan's proportions are
-        // a little off (as after trimming), so the first guess misses the folds.
-        let mut g = image::GrayImage::new(620, 400);
-        for (x, _, p) in g.enumerate_pixels_mut() {
-            p[0] = if x < 300 {
-                90
-            } else if x < 340 {
-                220
-            } else {
-                40
-            };
-        }
-        let (x, w) = spine_span(&g, 290.0 / 400.0).unwrap();
-        assert_eq!((x, w), (301, 38));
-    }
-
-    #[test]
-    fn regions_follow_the_interface_language() {
-        assert_eq!(ui_regions("fr")[..3], ["fr", "eu", "wor"]);
-        assert_eq!(ui_regions("en")[0], "us");
-        assert_eq!(ui_regions("ja")[0], "jp");
-    }
-
-    #[test]
-    fn credentials_never_kept_in_urls() {
-        let u = redact("https://x/api2/mediaJeu.php?devid=a&devpassword=b&softname=c&ssid=d&sspassword=e&systemeid=3&media=box-2D(eu)");
-        assert_eq!(u, "https://x/api2/mediaJeu.php?systemeid=3&media=box-2D(eu)");
-    }
-
-    #[test]
-    fn picks_the_region_then_any() {
-        let m = vec![
-            json!({"type": "box-2D", "region": "us", "url": "U", "parent": "jeu"}),
-            json!({"type": "box-2D", "region": "eu", "url": "E", "parent": "jeu"}),
-            json!({"type": "wheel", "region": "jp", "url": "W", "parent": "jeu"}),
-        ];
-        assert_eq!(pick(&m, &["box-2D"], &ui_regions("fr")), Some("E"));
-        assert_eq!(pick(&m, &["wheel-hd", "wheel"], &ui_regions("fr")), Some("W"));
-    }
-}
-
 // ---------- the user's corrections ----------
 
-/// Per console: games found on ScreenScraper, not found, not looked up yet, and the names of
-/// those not found (for Settings → RomM & images).
 /// A console's name and its games (name, ROM id, ScreenScraper state).
 type ConsoleGames = (String, Vec<(String, i64, String)>);
 
+/// Per console: games found on ScreenScraper, not found, not looked up yet, and the names of
+/// those not found (for Settings → RomM & images).
 pub fn report(app: &Shared) -> Value {
     let mut by: std::collections::BTreeMap<String, ConsoleGames> = Default::default();
     let mut seen = std::collections::HashSet::new();
@@ -1458,4 +1401,61 @@ pub fn regions(app: &Shared, group_key: &str) -> Value {
     list.sort();
     list.dedup();
     json!({ "regions": list, "chosen": app.db.setting(&format!("ss_region.{group_key}")) })
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn description_in_the_interface_language() {
+        let rec = serde_json::json!({ "jeu": { "synopsis": [
+            { "langue": "en", "text": "A plumber." }, { "langue": "fr", "text": " Un plombier. " }, { "langue": "jp", "text": "配管工" }
+        ] } });
+        assert_eq!(super::synopsis_in(&rec, "fr").as_deref(), Some("Un plombier."));
+        assert_eq!(super::synopsis_in(&rec, "ja").as_deref(), Some("配管工"));
+        assert_eq!(super::synopsis_in(&rec, "de"), None);
+    }
+
+    use super::*;
+
+    #[test]
+    fn spine_cut_sits_on_the_folds() {
+        // back 300 px | spine 40 px | front 280 px, 400 px high; the front scan's proportions are
+        // a little off (as after trimming), so the first guess misses the folds.
+        let mut g = image::GrayImage::new(620, 400);
+        for (x, _, p) in g.enumerate_pixels_mut() {
+            p[0] = if x < 300 {
+                90
+            } else if x < 340 {
+                220
+            } else {
+                40
+            };
+        }
+        let (x, w) = spine_span(&g, 290.0 / 400.0).unwrap();
+        assert_eq!((x, w), (301, 38));
+    }
+
+    #[test]
+    fn regions_follow_the_interface_language() {
+        assert_eq!(ui_regions("fr")[..3], ["fr", "eu", "wor"]);
+        assert_eq!(ui_regions("en")[0], "us");
+        assert_eq!(ui_regions("ja")[0], "jp");
+    }
+
+    #[test]
+    fn credentials_never_kept_in_urls() {
+        let u = redact("https://x/api2/mediaJeu.php?devid=a&devpassword=b&softname=c&ssid=d&sspassword=e&systemeid=3&media=box-2D(eu)");
+        assert_eq!(u, "https://x/api2/mediaJeu.php?systemeid=3&media=box-2D(eu)");
+    }
+
+    #[test]
+    fn picks_the_region_then_any() {
+        let m = vec![
+            json!({"type": "box-2D", "region": "us", "url": "U", "parent": "jeu"}),
+            json!({"type": "box-2D", "region": "eu", "url": "E", "parent": "jeu"}),
+            json!({"type": "wheel", "region": "jp", "url": "W", "parent": "jeu"}),
+        ];
+        assert_eq!(pick(&m, &["box-2D"], &ui_regions("fr")), Some("E"));
+        assert_eq!(pick(&m, &["wheel-hd", "wheel"], &ui_regions("fr")), Some("W"));
+    }
 }

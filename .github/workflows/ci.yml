@@ -36,7 +36,7 @@ jobs:
       - name: Rust formatting
         run: cargo fmt --manifest-path core/Cargo.toml --check
       - name: Rust lints
-        run: cargo clippy --release --manifest-path core/Cargo.toml -- -D warnings
+        run: cargo clippy --release --all-targets --manifest-path core/Cargo.toml -- -D warnings
       - name: Unit tests
         run: cargo test --release --manifest-path core/Cargo.toml
       - uses: ./.github/actions/qt-linux
@@ -76,6 +76,6 @@ jobs:
       - name: Rust formatting
         run: cargo fmt --manifest-path core/Cargo.toml --check
       - name: Rust lints
-        run: cargo clippy --release --manifest-path core/Cargo.toml -- -D warnings
+        run: cargo clippy --release --all-targets --manifest-path core/Cargo.toml -- -D warnings
       - name: Unit tests
         run: cargo test --release --manifest-path core/Cargo.toml
