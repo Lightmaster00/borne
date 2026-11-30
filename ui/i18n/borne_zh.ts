@@ -1428,6 +1428,201 @@
     </message>
 </context>
 <context>
+    <name>Criteria</name>
+    <message>
+        <source>2 players</source>
+        <translation>2 人</translation>
+    </message>
+    <message>
+        <source>4 players</source>
+        <translation>4 人</translation>
+    </message>
+    <message>
+        <source>More than 4</source>
+        <translation>4 人以上</translation>
+    </message>
+    <message>
+        <source>Co-op</source>
+        <translation>合作</translation>
+    </message>
+    <message>
+        <source>Split screen</source>
+        <translation>分屏</translation>
+    </message>
+    <message>
+        <source>LAN</source>
+        <translation>局域网</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>在线</translation>
+    </message>
+    <message>
+        <source>Horror</source>
+        <translation>恐怖</translation>
+    </message>
+    <message>
+        <source>Feel-good</source>
+        <translation>轻松欢乐</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>动作</translation>
+    </message>
+    <message>
+        <source>Adventure</source>
+        <translation>冒险</translation>
+    </message>
+    <message>
+        <source>Arcade</source>
+        <translation>街机</translation>
+    </message>
+    <message>
+        <source>Card and board games</source>
+        <translation>卡牌与桌游</translation>
+    </message>
+    <message>
+        <source>Fighting</source>
+        <translation>格斗</translation>
+    </message>
+    <message>
+        <source>Beat 'em up</source>
+        <translation>清版动作</translation>
+    </message>
+    <message>
+        <source>Indie</source>
+        <translation>独立游戏</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>音乐</translation>
+    </message>
+    <message>
+        <source>Pinball</source>
+        <translation>弹球</translation>
+    </message>
+    <message>
+        <source>Platform</source>
+        <translation>平台</translation>
+    </message>
+    <message>
+        <source>Point-and-click</source>
+        <translation>点击冒险</translation>
+    </message>
+    <message>
+        <source>Puzzle</source>
+        <translation>解谜</translation>
+    </message>
+    <message>
+        <source>Quiz</source>
+        <translation>问答</translation>
+    </message>
+    <message>
+        <source>Racing</source>
+        <translation>竞速</translation>
+    </message>
+    <message>
+        <source>Real-time strategy</source>
+        <translation>即时战略</translation>
+    </message>
+    <message>
+        <source>Role-playing</source>
+        <translation>角色扮演</translation>
+    </message>
+    <message>
+        <source>Shooter</source>
+        <translation>射击</translation>
+    </message>
+    <message>
+        <source>Simulation</source>
+        <translation>模拟</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>体育</translation>
+    </message>
+    <message>
+        <source>Strategy</source>
+        <translation>策略</translation>
+    </message>
+    <message>
+        <source>Tactics</source>
+        <translation>战术</translation>
+    </message>
+    <message>
+        <source>Turn-based strategy</source>
+        <translation>回合制策略</translation>
+    </message>
+    <message>
+        <source>Visual novel</source>
+        <translation>视觉小说</translation>
+    </message>
+    <message>
+        <source>Fantasy</source>
+        <translation>奇幻</translation>
+    </message>
+    <message>
+        <source>Science fiction</source>
+        <translation>科幻</translation>
+    </message>
+    <message>
+        <source>Thriller</source>
+        <translation>惊悚</translation>
+    </message>
+    <message>
+        <source>Survival</source>
+        <translation>生存</translation>
+    </message>
+    <message>
+        <source>Historical</source>
+        <translation>历史</translation>
+    </message>
+    <message>
+        <source>Stealth</source>
+        <translation>潜行</translation>
+    </message>
+    <message>
+        <source>Comedy</source>
+        <translation>喜剧</translation>
+    </message>
+    <message>
+        <source>Drama</source>
+        <translation>剧情</translation>
+    </message>
+    <message>
+        <source>Sandbox</source>
+        <translation>沙盒</translation>
+    </message>
+    <message>
+        <source>Educational</source>
+        <translation>教育</translation>
+    </message>
+    <message>
+        <source>Kids</source>
+        <translation>儿童</translation>
+    </message>
+    <message>
+        <source>Open world</source>
+        <translation>开放世界</translation>
+    </message>
+    <message>
+        <source>War</source>
+        <translation>战争</translation>
+    </message>
+    <message>
+        <source>Party</source>
+        <translation>派对</translation>
+    </message>
+    <message>
+        <source>Mystery</source>
+        <translation>悬疑</translation>
+    </message>
+    <message>
+        <source>Romance</source>
+        <translation>恋爱</translation>
+    </message>
+</context>
+<context>
     <name>DesignTuner</name>
     <message>
         <source>Background: colour from the picture</source>
@@ -4267,16 +4462,8 @@
         <translation><numerusform>%n 款游戏</numerusform></translation>
     </message>
     <message>
-        <source>Game title</source>
-        <translation>游戏标题</translation>
-    </message>
-    <message>
         <source>Type a game title</source>
         <translation>输入游戏标题</translation>
-    </message>
-    <message>
-        <source>Results appear as you type. The library follows the highlighted game.</source>
-        <translation>输入时即显示结果。游戏库会跟随高亮的游戏。</translation>
     </message>
     <message>
         <source>Key</source>
@@ -4313,6 +4500,38 @@
     <message>
         <source>%1 of %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>players</source>
+        <translation>人</translation>
+    </message>
+    <message>
+        <source>player</source>
+        <translation>玩家</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation><numerusform>%n 名玩家</numerusform></translation>
+    </message>
+    <message>
+        <source>Title, genre, console…</source>
+        <translation>标题、类型、主机…</translation>
+    </message>
+    <message>
+        <source>Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.</source>
+        <translation>输入标题，或想玩的内容：类型、主机、“恐怖”、“4 人”。也可以在键盘上方选择条件（向上，或按 X）。游戏库会跟随高亮的游戏。</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>选择</translation>
+    </message>
+    <message>
+        <source>Back to the keyboard</source>
+        <translation>返回键盘</translation>
+    </message>
+    <message>
+        <source>Criteria</source>
+        <translation>条件</translation>
     </message>
 </context>
 <context>

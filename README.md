@@ -70,7 +70,9 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   Favourites, Two players, one per console. A rail on the left for your profile, the Store,
   downloads and settings. "See all", a collection or a console opens a glass folder with its games,
   sorted by last played, newest, name, play time or release date; search (from the rail or Select)
-  in titles from every region. B on the home goes back to the rail.
+  in titles from every region, or by what you want to play: criteria picked with the pad (2 or 4
+  players, more than 4, co-op, split screen, LAN, online, horror, feel-good, the library's genres
+  and consoles) and words such as a genre, a console or "4 players", in your language. B on the home goes back to the rail.
 - **The Store**: your server's consoles as slanted cards in their colours, the one selected opening
   wide on a picture of the console; ordered by play time, number of games, release date, name, maker (then
   release or name) or your own order (LT / RT move a console).

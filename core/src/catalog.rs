@@ -101,7 +101,7 @@ pub fn map_rom(v: &Value) -> Option<GameUpsert> {
 
 /// The version of what Borne reads of a game (`extra_of`…): raised with each field added, so the
 /// library is read again once (see the fingerprint in `sync`).
-const FIELDS: u32 = 2;
+const FIELDS: u32 = 3;
 
 /// What the catalog was listed from: the fields read, RomM's number of games, its consoles.
 fn listing_fingerprint(total: usize, consoles: &[(i64, String, String, String, i64)]) -> String {
@@ -123,6 +123,12 @@ pub fn extra_of(v: &Value) -> Value {
         "franchises": strings(&v["metadatum"]["franchises"]),
         "collections": strings(&v["metadatum"]["collections"]),
         "game_modes": strings(&v["metadatum"]["game_modes"]),
+        // For the search's criteria (criteria.rs): IGDB's themes and keywords (RomM's own when it
+        // lists them), and its multiplayer modes.
+        "themes": if strings(&v["metadatum"]["themes"]).is_empty() { strings(&v["igdb_metadata"]["themes"]) } else { strings(&v["metadatum"]["themes"]) },
+        "keywords": if strings(&v["metadatum"]["keywords"]).is_empty() { strings(&v["igdb_metadata"]["keywords"]) } else { strings(&v["metadatum"]["keywords"]) }
+            .into_iter().take(40).collect::<Vec<_>>(),
+        "multiplayer": crate::criteria::multiplayer(v),
         "age_ratings": strings(&v["metadatum"]["age_ratings"]),
         // RomM's average of the sources' ratings, out of 100 (null when none rated it).
         "rating": v["metadatum"]["average_rating"].as_f64().filter(|r| *r > 0.0).map(|r| r.round()),

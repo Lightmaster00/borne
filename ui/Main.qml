@@ -292,6 +292,8 @@ Window {
             linked: !!g.linked, version_count: g.version_count || 1, other_installed: !!g.other_installed,
             group_key: g.group_key || "",
             favourite: !!g.favourite, last_played: g.last_played || 0, alt_names: g.alt_names || "",
+            // What the game is like, for the search's criteria (core/src/criteria.rs).
+            players_max: g.players_max || 0, criteria: "," + (g.criteria || []).join(",") + ",", themes: g.themes || "",
             // The revision changes when a game's images are corrected, so they are asked again.
             art: apiBase + "/api/v1/games/" + g.rom_id + "/art/" + (artRevs[g.group_key] || 0) + "/",
             art_kinds: "," + (g.art_kinds || []).join(",") + ",",
@@ -1789,6 +1791,13 @@ Window {
             // Search: typing goes into the field; Enter lands on the game, Esc closes.
             if (search.visible && !menu.visible) {
                 e.accepted = true
+                // The criteria: Tab goes to them and back; the arrows, Space or Enter there.
+                if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) { search.handle("x"); return }
+                if (search.chipFocus) {
+                    const k = { [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Space]: "a", [Qt.Key_Return]: "a",
+                                [Qt.Key_Enter]: "a", [Qt.Key_Down]: "down", [Qt.Key_Escape]: "b" }[e.key]
+                    if (k) { search.handle(k); return }
+                }
                 if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) search.confirm()
                 else if (e.key === Qt.Key_Escape) search.close()
                 else if (e.key === Qt.Key_Backspace) search.backspace()

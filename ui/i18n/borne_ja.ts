@@ -1428,6 +1428,201 @@
     </message>
 </context>
 <context>
+    <name>Criteria</name>
+    <message>
+        <source>2 players</source>
+        <translation>2人</translation>
+    </message>
+    <message>
+        <source>4 players</source>
+        <translation>4人</translation>
+    </message>
+    <message>
+        <source>More than 4</source>
+        <translation>5人以上</translation>
+    </message>
+    <message>
+        <source>Co-op</source>
+        <translation>協力プレイ</translation>
+    </message>
+    <message>
+        <source>Split screen</source>
+        <translation>画面分割</translation>
+    </message>
+    <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>オンライン</translation>
+    </message>
+    <message>
+        <source>Horror</source>
+        <translation>ホラー</translation>
+    </message>
+    <message>
+        <source>Feel-good</source>
+        <translation>楽しい雰囲気</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>アクション</translation>
+    </message>
+    <message>
+        <source>Adventure</source>
+        <translation>アドベンチャー</translation>
+    </message>
+    <message>
+        <source>Arcade</source>
+        <translation>アーケード</translation>
+    </message>
+    <message>
+        <source>Card and board games</source>
+        <translation>カード・ボードゲーム</translation>
+    </message>
+    <message>
+        <source>Fighting</source>
+        <translation>格闘</translation>
+    </message>
+    <message>
+        <source>Beat 'em up</source>
+        <translation>ベルトスクロールアクション</translation>
+    </message>
+    <message>
+        <source>Indie</source>
+        <translation>インディー</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>音楽</translation>
+    </message>
+    <message>
+        <source>Pinball</source>
+        <translation>ピンボール</translation>
+    </message>
+    <message>
+        <source>Platform</source>
+        <translation>プラットフォーム</translation>
+    </message>
+    <message>
+        <source>Point-and-click</source>
+        <translation>ポイント・アンド・クリック</translation>
+    </message>
+    <message>
+        <source>Puzzle</source>
+        <translation>パズル</translation>
+    </message>
+    <message>
+        <source>Quiz</source>
+        <translation>クイズ</translation>
+    </message>
+    <message>
+        <source>Racing</source>
+        <translation>レース</translation>
+    </message>
+    <message>
+        <source>Real-time strategy</source>
+        <translation>リアルタイムストラテジー</translation>
+    </message>
+    <message>
+        <source>Role-playing</source>
+        <translation>ロールプレイング</translation>
+    </message>
+    <message>
+        <source>Shooter</source>
+        <translation>シューティング</translation>
+    </message>
+    <message>
+        <source>Simulation</source>
+        <translation>シミュレーション</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>スポーツ</translation>
+    </message>
+    <message>
+        <source>Strategy</source>
+        <translation>ストラテジー</translation>
+    </message>
+    <message>
+        <source>Tactics</source>
+        <translation>タクティクス</translation>
+    </message>
+    <message>
+        <source>Turn-based strategy</source>
+        <translation>ターン制ストラテジー</translation>
+    </message>
+    <message>
+        <source>Visual novel</source>
+        <translation>ビジュアルノベル</translation>
+    </message>
+    <message>
+        <source>Fantasy</source>
+        <translation>ファンタジー</translation>
+    </message>
+    <message>
+        <source>Science fiction</source>
+        <translation>SF</translation>
+    </message>
+    <message>
+        <source>Thriller</source>
+        <translation>スリラー</translation>
+    </message>
+    <message>
+        <source>Survival</source>
+        <translation>サバイバル</translation>
+    </message>
+    <message>
+        <source>Historical</source>
+        <translation>歴史</translation>
+    </message>
+    <message>
+        <source>Stealth</source>
+        <translation>ステルス</translation>
+    </message>
+    <message>
+        <source>Comedy</source>
+        <translation>コメディ</translation>
+    </message>
+    <message>
+        <source>Drama</source>
+        <translation>ドラマ</translation>
+    </message>
+    <message>
+        <source>Sandbox</source>
+        <translation>サンドボックス</translation>
+    </message>
+    <message>
+        <source>Educational</source>
+        <translation>教育</translation>
+    </message>
+    <message>
+        <source>Kids</source>
+        <translation>子ども向け</translation>
+    </message>
+    <message>
+        <source>Open world</source>
+        <translation>オープンワールド</translation>
+    </message>
+    <message>
+        <source>War</source>
+        <translation>戦争</translation>
+    </message>
+    <message>
+        <source>Party</source>
+        <translation>パーティー</translation>
+    </message>
+    <message>
+        <source>Mystery</source>
+        <translation>ミステリー</translation>
+    </message>
+    <message>
+        <source>Romance</source>
+        <translation>恋愛</translation>
+    </message>
+</context>
+<context>
     <name>DesignTuner</name>
     <message>
         <source>Background: colour from the picture</source>
@@ -4267,16 +4462,8 @@
         <translation><numerusform>%n 本のゲーム</numerusform></translation>
     </message>
     <message>
-        <source>Game title</source>
-        <translation>ゲームタイトル</translation>
-    </message>
-    <message>
         <source>Type a game title</source>
         <translation>ゲームタイトルを入力</translation>
-    </message>
-    <message>
-        <source>Results appear as you type. The library follows the highlighted game.</source>
-        <translation>入力すると結果が表示されます。ライブラリは選択中のゲームに合わせて動きます。</translation>
     </message>
     <message>
         <source>Key</source>
@@ -4313,6 +4500,38 @@
     <message>
         <source>%1 of %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>players</source>
+        <translation>人</translation>
+    </message>
+    <message>
+        <source>player</source>
+        <translation>プレイヤー</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation><numerusform>%n 人</numerusform></translation>
+    </message>
+    <message>
+        <source>Title, genre, console…</source>
+        <translation>タイトル、ジャンル、機種…</translation>
+    </message>
+    <message>
+        <source>Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.</source>
+        <translation>タイトル、または遊びたいものを入力：ジャンル、機種、「ホラー」、「4人」。キーボードの上（上、または X）で条件も選べます。ライブラリは選択中のゲームに合わせて動きます。</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>選ぶ</translation>
+    </message>
+    <message>
+        <source>Back to the keyboard</source>
+        <translation>キーボードに戻る</translation>
+    </message>
+    <message>
+        <source>Criteria</source>
+        <translation>条件</translation>
     </message>
 </context>
 <context>

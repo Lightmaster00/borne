@@ -16,6 +16,8 @@ Item {
     property bool shift: false
     property int row: 1
     property int col: 0
+    // False while the pad is elsewhere (the search's criteria): no key shown as the current one.
+    property bool active: true
     signal accepted(string text)
     signal cancelled()
 
@@ -114,7 +116,7 @@ Item {
                     model: kb.letters[keyRow.r].length
                     Rectangle {
                         required property int index
-                        readonly property bool cur: keyRow.r === kb.row && index === kb.col
+                        readonly property bool cur: kb.active && keyRow.r === kb.row && index === kb.col
                         readonly property bool wide: keyRow.r === 5
                         width: wide ? (kb.width - 4 * kb.gap) / 5 : kb.keyW
                         height: kb.keyH

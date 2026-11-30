@@ -1428,6 +1428,201 @@
     </message>
 </context>
 <context>
+    <name>Criteria</name>
+    <message>
+        <source>2 players</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>4 players</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>More than 4</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Co-op</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Split screen</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>LAN</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Online</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Horror</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Feel-good</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Action</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Adventure</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Arcade</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Card and board games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Fighting</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Beat 'em up</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Indie</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Music</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pinball</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Platform</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Point-and-click</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Puzzle</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Quiz</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Racing</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Real-time strategy</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Role-playing</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Shooter</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Simulation</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Strategy</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Tactics</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Turn-based strategy</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Visual novel</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Fantasy</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Science fiction</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Thriller</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Survival</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Historical</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Stealth</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Comedy</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Drama</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Sandbox</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Educational</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Kids</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Open world</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>War</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Party</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mystery</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Romance</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>DesignTuner</name>
     <message>
         <source>Background: colour from the picture</source>
@@ -4267,15 +4462,7 @@
         <translation><numerusform>%n game</numerusform><numerusform>%n games</numerusform></translation>
     </message>
     <message>
-        <source>Game title</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Type a game title</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Results appear as you type. The library follows the highlighted game.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4312,6 +4499,38 @@
     </message>
     <message>
         <source>%1 of %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>players</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>player</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation><numerusform>%n player</numerusform><numerusform>%n players</numerusform></translation>
+    </message>
+    <message>
+        <source>Title, genre, console…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Back to the keyboard</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Criteria</source>
         <translation type="unfinished" />
     </message>
 </context>

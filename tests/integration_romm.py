@@ -178,10 +178,10 @@ try:
     # The contract with the interface: the fields its screens read (Main.qml toRow, the status
     # bar, the settings' sections). A field renamed or dropped in the core breaks a screen with no
     # error in QML: it fails here.
-    LIBRARY_FIELDS = {"alt_names", "art_kinds", "cover_local", "cover_stamp", "download_error", "download_received",
+    LIBRARY_FIELDS = {"alt_names", "art_kinds", "cover_local", "cover_stamp", "criteria", "download_error", "download_received",
                       "download_state", "download_total", "favourite", "fs_size", "genres", "group_key", "last_played",
                       "linked", "local_state", "media_sizes", "name", "other_installed", "platform_name", "platform_slug",
-                      "play_seconds", "players", "regions", "rom_id", "spine_color", "summary", "version_count",
+                      "play_seconds", "players", "players_max", "regions", "rom_id", "spine_color", "summary", "themes", "version_count",
                       "video_remote", "year"}
     missing = {f for g in lib for f in LIBRARY_FIELDS if f not in g}
     check(not missing, "library: every field the interface reads" + (f" (missing: {sorted(missing)})" if missing else ""))

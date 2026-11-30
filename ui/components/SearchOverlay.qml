@@ -1,7 +1,13 @@
 // Search across the current library. Matches update as you type and the
 // shelf behind follows the highlighted result, so confirming simply lands
 // on that game. Works with the on-screen keyboard (pad) or a real keyboard.
+//
+// Beyond titles: criteria picked above the keyboard (players, co-op, split screen, LAN,
+// online, horror, feel-good, genres, consoles; up from its first row, or X), and words typed
+// that match a game's console, genres or themes ("horror", "racing", "ps2"; a number asks for
+// at least that many players: "4 players").
 import QtQuick
+import "Criteria.js" as Criteria
 
 Item {
     id: root
@@ -20,32 +26,103 @@ Item {
     function fold(s) {
         return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     }
+    // The criteria offered ([{id, group, label, count, test}]), those picked (id → true), and
+    // the pad on them.
+    property var chips: []
+    property var active: ({})
+    property bool chipFocus: false
+    property int chipIndex: 0
+    // Each game's words beyond its titles (Criteria.words), folded, by library index.
+    property var hay: []
+    readonly property bool filtering: Object.keys(active).length > 0
+
     function open(initial, fromKeyboard) {
         kb.text = initial || ""
         kb.row = 1; kb.col = 0; kb.shift = false
         showKeyboard = true
         selected = 0
+        active = ({})
+        chipFocus = false
+        chipIndex = 0
+        buildChips()
         refresh()
         visible = true
+    }
+    // The fixed criteria, then the library's most common genres, then its consoles; each with how
+    // many games it holds.
+    function buildChips() {
+        const rows = []
+        const h = []
+        for (let i = 0; model && i < model.count; i++) {
+            const g = model.get(i)
+            rows.push(g)
+            // Words separated by single spaces, a space first: a word is matched from its start.
+            h.push(" " + fold(Criteria.words(g)).replace(/[^a-z0-9\u3040-\u9fff]+/g, " "))
+        }
+        hay = h
+        const out = Criteria.fixed().map(c => Object.assign({}, c, { count: rows.filter(c.test).length }))
+        const genres = {}
+        const consoles = {}
+        for (const g of rows) {
+            for (const w of (g.genres || "").split(", ")) if (w) genres[w] = (genres[w] || 0) + 1
+            if (g.platform_slug) consoles[g.platform_slug] = consoles[g.platform_slug] || { n: 0, label: g.platform_short || g.platform_name }
+            if (g.platform_slug) consoles[g.platform_slug].n++
+        }
+        Object.keys(genres).sort((a, b) => genres[b] - genres[a]).slice(0, 8).forEach(w =>
+            out.push({ id: "g:" + w, group: "genre", label: Criteria.word(w), count: genres[w], test: g => (", " + g.genres + ", ").indexOf(", " + w + ", ") >= 0 }))
+        Object.keys(consoles).sort((a, b) => consoles[a].label.localeCompare(consoles[b].label)).forEach(slug =>
+            out.push({ id: "c:" + slug, group: "console", label: consoles[slug].label, count: consoles[slug].n, test: g => g.platform_slug === slug }))
+        chips = out
+    }
+    // Picked: one player count at a time; several genres or consoles are any of them; the rest
+    // all together.
+    function toggle(c) {
+        const a = Object.assign({}, active)
+        if (a[c.id]) delete a[c.id]
+        else {
+            if (c.group === "players") for (const o of chips) if (o.group === "players") delete a[o.id]
+            a[c.id] = true
+        }
+        active = a
+        refresh()
+    }
+    function passes(g) {
+        const picked = chips.filter(c => active[c.id])
+        for (const grp of ["genre", "console"]) {
+            const any = picked.filter(c => c.group === grp)
+            if (any.length && !any.some(c => c.test(g))) return false
+        }
+        return picked.filter(c => c.group !== "genre" && c.group !== "console").every(c => c.test(g))
     }
     function close() { visible = false; closed() }
     function refresh() {
         const q = fold(kb.text).trim()
+        // A number asks for that many players; the word "players" around it is not searched.
+        const playerWords = [fold(qsTr("players")), fold(qsTr("player")), "players", "player"]
+        const tokens = q.split(/\s+/).filter(t => t && playerWords.indexOf(t) < 0)
+        const want = tokens.filter(t => /^\d{1,2}$/.test(t)).map(Number).reduce((a, b) => Math.max(a, b), 0)
+        const words = tokens.filter(t => !/^\d{1,2}$/.test(t))
         const out = []
-        if (q.length && model) {
+        if ((q.length || filtering) && model) {
             for (let i = 0; i < model.count; i++) {
                 const g = model.get(i)
+                if (filtering && !passes(g)) continue
                 const n = fold(g.name)
-                const at = n.indexOf(q)
+                const at = q.length ? n.indexOf(q) : -1
                 let score
-                if (at >= 0) score = at === 0 ? 0 : (n.charAt(at - 1) === " " || n.charAt(at - 1) === ":" || n.charAt(at - 1) === "-") ? 1 : 2
+                if (!q.length) score = 0
+                else if (at >= 0) score = at === 0 ? 0 : (n.charAt(at - 1) === " " || n.charAt(at - 1) === ":" || n.charAt(at - 1) === "-") ? 1 : 2
                 // Also the game's other titles (other regions, Japanese names, subtitles), ranked after.
                 else if (g.alt_names && fold(g.alt_names).indexOf(q) >= 0) score = 3
+                // Then every word found in its console, genres, themes or criteria, and enough players.
+                else if ((words.length || want) && g.players_max >= want
+                         && words.every(w => n.indexOf(w) >= 0 || (hay[i] || "").indexOf(" " + w) >= 0)) score = 4
                 else continue
                 out.push({ index: i, score: score, name: g.name, cover: g.cover,
-                           sub: [g.platform_name, g.year > 0 ? g.year : ""].filter(x => x).join(" · ") })
+                           sub: [g.platform_name, g.year > 0 ? g.year : "",
+                                 g.players_max > 1 ? qsTr("%n player(s)", "", g.players_max) : ""].filter(x => x).join(" · ") })
             }
-            out.sort((a, b) => a.score - b.score || a.index - b.index)
+            out.sort((a, b) => a.score - b.score || (q.length ? a.index - b.index : a.name.localeCompare(b.name)))
         }
         // Every match (up to 200), six shown at a time around the one selected.
         results = out.slice(0, 200)
@@ -83,6 +160,15 @@ Item {
         if (a === "rb" || a === "rt") return step(1)
         if (a === "start") return confirm()
         if (a === "select") return close()
+        if (a === "x") { chipFocus = !chipFocus; return }
+        if (chipFocus) {
+            if (a === "left") chipIndex = Math.max(0, chipIndex - 1)
+            else if (a === "right") chipIndex = Math.min(chips.length - 1, chipIndex + 1)
+            else if (a === "a" && chips[chipIndex]) toggle(chips[chipIndex])
+            else if (a === "down" || a === "b") chipFocus = false
+            return
+        }
+        if (a === "up" && showKeyboard && kb.row === 0) { chipFocus = true; return }
         if (!showKeyboard) {
             if (a === "up") return step(-1)
             if (a === "down") return step(1)
@@ -124,12 +210,47 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: root.query.length > 0
+                    visible: root.query.length > 0 || root.filtering
                     text: root.total === 0 ? qsTr("No game found")
                         : root.consoles > 1 ? qsTr("%n game(s)", "", root.total) + " · " + qsTr("%n console(s)", "", root.consoles)
                         : qsTr("%n game(s)", "", root.total)
                     color: root.theme.fgMuted
                     font { family: root.theme.fontFamily; pixelSize: 18; weight: Font.Medium }
+                }
+            }
+
+            // The criteria: up from the keyboard's first row (or X), left and right, A to pick.
+            Flickable {
+                id: chipRow
+                width: parent.width
+                height: 60
+                clip: true
+                contentWidth: chipFlow.width
+                interactive: false
+                Behavior on contentX { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Row {
+                    id: chipFlow
+                    y: 4
+                    spacing: 10
+                    Repeater {
+                        model: root.chips
+                        Chip {
+                            id: chip
+                            required property var modelData
+                            required property int index
+                            theme: root.theme
+                            text: modelData.label
+                            detail: String(modelData.count)
+                            selected: !!root.active[modelData.id]
+                            focused: root.chipFocus && root.chipIndex === index
+                            opacity: modelData.count > 0 || selected ? 1 : 0.4
+                            onFocusedChanged: if (focused) {
+                                const right = x + width - chipRow.width + 40
+                                if (x - 40 < chipRow.contentX) chipRow.contentX = Math.max(0, x - 40)
+                                else if (right > chipRow.contentX) chipRow.contentX = Math.min(chipRow.contentWidth - chipRow.width, right)
+                            }
+                        }
+                    }
                 }
             }
 
@@ -143,7 +264,8 @@ Item {
                     width: implicitWidth; height: implicitHeight
                     theme: root.theme
                     maxLength: 40
-                    placeholder: qsTr("Game title")
+                    placeholder: qsTr("Title, genre, console…")
+                    active: !root.chipFocus
                     onAccepted: root.confirm()
                     onCancelled: root.close()
                 }
@@ -175,11 +297,11 @@ Item {
                     }
 
                     Text {
-                        visible: !root.query.length
+                        visible: !root.query.length && !root.filtering
                         width: parent.width
                         topPadding: 12
                         wrapMode: Text.WordWrap
-                        text: qsTr("Results appear as you type. The library follows the highlighted game.")
+                        text: qsTr("Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.")
                         color: root.theme.fgMuted
                         font { family: root.theme.fontFamily; pixelSize: 18 }
                     }
@@ -240,8 +362,10 @@ Item {
             }
             HintBar {
                 theme: root.theme
-                hints: root.showKeyboard
-                    ? [["A", qsTr("Key"), "a"], ["B", qsTr("Erase"), "b"], ["LB/RB", qsTr("Result"), "rb"], ["Start", qsTr("Go to game"), "start"]]
+                hints: root.chipFocus
+                    ? [["A", qsTr("Pick"), "a"], ["B", qsTr("Back to the keyboard"), "b"], ["LB/RB", qsTr("Result"), "rb"], ["Start", qsTr("Go to game"), "start"]]
+                    : root.showKeyboard
+                    ? [["A", qsTr("Key"), "a"], ["B", qsTr("Erase"), "b"], ["X", qsTr("Criteria"), "x"], ["LB/RB", qsTr("Result"), "rb"], ["Start", qsTr("Go to game"), "start"]]
                     : [["↑↓", qsTr("Result"), "down"], ["Enter", qsTr("Go to game"), "start", qsTr("Enter")], ["Esc", qsTr("Close"), "select", qsTr("Esc")]]
             }
         }

@@ -358,15 +358,14 @@ fn cover_ratio(path: &str) -> Option<f64> {
 
 /// The art kinds RomM has for these versions of a game.
 fn art_kinds(app: &Shared, ids: &[i64]) -> Vec<String> {
-    let extras: Vec<String> = ids.iter().filter_map(|id| app.db.game_extra(*id)).collect();
-    art_kinds_of(extras.iter().map(String::as_str))
+    let extras: Vec<Value> = ids.iter().filter_map(|id| app.db.game_extra(*id)).filter_map(|e| serde_json::from_str(&e).ok()).collect();
+    art_kinds_of(&extras)
 }
 
 /// The same from the versions' metadata already read (the library has them all).
-fn art_kinds_of<'a>(extras: impl Iterator<Item = &'a str>) -> Vec<String> {
+fn art_kinds_of(extras: &[Value]) -> Vec<String> {
     let mut out: Vec<String> = vec![];
-    for e in extras {
-        let extra: Value = serde_json::from_str(e).unwrap_or(Value::Null);
+    for extra in extras {
         if let Some(o) = extra["art"].as_object() {
             // Case faces, cartridge and logo are listed once on disk (media::summary).
             out.extend(o.keys().filter(|k| !crate::media::KINDS.contains(&k.as_str())).cloned());
@@ -903,8 +902,16 @@ fn handle(mut req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
                     v["media_sizes"] = m["sizes"].clone();
                     v["spine_color"] = m["spine_color"].clone();
                 }
-                kinds.extend(art_kinds_of(extras.iter().map(String::as_str)).into_iter().map(Value::String));
+                // Its versions' metadata, read once: art kinds and criteria.
+                let parsed: Vec<Value> = extras.iter().filter_map(|e| serde_json::from_str(e).ok()).collect();
+                kinds.extend(art_kinds_of(&parsed).into_iter().map(Value::String));
                 v["art_kinds"] = json!(kinds);
+                // What the game is like, for the search's criteria (criteria.rs).
+                let (most, codes, themes) =
+                    crate::criteria::of(&parsed, v["players"].as_str().unwrap_or(""), v["genres"].as_str().unwrap_or(""));
+                v["players_max"] = json!(most);
+                v["criteria"] = json!(codes);
+                v["themes"] = json!(themes.join(", "));
                 if let Some(r) = v["cover_local"].as_str().and_then(cover_ratio) {
                     v["cover_ar"] = json!(r);
                 }

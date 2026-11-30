@@ -1428,6 +1428,201 @@
     </message>
 </context>
 <context>
+    <name>Criteria</name>
+    <message>
+        <source>2 players</source>
+        <translation>2 jogadores</translation>
+    </message>
+    <message>
+        <source>4 players</source>
+        <translation>4 jogadores</translation>
+    </message>
+    <message>
+        <source>More than 4</source>
+        <translation>Mais de 4</translation>
+    </message>
+    <message>
+        <source>Co-op</source>
+        <translation>Cooperativo</translation>
+    </message>
+    <message>
+        <source>Split screen</source>
+        <translation>Ecrã dividido</translation>
+    </message>
+    <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Online</translation>
+    </message>
+    <message>
+        <source>Horror</source>
+        <translation>Terror</translation>
+    </message>
+    <message>
+        <source>Feel-good</source>
+        <translation>Bom ambiente</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Ação</translation>
+    </message>
+    <message>
+        <source>Adventure</source>
+        <translation>Aventura</translation>
+    </message>
+    <message>
+        <source>Arcade</source>
+        <translation>Arcade</translation>
+    </message>
+    <message>
+        <source>Card and board games</source>
+        <translation>Jogos de cartas e de tabuleiro</translation>
+    </message>
+    <message>
+        <source>Fighting</source>
+        <translation>Luta</translation>
+    </message>
+    <message>
+        <source>Beat 'em up</source>
+        <translation>Beat 'em up</translation>
+    </message>
+    <message>
+        <source>Indie</source>
+        <translation>Indie</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Música</translation>
+    </message>
+    <message>
+        <source>Pinball</source>
+        <translation>Pinball</translation>
+    </message>
+    <message>
+        <source>Platform</source>
+        <translation>Plataformas</translation>
+    </message>
+    <message>
+        <source>Point-and-click</source>
+        <translation>Point and click</translation>
+    </message>
+    <message>
+        <source>Puzzle</source>
+        <translation>Quebra-cabeças</translation>
+    </message>
+    <message>
+        <source>Quiz</source>
+        <translation>Quiz</translation>
+    </message>
+    <message>
+        <source>Racing</source>
+        <translation>Corrida</translation>
+    </message>
+    <message>
+        <source>Real-time strategy</source>
+        <translation>Estratégia em tempo real</translation>
+    </message>
+    <message>
+        <source>Role-playing</source>
+        <translation>RPG</translation>
+    </message>
+    <message>
+        <source>Shooter</source>
+        <translation>Tiro</translation>
+    </message>
+    <message>
+        <source>Simulation</source>
+        <translation>Simulação</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>Desporto</translation>
+    </message>
+    <message>
+        <source>Strategy</source>
+        <translation>Estratégia</translation>
+    </message>
+    <message>
+        <source>Tactics</source>
+        <translation>Tática</translation>
+    </message>
+    <message>
+        <source>Turn-based strategy</source>
+        <translation>Estratégia por turnos</translation>
+    </message>
+    <message>
+        <source>Visual novel</source>
+        <translation>Visual novel</translation>
+    </message>
+    <message>
+        <source>Fantasy</source>
+        <translation>Fantasia</translation>
+    </message>
+    <message>
+        <source>Science fiction</source>
+        <translation>Ficção científica</translation>
+    </message>
+    <message>
+        <source>Thriller</source>
+        <translation>Thriller</translation>
+    </message>
+    <message>
+        <source>Survival</source>
+        <translation>Sobrevivência</translation>
+    </message>
+    <message>
+        <source>Historical</source>
+        <translation>Histórico</translation>
+    </message>
+    <message>
+        <source>Stealth</source>
+        <translation>Furtividade</translation>
+    </message>
+    <message>
+        <source>Comedy</source>
+        <translation>Comédia</translation>
+    </message>
+    <message>
+        <source>Drama</source>
+        <translation>Drama</translation>
+    </message>
+    <message>
+        <source>Sandbox</source>
+        <translation>Sandbox</translation>
+    </message>
+    <message>
+        <source>Educational</source>
+        <translation>Educativo</translation>
+    </message>
+    <message>
+        <source>Kids</source>
+        <translation>Crianças</translation>
+    </message>
+    <message>
+        <source>Open world</source>
+        <translation>Mundo aberto</translation>
+    </message>
+    <message>
+        <source>War</source>
+        <translation>Guerra</translation>
+    </message>
+    <message>
+        <source>Party</source>
+        <translation>Party</translation>
+    </message>
+    <message>
+        <source>Mystery</source>
+        <translation>Mistério</translation>
+    </message>
+    <message>
+        <source>Romance</source>
+        <translation>Romance</translation>
+    </message>
+</context>
+<context>
     <name>DesignTuner</name>
     <message>
         <source>Background: colour from the picture</source>
@@ -4267,16 +4462,8 @@
         <translation><numerusform>%n jogo</numerusform><numerusform>%n jogos</numerusform></translation>
     </message>
     <message>
-        <source>Game title</source>
-        <translation>Título do jogo</translation>
-    </message>
-    <message>
         <source>Type a game title</source>
         <translation>Escreva o título de um jogo</translation>
-    </message>
-    <message>
-        <source>Results appear as you type. The library follows the highlighted game.</source>
-        <translation>Os resultados aparecem enquanto escreve. A biblioteca segue o jogo destacado.</translation>
     </message>
     <message>
         <source>Key</source>
@@ -4313,6 +4500,38 @@
     <message>
         <source>%1 of %2</source>
         <translation>%1 de %2</translation>
+    </message>
+    <message>
+        <source>players</source>
+        <translation>jogadores</translation>
+    </message>
+    <message>
+        <source>player</source>
+        <translation>jogador</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n player(s)</source>
+        <translation><numerusform>%n jogador</numerusform><numerusform>%n jogadores</numerusform></translation>
+    </message>
+    <message>
+        <source>Title, genre, console…</source>
+        <translation>Título, género, consola…</translation>
+    </message>
+    <message>
+        <source>Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.</source>
+        <translation>Escreve um título, ou o que queres jogar: um género, uma consola, «terror», «4 jogadores». Ou escolhe critérios acima do teclado (cima, ou X). A biblioteca acompanha o jogo destacado.</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>Escolher</translation>
+    </message>
+    <message>
+        <source>Back to the keyboard</source>
+        <translation>Voltar ao teclado</translation>
+    </message>
+    <message>
+        <source>Criteria</source>
+        <translation>Critérios</translation>
     </message>
 </context>
 <context>

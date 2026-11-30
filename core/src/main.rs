@@ -23,6 +23,7 @@ mod catalog;
 mod cheats;
 mod consoles;
 mod controls;
+mod criteria;
 mod db;
 mod devmode;
 mod diag;
