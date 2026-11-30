@@ -135,7 +135,7 @@ pub fn extra_of(v: &Value) -> Value {
         "screenshots": shots,
         "art": art_of(v),
         "igdb_id": v["igdb_id"].as_i64(),
-        // Its manual on RomM (PDF, Markdown or text), fetched when opened (api::manual).
+        // Its manual on RomM (PDF, Markdown or text), fetched when opened (api::games::manual).
         "manual": non_empty(&v["path_manual"]),
         // To ask ScreenScraper directly (Borne's own ScreenScraper account, Settings).
         "ss": {
