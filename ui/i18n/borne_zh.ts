@@ -1426,6 +1426,18 @@
         <source>this manual's format cannot be shown</source>
         <translation>无法显示此说明书的格式</translation>
     </message>
+    <message>
+        <source>invalid region</source>
+        <translation>无效的地区</translation>
+    </message>
+    <message>
+        <source>no ScreenScraper record</source>
+        <translation>ScreenScraper 中没有记录</translation>
+    </message>
+    <message>
+        <source>no box for this region</source>
+        <translation>该地区没有包装盒图片</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

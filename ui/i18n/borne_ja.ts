@@ -1426,6 +1426,18 @@
         <source>this manual's format cannot be shown</source>
         <translation>この説明書の形式は表示できません</translation>
     </message>
+    <message>
+        <source>invalid region</source>
+        <translation>無効な地域</translation>
+    </message>
+    <message>
+        <source>no ScreenScraper record</source>
+        <translation>ScreenScraper に記録がありません</translation>
+    </message>
+    <message>
+        <source>no box for this region</source>
+        <translation>この地域のパッケージはありません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

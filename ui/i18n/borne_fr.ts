@@ -1426,6 +1426,18 @@
         <source>this manual's format cannot be shown</source>
         <translation>le format de ce manuel ne peut pas être affiché</translation>
     </message>
+    <message>
+        <source>invalid region</source>
+        <translation>région non valide</translation>
+    </message>
+    <message>
+        <source>no ScreenScraper record</source>
+        <translation>aucune fiche ScreenScraper</translation>
+    </message>
+    <message>
+        <source>no box for this region</source>
+        <translation>pas de boîte pour cette région</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

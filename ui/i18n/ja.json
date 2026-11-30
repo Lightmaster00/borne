@@ -1431,5 +1431,8 @@
  "War": "戦争",
  "player": "プレイヤー",
  "players": "人",
- "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "タイトル、または遊びたいものを入力：ジャンル、機種、「ホラー」、「4人」。キーボードの上（上、または X）で条件も選べます。ライブラリは選択中のゲームに合わせて動きます。"
+ "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "タイトル、または遊びたいものを入力：ジャンル、機種、「ホラー」、「4人」。キーボードの上（上、または X）で条件も選べます。ライブラリは選択中のゲームに合わせて動きます。",
+ "invalid region": "無効な地域",
+ "no ScreenScraper record": "ScreenScraper に記録がありません",
+ "no box for this region": "この地域のパッケージはありません"
 }

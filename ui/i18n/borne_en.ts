@@ -1426,6 +1426,18 @@
         <source>this manual's format cannot be shown</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>invalid region</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no ScreenScraper record</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no box for this region</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>

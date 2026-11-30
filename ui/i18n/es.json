@@ -1460,5 +1460,8 @@
  "War": "Guerra",
  "player": "jugador",
  "players": "jugadores",
- "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "Escribe un título, o lo que te apetezca jugar: un género, una consola, «terror», «4 jugadores». O elige criterios encima del teclado (arriba, o X). La biblioteca sigue al juego resaltado."
+ "Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.": "Escribe un título, o lo que te apetezca jugar: un género, una consola, «terror», «4 jugadores». O elige criterios encima del teclado (arriba, o X). La biblioteca sigue al juego resaltado.",
+ "invalid region": "región no válida",
+ "no ScreenScraper record": "no hay ficha en ScreenScraper",
+ "no box for this region": "no hay caja para esta región"
 }
