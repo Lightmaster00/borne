@@ -1162,7 +1162,6 @@ pub fn dolphin_logging(userdir: &Path) -> Result<(), String> {
 
 /// One player's pad (`slot`, 0 for player 1) in a standalone emulator's settings.
 #[allow(clippy::too_many_arguments)]
-#[allow(clippy::too_many_arguments)]
 fn player(
     program: &str,
     data: &Path,
