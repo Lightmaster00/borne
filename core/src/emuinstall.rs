@@ -482,7 +482,7 @@ fn run(app: &Shared, program: &str, cores: &[String]) -> Result<Value, String> {
 }
 
 fn flatpak(app: &Shared, program: &str, id: &str) -> Result<(), String> {
-    if crate::emulators::which("flatpak").is_none() {
+    if !crate::emulators::flatpak_available() {
         return Err("Flatpak is not available on this system".into());
     }
     set_task(app, json!({ "id": program, "running": true, "step": "install", "received": 0, "total": 0 }));
@@ -492,7 +492,7 @@ fn flatpak(app: &Shared, program: &str, id: &str) -> Result<(), String> {
         args.push("flathub");
     }
     args.push(id);
-    let out = std::process::Command::new("flatpak").args(&args).stdin(std::process::Stdio::null()).output().map_err(|e| e.to_string())?;
+    let out = crate::emulators::flatpak_command().args(&args).stdin(std::process::Stdio::null()).output().map_err(|e| e.to_string())?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).lines().last().unwrap_or("Flatpak failed").to_string());
     }

@@ -1,0 +1,70 @@
+# Borne as a Flatpak (KDE runtime; Qt PDF from the Qt WebEngine base app).
+#
+#   python3 scripts/flatpak/cargo-sources.py core/Cargo.lock > packaging/flatpak/cargo-sources.json
+#   flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.lightmaster00.Borne.yml
+#
+# In the sandbox: Borne updates with Flatpak (never by itself); the emulators it installs from
+# their releases run in its sandbox, those from Flathub on the host (flatpak-spawn: they are not
+# paused by the Guide menu); playing from the network (FUSE) is unavailable.
+app-id: io.github.lightmaster00.Borne
+runtime: org.kde.Platform
+runtime-version: '6.8'
+sdk: org.kde.Sdk
+base: io.qt.qtwebengine.BaseApp
+base-version: '6.8'
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: borne
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  # Controllers (evdev, hidraw) and the graphics card.
+  - --device=all
+  # Emulators from Flathub, installed and started on the host.
+  - --talk-name=org.freedesktop.Flatpak
+  # A Switch emulator or keys given by the player, from their downloads.
+  - --filesystem=xdg-download:ro
+  # Qt PDF's QML module, from the base app.
+  - --env=QML_IMPORT_PATH=/app/qml:/app/lib/qml
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
+modules:
+  - name: borne
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/borne/cargo
+        CARGO_NET_OFFLINE: 'true'
+    build-commands:
+      - cargo --offline build --release --locked --manifest-path core/Cargo.toml
+      - cmake -S ui/launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_RPATH=ON
+      - cmake --build build
+      # The package as on other systems: bin/, ui/, resources/ (the core finds the rest from bin/).
+      - install -Dm755 core/target/release/borne /app/lib/borne/bin/borne
+      - install -Dm755 build/borne-ui /app/lib/borne/bin/borne-ui
+      - mkdir -p /app/lib/borne/ui/i18n /app/lib/borne/resources
+      - cp -a ui/Main.qml ui/components ui/imports ui/fonts ui/sounds ui/brand /app/lib/borne/ui/
+      - cp -a resources/. /app/lib/borne/resources/
+      - |
+        lrelease=$(command -v lrelease || command -v lrelease6 || ls /usr/lib/qt6/bin/lrelease /usr/lib/*/qt6/bin/lrelease 2>/dev/null | head -1)
+        for ts in ui/i18n/*.ts; do "$lrelease" -silent "$ts" -qm "/app/lib/borne/ui/i18n/$(basename "${ts%.ts}").qm"; done
+      - mkdir -p /app/bin && printf '#!/bin/sh\nexec /app/lib/borne/bin/borne "$@"\n' > /app/bin/borne && chmod 755 /app/bin/borne
+      - install -Dm644 packaging/flatpak/io.github.lightmaster00.Borne.desktop /app/share/applications/io.github.lightmaster00.Borne.desktop
+      - install -Dm644 packaging/flatpak/io.github.lightmaster00.Borne.metainfo.xml /app/share/metainfo/io.github.lightmaster00.Borne.metainfo.xml
+      - install -Dm644 resources/borne.svg /app/share/icons/hicolor/scalable/apps/io.github.lightmaster00.Borne.svg
+      - install -Dm644 resources/borne.png /app/share/icons/hicolor/512x512/apps/io.github.lightmaster00.Borne.png
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - core/target
+          - build
+          - build-flatpak
+          - out
+          - website
+          - .flatpak-builder
+      - cargo-sources.json

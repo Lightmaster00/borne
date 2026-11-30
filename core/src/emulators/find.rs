@@ -44,6 +44,16 @@ pub(super) fn is_executable(p: &Path) -> bool {
 }
 
 pub(super) fn flatpak_installed(id: &str) -> bool {
+    // Borne in its own Flatpak: the host's applications, asked through flatpak-spawn.
+    if in_sandbox() {
+        return flatpak_command()
+            .args(["info", id])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+    }
     let user = home().join(".local/share/flatpak/app").join(id);
     let system = Path::new("/var/lib/flatpak/app").join(id);
     user.join("current").exists() || system.join("current").exists()
@@ -134,7 +144,7 @@ pub fn find(app: &Shared, id: &str) -> Option<Found> {
     }
     if cfg!(target_os = "linux") {
         if let Some(f) = p.install_spec().filter(|s| s["type"] == "flatpak").and_then(|s| s["id"].as_str().map(String::from)) {
-            if flatpak_installed(&f) && which("flatpak").is_some() {
+            if flatpak_installed(&f) && flatpak_available() {
                 return Some(Found::Flatpak(f));
             }
         }
@@ -248,4 +258,86 @@ pub fn set_path(app: &Shared, id: &str, path: &str) -> Result<(), String> {
     }
     app.db.set_setting(&user_path_key(&p.id), path);
     Ok(())
+}
+
+// ---------- Borne in its own Flatpak ----------
+//
+// Inside Borne's sandbox the emulators installed with Flatpak are the host's: `flatpak` is run on
+// the host through `flatpak-spawn --host` (the sandbox may talk to org.freedesktop.Flatpak), with
+// the environment given as arguments (flatpak-spawn does not pass Borne's own). Borne's data has
+// the same path on the host (~/.var/app/<id>/…), so the folders given to an emulator are its.
+
+/// Whether Borne runs in a Flatpak sandbox.
+pub fn in_sandbox() -> bool {
+    Path::new("/.flatpak-info").exists()
+}
+
+/// `flatpak`, the host's when Borne is in its own sandbox.
+pub fn flatpak_command() -> Command {
+    if in_sandbox() {
+        let mut c = Command::new("flatpak-spawn");
+        c.args(["--host", "--watch-bus", "flatpak"]);
+        c
+    } else {
+        Command::new("flatpak")
+    }
+}
+
+/// Whether Flatpak can be used to install and start emulators.
+pub fn flatpak_available() -> bool {
+    which(if in_sandbox() { "flatpak-spawn" } else { "flatpak" }).is_some()
+}
+
+/// A `flatpak …` command made ready to start from the sandbox: its environment as arguments of
+/// flatpak-spawn. Other commands, or outside a sandbox, are left as they are.
+pub fn through_host(cmd: Command) -> Command {
+    if !in_sandbox() || cmd.get_program() != "flatpak" {
+        return cmd;
+    }
+    host_form(&cmd)
+}
+
+fn host_form(cmd: &Command) -> Command {
+    let mut c = Command::new("flatpak-spawn");
+    c.args(["--host", "--watch-bus"]);
+    for (k, v) in cmd.get_envs() {
+        if let Some(v) = v {
+            c.arg(format!("--env={}={}", k.to_string_lossy(), v.to_string_lossy()));
+        }
+    }
+    c.arg("flatpak").args(cmd.get_args());
+    if let Some(d) = cmd.get_current_dir() {
+        c.current_dir(d);
+    }
+    c
+}
+
+#[cfg(test)]
+mod sandbox_tests {
+    use super::*;
+
+    #[test]
+    fn a_flatpak_command_goes_to_the_host_with_its_environment() {
+        let mut cmd = Command::new("flatpak");
+        cmd.args(["run", "--die-with-parent", "org.DolphinEmu.dolphin-emu", "-e", "/games/a b.iso"]).env("SDL_JOYSTICK_HIDAPI", "0");
+        let c = host_form(&cmd);
+        assert_eq!(c.get_program(), "flatpak-spawn");
+        let args: Vec<String> = c.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
+        assert_eq!(
+            args,
+            [
+                "--host",
+                "--watch-bus",
+                "--env=SDL_JOYSTICK_HIDAPI=0",
+                "flatpak",
+                "run",
+                "--die-with-parent",
+                "org.DolphinEmu.dolphin-emu",
+                "-e",
+                "/games/a b.iso"
+            ]
+        );
+        // Outside a sandbox (the tests), nothing changes.
+        assert_eq!(through_host(Command::new("retroarch")).get_program(), "retroarch");
+    }
 }

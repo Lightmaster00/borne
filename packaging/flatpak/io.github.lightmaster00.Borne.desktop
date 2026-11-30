@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Borne
+Comment=Your RomM game library, played from the couch
+Exec=borne
+Icon=io.github.lightmaster00.Borne
+Terminal=false
+StartupWMClass=Borne
+Categories=Game;Emulator;
+Keywords=RomM;retro;emulator;games;controller;

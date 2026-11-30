@@ -70,12 +70,12 @@ pub(super) fn signal_session(s: &Session, sig: crate::sys::Signal) {
 
 /// Ends every sandbox of this Flatpak application.
 pub(super) fn flatpak_kill(id: &str) {
-    let _ = Command::new("flatpak").args(["kill", id]).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    let _ = flatpak_command().args(["kill", id]).stdout(Stdio::null()).stderr(Stdio::null()).status();
 }
 
 /// Whether a sandbox of this Flatpak application runs.
 pub(super) fn flatpak_running(id: &str) -> bool {
-    Command::new("flatpak")
+    flatpak_command()
         .args(["ps", "--columns=application"])
         .output()
         .map(|o| String::from_utf8_lossy(&o.stdout).lines().any(|l| l.trim() == id))

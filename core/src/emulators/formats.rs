@@ -273,6 +273,7 @@ pub(super) fn cia_installed(app: &Shared, profile: &str, found: &Found, cia: &Pa
         }
     };
     cmd.arg("-i").arg(cia).env("APPIMAGE_EXTRACT_AND_RUN", "1").envs(xdg_env(app, profile, "azahar"));
+    let mut cmd = through_host(cmd);
     let out = cmd.stdin(Stdio::null()).output().map_err(|e| format!("Azahar could not start: {e}"))?;
     let said = String::from_utf8_lossy(&out.stdout);
     let said = said.lines().rev().find(|l| l.contains("CIA")).unwrap_or("").trim().to_string();

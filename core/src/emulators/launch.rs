@@ -886,6 +886,8 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     // RetroArch reads the Guide menu's commands (save, load a state) on its standard input (Unix:
     // its Windows builds have no such input).
     let commands = p.id == "retroarch" && cfg!(unix);
+    // (From Borne's own Flatpak, a Flatpak emulator starts on the host.)
+    let mut cmd = through_host(cmd);
     cmd.stdin(if commands { Stdio::piped() } else { Stdio::null() }).stdout(out).stderr(err);
     // Its own process group, so that stopping the game also stops what the emulator started
     // (Flatpak's sandbox, helper processes).
@@ -1023,6 +1025,7 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
     let _ = std::fs::create_dir_all(log.parent().unwrap());
     let out = std::fs::File::create(&log).map_err(|e| e.to_string())?;
     let err = out.try_clone().map_err(|e| e.to_string())?;
+    let mut cmd = through_host(cmd);
     cmd.stdin(Stdio::null()).stdout(out).stderr(err);
     crate::sys::isolate(&mut cmd);
     let bundle =
