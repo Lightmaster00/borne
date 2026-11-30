@@ -209,6 +209,15 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/build-identity
+      # Builds made without the release key take any update: never published from this
+      # repository (a fork has no key, and publishes unsigned builds of its own).
+      - name: Release key present
+        if: github.repository == 'Lightmaster00/borne'
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          [[ "$BORNE_UPDATE_PUBKEY" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::UPDATE_PUBLIC_KEY is missing or malformed: these builds would accept unsigned updates"; exit 1; }
+          [ -n "$UPDATE_SIGNING_KEY" ] || { echo "::error::UPDATE_SIGNING_KEY is missing: the manifest could not be signed"; exit 1; }
       # The packages only (borne-<platform>), not the tests' pictures kept with the run.
       - uses: actions/download-artifact@v8
         with:

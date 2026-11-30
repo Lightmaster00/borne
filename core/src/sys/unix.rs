@@ -99,7 +99,9 @@ pub fn unprotect(data: &[u8]) -> Option<Vec<u8>> {
 /// The system's file chooser (macOS: AppleScript; Linux: zenity or kdialog).
 pub fn choose_file(title: &str) -> Result<String, String> {
     let out = if cfg!(target_os = "macos") {
-        Command::new("osascript").arg("-e").arg(format!("POSIX path of (choose file with prompt \"{title}\")")).output()
+        // The title goes inside an AppleScript string: its quotes and backslashes escaped.
+        let quoted = title.replace('\\', "\\\\").replace('"', "\\\"");
+        Command::new("osascript").arg("-e").arg(format!("POSIX path of (choose file with prompt \"{quoted}\")")).output()
     } else if crate::emulators::which("zenity").is_some() {
         Command::new("zenity").args(["--file-selection", "--title", title]).output()
     } else if crate::emulators::which("kdialog").is_some() {

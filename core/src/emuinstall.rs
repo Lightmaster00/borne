@@ -651,7 +651,9 @@ fn unzip(zip_path: &Path, out: &Path) -> Result<(), String> {
         if mode & 0o170000 == 0o120000 {
             let mut target = String::new();
             e.read_to_string(&mut target).map_err(|e| e.to_string())?;
-            if target.starts_with('/') || target.split('/').any(|c| c == "..") {
+            // Inside the archive only: no absolute target, no way up (with either separator:
+            // Windows reads `..\` too), no drive.
+            if target.starts_with(['/', '\\']) || target.contains(':') || target.split(['/', '\\']).any(|c| c == "..") {
                 return Err(format!("archive link refused: {}", e.name().unwrap_or_default()));
             }
             let _ = crate::sys::symlink(Path::new(&target), &dest);
