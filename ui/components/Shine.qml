@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // A band of light crossing its parent once, when `active` turns on (a cover, a card or a folder
 // just selected). Put it inside the parent's rounded mask so it follows its corners.
 import QtQuick

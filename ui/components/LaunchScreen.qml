@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // The passage between Borne and the emulator: shown as soon as a game is chosen to play, under the
 // emulator while it runs, and for a moment when the game ends, so the screen never goes blank.
 // The game's own art behind, its logo (or name), what is happening, and how to quit.
@@ -132,6 +133,7 @@ Item {
         Repeater {
             model: screen.keyboard ? ["Esc"] : ["Select", "Start"]
             Rectangle {
+                id: entry
                 required property string modelData
                 anchors.verticalCenter: parent.verticalCenter
                 height: 30; radius: 15
@@ -140,9 +142,9 @@ Item {
                 Text {
                     id: capText
                     anchors.centerIn: parent
-                    text: modelData
+                    text: entry.modelData
                     color: "#0C0D10"
-                    font { family: theme ? theme.displayFont : "Bricolage Grotesque"; pixelSize: 16; weight: Font.Bold }
+                    font { family: screen.theme ? screen.theme.displayFont : "Bricolage Grotesque"; pixelSize: 16; weight: Font.Bold }
                 }
             }
         }

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // The Downloads page: a glass panel beside the rail, like a folder of the home. The downloads in
 // progress first, then the finished ones; each with its cover, its console, its progress (percent,
 // speed) and its buttons (pause / resume / retry, cancel). X clears the finished ones.
@@ -216,7 +217,7 @@ Item {
                             x: 18; y: 6
                             text: rowItem.active ? qsTr("In progress") : qsTr("Finished")
                             color: Qt.rgba(1, 1, 1, 0.55)
-                            font { family: theme.fontFamily; pixelSize: 17; weight: Font.ExtraBold }
+                            font { family: panel.theme.fontFamily; pixelSize: 17; weight: Font.ExtraBold }
                         }
 
                         Rectangle {
@@ -262,8 +263,8 @@ Item {
                                         width: parent.width - stateText.implicitWidth - 20
                                         text: rowItem.modelData.name
                                         elide: Text.ElideRight
-                                        color: theme.fg
-                                        font { family: theme.fontFamily; pixelSize: 21; weight: Font.Bold }
+                                        color: panel.theme.fg
+                                        font { family: panel.theme.fontFamily; pixelSize: 21; weight: Font.Bold }
                                     }
                                     Text {
                                         id: stateText
@@ -274,8 +275,8 @@ Item {
                                                 return Math.round(panel.fraction(d) * 100) + " %"
                                             return panel.stateLabel(d)
                                         }
-                                        color: rowItem.modelData.state === "failed" ? theme.bad : rowItem.modelData.state === "done" ? "#5FD38D" : Qt.rgba(1, 1, 1, 0.8)
-                                        font { family: theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
+                                        color: rowItem.modelData.state === "failed" ? panel.theme.bad : rowItem.modelData.state === "done" ? "#5FD38D" : Qt.rgba(1, 1, 1, 0.8)
+                                        font { family: panel.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
                                     }
                                 }
                                 Text {
@@ -295,8 +296,8 @@ Item {
                                         }
                                         return bits.join("  ·  ")
                                     }
-                                    color: rowItem.modelData.state === "failed" ? theme.bad : theme.fgMuted
-                                    font { family: theme.fontFamily; pixelSize: 17; weight: Font.Medium }
+                                    color: rowItem.modelData.state === "failed" ? panel.theme.bad : panel.theme.fgMuted
+                                    font { family: panel.theme.fontFamily; pixelSize: 17; weight: Font.Medium }
                                 }
                                 // The progress: a bar that glows while it moves.
                                 Rectangle {

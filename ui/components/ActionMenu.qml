@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Modal action menu, reused everywhere (main menu, game menu, confirmations).
 // open(title, subtitle, items, callback); items: [{ id, label, detail?, disabled? }].
 import QtQuick

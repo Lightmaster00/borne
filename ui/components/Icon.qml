@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Stroke icons drawn from 24 × 24 paths, so no icon font or image is needed.
 import QtQuick
 import QtQuick.Shapes

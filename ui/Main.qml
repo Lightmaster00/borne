@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Borne — QML UI.
 // All data comes from the Rust core through the local API (HTTP); events
 // (gamepads, pairing, sync, downloads) through the WebSocket. No business logic here.

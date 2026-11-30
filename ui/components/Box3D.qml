@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // A game's case in 3D, drawn with Qt Quick alone: six faces, each an item placed by a projected
 // 4 × 4 matrix (perspective, then flattened like Qt's own 3D rotations), the faces turned away
 // hidden. The front is the cover scan (else RomM's cover), the back its back scan, the spines its

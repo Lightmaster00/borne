@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Borne's name as drawn: the full logo (pictogram and lettering, ui/brand/logo.svg) or the
 // lettering alone (ui/brand/wordmark.svg), white, at a given height.
 import QtQuick

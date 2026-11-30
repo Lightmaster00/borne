@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Game page: over the game's art (and its video, Main's background, which fills the screen with
 // its sound after a few seconds without a press), the console and where the game was opened from,
 // its name, a few lines about it and what you can do: Play (or Install), the heart (favourites),
@@ -405,7 +406,7 @@ Item {
                 visible: head.stateShown
                 anchors.verticalCenter: parent.verticalCenter
                 text: page.stateText()
-                color: page.game && page.game.dl_state === "failed" ? theme.badSoft : Qt.rgba(1, 1, 1, 0.8)
+                color: page.game && page.game.dl_state === "failed" ? page.theme.badSoft : Qt.rgba(1, 1, 1, 0.8)
                 font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.Bold }
             }
             Rectangle {
@@ -475,7 +476,7 @@ Item {
                         text: "<b>" + modelData[0] + "</b> " + modelData[1]
                         textFormat: Text.StyledText
                         color: Qt.rgba(1, 1, 1, 0.85)
-                        font { family: theme.fontFamily; pixelSize: 17; weight: Font.DemiBold }
+                        font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold }
                     }
                 }
             }
@@ -489,24 +490,25 @@ Item {
                 Repeater {
                     model: page.factRows.slice(0, 2 * Math.max(3, Math.floor((textCol.room - titleText.height - btnRow.height - 60) / 40)))
                     Item {
+                        id: entry
                         required property var modelData
                         width: (factGrid.width - factGrid.columnSpacing) / 2
                         height: 40
                         Text {
                             id: fk
                             anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.k
+                            text: entry.modelData.k
                             color: Qt.rgba(1, 1, 1, 0.7)
-                            font { family: theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
+                            font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
                         }
                         Text {
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                             width: parent.width - fk.implicitWidth - 14
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideRight
-                            text: modelData.v
-                            color: theme.fg
-                            font { family: theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold }
+                            text: entry.modelData.v
+                            color: page.theme.fg
+                            font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold }
                         }
                         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(1, 1, 1, 0.14) }
                     }
@@ -561,7 +563,7 @@ Item {
                         width: labelled ? btnLabel.implicitWidth + (modelData.icon ? 30 : 0) + 64 : 64
                         height: 64
                         scale: on ? 1.05 : 1
-                        Behavior on scale { NumberAnimation { duration: 250 * theme.motion; easing.type: Easing.OutCubic } }
+                        Behavior on scale { NumberAnimation { duration: 250 * page.theme.motion; easing.type: Easing.OutCubic } }
                         opacity: modelData.disabled ? 0.45 : 1
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.label
@@ -570,14 +572,14 @@ Item {
                             anchors { fill: parent; margins: -7 }
                             radius: height / 2
                             color: "transparent"
-                            border { width: 3; color: theme.fg }
+                            border { width: 3; color: page.theme.fg }
                         }
                         Rectangle {
                             anchors.fill: parent
                             radius: height / 2
-                            color: bt.primary || bt.on ? theme.fg : Qt.rgba(1, 1, 1, 0.18)
+                            color: bt.primary || bt.on ? page.theme.fg : Qt.rgba(1, 1, 1, 0.18)
                             border { width: bt.primary || bt.on ? 0 : 1; color: Qt.rgba(1, 1, 1, 0.2) }
-                            Behavior on color { ColorAnimation { duration: 200 * theme.motion } }
+                            Behavior on color { ColorAnimation { duration: 200 * page.theme.motion } }
                         }
                         Row {
                             anchors.centerIn: parent
@@ -589,15 +591,15 @@ Item {
                                 size: bt.labelled ? 20 : 24
                                 filled: !!bt.modelData.filled
                                 stroke: 2.2
-                                color: bt.primary || bt.on ? "#121216" : theme.fg
+                                color: bt.primary || bt.on ? "#121216" : page.theme.fg
                             }
                             Text {
                                 id: btnLabel
                                 visible: bt.labelled
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: bt.modelData.text || ""
-                                color: bt.primary || bt.on ? "#121216" : theme.fg
-                                font { family: theme.fontFamily; pixelSize: 19; weight: Font.ExtraBold }
+                                color: bt.primary || bt.on ? "#121216" : page.theme.fg
+                                font { family: page.theme.fontFamily; pixelSize: 19; weight: Font.ExtraBold }
                             }
                         }
                     }
@@ -696,10 +698,10 @@ Item {
                             width: 256; height: 144
                             scale: on ? 1.04 : 1
                             z: on ? 2 : 1
-                            Behavior on scale { NumberAnimation { duration: 250 * theme.motion; easing.type: Easing.OutCubic } }
+                            Behavior on scale { NumberAnimation { duration: 250 * page.theme.motion; easing.type: Easing.OutCubic } }
                             Accessible.role: Accessible.Button
                             Accessible.name: qsTr("Screenshot %1").arg(index + 1)
-                            FocusGlow { on: ga.on; tint: page.tint; ringColor: theme.fg; radius: 10; gap: 8; line: 4; motion: theme.motion }
+                            FocusGlow { on: ga.on; tint: page.tint; ringColor: page.theme.fg; radius: 10; gap: 8; line: 4; motion: page.theme.motion }
                             Item {
                                 anchors.fill: parent
                                 layer.enabled: true
@@ -713,7 +715,7 @@ Item {
                                     fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
                                 }
-                                Shine { active: ga.on; motion: theme.motion; strength: 0.2 }
+                                Shine { active: ga.on; motion: page.theme.motion; strength: 0.2 }
                             }
                             Rectangle { id: gaMask; anchors.fill: parent; radius: 10; visible: false; layer.textureSize: page.theme ? page.theme.tex(width, height) : Qt.size(0, 0); layer.enabled: true }
                         }

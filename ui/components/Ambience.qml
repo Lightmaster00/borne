@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Background: a dark room whose only light comes from what is in front (`lightX`): the console's
 // photo or the game's cover, blurred until only its colours are left, spread wide and faint; a
 // vignette and a fine grain (all tuned in Settings → Developer → Light and cards); or, when chosen (`artShown`), the

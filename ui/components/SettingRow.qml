@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // One line of the settings (Borne's and a game's): its name and a sentence on the left, and on
 // the right its value between arrows (a choice: ← → change it at once, dots tell how many there
 // are), its buttons, or its state and a chevron (a line that opens a page). The line selected is

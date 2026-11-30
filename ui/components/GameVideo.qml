@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // A game's video that never hides the game: close to the screen's proportions (within 18 %) it
 // fills the screen; otherwise (a handheld's tall or square picture: the DS's two screens, a Game
 // Boy, a 4:3 capture on a wide screen) it is shown whole, over a blurred, darker copy of itself

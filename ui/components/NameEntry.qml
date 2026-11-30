@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // A text typed with the on-screen keyboard (a profile's name, a path…): `open(title, text,

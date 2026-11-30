@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // What stays on screen round the home, a folder and a game's page: the rail on the left (the
 // profile, Home, Store, Downloads, Settings, Quit) and, top right, the downloads under way, the
 // server's state and the time.
@@ -50,11 +51,11 @@ Item {
                     Behavior on scale { NumberAnimation { duration: 320 * chrome.motion; easing.type: Easing.OutBack; easing.overshoot: 2.2 } }
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.label
-                    FocusGlow { on: it.on; tint: theme.accent; ringColor: theme.fg; radius: 32; gap: 6; line: 3; motion: chrome.motion }
+                    FocusGlow { on: it.on; tint: chrome.theme.accent; ringColor: chrome.theme.fg; radius: 32; gap: 6; line: 3; motion: chrome.motion }
                     Rectangle {
                         anchors.fill: parent
                         radius: 32
-                        color: it.on ? theme.fg : it.isProfile ? chrome.profileColor : it.isHere ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                        color: it.on ? chrome.theme.fg : it.isProfile ? chrome.profileColor : it.isHere ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
                         Behavior on color { ColorAnimation { duration: 250 * chrome.motion } }
                     }
                     Text {
@@ -62,7 +63,7 @@ Item {
                         anchors.centerIn: parent
                         text: chrome.profileName ? chrome.profileName.charAt(0).toUpperCase() : "?"
                         color: it.on ? "#121216" : "#ffffff"
-                        font { family: theme.fontFamily; pixelSize: 24; weight: Font.ExtraBold }
+                        font { family: chrome.theme.fontFamily; pixelSize: 24; weight: Font.ExtraBold }
                     }
                     Icon {
                         visible: !it.isProfile
@@ -70,7 +71,7 @@ Item {
                         name: it.modelData.icon
                         size: 26
                         stroke: 2.2
-                        color: it.on ? "#121216" : theme.fg
+                        color: it.on ? "#121216" : chrome.theme.fg
                         opacity: it.on || it.isHere ? 1 : 0.6
                         Behavior on opacity { NumberAnimation { duration: 250 * chrome.motion } }
                     }
@@ -95,7 +96,7 @@ Item {
                             anchors.centerIn: parent
                             text: it.modelData.label
                             color: "#121216"
-                            font { family: theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold }
+                            font { family: chrome.theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold }
                         }
                     }
                 }

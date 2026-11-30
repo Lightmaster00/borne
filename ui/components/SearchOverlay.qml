@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Search across the current library. Matches update as you type and the
 // shelf behind follows the highlighted result, so confirming simply lands
 // on that game. Works with the on-screen keyboard (pad) or a real keyboard.
@@ -326,7 +327,7 @@ Item {
                                 clip: true
                                 Image {
                                     anchors.fill: parent
-                                    source: modelData.cover || ""
+                                    source: row.modelData.cover || ""
                                     fillMode: Image.PreserveAspectCrop
                                     sourceSize { width: 160; height: 224 }
                                     asynchronous: true
@@ -337,14 +338,14 @@ Item {
                                 spacing: 3
                                 Text {
                                     width: parent.width
-                                    text: modelData.name
+                                    text: row.modelData.name
                                     elide: Text.ElideRight
                                     color: root.theme.fg
                                     font { family: root.theme.fontFamily; pixelSize: 21; weight: row.cur ? Font.Bold : Font.DemiBold }
                                 }
                                 Text {
                                     width: parent.width
-                                    text: modelData.sub
+                                    text: row.modelData.sub
                                     elide: Text.ElideRight
                                     color: root.theme.fgMuted
                                     font { family: root.theme.fontFamily; pixelSize: 17; weight: Font.Medium }

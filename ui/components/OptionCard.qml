@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // A choice explained: radio mark, title, a sentence, and what it brings or costs.
 // Selected = the current setting (filled radio); focused = ember ring outside the card.
 import QtQuick
@@ -73,15 +74,16 @@ Rectangle {
             Repeater {
                 model: card.points
                 Row {
+                    id: entry
                     required property string modelData
                     spacing: 12
-                    Rectangle { y: 10; width: 6; height: 6; radius: 3; color: theme.fgFaint }
+                    Rectangle { y: 10; width: 6; height: 6; radius: 3; color: card.theme.fgFaint }
                     Text {
                         width: col.width - 18
-                        text: modelData
+                        text: entry.modelData
                         wrapMode: Text.WordWrap
-                        color: theme.fgMuted
-                        font { family: theme.fontFamily; pixelSize: 17 }
+                        color: card.theme.fgMuted
+                        font { family: card.theme.fontFamily; pixelSize: 17 }
                     }
                 }
             }

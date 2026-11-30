@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Option list navigable with the gamepad or the keyboard (used by menus and panels).
 import QtQuick
 import Borne.Theme
@@ -21,7 +22,7 @@ Column {
             width: menu.width
             height: col.height + 28
             radius: 14
-            color: cur ? theme.fg : "transparent"
+            color: cur ? menu.theme.fg : "transparent"
             opacity: modelData.disabled ? 0.45 : 1
             Behavior on color { ColorAnimation { duration: 120 } }
             Ink { z: -1; theme: menu.theme; radius: 14; visible: row.cur }
@@ -33,16 +34,16 @@ Column {
                     width: parent.width
                     text: row.modelData.label
                     elide: Text.ElideRight
-                    color: row.cur ? theme.bg : theme.fg
-                    font { family: theme.fontFamily; pixelSize: 20; weight: row.cur ? Font.DemiBold : Font.Normal }
+                    color: row.cur ? menu.theme.bg : menu.theme.fg
+                    font { family: menu.theme.fontFamily; pixelSize: 20; weight: row.cur ? Font.DemiBold : Font.Normal }
                 }
                 Text {
                     visible: !!row.modelData.detail
                     width: parent.width
                     text: row.modelData.detail || ""
                     wrapMode: Text.WordWrap
-                    color: row.cur ? "#4A4F5C" : theme.fgMuted
-                    font { family: theme.fontFamily; pixelSize: 17 }
+                    color: row.cur ? "#4A4F5C" : menu.theme.fgMuted
+                    font { family: menu.theme.fontFamily; pixelSize: 17 }
                 }
             }
         }

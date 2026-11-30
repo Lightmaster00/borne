@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Short, non-blocking notifications. Errors stay longer and are announced as alerts.
 import QtQuick
 import Borne.Theme
@@ -25,6 +26,7 @@ Column {
     Repeater {
         model: items
         Rectangle {
+            id: item
             required property string text
             required property string kind
             width: toasts.width
@@ -39,7 +41,7 @@ Column {
             Rectangle {
                 x: 20; y: 23
                 width: 10; height: 10; radius: 5
-                color: kind === "error" ? toasts.theme.bad : toasts.theme.accent
+                color: item.kind === "error" ? toasts.theme.bad : toasts.theme.accent
             }
             Text {
                 id: t
@@ -48,7 +50,7 @@ Column {
                 wrapMode: Text.WordWrap
                 maximumLineCount: 4
                 elide: Text.ElideRight
-                color: kind === "error" ? toasts.theme.badSoft : toasts.theme.fg
+                color: item.kind === "error" ? toasts.theme.badSoft : toasts.theme.fg
                 font { family: toasts.theme.fontFamily; pixelSize: 17 }
             }
         }

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Selectable chip (game versions, languages): chosen = filled light, otherwise outlined.
 // Focus: ember ring outside the chip.
 import QtQuick

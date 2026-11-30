@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // The light a selected cover casts round itself, breathing slowly: its own colours (the picture,
 // shrunk to a few pixels and blurred: an ambient light, not a picture) when `source` is given,
 // else its console's colour; and the selection's ring over it (a light line, breathing with it).

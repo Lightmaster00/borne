@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // A loading ring: a short arc of light turning round a faint circle.
 import QtQuick
 import QtQuick.Shapes

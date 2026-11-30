@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Compact key / value table for diagnostics. rows: [[key, value, state?]]; state = "ok" | "bad".
 import QtQuick
 import Borne.Theme
@@ -12,23 +13,24 @@ Column {
     Repeater {
         model: kv.rows
         Row {
+            id: entry
             required property var modelData
             spacing: 10
             Text {
                 width: kv.keyWidth
-                text: modelData[0]
+                text: entry.modelData[0]
                 elide: Text.ElideRight
-                color: theme.fgMuted
-                font { family: theme.fontFamily; pixelSize: kv.size }
+                color: kv.theme.fgMuted
+                font { family: kv.theme.fontFamily; pixelSize: kv.size }
             }
             Text {
                 width: kv.width - kv.keyWidth - 10
-                text: String(modelData[1])
+                text: String(entry.modelData[1])
                 wrapMode: Text.WrapAnywhere
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                color: modelData[2] === "ok" ? theme.ok : modelData[2] === "bad" ? theme.bad : theme.fg
-                font { family: theme.fontFamily; pixelSize: kv.size }
+                color: entry.modelData[2] === "ok" ? kv.theme.ok : entry.modelData[2] === "bad" ? kv.theme.bad : kv.theme.fg
+                font { family: kv.theme.fontFamily; pixelSize: kv.size }
             }
         }
     }

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Developer tools: the frame timing shown in developer mode, the game mode test (the graphics

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // The diagnostics panel (developer mode): the last benchmark, the game mode test, the machine and

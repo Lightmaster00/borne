@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // First launch: RomM server address, typed with the on-screen keyboard.
 import QtQuick
 import Borne.Theme

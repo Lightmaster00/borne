@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // What it holds fades in and slides into place each time `key` changes (another game, another
 // console selected): the change reads as a movement, not a flicker.
 import QtQuick

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Borne's mark: the pictogram (ui/brand/picto.svg), a red tile with a pixel B lying down.
 import QtQuick
 import Borne.Theme

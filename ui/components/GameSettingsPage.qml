@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // A game's own settings, over its page: sections on the left (version and language, controller,
 // emulator, picture, cheats, cover, storage), their rows in the middle, and on the right what the
 // section changes (for the controller: what each of your buttons does in the game). Nothing
@@ -335,8 +336,8 @@ Item {
                     width: parent.width; height: current && sec.modelData.hint ? 70 : 48
                     Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     radius: current ? 22 : 16
-                    color: focusedHere ? theme.fg : current ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-                    Behavior on color { ColorAnimation { duration: theme.focusMs } }
+                    color: focusedHere ? page.theme.fg : current ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                    Behavior on color { ColorAnimation { duration: page.theme.focusMs } }
                     Accessible.role: Accessible.PageTab
                     Accessible.name: modelData.name
                     clip: true
@@ -344,8 +345,8 @@ Item {
                         x: 22; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 44
                         spacing: 2
-                        Text { width: parent.width; elide: Text.ElideRight; text: sec.modelData.name; color: sec.focusedHere ? theme.bg : sec.current ? theme.fg : theme.fgMuted; font { family: theme.fontFamily; pixelSize: 21; weight: sec.current ? Font.ExtraBold : Font.DemiBold } }
-                        Text { visible: sec.current && text !== ""; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : theme.fgFaint; font { family: theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
+                        Text { width: parent.width; elide: Text.ElideRight; text: sec.modelData.name; color: sec.focusedHere ? page.theme.bg : sec.current ? page.theme.fg : page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 21; weight: sec.current ? Font.ExtraBold : Font.DemiBold } }
+                        Text { visible: sec.current && text !== ""; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
                     }
                 }
             }
@@ -394,8 +395,8 @@ Item {
                         Text {
                             id: groupTitle
                             text: (rowItem.modelData.title || "").toUpperCase()
-                            color: theme.fgFaint
-                            font { family: theme.fontFamily; pixelSize: 17; weight: Font.Bold; letterSpacing: 1.6 }
+                            color: page.theme.fgFaint
+                            font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.Bold; letterSpacing: 1.6 }
                         }
                         Rectangle {
                             anchors { left: groupTitle.right; leftMargin: 16; right: parent.right; rightMargin: 8; verticalCenter: groupTitle.verticalCenter }
@@ -409,8 +410,8 @@ Item {
                         width: parent.width - 16
                         text: rowItem.kind === "note" ? rowItem.modelData.title : ""
                         wrapMode: Text.WordWrap
-                        color: theme.fgMuted
-                        font { family: theme.fontFamily; pixelSize: 17 }
+                        color: page.theme.fgMuted
+                        font { family: page.theme.fontFamily; pixelSize: 17 }
                     }
                     SettingRow {
                         id: line
@@ -455,6 +456,7 @@ Item {
             Repeater {
                 model: page.aside.covers || []
                 Column {
+                    id: entry
                     required property var modelData
                     readonly property bool on: modelData.id === page.aside.chosen
                     width: coverFlow.cw
@@ -462,12 +464,12 @@ Item {
                     Rectangle {
                         width: parent.width; height: Math.round(parent.width * 1.38); radius: 10
                         color: Qt.rgba(1, 1, 1, 0.06)
-                        border { width: parent.on ? 3 : 0; color: theme.fg }
+                        border { width: parent.on ? 3 : 0; color: page.theme.fg }
                         Image {
                             id: boxPic
                             anchors { fill: parent; margins: parent.parent.on ? 6 : 0 }
-                            source: modelData.url
-                            sourceSize.height: theme ? theme.px(200, 600) : 400
+                            source: entry.modelData.url
+                            sourceSize.height: page.theme ? page.theme.px(200, 600) : 400
                             fillMode: Image.PreserveAspectFit
                             asynchronous: true
                             opacity: status === Image.Ready ? 1 : 0
@@ -475,8 +477,8 @@ Item {
                         }
                         Spinner { anchors.centerIn: parent; size: 28; visible: boxPic.status === Image.Loading }
                     }
-                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: modelData.label
-                           color: parent.on ? theme.fg : theme.fgMuted; font { family: theme.fontFamily; pixelSize: 14; weight: parent.on ? Font.ExtraBold : Font.DemiBold } }
+                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: entry.modelData.label
+                           color: parent.on ? page.theme.fg : page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 14; weight: parent.on ? Font.ExtraBold : Font.DemiBold } }
                 }
             }
         }
@@ -496,11 +498,12 @@ Item {
                 Repeater {
                     model: page.aside.map || []
                     Item {
+                        id: entry2
                         required property var modelData
                         width: mapCol.width; height: 42
                         Rectangle { width: parent.width; height: 1; color: Qt.rgba(1, 1, 1, 0.07) }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.from; color: theme.fg; font { family: theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold } }
-                        KeyCap { anchors { right: parent.right; verticalCenter: parent.verticalCenter } theme: page.theme; size: 30; text: modelData.to }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: entry2.modelData.from; color: page.theme.fg; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold } }
+                        KeyCap { anchors { right: parent.right; verticalCenter: parent.verticalCenter } theme: page.theme; size: 30; text: entry2.modelData.to }
                     }
                 }
             }

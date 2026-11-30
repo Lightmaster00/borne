@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // The border round the screen, in the colour of the console of the game you are on (or of the
 // console filtered), with a soft glow inside. The colour changes with a fade as you move from one
 // console's game to another's.

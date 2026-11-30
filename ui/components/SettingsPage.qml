@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Settings: sections on the left, their rows on the right, gathered under group titles.
 // Overview first (what needs attention, each a step away), then one page per console with
 // everything about it (emulator, its options for all its games, picture, system files), then the
@@ -757,8 +758,8 @@ Item {
                     radius: current ? 22 : 16
                     // The open section: a pill, white while the focus is on the list.
                     readonly property bool focusedHere: current && !page.inRows
-                    color: focusedHere ? theme.fg : current ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-                    Behavior on color { ColorAnimation { duration: theme.focusMs } }
+                    color: focusedHere ? page.theme.fg : current ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                    Behavior on color { ColorAnimation { duration: page.theme.focusMs } }
                     Accessible.role: Accessible.PageTab
                     Accessible.name: modelData.name
                     clip: true
@@ -766,14 +767,14 @@ Item {
                         x: 22; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 60
                         spacing: 2
-                        Text { width: parent.width; elide: Text.ElideRight; text: sec.modelData.name; color: sec.focusedHere ? theme.bg : sec.current ? theme.fg : theme.fgMuted; font { family: theme.fontFamily; pixelSize: 21; weight: sec.current ? Font.ExtraBold : Font.DemiBold } }
-                        Text { visible: sec.current; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.modelData.warn ? theme.bad : sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : theme.fgFaint; font { family: theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
+                        Text { width: parent.width; elide: Text.ElideRight; text: sec.modelData.name; color: sec.focusedHere ? page.theme.bg : sec.current ? page.theme.fg : page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 21; weight: sec.current ? Font.ExtraBold : Font.DemiBold } }
+                        Text { visible: sec.current; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.modelData.warn ? page.theme.bad : sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
                     }
                     // Something to fix there.
                     Rectangle {
                         visible: !!sec.modelData.warn
                         anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
-                        width: 10; height: 10; radius: 5; color: theme.bad
+                        width: 10; height: 10; radius: 5; color: page.theme.bad
                     }
                 }
             }
@@ -860,8 +861,8 @@ Item {
                     Text {
                         id: groupTitle
                         text: (rowItem.modelData.title || "").toUpperCase()
-                        color: theme.fgFaint
-                        font { family: theme.fontFamily; pixelSize: 17; weight: Font.Bold; letterSpacing: 1.6 }
+                        color: page.theme.fgFaint
+                        font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.Bold; letterSpacing: 1.6 }
                     }
                     Rectangle {
                         anchors { left: groupTitle.right; leftMargin: 16; right: parent.right; rightMargin: 8; verticalCenter: groupTitle.verticalCenter }
@@ -877,8 +878,8 @@ Item {
                     text: rowItem.modelData.kind === "note" ? rowItem.modelData.desc : ""
                     wrapMode: Text.WordWrap
                     lineHeight: 1.25
-                    color: text.indexOf("⚠") === 0 ? theme.bad : theme.fgMuted
-                    font { family: theme.fontFamily; pixelSize: 17 }
+                    color: text.indexOf("⚠") === 0 ? page.theme.bad : page.theme.fgMuted
+                    font { family: page.theme.fontFamily; pixelSize: 17 }
                 }
 
                 // Choices shown as pictures (a console's pictures), the selected one ringed; never focused.
@@ -902,12 +903,12 @@ Item {
                         Rectangle {
                             width: parent.width; height: 150; radius: 12
                             color: Qt.rgba(1, 1, 1, 0.05)
-                            border { width: parent.sel ? 3 : 0; color: theme.fg }
+                            border { width: parent.sel ? 3 : 0; color: page.theme.fg }
                             Image {
                                 id: thumbPic
                                 anchors { fill: parent; margins: 10 }
-                                source: modelData.url
-                                sourceSize.height: theme ? theme.px(130, 520) : 260
+                                source: rowItem.modelData.url
+                                sourceSize.height: page.theme ? page.theme.px(130, 520) : 260
                                 fillMode: Image.PreserveAspectFit
                                 asynchronous: true
                                 opacity: status === Image.Ready ? 1 : 0
@@ -915,8 +916,8 @@ Item {
                             }
                             Spinner { anchors.centerIn: parent; size: 26; visible: thumbPic.status === Image.Loading }
                         }
-                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: modelData.label
-                               color: parent.sel ? theme.fg : theme.fgMuted; font { family: theme.fontFamily; pixelSize: 15; weight: parent.sel ? Font.ExtraBold : Font.DemiBold } }
+                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: rowItem.modelData.label
+                               color: parent.sel ? page.theme.fg : page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 15; weight: parent.sel ? Font.ExtraBold : Font.DemiBold } }
                     }
                 }
 

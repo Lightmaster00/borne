@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Borne's touch of cel shading: a hard shadow in ink, unblurred, offset down and to the right,
 // behind a shape (buttons, chips, cards, panels, toasts). As the 3D cases' ink outline, it gives
 // every element the same drawn edge. Put it inside the shape with z: -1, or just before it.

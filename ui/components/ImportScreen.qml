@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // The library's first import (`importScreen.win.importing`): the games counted, then their pictures, before

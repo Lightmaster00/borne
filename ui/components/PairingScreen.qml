@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Pairing a profile with RomM: a code and a QR code to approve from a phone or a computer.
 import QtQuick
 import Borne.Theme
@@ -38,16 +39,17 @@ Item {
             Repeater {
                 model: [qsTr("Server"), qsTr("Pair this device"), qsTr("Profile")]
                 Rectangle {
+                    id: entry
                     required property string modelData
                     required property int index
                     width: stepText.implicitWidth + 32; height: 36; radius: 18
-                    color: index === 1 ? theme.fg : theme.surface
+                    color: index === 1 ? screen.theme.fg : screen.theme.surface
                     Text {
                         id: stepText
                         anchors.centerIn: parent
-                        text: (index === 0 ? "✓ " : (index + 1) + " · ") + modelData
-                        color: index === 1 ? theme.bg : index === 0 ? theme.fgMuted : theme.fgFaint
-                        font { family: theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
+                        text: (entry.index === 0 ? "✓ " : (entry.index + 1) + " · ") + entry.modelData
+                        color: entry.index === 1 ? screen.theme.bg : entry.index === 0 ? screen.theme.fgMuted : screen.theme.fgFaint
+                        font { family: screen.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
                     }
                 }
             }

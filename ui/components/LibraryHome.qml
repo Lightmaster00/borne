@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // The library, as a console's home: over the selected game's art (Ambience), a row of the games
 // played lately (the one selected grows, its name and details under the row) and, below, the
 // collections as folders (Favourites, Two players, Never played, To play again, the RomM ones, one
@@ -196,7 +197,7 @@ Item {
                         const c = root.shortName(g.platform_slug)
                         return g.last_played > 0 ? qsTr("%1 · played %2").arg(c).arg(root.agoText(g.last_played).toLowerCase()) : qsTr("%1 · never played").arg(c)
                     }
-                    color: Qt.lighter(root.curGame ? Cases.tint(root.curGame.platform_slug) : theme.fg, 1.35)
+                    color: Qt.lighter(root.curGame ? Cases.tint(root.curGame.platform_slug) : root.theme.fg, 1.35)
                     font { family: root.theme.fontFamily; pixelSize: 20; weight: Font.ExtraBold }
                 }
                 Text {
@@ -422,6 +423,7 @@ Item {
                 Repeater {
                     model: root.layout.groups.length > 1 ? root.layout.groups : []
                     Item {
+                        id: groupHead
                         required property var modelData
                         x: modelData.x; y: modelData.y
                         width: modelData.w; height: 60
@@ -430,15 +432,15 @@ Item {
                             spacing: 12
                             Text {
                                 id: groupTitle
-                                text: modelData.label
-                                color: theme.fg
-                                font { family: theme.displayFont; pixelSize: 26; weight: Font.ExtraBold; letterSpacing: -0.5 }
+                                text: groupHead.modelData.label
+                                color: root.theme.fg
+                                font { family: root.theme.displayFont; pixelSize: 26; weight: Font.ExtraBold; letterSpacing: -0.5 }
                             }
                             Text {
                                 anchors.baseline: groupTitle.baseline
-                                text: modelData.count
-                                color: theme.fgFaint
-                                font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                                text: groupHead.modelData.count
+                                color: root.theme.fgFaint
+                                font { family: root.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
                             }
                         }
                     }
@@ -521,8 +523,8 @@ Item {
         FocusGlow {
             z: -1
             on: cov.ring
-            tint: cov.g ? Cases.tint(cov.g.platform_slug) : theme.fg
-            ringColor: theme.fg
+            tint: cov.g ? Cases.tint(cov.g.platform_slug) : root.theme.fg
+            ringColor: root.theme.fg
             radius: cov.radius
             motion: root.motion
             source: cov.g ? cov.g.cover : ""
@@ -540,7 +542,7 @@ Item {
             layer.enabled: cov.visible
             layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
             layer.effect: MultiEffect { maskEnabled: true; maskSource: covMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
-            Rectangle { anchors.fill: parent; color: cov.all ? Qt.rgba(1, 1, 1, 0.1) : cov.g ? theme.tone(cov.g.hue) : theme.surface }
+            Rectangle { anchors.fill: parent; color: cov.all ? Qt.rgba(1, 1, 1, 0.1) : cov.g ? root.theme.tone(cov.g.hue) : root.theme.surface }
             Text {
                 visible: !cov.all && covImg.status !== Image.Ready
                 anchors { fill: parent; margins: 18 }
@@ -548,7 +550,7 @@ Item {
                 wrapMode: Text.WordWrap
                 verticalAlignment: Text.AlignBottom
                 color: "#ffffff"
-                font { family: theme.displayFont; pixelSize: Math.max(18, Math.round(cov.height / 12)); weight: Font.ExtraBold }
+                font { family: root.theme.displayFont; pixelSize: Math.max(18, Math.round(cov.height / 12)); weight: Font.ExtraBold }
             }
             Image {
                 id: covImg
@@ -566,12 +568,12 @@ Item {
                 visible: cov.all
                 anchors.centerIn: parent
                 spacing: 14
-                Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "grid"; size: 48; filled: true; stroke: 1; color: theme.fg }
+                Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "grid"; size: 48; filled: true; stroke: 1; color: root.theme.fg }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("See all")
-                    color: theme.fg
-                    font { family: theme.fontFamily; pixelSize: 19; weight: Font.ExtraBold }
+                    color: root.theme.fg
+                    font { family: root.theme.fontFamily; pixelSize: 19; weight: Font.ExtraBold }
                 }
             }
             // Downloading: its progress along the bottom.
@@ -583,7 +585,7 @@ Item {
                 Rectangle {
                     height: parent.height
                     width: cov.g && cov.g.dl_total > 0 ? parent.width * cov.g.dl_received / cov.g.dl_total : parent.width * 0.1
-                    color: theme.fg
+                    color: root.theme.fg
                 }
             }
         }
@@ -599,7 +601,7 @@ Item {
                 anchors.centerIn: parent
                 text: cov.badge
                 color: "#ffffff"
-                font { family: theme.fontFamily; pixelSize: 14; weight: Font.ExtraBold }
+                font { family: root.theme.fontFamily; pixelSize: 14; weight: Font.ExtraBold }
             }
         }
         Accessible.role: Accessible.Button
@@ -626,7 +628,7 @@ Item {
         readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"],
                                        again: ["clock", "#B7802A"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["heart", ""]
         readonly property color hue: c.kind === "console" ? Cases.tint(c.slug) : sign[1]
-        FocusGlow { on: fo.on; tint: fo.hue; ringColor: theme.fg; radius: 22; gap: 9; line: 4; motion: root.motion }
+        FocusGlow { on: fo.on; tint: fo.hue; ringColor: root.theme.fg; radius: 22; gap: 9; line: 4; motion: root.motion }
         Rectangle {
             anchors.fill: parent
             radius: 22
@@ -724,7 +726,7 @@ Item {
                 elide: Text.ElideRight
                 text: fo.c.name
                 color: "#ffffff"
-                font { family: theme.fontFamily; pixelSize: 19; weight: Font.ExtraBold }
+                font { family: root.theme.fontFamily; pixelSize: 19; weight: Font.ExtraBold }
             }
         }
         Rectangle {
@@ -736,7 +738,7 @@ Item {
                 anchors.centerIn: parent
                 text: String(fo.c.count)
                 color: "#ffffff"
-                font { family: theme.fontFamily; pixelSize: 14; weight: Font.ExtraBold }
+                font { family: root.theme.fontFamily; pixelSize: 14; weight: Font.ExtraBold }
             }
         }
     }
@@ -792,7 +794,7 @@ Item {
                 anchors { fill: parent; margins: -10 }
                 radius: 26
                 color: "transparent"
-                border { width: 4; color: theme.fg }
+                border { width: 4; color: root.theme.fg }
             }
             Item {
                 id: face
@@ -962,6 +964,7 @@ Item {
             Repeater {
                 model: card.c.covers
                 Item {
+                    id: shotCard
                     required property string modelData
                     width: 170; height: 240
                     layer.enabled: true
@@ -970,7 +973,7 @@ Item {
                     Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.25) }
                     Image {
                         anchors.fill: parent
-                        source: modelData
+                        source: shotCard.modelData
                         sourceSize.height: root.theme ? root.theme.px(240) : 480
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -1059,7 +1062,7 @@ Item {
             minimumPixelSize: 14
             text: lg.c.name
             color: "#ffffff"
-            font { family: theme.displayFont; pixelSize: lg.size; weight: Font.ExtraBold; letterSpacing: -0.6 }
+            font { family: root.theme.displayFont; pixelSize: lg.size; weight: Font.ExtraBold; letterSpacing: -0.6 }
         }
     }
 
@@ -1088,14 +1091,14 @@ Item {
         Accessible.name: g ? g.name : ""
         Item {
             width: tile.width; height: tile.t.h
-            FocusGlow { on: tile.cur; tint: tile.g ? Cases.tint(tile.g.platform_slug) : theme.fg; ringColor: theme.fg; radius: 12; gap: 9; line: 4; motion: root.motion; source: tile.g ? tile.g.cover : "" }
+            FocusGlow { on: tile.cur; tint: tile.g ? Cases.tint(tile.g.platform_slug) : root.theme.fg; ringColor: root.theme.fg; radius: 12; gap: 9; line: 4; motion: root.motion; source: tile.g ? tile.g.cover : "" }
         }
         Item {
             width: tile.width; height: tile.t.h
             layer.enabled: tile.visible
             layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
             layer.effect: MultiEffect { maskEnabled: true; maskSource: tileMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
-            Rectangle { anchors.fill: parent; color: tile.g ? theme.tone(tile.g.hue) : theme.surface }
+            Rectangle { anchors.fill: parent; color: tile.g ? root.theme.tone(tile.g.hue) : root.theme.surface }
             Text {
                 visible: tileImg.status !== Image.Ready
                 anchors { fill: parent; margins: 14 }
@@ -1103,7 +1106,7 @@ Item {
                 wrapMode: Text.WordWrap
                 verticalAlignment: Text.AlignBottom
                 color: "#ffffff"
-                font { family: theme.displayFont; pixelSize: 19; weight: Font.ExtraBold }
+                font { family: root.theme.displayFont; pixelSize: 19; weight: Font.ExtraBold }
             }
             Shine { z: 2; active: tile.cur; motion: root.motion }
             Image {
@@ -1124,7 +1127,7 @@ Item {
                 Rectangle {
                     height: parent.height
                     width: tile.g && tile.g.dl_total > 0 ? parent.width * tile.g.dl_received / tile.g.dl_total : parent.width * 0.1
-                    color: theme.fg
+                    color: root.theme.fg
                 }
             }
         }
@@ -1139,15 +1142,15 @@ Item {
                 width: parent.width
                 text: tile.g ? tile.g.name : ""
                 elide: Text.ElideRight
-                color: theme.fg
-                font { family: theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold }
+                color: root.theme.fg
+                font { family: root.theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold }
             }
             Text {
                 width: parent.width
                 text: tile.t.sub
                 elide: Text.ElideRight
-                color: theme.fgMuted
-                font { family: theme.fontFamily; pixelSize: 14; weight: Font.DemiBold }
+                color: root.theme.fgMuted
+                font { family: root.theme.fontFamily; pixelSize: 14; weight: Font.DemiBold }
             }
         }
     }

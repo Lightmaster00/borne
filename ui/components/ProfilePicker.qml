@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Console-style profile picker at startup.
 import QtQuick
 import Borne.Theme
@@ -58,21 +59,21 @@ Item {
                         anchors.centerIn: avatar
                         visible: parent.opening
                         size: 214; thickness: 4
-                        color: theme.focusRing
+                        color: picker.theme.focusRing
                     }
                     Rectangle {
                         id: avatar
                         width: 200; height: 200; radius: 100
                         anchors.horizontalCenter: parent.horizontalCenter
-                        color: parent.isAdd ? theme.glass : Qt.hsla(((parent.p.name.charCodeAt(0) * 37) % 360) / 360, 0.35, 0.36, 1)
-                        border { width: parent.cur && !parent.opening ? 4 : 1; color: parent.cur && !parent.opening ? theme.focusRing : theme.glassEdge }
+                        color: parent.isAdd ? picker.theme.glass : Qt.hsla(((parent.p.name.charCodeAt(0) * 37) % 360) / 360, 0.35, 0.36, 1)
+                        border { width: parent.cur && !parent.opening ? 4 : 1; color: parent.cur && !parent.opening ? picker.theme.focusRing : picker.theme.glassEdge }
                         scale: parent.cur && !parent.opening ? 1.08 : 1
-                        Behavior on scale { NumberAnimation { duration: theme.focusMs; easing.type: Easing.OutCubic } }
+                        Behavior on scale { NumberAnimation { duration: picker.theme.focusMs; easing.type: Easing.OutCubic } }
                         Text {
                             anchors.centerIn: parent
                             text: parent.parent.isAdd ? "+" : parent.parent.p.name.charAt(0).toUpperCase()
-                            color: parent.parent.isAdd ? theme.fgMuted : "white"
-                            font { family: theme.displayFont; pixelSize: 84; weight: Font.ExtraBold }
+                            color: parent.parent.isAdd ? picker.theme.fgMuted : "white"
+                            font { family: picker.theme.displayFont; pixelSize: 84; weight: Font.ExtraBold }
                         }
                     }
                     Column {
@@ -82,16 +83,16 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: parent.parent.isAdd ? qsTr("Add") : parent.parent.p.name
-                            color: parent.parent.cur ? theme.fg : theme.fgMuted
-                            font { family: theme.fontFamily; pixelSize: 24; weight: parent.parent.cur ? Font.DemiBold : Font.Normal }
+                            color: parent.parent.cur ? picker.theme.fg : picker.theme.fgMuted
+                            font { family: picker.theme.fontFamily; pixelSize: 24; weight: parent.parent.cur ? Font.DemiBold : Font.Normal }
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             visible: !parent.parent.isAdd
                             text: parent.parent.opening ? qsTr("Opening your library…")
                                   : parent.parent.p ? (parent.parent.p.paired ? qsTr("RomM: %1").arg(parent.parent.p.romm_user) : qsTr("Not paired")) : ""
-                            color: parent.parent.p && !parent.parent.p.paired ? theme.bad : theme.fgMuted
-                            font { family: theme.fontFamily; pixelSize: 18 }
+                            color: parent.parent.p && !parent.parent.p.paired ? picker.theme.bad : picker.theme.fgMuted
+                            font { family: picker.theme.fontFamily; pixelSize: 18 }
                         }
                     }
                 }

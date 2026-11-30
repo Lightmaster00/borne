@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Which consoles of the RomM library Borne shows (asked once after the first sync, then from
 // Settings → Consoles). Each with its games, whether Borne plays it, and what its games need
 // that this machine lacks (touch screen, Wii Remote, motion, power), so nothing is a surprise.
@@ -82,6 +83,7 @@ Item {
         spacing: 8
         model: picker.consoles
         delegate: Rectangle {
+            id: card
             required property var modelData
             required property int index
             readonly property bool cur: index === picker.row
@@ -91,38 +93,38 @@ Item {
             height: 72
             radius: 20
             color: cur ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
-            border { width: cur ? 3 : 0; color: theme.focusRing }
+            border { width: cur ? 3 : 0; color: picker.theme.focusRing }
             Rectangle {
                 id: box
                 x: 20; anchors.verticalCenter: parent.verticalCenter
                 width: 30; height: 30; radius: 8
-                color: parent.on ? theme.accent : "transparent"
-                border { width: 2; color: parent.on ? theme.accent : theme.fgFaint }
-                Text { anchors.centerIn: parent; visible: parent.parent.on; text: "✓"; color: theme.accentFg; font { pixelSize: 20; weight: Font.Bold } }
+                color: parent.on ? picker.theme.accent : "transparent"
+                border { width: 2; color: parent.on ? picker.theme.accent : picker.theme.fgFaint }
+                Text { anchors.centerIn: parent; visible: parent.parent.on; text: "✓"; color: picker.theme.accentFg; font { pixelSize: 20; weight: Font.Bold } }
             }
             Column {
                 anchors { left: box.right; leftMargin: 18; verticalCenter: parent.verticalCenter; right: badge.left; rightMargin: 12 }
                 spacing: 2
                 Text {
                     width: parent.width; elide: Text.ElideRight
-                    text: modelData.name
-                    color: theme.fg
-                    font { family: theme.fontFamily; pixelSize: 21; weight: Font.DemiBold }
+                    text: card.modelData.name
+                    color: picker.theme.fg
+                    font { family: picker.theme.fontFamily; pixelSize: 21; weight: Font.DemiBold }
                 }
                 Text {
-                    text: qsTr("%n game(s)", "", modelData.games) + (modelData.supported ? "" : " · " + qsTr("not playable in Borne yet"))
-                    color: theme.fgMuted
-                    font { family: theme.fontFamily; pixelSize: 16 }
+                    text: qsTr("%n game(s)", "", card.modelData.games) + (card.modelData.supported ? "" : " · " + qsTr("not playable in Borne yet"))
+                    color: picker.theme.fgMuted
+                    font { family: picker.theme.fontFamily; pixelSize: 16 }
                 }
             }
             Rectangle {
                 id: badge
-                visible: parent.missing > 0 && modelData.supported
+                visible: parent.missing > 0 && card.modelData.supported
                 anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
                 height: 30; radius: 15
                 width: warnText.implicitWidth + 24
-                color: theme.badTint
-                Text { id: warnText; anchors.centerIn: parent; text: qsTr("Good to know"); color: theme.badSoft; font { family: theme.fontFamily; pixelSize: 15; weight: Font.Bold } }
+                color: picker.theme.badTint
+                Text { id: warnText; anchors.centerIn: parent; text: qsTr("Good to know"); color: picker.theme.badSoft; font { family: picker.theme.fontFamily; pixelSize: 15; weight: Font.Bold } }
             }
         }
     }
@@ -156,20 +158,21 @@ Item {
         Repeater {
             model: picker.current && picker.current.supported ? picker.current.warnings : []
             Row {
+                id: entry
                 required property var modelData
                 width: parent.width
                 spacing: 12
                 Text {
-                    text: modelData.missing ? "⚠" : "✓"
-                    color: modelData.missing ? theme.bad : theme.accent
+                    text: entry.modelData.missing ? "⚠" : "✓"
+                    color: entry.modelData.missing ? picker.theme.bad : picker.theme.accent
                     font { pixelSize: 20; weight: Font.Bold }
                 }
                 Text {
                     width: parent.width - 36
                     wrapMode: Text.WordWrap
-                    text: Needs.text(modelData)
-                    color: modelData.missing ? theme.fg : theme.fgMuted
-                    font { family: theme.fontFamily; pixelSize: 18 }
+                    text: Needs.text(entry.modelData)
+                    color: entry.modelData.missing ? picker.theme.fg : picker.theme.fgMuted
+                    font { family: picker.theme.fontFamily; pixelSize: 18 }
                     lineHeight: 1.2
                 }
             }

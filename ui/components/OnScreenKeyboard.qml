@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Gamepad-driven on-screen keyboard (RomM server address, profile names).
 // D-pad: move · A: key · B: erase · X: shift · Y: space · Start: confirm.
 // A physical keyboard works too (see typeText / Main.qml).
@@ -116,21 +117,22 @@ Item {
                 Repeater {
                     model: kb.letters[keyRow.r].length
                     Rectangle {
+                        id: entry
                         required property int index
                         readonly property bool cur: kb.active && keyRow.r === kb.row && index === kb.col
                         readonly property bool wide: keyRow.r === 5
                         width: wide ? (kb.width - 4 * kb.gap) / 5 : kb.keyW
                         height: kb.keyH
                         radius: 8
-                        color: cur ? theme.accent : (wide ? theme.bg2 : Qt.rgba(1, 1, 1, 0.06))
-                        border { width: keyRow.r === 5 && index === 0 && kb.shift ? 2 : 0; color: theme.accent }
+                        color: cur ? kb.theme.accent : (wide ? kb.theme.bg2 : Qt.rgba(1, 1, 1, 0.06))
+                        border { width: keyRow.r === 5 && index === 0 && kb.shift ? 2 : 0; color: kb.theme.accent }
                         scale: cur ? 1.06 : 1
                         Behavior on scale { NumberAnimation { duration: 90 } }
                         Text {
                             anchors.centerIn: parent
-                            text: kb.label(keyRow.r, index)
-                            color: parent.cur ? theme.accentFg : theme.fg
-                            font { family: theme.fontFamily; pixelSize: parent.wide ? 16 : 22; bold: parent.cur }
+                            text: kb.label(keyRow.r, entry.index)
+                            color: parent.cur ? kb.theme.accentFg : kb.theme.fg
+                            font { family: kb.theme.fontFamily; pixelSize: parent.wide ? 16 : 22; bold: parent.cur }
                         }
                     }
                 }

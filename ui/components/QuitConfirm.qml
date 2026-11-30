@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Asked when Select and Start are pressed together during a game: the game is paused (its
 // processes stopped by the core) until the player answers. Keep playing is chosen first.
 // Its words can be another question's (before playing a console whose games need what this

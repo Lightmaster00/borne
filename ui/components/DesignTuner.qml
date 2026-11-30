@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Developer mode: the light, the Store's cards and the move between consoles tuned live, over the screen they change.
 // ▲ ▼ choose a setting, ◀ ▶ change it, X puts it back to Borne's value, LB RB switch Home and
 // Store, LT RT move along the consoles, B closes. Every value is kept (prefs.look*).
@@ -87,6 +88,7 @@ Item {
             Repeater {
                 model: tuner.params
                 Rectangle {
+                    id: entry
                     required property var modelData
                     required property int index
                     readonly property bool cur: index === tuner.row
@@ -96,20 +98,20 @@ Item {
                         x: 14; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 150
                         elide: Text.ElideRight
-                        text: modelData.label
-                        color: parent.cur ? theme.fg : theme.fgMuted
-                        font { family: theme.fontFamily; pixelSize: 16; weight: parent.cur ? Font.Bold : Font.Medium }
+                        text: entry.modelData.label
+                        color: parent.cur ? tuner.theme.fg : tuner.theme.fgMuted
+                        font { family: tuner.theme.fontFamily; pixelSize: 16; weight: parent.cur ? Font.Bold : Font.Medium }
                     }
                     Row {
                         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                         spacing: 10
-                        Text { visible: parent.parent.cur; text: "◀"; color: theme.fgMuted; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                        Text { visible: parent.parent.cur; text: "◀"; color: tuner.theme.fgMuted; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                         Text {
-                            text: tuner.prefs ? tuner.shownValue(modelData) : ""
-                            color: tuner.prefs && tuner.value(modelData) !== modelData.def ? "#FFD27A" : theme.fg
-                            font { family: theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                            text: tuner.prefs ? tuner.shownValue(entry.modelData) : ""
+                            color: tuner.prefs && tuner.value(entry.modelData) !== entry.modelData.def ? "#FFD27A" : tuner.theme.fg
+                            font { family: tuner.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
                         }
-                        Text { visible: parent.parent.cur; text: "▶"; color: theme.fgMuted; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                        Text { visible: parent.parent.cur; text: "▶"; color: tuner.theme.fgMuted; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                     }
                 }
             }

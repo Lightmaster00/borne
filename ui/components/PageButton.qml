@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Action button. Primary: white with dark text and the game's halo when focused.
 // Others: glass. Focus: a ring 5 px outside (accent around the white button, white otherwise).
 import QtQuick

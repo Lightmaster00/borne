@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // What Borne shows while it starts. The same dark room as the rest of the app, its logo in the
 // middle with a loading ring under it, and one quiet line saying what is going on (or what
 // went wrong). When the profiles come next, the logo glides up to the place it holds on that

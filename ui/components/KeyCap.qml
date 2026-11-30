@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // A button or key, as drawn everywhere in Borne (hints, buttons, the library's header): light,
 // its letter dark; round for a single letter (A, B, X, Y), a rounded tag for the others (LB,
 // Start, ← →).

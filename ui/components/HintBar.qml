@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // Button hints at the bottom of a screen. hints: [[key, label, action, keyboard key?], …].
 // The keycap follows the input in use (theme.input): the gamepad button, or with the keyboard
 // the key that does the same action (the optional fourth item overrides it).
@@ -16,7 +17,7 @@ Row {
         if (h.length > 3) return h[3]
         // Pairs (tabs, letters, rows, values) show both keys.
         const pairs = { lb: "Q · E", rb: "Q · E", lt: "R · C", rt: "R · C", up: "↑ ↓", down: "↑ ↓", left: "← →", right: "← →" }
-        return pairs[h[2]] || theme.key(h[2])
+        return pairs[h[2]] || bar.theme.key(h[2])
     }
 
     Repeater {
