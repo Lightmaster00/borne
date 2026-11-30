@@ -3525,22 +3525,6 @@
         <translation>Il video è ancora in caricamento.</translation>
     </message>
     <message>
-        <source>ScreenScraper user name</source>
-        <translation>Nome utente ScreenScraper</translation>
-    </message>
-    <message>
-        <source>ScreenScraper password</source>
-        <translation>Password ScreenScraper</translation>
-    </message>
-    <message>
-        <source>ScreenScraper: %1</source>
-        <translation>ScreenScraper: %1</translation>
-    </message>
-    <message>
-        <source>ScreenScraper connected. Fetching the games' media…</source>
-        <translation>ScreenScraper collegato. Recupero dei media dei giochi…</translation>
-    </message>
-    <message>
         <source>Password</source>
         <translation>Password</translation>
     </message>
@@ -3549,260 +3533,16 @@
         <translation>Nome utente</translation>
     </message>
     <message>
-        <source>%1 is already up to date (version %2).</source>
-        <translation>%1 è già aggiornato (versione %2).</translation>
-    </message>
-    <message>
-        <source>%1 updated with Flathub.</source>
-        <translation>%1 aggiornato con Flathub.</translation>
-    </message>
-    <message>
-        <source>%1 updated to version %2.</source>
-        <translation>%1 aggiornato alla versione %2.</translation>
-    </message>
-    <message>
-        <source>%1 installed.</source>
-        <translation>%1 installato.</translation>
-    </message>
-    <message>
-        <source>Playing from the network is unavailable here: %1</source>
-        <translation>Giocare dalla rete non è disponibile qui: %1</translation>
-    </message>
-    <message>
-        <source>Borne asks again before those games.</source>
-        <translation>Borne chiederà di nuovo prima di quei giochi.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n file(s) taken from RomM.</source>
-        <translation><numerusform>%n file preso da RomM.</numerusform><numerusform>%n file presi da RomM.</numerusform></translation>
-    </message>
-    <message>
-        <source>Nothing new to take from RomM.</source>
-        <translation>Niente di nuovo da prendere da RomM.</translation>
-    </message>
-    <message>
-        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
-        <translation>RomM non ha un file adatto per questa console: aggiungilo ai BIOS della piattaforma in RomM o indicalo qui.</translation>
-    </message>
-    <message>
         <source>Close</source>
         <translation>Chiudi</translation>
-    </message>
-    <message>
-        <source>From RomM</source>
-        <translation>Da RomM</translation>
-    </message>
-    <message>
-        <source>Files RomM keeps for this console</source>
-        <translation>File che RomM conserva per questa console</translation>
-    </message>
-    <message>
-        <source>Full path of the file</source>
-        <translation>Percorso completo del file</translation>
     </message>
     <message>
         <source>Path</source>
         <translation>Percorso</translation>
     </message>
     <message>
-        <source>Link to the file (http or https)</source>
-        <translation>Link al file (http o https)</translation>
-    </message>
-    <message>
-        <source>Link</source>
-        <translation>Link</translation>
-    </message>
-    <message>
-        <source>Remove this file?</source>
-        <translation>Rimuovere questo file?</translation>
-    </message>
-    <message>
-        <source>The games that need it will not start until it is added again.</source>
-        <translation>I giochi che ne hanno bisogno non partiranno finché non verrà aggiunto di nuovo.</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Rimuovi</translation>
-    </message>
-    <message>
-        <source>Borne shows in Steam after the next Steam session start.</source>
-        <translation>Borne compare in Steam dopo il prossimo avvio della sessione Steam.</translation>
-    </message>
-    <message>
-        <source>Borne shows in Steam the next time it starts.</source>
-        <translation>Borne compare in Steam al prossimo avvio.</translation>
-    </message>
-    <message>
-        <source>Looking for a newer %1…</source>
-        <translation>Ricerca di una versione più recente di %1…</translation>
-    </message>
-    <message>
-        <source>Installing %1…</source>
-        <translation>Installazione di %1…</translation>
-    </message>
-    <message>
-        <source>Developer mode is on: see Settings → Developer.</source>
-        <translation>La modalità sviluppatore è attiva: vedi Impostazioni → Sviluppatore.</translation>
-    </message>
-    <message>
-        <source>Full path of the picture</source>
-        <translation>Percorso completo dell'immagine</translation>
-    </message>
-    <message>
-        <source>Extra arguments, given before the game</source>
-        <translation>Argomenti extra, passati prima del gioco</translation>
-    </message>
-    <message numerus="yes">
-        <source>Settings put back as they were before it was opened (%n file(s)).</source>
-        <translation><numerusform>Impostazioni ripristinate come prima dell'apertura (%n file).</numerusform><numerusform>Impostazioni ripristinate come prima dell'apertura (%n file).</numerusform></translation>
-    </message>
-    <message>
-        <source>Name of the emulator</source>
-        <translation>Nome dell'emulatore</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>Nome</translation>
-    </message>
-    <message>
-        <source>Arguments ({rom}: the game's file)</source>
-        <translation>Argomenti ({rom}: il file del gioco)</translation>
-    </message>
-    <message>
-        <source>Consoles %1 plays</source>
-        <translation>Console che %1 esegue</translation>
-    </message>
-    <message>
         <source>Full path of the emulator's program</source>
         <translation>Percorso completo del programma dell'emulatore</translation>
-    </message>
-    <message>
-        <source>Fetching the game media again.</source>
-        <translation>Recupero di nuovo dei media del gioco.</translation>
-    </message>
-    <message>
-        <source>Sync started.</source>
-        <translation>Sincronizzazione avviata.</translation>
-    </message>
-    <message>
-        <source>Writing the diagnostic report…</source>
-        <translation>Scrittura del rapporto diagnostico…</translation>
-    </message>
-    <message>
-        <source>Report saved: %1</source>
-        <translation>Rapporto salvato: %1</translation>
-    </message>
-    <message>
-        <source>Installing the update: Borne restarts…</source>
-        <translation>Installazione dell'aggiornamento: Borne si riavvia…</translation>
-    </message>
-    <message>
-        <source>Version %1 is available: Settings → Updates.</source>
-        <translation>È disponibile la versione %1: Impostazioni → Aggiornamenti.</translation>
-    </message>
-    <message>
-        <source>Europe</source>
-        <translation>Europa</translation>
-    </message>
-    <message>
-        <source>USA</source>
-        <translation>USA</translation>
-    </message>
-    <message>
-        <source>Japan</source>
-        <translation>Giappone</translation>
-    </message>
-    <message>
-        <source>World</source>
-        <translation>Mondo</translation>
-    </message>
-    <message>
-        <source>France</source>
-        <translation>Francia</translation>
-    </message>
-    <message>
-        <source>Germany</source>
-        <translation>Germania</translation>
-    </message>
-    <message>
-        <source>United Kingdom</source>
-        <translation>Regno Unito</translation>
-    </message>
-    <message>
-        <source>Spain</source>
-        <translation>Spagna</translation>
-    </message>
-    <message>
-        <source>Italy</source>
-        <translation>Italia</translation>
-    </message>
-    <message>
-        <source>Australia</source>
-        <translation>Australia</translation>
-    </message>
-    <message>
-        <source>Korea</source>
-        <translation>Corea</translation>
-    </message>
-    <message>
-        <source>Brazil</source>
-        <translation>Brasile</translation>
-    </message>
-    <message>
-        <source>ScreenScraper</source>
-        <translation>ScreenScraper</translation>
-    </message>
-    <message>
-        <source>Searching ScreenScraper…</source>
-        <translation>Ricerca su ScreenScraper…</translation>
-    </message>
-    <message>
-        <source>Nothing found for “%1”.</source>
-        <translation>Nessun risultato per «%1».</translation>
-    </message>
-    <message>
-        <source>Which game is it?</source>
-        <translation>Quale gioco è?</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n result(s) for “%1”</source>
-        <translation><numerusform>%n risultato per “%1”</numerusform><numerusform>%n risultati per “%1”</numerusform></translation>
-    </message>
-    <message>
-        <source>Fetching the images again…</source>
-        <translation>Recupero di nuovo delle immagini…</translation>
-    </message>
-    <message>
-        <source>No report</source>
-        <translation>Nessun rapporto</translation>
-    </message>
-    <message>
-        <source>Games found, per console</source>
-        <translation>Giochi trovati, per console</translation>
-    </message>
-    <message>
-        <source>Choose a console to see the games not found</source>
-        <translation>Scegli una console per vedere i giochi non trovati</translation>
-    </message>
-    <message>
-        <source>%1 found · %2 not found · %3 not looked up</source>
-        <translation>%1 trovati · %2 non trovati · %3 non cercati</translation>
-    </message>
-    <message>
-        <source>Not found · %1</source>
-        <translation>Non trovato · %1</translation>
-    </message>
-    <message>
-        <source>Open a game to search ScreenScraper for it</source>
-        <translation>Apri un gioco per cercarlo su ScreenScraper</translation>
-    </message>
-    <message>
-        <source>%1 added to your favourites.</source>
-        <translation>%1 aggiunto ai preferiti.</translation>
-    </message>
-    <message>
-        <source>%1 removed from your favourites.</source>
-        <translation>%1 rimosso dai preferiti.</translation>
     </message>
     <message>
         <source>%1 · change profile</source>
@@ -4595,6 +4335,297 @@
     <message>
         <source>Enter</source>
         <translation>Invio</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsActions</name>
+    <message>
+        <source>ScreenScraper user name</source>
+        <translation>Nome utente ScreenScraper</translation>
+    </message>
+    <message>
+        <source>ScreenScraper password</source>
+        <translation>Password ScreenScraper</translation>
+    </message>
+    <message>
+        <source>ScreenScraper: %1</source>
+        <translation>ScreenScraper: %1</translation>
+    </message>
+    <message>
+        <source>ScreenScraper connected. Fetching the games' media…</source>
+        <translation>ScreenScraper collegato. Recupero dei media dei giochi…</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Nome utente</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1 is already up to date (version %2).</source>
+        <translation>%1 è già aggiornato (versione %2).</translation>
+    </message>
+    <message>
+        <source>%1 updated with Flathub.</source>
+        <translation>%1 aggiornato con Flathub.</translation>
+    </message>
+    <message>
+        <source>%1 updated to version %2.</source>
+        <translation>%1 aggiornato alla versione %2.</translation>
+    </message>
+    <message>
+        <source>%1 installed.</source>
+        <translation>%1 installato.</translation>
+    </message>
+    <message>
+        <source>Playing from the network is unavailable here: %1</source>
+        <translation>Giocare dalla rete non è disponibile qui: %1</translation>
+    </message>
+    <message>
+        <source>Borne asks again before those games.</source>
+        <translation>Borne chiederà di nuovo prima di quei giochi.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) taken from RomM.</source>
+        <translation><numerusform>%n file preso da RomM.</numerusform><numerusform>%n file presi da RomM.</numerusform></translation>
+    </message>
+    <message>
+        <source>Nothing new to take from RomM.</source>
+        <translation>Niente di nuovo da prendere da RomM.</translation>
+    </message>
+    <message>
+        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
+        <translation>RomM non ha un file adatto per questa console: aggiungilo ai BIOS della piattaforma in RomM o indicalo qui.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+    <message>
+        <source>From RomM</source>
+        <translation>Da RomM</translation>
+    </message>
+    <message>
+        <source>Files RomM keeps for this console</source>
+        <translation>File che RomM conserva per questa console</translation>
+    </message>
+    <message>
+        <source>Full path of the file</source>
+        <translation>Percorso completo del file</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>Percorso</translation>
+    </message>
+    <message>
+        <source>Link to the file (http or https)</source>
+        <translation>Link al file (http o https)</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <source>Remove this file?</source>
+        <translation>Rimuovere questo file?</translation>
+    </message>
+    <message>
+        <source>The games that need it will not start until it is added again.</source>
+        <translation>I giochi che ne hanno bisogno non partiranno finché non verrà aggiunto di nuovo.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Rimuovi</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Borne shows in Steam after the next Steam session start.</source>
+        <translation>Borne compare in Steam dopo il prossimo avvio della sessione Steam.</translation>
+    </message>
+    <message>
+        <source>Borne shows in Steam the next time it starts.</source>
+        <translation>Borne compare in Steam al prossimo avvio.</translation>
+    </message>
+    <message>
+        <source>Looking for a newer %1…</source>
+        <translation>Ricerca di una versione più recente di %1…</translation>
+    </message>
+    <message>
+        <source>Installing %1…</source>
+        <translation>Installazione di %1…</translation>
+    </message>
+    <message>
+        <source>Developer mode is on: see Settings → Developer.</source>
+        <translation>La modalità sviluppatore è attiva: vedi Impostazioni → Sviluppatore.</translation>
+    </message>
+    <message>
+        <source>Full path of the picture</source>
+        <translation>Percorso completo dell'immagine</translation>
+    </message>
+    <message>
+        <source>Extra arguments, given before the game</source>
+        <translation>Argomenti extra, passati prima del gioco</translation>
+    </message>
+    <message numerus="yes">
+        <source>Settings put back as they were before it was opened (%n file(s)).</source>
+        <translation><numerusform>Impostazioni ripristinate come prima dell'apertura (%n file).</numerusform><numerusform>Impostazioni ripristinate come prima dell'apertura (%n file).</numerusform></translation>
+    </message>
+    <message>
+        <source>Name of the emulator</source>
+        <translation>Nome dell'emulatore</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>Arguments ({rom}: the game's file)</source>
+        <translation>Argomenti ({rom}: il file del gioco)</translation>
+    </message>
+    <message>
+        <source>Consoles %1 plays</source>
+        <translation>Console che %1 esegue</translation>
+    </message>
+    <message>
+        <source>Full path of the emulator's program</source>
+        <translation>Percorso completo del programma dell'emulatore</translation>
+    </message>
+    <message>
+        <source>Fetching the game media again.</source>
+        <translation>Recupero di nuovo dei media del gioco.</translation>
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>Sincronizzazione avviata.</translation>
+    </message>
+    <message>
+        <source>Writing the diagnostic report…</source>
+        <translation>Scrittura del rapporto diagnostico…</translation>
+    </message>
+    <message>
+        <source>Report saved: %1</source>
+        <translation>Rapporto salvato: %1</translation>
+    </message>
+    <message>
+        <source>Installing the update: Borne restarts…</source>
+        <translation>Installazione dell'aggiornamento: Borne si riavvia…</translation>
+    </message>
+    <message>
+        <source>Version %1 is available: Settings → Updates.</source>
+        <translation>È disponibile la versione %1: Impostazioni → Aggiornamenti.</translation>
+    </message>
+    <message>
+        <source>Europe</source>
+        <translation>Europa</translation>
+    </message>
+    <message>
+        <source>USA</source>
+        <translation>USA</translation>
+    </message>
+    <message>
+        <source>Japan</source>
+        <translation>Giappone</translation>
+    </message>
+    <message>
+        <source>World</source>
+        <translation>Mondo</translation>
+    </message>
+    <message>
+        <source>France</source>
+        <translation>Francia</translation>
+    </message>
+    <message>
+        <source>Germany</source>
+        <translation>Germania</translation>
+    </message>
+    <message>
+        <source>United Kingdom</source>
+        <translation>Regno Unito</translation>
+    </message>
+    <message>
+        <source>Spain</source>
+        <translation>Spagna</translation>
+    </message>
+    <message>
+        <source>Italy</source>
+        <translation>Italia</translation>
+    </message>
+    <message>
+        <source>Australia</source>
+        <translation>Australia</translation>
+    </message>
+    <message>
+        <source>Korea</source>
+        <translation>Corea</translation>
+    </message>
+    <message>
+        <source>Brazil</source>
+        <translation>Brasile</translation>
+    </message>
+    <message>
+        <source>ScreenScraper</source>
+        <translation>ScreenScraper</translation>
+    </message>
+    <message>
+        <source>Searching ScreenScraper…</source>
+        <translation>Ricerca su ScreenScraper…</translation>
+    </message>
+    <message>
+        <source>Nothing found for “%1”.</source>
+        <translation>Nessun risultato per «%1».</translation>
+    </message>
+    <message>
+        <source>Which game is it?</source>
+        <translation>Quale gioco è?</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n result(s) for “%1”</source>
+        <translation><numerusform>%n risultato per “%1”</numerusform><numerusform>%n risultati per “%1”</numerusform></translation>
+    </message>
+    <message>
+        <source>Fetching the images again…</source>
+        <translation>Recupero di nuovo delle immagini…</translation>
+    </message>
+    <message>
+        <source>No report</source>
+        <translation>Nessun rapporto</translation>
+    </message>
+    <message>
+        <source>Games found, per console</source>
+        <translation>Giochi trovati, per console</translation>
+    </message>
+    <message>
+        <source>Choose a console to see the games not found</source>
+        <translation>Scegli una console per vedere i giochi non trovati</translation>
+    </message>
+    <message>
+        <source>%1 found · %2 not found · %3 not looked up</source>
+        <translation>%1 trovati · %2 non trovati · %3 non cercati</translation>
+    </message>
+    <message>
+        <source>Not found · %1</source>
+        <translation>Non trovato · %1</translation>
+    </message>
+    <message>
+        <source>Open a game to search ScreenScraper for it</source>
+        <translation>Apri un gioco per cercarlo su ScreenScraper</translation>
+    </message>
+    <message>
+        <source>%1 added to your favourites.</source>
+        <translation>%1 aggiunto ai preferiti.</translation>
+    </message>
+    <message>
+        <source>%1 removed from your favourites.</source>
+        <translation>%1 rimosso dai preferiti.</translation>
     </message>
 </context>
 <context>

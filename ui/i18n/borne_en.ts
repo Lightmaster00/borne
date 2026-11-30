@@ -3433,15 +3433,7 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Playing from the network is unavailable here: %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Quit Borne</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Sync started.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3545,22 +3537,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Installing the update: Borne restarts…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Version %1 is available: Settings → Updates.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Writing the diagnostic report…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Report saved: %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>The library could not be synced: %1</source>
         <translation type="unfinished" />
     </message>
@@ -3570,26 +3546,6 @@
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Fetching the game media again.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>ScreenScraper user name</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>ScreenScraper password</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>ScreenScraper: %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>ScreenScraper connected. Fetching the games' media…</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3613,38 +3569,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Full path of the file</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Link to the file (http or https)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Link</source>
-        <translation type="unfinished" />
-    </message>
-    <message numerus="yes">
-        <source>%n file(s) taken from RomM.</source>
-        <translation><numerusform>%n file taken from RomM.</numerusform><numerusform>%n files taken from RomM.</numerusform></translation>
-    </message>
-    <message>
-        <source>Nothing new to take from RomM.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>From RomM</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Files RomM keeps for this console</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Save sent to RomM.</source>
         <translation type="unfinished" />
     </message>
@@ -3658,110 +3582,6 @@
     </message>
     <message>
         <source>Game name</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Europe</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>USA</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Japan</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>World</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>France</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Germany</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>United Kingdom</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Spain</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Italy</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Australia</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Korea</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Brazil</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>ScreenScraper</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Searching ScreenScraper…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Nothing found for “%1”.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Which game is it?</source>
-        <translation type="unfinished" />
-    </message>
-    <message numerus="yes">
-        <source>%n result(s) for “%1”</source>
-        <translation><numerusform>%n result for “%1”</numerusform><numerusform>%n results for “%1”</numerusform></translation>
-    </message>
-    <message>
-        <source>Fetching the images again…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>No report</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Games found, per console</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Choose a console to see the games not found</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 found · %2 not found · %3 not looked up</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Not found · %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Open a game to search ScreenScraper for it</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 added to your favourites.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 removed from your favourites.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3861,18 +3681,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Remove this file?</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>The games that need it will not start until it is added again.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Change the RomM server?</source>
         <translation type="unfinished" />
     </message>
@@ -3898,14 +3706,6 @@
     </message>
     <message>
         <source>Sending the save to RomM…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Borne shows in Steam after the next Steam session start.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Borne shows in Steam the next time it starts.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4108,48 +3908,12 @@
         <source>Asked once for this game. If Borne is wrong, play anyway: it will not ask again.</source>
         <translation type="unfinished" />
     </message>
-    <message>
-        <source>Borne asks again before those games.</source>
-        <translation type="unfinished" />
-    </message>
     <message numerus="yes">
         <source>RetroArch: %n setting(s) of your own kept, added on top of Borne's before each game.</source>
         <translation><numerusform>RetroArch: %n setting of your own kept, added on top of Borne's before each game.</numerusform><numerusform>RetroArch: %n settings of your own kept, added on top of Borne's before each game.</numerusform></translation>
     </message>
     <message>
-        <source>Developer mode is on: see Settings → Developer.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Extra arguments, given before the game</source>
-        <translation type="unfinished" />
-    </message>
-    <message numerus="yes">
-        <source>Settings put back as they were before it was opened (%n file(s)).</source>
-        <translation><numerusform>Settings put back as they were before it was opened (%n file).</numerusform><numerusform>Settings put back as they were before it was opened (%n files).</numerusform></translation>
-    </message>
-    <message>
-        <source>Name of the emulator</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Name</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Arguments ({rom}: the game's file)</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Consoles %1 plays</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>The consoles of your library this emulator plays: it is offered beside Borne's for them, and for each of their games. A to choose, Start to confirm.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Full path of the picture</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4158,30 +3922,6 @@
     </message>
     <message>
         <source>none found</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 is already up to date (version %2).</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 updated with Flathub.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 updated to version %2.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 installed.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Looking for a newer %1…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Installing %1…</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4594,6 +4334,297 @@
     </message>
     <message>
         <source>RomM servers found: %1. The first is filled in; press Start to connect.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>SettingsActions</name>
+    <message>
+        <source>ScreenScraper user name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>ScreenScraper password</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>ScreenScraper: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>ScreenScraper connected. Fetching the games' media…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Password</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>User name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 is already up to date (version %2).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 updated with Flathub.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 updated to version %2.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 installed.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing from the network is unavailable here: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne asks again before those games.</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) taken from RomM.</source>
+        <translation><numerusform>%n file taken from RomM.</numerusform><numerusform>%n files taken from RomM.</numerusform></translation>
+    </message>
+    <message>
+        <source>Nothing new to take from RomM.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>From RomM</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Files RomM keeps for this console</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Full path of the file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Path</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Link to the file (http or https)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Link</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Remove this file?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The games that need it will not start until it is added again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne shows in Steam after the next Steam session start.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne shows in Steam the next time it starts.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Looking for a newer %1…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Installing %1…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Developer mode is on: see Settings → Developer.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Full path of the picture</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Extra arguments, given before the game</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>Settings put back as they were before it was opened (%n file(s)).</source>
+        <translation><numerusform>Settings put back as they were before it was opened (%n file).</numerusform><numerusform>Settings put back as they were before it was opened (%n files).</numerusform></translation>
+    </message>
+    <message>
+        <source>Name of the emulator</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Arguments ({rom}: the game's file)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Consoles %1 plays</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Full path of the emulator's program</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Fetching the game media again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Writing the diagnostic report…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Report saved: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Installing the update: Borne restarts…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Version %1 is available: Settings → Updates.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Europe</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>USA</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Japan</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>World</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>France</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Germany</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>United Kingdom</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Spain</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Italy</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Australia</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Korea</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Brazil</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>ScreenScraper</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Searching ScreenScraper…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Nothing found for “%1”.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Which game is it?</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n result(s) for “%1”</source>
+        <translation><numerusform>%n result for “%1”</numerusform><numerusform>%n results for “%1”</numerusform></translation>
+    </message>
+    <message>
+        <source>Fetching the images again…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No report</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Games found, per console</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose a console to see the games not found</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 found · %2 not found · %3 not looked up</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Not found · %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Open a game to search ScreenScraper for it</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 added to your favourites.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 removed from your favourites.</source>
         <translation type="unfinished" />
     </message>
 </context>

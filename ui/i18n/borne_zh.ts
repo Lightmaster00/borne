@@ -3525,22 +3525,6 @@
         <translation>视频仍在加载。</translation>
     </message>
     <message>
-        <source>ScreenScraper user name</source>
-        <translation>ScreenScraper 用户名</translation>
-    </message>
-    <message>
-        <source>ScreenScraper password</source>
-        <translation>ScreenScraper 密码</translation>
-    </message>
-    <message>
-        <source>ScreenScraper: %1</source>
-        <translation>ScreenScraper：%1</translation>
-    </message>
-    <message>
-        <source>ScreenScraper connected. Fetching the games' media…</source>
-        <translation>已连接 ScreenScraper。正在获取游戏媒体…</translation>
-    </message>
-    <message>
         <source>Password</source>
         <translation>密码</translation>
     </message>
@@ -3549,260 +3533,16 @@
         <translation>用户名</translation>
     </message>
     <message>
-        <source>%1 is already up to date (version %2).</source>
-        <translation>%1 已是最新（版本 %2）。</translation>
-    </message>
-    <message>
-        <source>%1 updated with Flathub.</source>
-        <translation>%1 已通过 Flathub 更新。</translation>
-    </message>
-    <message>
-        <source>%1 updated to version %2.</source>
-        <translation>%1 已更新到版本 %2。</translation>
-    </message>
-    <message>
-        <source>%1 installed.</source>
-        <translation>已安装 %1。</translation>
-    </message>
-    <message>
-        <source>Playing from the network is unavailable here: %1</source>
-        <translation>此处无法通过网络游玩：%1</translation>
-    </message>
-    <message>
-        <source>Borne asks again before those games.</source>
-        <translation>Borne 会在这些游戏前再次询问。</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n file(s) taken from RomM.</source>
-        <translation><numerusform>已从 RomM 获取 %n 个文件。</numerusform></translation>
-    </message>
-    <message>
-        <source>Nothing new to take from RomM.</source>
-        <translation>RomM 上没有新内容可获取。</translation>
-    </message>
-    <message>
-        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
-        <translation>RomM 中没有适合此主机的文件：请将其添加到 RomM 中该平台的 BIOS，或在此提供。</translation>
-    </message>
-    <message>
         <source>Close</source>
         <translation>关闭</translation>
-    </message>
-    <message>
-        <source>From RomM</source>
-        <translation>来自 RomM</translation>
-    </message>
-    <message>
-        <source>Files RomM keeps for this console</source>
-        <translation>RomM 为此主机保存的文件</translation>
-    </message>
-    <message>
-        <source>Full path of the file</source>
-        <translation>文件的完整路径</translation>
     </message>
     <message>
         <source>Path</source>
         <translation>路径</translation>
     </message>
     <message>
-        <source>Link to the file (http or https)</source>
-        <translation>文件链接（http 或 https）</translation>
-    </message>
-    <message>
-        <source>Link</source>
-        <translation>链接</translation>
-    </message>
-    <message>
-        <source>Remove this file?</source>
-        <translation>移除此文件？</translation>
-    </message>
-    <message>
-        <source>The games that need it will not start until it is added again.</source>
-        <translation>需要它的游戏在重新添加之前无法启动。</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>移除</translation>
-    </message>
-    <message>
-        <source>Borne shows in Steam after the next Steam session start.</source>
-        <translation>下次启动 Steam 会话后，Borne 会出现在 Steam 中。</translation>
-    </message>
-    <message>
-        <source>Borne shows in Steam the next time it starts.</source>
-        <translation>下次启动时 Borne 会出现在 Steam 中。</translation>
-    </message>
-    <message>
-        <source>Looking for a newer %1…</source>
-        <translation>正在查找 %1 的新版本…</translation>
-    </message>
-    <message>
-        <source>Installing %1…</source>
-        <translation>正在安装 %1…</translation>
-    </message>
-    <message>
-        <source>Developer mode is on: see Settings → Developer.</source>
-        <translation>开发者模式已开启：请查看 设置 → 开发者。</translation>
-    </message>
-    <message>
-        <source>Full path of the picture</source>
-        <translation>图片的完整路径</translation>
-    </message>
-    <message>
-        <source>Extra arguments, given before the game</source>
-        <translation>额外参数（在游戏前传入）</translation>
-    </message>
-    <message numerus="yes">
-        <source>Settings put back as they were before it was opened (%n file(s)).</source>
-        <translation><numerusform>已恢复为打开前的设置（%n 个文件）。</numerusform></translation>
-    </message>
-    <message>
-        <source>Name of the emulator</source>
-        <translation>模拟器名称</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>名称</translation>
-    </message>
-    <message>
-        <source>Arguments ({rom}: the game's file)</source>
-        <translation>参数（{rom}：游戏文件）</translation>
-    </message>
-    <message>
-        <source>Consoles %1 plays</source>
-        <translation>%1 运行的主机</translation>
-    </message>
-    <message>
         <source>Full path of the emulator's program</source>
         <translation>模拟器程序的完整路径</translation>
-    </message>
-    <message>
-        <source>Fetching the game media again.</source>
-        <translation>正在重新获取游戏媒体。</translation>
-    </message>
-    <message>
-        <source>Sync started.</source>
-        <translation>已开始同步。</translation>
-    </message>
-    <message>
-        <source>Writing the diagnostic report…</source>
-        <translation>正在写入诊断报告…</translation>
-    </message>
-    <message>
-        <source>Report saved: %1</source>
-        <translation>报告已保存：%1</translation>
-    </message>
-    <message>
-        <source>Installing the update: Borne restarts…</source>
-        <translation>正在安装更新：Borne 将重启…</translation>
-    </message>
-    <message>
-        <source>Version %1 is available: Settings → Updates.</source>
-        <translation>版本 %1 已可用：设置 → 更新。</translation>
-    </message>
-    <message>
-        <source>Europe</source>
-        <translation>欧洲</translation>
-    </message>
-    <message>
-        <source>USA</source>
-        <translation>美国</translation>
-    </message>
-    <message>
-        <source>Japan</source>
-        <translation>日本</translation>
-    </message>
-    <message>
-        <source>World</source>
-        <translation>全球</translation>
-    </message>
-    <message>
-        <source>France</source>
-        <translation>法国</translation>
-    </message>
-    <message>
-        <source>Germany</source>
-        <translation>德国</translation>
-    </message>
-    <message>
-        <source>United Kingdom</source>
-        <translation>英国</translation>
-    </message>
-    <message>
-        <source>Spain</source>
-        <translation>西班牙</translation>
-    </message>
-    <message>
-        <source>Italy</source>
-        <translation>意大利</translation>
-    </message>
-    <message>
-        <source>Australia</source>
-        <translation>澳大利亚</translation>
-    </message>
-    <message>
-        <source>Korea</source>
-        <translation>韩国</translation>
-    </message>
-    <message>
-        <source>Brazil</source>
-        <translation>巴西</translation>
-    </message>
-    <message>
-        <source>ScreenScraper</source>
-        <translation>ScreenScraper</translation>
-    </message>
-    <message>
-        <source>Searching ScreenScraper…</source>
-        <translation>正在搜索 ScreenScraper…</translation>
-    </message>
-    <message>
-        <source>Nothing found for “%1”.</source>
-        <translation>未找到“%1”相关内容。</translation>
-    </message>
-    <message>
-        <source>Which game is it?</source>
-        <translation>是哪款游戏？</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n result(s) for “%1”</source>
-        <translation><numerusform>“%1”的 %n 个结果</numerusform></translation>
-    </message>
-    <message>
-        <source>Fetching the images again…</source>
-        <translation>正在重新获取图片…</translation>
-    </message>
-    <message>
-        <source>No report</source>
-        <translation>无报告</translation>
-    </message>
-    <message>
-        <source>Games found, per console</source>
-        <translation>已找到的游戏（按主机）</translation>
-    </message>
-    <message>
-        <source>Choose a console to see the games not found</source>
-        <translation>选择主机以查看未找到的游戏</translation>
-    </message>
-    <message>
-        <source>%1 found · %2 not found · %3 not looked up</source>
-        <translation>找到 %1 · 未找到 %2 · 未查询 %3</translation>
-    </message>
-    <message>
-        <source>Not found · %1</source>
-        <translation>未找到 · %1</translation>
-    </message>
-    <message>
-        <source>Open a game to search ScreenScraper for it</source>
-        <translation>打开游戏以在 ScreenScraper 上搜索</translation>
-    </message>
-    <message>
-        <source>%1 added to your favourites.</source>
-        <translation>已将 %1 加入收藏。</translation>
-    </message>
-    <message>
-        <source>%1 removed from your favourites.</source>
-        <translation>已将 %1 移出收藏。</translation>
     </message>
     <message>
         <source>%1 · change profile</source>
@@ -4595,6 +4335,297 @@
     <message>
         <source>Enter</source>
         <translation>回车</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsActions</name>
+    <message>
+        <source>ScreenScraper user name</source>
+        <translation>ScreenScraper 用户名</translation>
+    </message>
+    <message>
+        <source>ScreenScraper password</source>
+        <translation>ScreenScraper 密码</translation>
+    </message>
+    <message>
+        <source>ScreenScraper: %1</source>
+        <translation>ScreenScraper：%1</translation>
+    </message>
+    <message>
+        <source>ScreenScraper connected. Fetching the games' media…</source>
+        <translation>已连接 ScreenScraper。正在获取游戏媒体…</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>密码</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>用户名</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>%1 is already up to date (version %2).</source>
+        <translation>%1 已是最新（版本 %2）。</translation>
+    </message>
+    <message>
+        <source>%1 updated with Flathub.</source>
+        <translation>%1 已通过 Flathub 更新。</translation>
+    </message>
+    <message>
+        <source>%1 updated to version %2.</source>
+        <translation>%1 已更新到版本 %2。</translation>
+    </message>
+    <message>
+        <source>%1 installed.</source>
+        <translation>已安装 %1。</translation>
+    </message>
+    <message>
+        <source>Playing from the network is unavailable here: %1</source>
+        <translation>此处无法通过网络游玩：%1</translation>
+    </message>
+    <message>
+        <source>Borne asks again before those games.</source>
+        <translation>Borne 会在这些游戏前再次询问。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) taken from RomM.</source>
+        <translation><numerusform>已从 RomM 获取 %n 个文件。</numerusform></translation>
+    </message>
+    <message>
+        <source>Nothing new to take from RomM.</source>
+        <translation>RomM 上没有新内容可获取。</translation>
+    </message>
+    <message>
+        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
+        <translation>RomM 中没有适合此主机的文件：请将其添加到 RomM 中该平台的 BIOS，或在此提供。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>From RomM</source>
+        <translation>来自 RomM</translation>
+    </message>
+    <message>
+        <source>Files RomM keeps for this console</source>
+        <translation>RomM 为此主机保存的文件</translation>
+    </message>
+    <message>
+        <source>Full path of the file</source>
+        <translation>文件的完整路径</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>路径</translation>
+    </message>
+    <message>
+        <source>Link to the file (http or https)</source>
+        <translation>文件链接（http 或 https）</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>链接</translation>
+    </message>
+    <message>
+        <source>Remove this file?</source>
+        <translation>移除此文件？</translation>
+    </message>
+    <message>
+        <source>The games that need it will not start until it is added again.</source>
+        <translation>需要它的游戏在重新添加之前无法启动。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Borne shows in Steam after the next Steam session start.</source>
+        <translation>下次启动 Steam 会话后，Borne 会出现在 Steam 中。</translation>
+    </message>
+    <message>
+        <source>Borne shows in Steam the next time it starts.</source>
+        <translation>下次启动时 Borne 会出现在 Steam 中。</translation>
+    </message>
+    <message>
+        <source>Looking for a newer %1…</source>
+        <translation>正在查找 %1 的新版本…</translation>
+    </message>
+    <message>
+        <source>Installing %1…</source>
+        <translation>正在安装 %1…</translation>
+    </message>
+    <message>
+        <source>Developer mode is on: see Settings → Developer.</source>
+        <translation>开发者模式已开启：请查看 设置 → 开发者。</translation>
+    </message>
+    <message>
+        <source>Full path of the picture</source>
+        <translation>图片的完整路径</translation>
+    </message>
+    <message>
+        <source>Extra arguments, given before the game</source>
+        <translation>额外参数（在游戏前传入）</translation>
+    </message>
+    <message numerus="yes">
+        <source>Settings put back as they were before it was opened (%n file(s)).</source>
+        <translation><numerusform>已恢复为打开前的设置（%n 个文件）。</numerusform></translation>
+    </message>
+    <message>
+        <source>Name of the emulator</source>
+        <translation>模拟器名称</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Arguments ({rom}: the game's file)</source>
+        <translation>参数（{rom}：游戏文件）</translation>
+    </message>
+    <message>
+        <source>Consoles %1 plays</source>
+        <translation>%1 运行的主机</translation>
+    </message>
+    <message>
+        <source>Full path of the emulator's program</source>
+        <translation>模拟器程序的完整路径</translation>
+    </message>
+    <message>
+        <source>Fetching the game media again.</source>
+        <translation>正在重新获取游戏媒体。</translation>
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>已开始同步。</translation>
+    </message>
+    <message>
+        <source>Writing the diagnostic report…</source>
+        <translation>正在写入诊断报告…</translation>
+    </message>
+    <message>
+        <source>Report saved: %1</source>
+        <translation>报告已保存：%1</translation>
+    </message>
+    <message>
+        <source>Installing the update: Borne restarts…</source>
+        <translation>正在安装更新：Borne 将重启…</translation>
+    </message>
+    <message>
+        <source>Version %1 is available: Settings → Updates.</source>
+        <translation>版本 %1 已可用：设置 → 更新。</translation>
+    </message>
+    <message>
+        <source>Europe</source>
+        <translation>欧洲</translation>
+    </message>
+    <message>
+        <source>USA</source>
+        <translation>美国</translation>
+    </message>
+    <message>
+        <source>Japan</source>
+        <translation>日本</translation>
+    </message>
+    <message>
+        <source>World</source>
+        <translation>全球</translation>
+    </message>
+    <message>
+        <source>France</source>
+        <translation>法国</translation>
+    </message>
+    <message>
+        <source>Germany</source>
+        <translation>德国</translation>
+    </message>
+    <message>
+        <source>United Kingdom</source>
+        <translation>英国</translation>
+    </message>
+    <message>
+        <source>Spain</source>
+        <translation>西班牙</translation>
+    </message>
+    <message>
+        <source>Italy</source>
+        <translation>意大利</translation>
+    </message>
+    <message>
+        <source>Australia</source>
+        <translation>澳大利亚</translation>
+    </message>
+    <message>
+        <source>Korea</source>
+        <translation>韩国</translation>
+    </message>
+    <message>
+        <source>Brazil</source>
+        <translation>巴西</translation>
+    </message>
+    <message>
+        <source>ScreenScraper</source>
+        <translation>ScreenScraper</translation>
+    </message>
+    <message>
+        <source>Searching ScreenScraper…</source>
+        <translation>正在搜索 ScreenScraper…</translation>
+    </message>
+    <message>
+        <source>Nothing found for “%1”.</source>
+        <translation>未找到“%1”相关内容。</translation>
+    </message>
+    <message>
+        <source>Which game is it?</source>
+        <translation>是哪款游戏？</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n result(s) for “%1”</source>
+        <translation><numerusform>“%1”的 %n 个结果</numerusform></translation>
+    </message>
+    <message>
+        <source>Fetching the images again…</source>
+        <translation>正在重新获取图片…</translation>
+    </message>
+    <message>
+        <source>No report</source>
+        <translation>无报告</translation>
+    </message>
+    <message>
+        <source>Games found, per console</source>
+        <translation>已找到的游戏（按主机）</translation>
+    </message>
+    <message>
+        <source>Choose a console to see the games not found</source>
+        <translation>选择主机以查看未找到的游戏</translation>
+    </message>
+    <message>
+        <source>%1 found · %2 not found · %3 not looked up</source>
+        <translation>找到 %1 · 未找到 %2 · 未查询 %3</translation>
+    </message>
+    <message>
+        <source>Not found · %1</source>
+        <translation>未找到 · %1</translation>
+    </message>
+    <message>
+        <source>Open a game to search ScreenScraper for it</source>
+        <translation>打开游戏以在 ScreenScraper 上搜索</translation>
+    </message>
+    <message>
+        <source>%1 added to your favourites.</source>
+        <translation>已将 %1 加入收藏。</translation>
+    </message>
+    <message>
+        <source>%1 removed from your favourites.</source>
+        <translation>已将 %1 移出收藏。</translation>
     </message>
 </context>
 <context>

@@ -3525,22 +3525,6 @@
         <translation>動画はまだ読み込み中です。</translation>
     </message>
     <message>
-        <source>ScreenScraper user name</source>
-        <translation>ScreenScraper のユーザー名</translation>
-    </message>
-    <message>
-        <source>ScreenScraper password</source>
-        <translation>ScreenScraper のパスワード</translation>
-    </message>
-    <message>
-        <source>ScreenScraper: %1</source>
-        <translation>ScreenScraper：%1</translation>
-    </message>
-    <message>
-        <source>ScreenScraper connected. Fetching the games' media…</source>
-        <translation>ScreenScraper に接続しました。ゲームのメディアを取得中…</translation>
-    </message>
-    <message>
         <source>Password</source>
         <translation>パスワード</translation>
     </message>
@@ -3549,260 +3533,16 @@
         <translation>ユーザー名</translation>
     </message>
     <message>
-        <source>%1 is already up to date (version %2).</source>
-        <translation>%1 はすでに最新です（バージョン %2）。</translation>
-    </message>
-    <message>
-        <source>%1 updated with Flathub.</source>
-        <translation>%1 を Flathub で更新しました。</translation>
-    </message>
-    <message>
-        <source>%1 updated to version %2.</source>
-        <translation>%1 をバージョン %2 に更新しました。</translation>
-    </message>
-    <message>
-        <source>%1 installed.</source>
-        <translation>%1 をインストールしました。</translation>
-    </message>
-    <message>
-        <source>Playing from the network is unavailable here: %1</source>
-        <translation>ここではネットワークからプレイできません：%1</translation>
-    </message>
-    <message>
-        <source>Borne asks again before those games.</source>
-        <translation>それらのゲームの前に Borne が再び確認します。</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n file(s) taken from RomM.</source>
-        <translation><numerusform>RomM から %n 個のファイルを取得しました。</numerusform></translation>
-    </message>
-    <message>
-        <source>Nothing new to take from RomM.</source>
-        <translation>RomM から取得する新しいものはありません。</translation>
-    </message>
-    <message>
-        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
-        <translation>RomM にこのゲーム機に合うファイルがありません：RomM のプラットフォームの BIOS に追加するか、ここで指定してください。</translation>
-    </message>
-    <message>
         <source>Close</source>
         <translation>閉じる</translation>
-    </message>
-    <message>
-        <source>From RomM</source>
-        <translation>RomM から</translation>
-    </message>
-    <message>
-        <source>Files RomM keeps for this console</source>
-        <translation>RomM がこのゲーム機用に保持しているファイル</translation>
-    </message>
-    <message>
-        <source>Full path of the file</source>
-        <translation>ファイルのフルパス</translation>
     </message>
     <message>
         <source>Path</source>
         <translation>パス</translation>
     </message>
     <message>
-        <source>Link to the file (http or https)</source>
-        <translation>ファイルへのリンク（http または https）</translation>
-    </message>
-    <message>
-        <source>Link</source>
-        <translation>リンク</translation>
-    </message>
-    <message>
-        <source>Remove this file?</source>
-        <translation>このファイルを削除しますか？</translation>
-    </message>
-    <message>
-        <source>The games that need it will not start until it is added again.</source>
-        <translation>必要とするゲームは、再度追加されるまで起動しません。</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>削除</translation>
-    </message>
-    <message>
-        <source>Borne shows in Steam after the next Steam session start.</source>
-        <translation>次回の Steam セッション開始後に Borne が Steam に表示されます。</translation>
-    </message>
-    <message>
-        <source>Borne shows in Steam the next time it starts.</source>
-        <translation>次回起動時に Borne が Steam に表示されます。</translation>
-    </message>
-    <message>
-        <source>Looking for a newer %1…</source>
-        <translation>%1 の新しいバージョンを確認中…</translation>
-    </message>
-    <message>
-        <source>Installing %1…</source>
-        <translation>%1 をインストール中…</translation>
-    </message>
-    <message>
-        <source>Developer mode is on: see Settings → Developer.</source>
-        <translation>開発者モードがオンです：設定 → 開発者 を参照してください。</translation>
-    </message>
-    <message>
-        <source>Full path of the picture</source>
-        <translation>画像のフルパス</translation>
-    </message>
-    <message>
-        <source>Extra arguments, given before the game</source>
-        <translation>追加の引数（ゲームの前に渡す）</translation>
-    </message>
-    <message numerus="yes">
-        <source>Settings put back as they were before it was opened (%n file(s)).</source>
-        <translation><numerusform>開く前の設定に戻しました（%n ファイル）。</numerusform></translation>
-    </message>
-    <message>
-        <source>Name of the emulator</source>
-        <translation>エミュレーター名</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>名前</translation>
-    </message>
-    <message>
-        <source>Arguments ({rom}: the game's file)</source>
-        <translation>引数（{rom}：ゲームファイル）</translation>
-    </message>
-    <message>
-        <source>Consoles %1 plays</source>
-        <translation>%1 が対応するゲーム機</translation>
-    </message>
-    <message>
         <source>Full path of the emulator's program</source>
         <translation>エミュレーターのプログラムのフルパス</translation>
-    </message>
-    <message>
-        <source>Fetching the game media again.</source>
-        <translation>ゲームのメディアを再取得しています。</translation>
-    </message>
-    <message>
-        <source>Sync started.</source>
-        <translation>同期を開始しました。</translation>
-    </message>
-    <message>
-        <source>Writing the diagnostic report…</source>
-        <translation>診断レポートを書き出し中…</translation>
-    </message>
-    <message>
-        <source>Report saved: %1</source>
-        <translation>レポートを保存しました：%1</translation>
-    </message>
-    <message>
-        <source>Installing the update: Borne restarts…</source>
-        <translation>アップデートをインストール中：Borne を再起動します…</translation>
-    </message>
-    <message>
-        <source>Version %1 is available: Settings → Updates.</source>
-        <translation>バージョン %1 が利用可能です：設定 → アップデート。</translation>
-    </message>
-    <message>
-        <source>Europe</source>
-        <translation>ヨーロッパ</translation>
-    </message>
-    <message>
-        <source>USA</source>
-        <translation>アメリカ</translation>
-    </message>
-    <message>
-        <source>Japan</source>
-        <translation>日本</translation>
-    </message>
-    <message>
-        <source>World</source>
-        <translation>世界</translation>
-    </message>
-    <message>
-        <source>France</source>
-        <translation>フランス</translation>
-    </message>
-    <message>
-        <source>Germany</source>
-        <translation>ドイツ</translation>
-    </message>
-    <message>
-        <source>United Kingdom</source>
-        <translation>イギリス</translation>
-    </message>
-    <message>
-        <source>Spain</source>
-        <translation>スペイン</translation>
-    </message>
-    <message>
-        <source>Italy</source>
-        <translation>イタリア</translation>
-    </message>
-    <message>
-        <source>Australia</source>
-        <translation>オーストラリア</translation>
-    </message>
-    <message>
-        <source>Korea</source>
-        <translation>韓国</translation>
-    </message>
-    <message>
-        <source>Brazil</source>
-        <translation>ブラジル</translation>
-    </message>
-    <message>
-        <source>ScreenScraper</source>
-        <translation>ScreenScraper</translation>
-    </message>
-    <message>
-        <source>Searching ScreenScraper…</source>
-        <translation>ScreenScraper で検索中…</translation>
-    </message>
-    <message>
-        <source>Nothing found for “%1”.</source>
-        <translation>「%1」に一致するものはありません。</translation>
-    </message>
-    <message>
-        <source>Which game is it?</source>
-        <translation>どのゲームですか？</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n result(s) for “%1”</source>
-        <translation><numerusform>「%1」の結果 %n 件</numerusform></translation>
-    </message>
-    <message>
-        <source>Fetching the images again…</source>
-        <translation>画像を再取得中…</translation>
-    </message>
-    <message>
-        <source>No report</source>
-        <translation>レポートなし</translation>
-    </message>
-    <message>
-        <source>Games found, per console</source>
-        <translation>見つかったゲーム（ゲーム機別）</translation>
-    </message>
-    <message>
-        <source>Choose a console to see the games not found</source>
-        <translation>ゲーム機を選ぶと見つからなかったゲームを表示します</translation>
-    </message>
-    <message>
-        <source>%1 found · %2 not found · %3 not looked up</source>
-        <translation>%1 件見つかりました · %2 件見つかりません · %3 件未検索</translation>
-    </message>
-    <message>
-        <source>Not found · %1</source>
-        <translation>見つかりません · %1</translation>
-    </message>
-    <message>
-        <source>Open a game to search ScreenScraper for it</source>
-        <translation>ScreenScraper で検索するにはゲームを開いてください</translation>
-    </message>
-    <message>
-        <source>%1 added to your favourites.</source>
-        <translation>%1 をお気に入りに追加しました。</translation>
-    </message>
-    <message>
-        <source>%1 removed from your favourites.</source>
-        <translation>%1 をお気に入りから外しました。</translation>
     </message>
     <message>
         <source>%1 · change profile</source>
@@ -4595,6 +4335,297 @@
     <message>
         <source>Enter</source>
         <translation>Enter</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsActions</name>
+    <message>
+        <source>ScreenScraper user name</source>
+        <translation>ScreenScraper のユーザー名</translation>
+    </message>
+    <message>
+        <source>ScreenScraper password</source>
+        <translation>ScreenScraper のパスワード</translation>
+    </message>
+    <message>
+        <source>ScreenScraper: %1</source>
+        <translation>ScreenScraper：%1</translation>
+    </message>
+    <message>
+        <source>ScreenScraper connected. Fetching the games' media…</source>
+        <translation>ScreenScraper に接続しました。ゲームのメディアを取得中…</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>パスワード</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>ユーザー名</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>%1 is already up to date (version %2).</source>
+        <translation>%1 はすでに最新です（バージョン %2）。</translation>
+    </message>
+    <message>
+        <source>%1 updated with Flathub.</source>
+        <translation>%1 を Flathub で更新しました。</translation>
+    </message>
+    <message>
+        <source>%1 updated to version %2.</source>
+        <translation>%1 をバージョン %2 に更新しました。</translation>
+    </message>
+    <message>
+        <source>%1 installed.</source>
+        <translation>%1 をインストールしました。</translation>
+    </message>
+    <message>
+        <source>Playing from the network is unavailable here: %1</source>
+        <translation>ここではネットワークからプレイできません：%1</translation>
+    </message>
+    <message>
+        <source>Borne asks again before those games.</source>
+        <translation>それらのゲームの前に Borne が再び確認します。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) taken from RomM.</source>
+        <translation><numerusform>RomM から %n 個のファイルを取得しました。</numerusform></translation>
+    </message>
+    <message>
+        <source>Nothing new to take from RomM.</source>
+        <translation>RomM から取得する新しいものはありません。</translation>
+    </message>
+    <message>
+        <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
+        <translation>RomM にこのゲーム機に合うファイルがありません：RomM のプラットフォームの BIOS に追加するか、ここで指定してください。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>From RomM</source>
+        <translation>RomM から</translation>
+    </message>
+    <message>
+        <source>Files RomM keeps for this console</source>
+        <translation>RomM がこのゲーム機用に保持しているファイル</translation>
+    </message>
+    <message>
+        <source>Full path of the file</source>
+        <translation>ファイルのフルパス</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>パス</translation>
+    </message>
+    <message>
+        <source>Link to the file (http or https)</source>
+        <translation>ファイルへのリンク（http または https）</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>リンク</translation>
+    </message>
+    <message>
+        <source>Remove this file?</source>
+        <translation>このファイルを削除しますか？</translation>
+    </message>
+    <message>
+        <source>The games that need it will not start until it is added again.</source>
+        <translation>必要とするゲームは、再度追加されるまで起動しません。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Borne shows in Steam after the next Steam session start.</source>
+        <translation>次回の Steam セッション開始後に Borne が Steam に表示されます。</translation>
+    </message>
+    <message>
+        <source>Borne shows in Steam the next time it starts.</source>
+        <translation>次回起動時に Borne が Steam に表示されます。</translation>
+    </message>
+    <message>
+        <source>Looking for a newer %1…</source>
+        <translation>%1 の新しいバージョンを確認中…</translation>
+    </message>
+    <message>
+        <source>Installing %1…</source>
+        <translation>%1 をインストール中…</translation>
+    </message>
+    <message>
+        <source>Developer mode is on: see Settings → Developer.</source>
+        <translation>開発者モードがオンです：設定 → 開発者 を参照してください。</translation>
+    </message>
+    <message>
+        <source>Full path of the picture</source>
+        <translation>画像のフルパス</translation>
+    </message>
+    <message>
+        <source>Extra arguments, given before the game</source>
+        <translation>追加の引数（ゲームの前に渡す）</translation>
+    </message>
+    <message numerus="yes">
+        <source>Settings put back as they were before it was opened (%n file(s)).</source>
+        <translation><numerusform>開く前の設定に戻しました（%n ファイル）。</numerusform></translation>
+    </message>
+    <message>
+        <source>Name of the emulator</source>
+        <translation>エミュレーター名</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <source>Arguments ({rom}: the game's file)</source>
+        <translation>引数（{rom}：ゲームファイル）</translation>
+    </message>
+    <message>
+        <source>Consoles %1 plays</source>
+        <translation>%1 が対応するゲーム機</translation>
+    </message>
+    <message>
+        <source>Full path of the emulator's program</source>
+        <translation>エミュレーターのプログラムのフルパス</translation>
+    </message>
+    <message>
+        <source>Fetching the game media again.</source>
+        <translation>ゲームのメディアを再取得しています。</translation>
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>同期を開始しました。</translation>
+    </message>
+    <message>
+        <source>Writing the diagnostic report…</source>
+        <translation>診断レポートを書き出し中…</translation>
+    </message>
+    <message>
+        <source>Report saved: %1</source>
+        <translation>レポートを保存しました：%1</translation>
+    </message>
+    <message>
+        <source>Installing the update: Borne restarts…</source>
+        <translation>アップデートをインストール中：Borne を再起動します…</translation>
+    </message>
+    <message>
+        <source>Version %1 is available: Settings → Updates.</source>
+        <translation>バージョン %1 が利用可能です：設定 → アップデート。</translation>
+    </message>
+    <message>
+        <source>Europe</source>
+        <translation>ヨーロッパ</translation>
+    </message>
+    <message>
+        <source>USA</source>
+        <translation>アメリカ</translation>
+    </message>
+    <message>
+        <source>Japan</source>
+        <translation>日本</translation>
+    </message>
+    <message>
+        <source>World</source>
+        <translation>世界</translation>
+    </message>
+    <message>
+        <source>France</source>
+        <translation>フランス</translation>
+    </message>
+    <message>
+        <source>Germany</source>
+        <translation>ドイツ</translation>
+    </message>
+    <message>
+        <source>United Kingdom</source>
+        <translation>イギリス</translation>
+    </message>
+    <message>
+        <source>Spain</source>
+        <translation>スペイン</translation>
+    </message>
+    <message>
+        <source>Italy</source>
+        <translation>イタリア</translation>
+    </message>
+    <message>
+        <source>Australia</source>
+        <translation>オーストラリア</translation>
+    </message>
+    <message>
+        <source>Korea</source>
+        <translation>韓国</translation>
+    </message>
+    <message>
+        <source>Brazil</source>
+        <translation>ブラジル</translation>
+    </message>
+    <message>
+        <source>ScreenScraper</source>
+        <translation>ScreenScraper</translation>
+    </message>
+    <message>
+        <source>Searching ScreenScraper…</source>
+        <translation>ScreenScraper で検索中…</translation>
+    </message>
+    <message>
+        <source>Nothing found for “%1”.</source>
+        <translation>「%1」に一致するものはありません。</translation>
+    </message>
+    <message>
+        <source>Which game is it?</source>
+        <translation>どのゲームですか？</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n result(s) for “%1”</source>
+        <translation><numerusform>「%1」の結果 %n 件</numerusform></translation>
+    </message>
+    <message>
+        <source>Fetching the images again…</source>
+        <translation>画像を再取得中…</translation>
+    </message>
+    <message>
+        <source>No report</source>
+        <translation>レポートなし</translation>
+    </message>
+    <message>
+        <source>Games found, per console</source>
+        <translation>見つかったゲーム（ゲーム機別）</translation>
+    </message>
+    <message>
+        <source>Choose a console to see the games not found</source>
+        <translation>ゲーム機を選ぶと見つからなかったゲームを表示します</translation>
+    </message>
+    <message>
+        <source>%1 found · %2 not found · %3 not looked up</source>
+        <translation>%1 件見つかりました · %2 件見つかりません · %3 件未検索</translation>
+    </message>
+    <message>
+        <source>Not found · %1</source>
+        <translation>見つかりません · %1</translation>
+    </message>
+    <message>
+        <source>Open a game to search ScreenScraper for it</source>
+        <translation>ScreenScraper で検索するにはゲームを開いてください</translation>
+    </message>
+    <message>
+        <source>%1 added to your favourites.</source>
+        <translation>%1 をお気に入りに追加しました。</translation>
+    </message>
+    <message>
+        <source>%1 removed from your favourites.</source>
+        <translation>%1 をお気に入りから外しました。</translation>
     </message>
 </context>
 <context>

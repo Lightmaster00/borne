@@ -818,7 +818,7 @@ Window {
             if (s && s.tool) {
                 launchPhase = ""
                 if (s.kept) toasts.show(qsTr("RetroArch: %n setting(s) of your own kept, added on top of Borne's before each game.", "", s.kept), "info")
-                loadSettings()
+                settingsActions.loadSettings()
                 return
             }
             if (s && s.error) { launchPhase = ""; toasts.show(CoreText.tr(s.error), "error") }
@@ -898,10 +898,10 @@ Window {
         else if (id === "lang") pageAction("lang", payload)
         else if (id === "version") pageAction("version", payload)
         else if (id === "region") {
-            correctImages(g, { region: payload })
+            settingsActions.correctImages(g, { region: payload })
             const im = Object.assign({}, gameSettingsPage.images); im.chosen = payload; gameSettingsPage.images = im
         }
-        else if (id === "ss-search") nameEntry.open(qsTr("Search ScreenScraper"), g.name, function (name) { searchScreenScraper(g, name) }, qsTr("Game name"))
+        else if (id === "ss-search") nameEntry.open(qsTr("Search ScreenScraper"), g.name, function (name) { settingsActions.searchScreenScraper(g, name) }, qsTr("Game name"))
         else if (id === "sound") gamePage.sound = payload
         else if (id === "delete") deleteLocal(g)
         else if (id === "unlink") unlink(g)
@@ -935,7 +935,7 @@ Window {
                           label: st.slot === "auto" ? qsTr("Where you left off") : qsTr("Slot %1").arg(st.slot) })), function (name) { play(g, false, name) })
         }
         else if (id === "manual") openManual(g)
-        else if (id === "fav") setFavourite(g, !g.favourite)
+        else if (id === "fav") settingsActions.setFavourite(g, !g.favourite)
         else if (id === "lang") {
             // A language picks the version launched for it.
             api("POST", "/api/v1/games/" + g.rom_id + "/prefs", { version: payload.version, emu_language: payload.code }, function (r, err) {
@@ -951,337 +951,25 @@ Window {
             })
         }
     }
-    // ScreenScraper account: user name then password; the core checks them with ScreenScraper.
-    function ssSignIn() {
-        nameEntry.open(qsTr("ScreenScraper user name"), "", function (u) {
-            nameEntry.open(qsTr("ScreenScraper password"), "", function (p) {
-                api("POST", "/api/v1/screenscraper", { user: u, password: p }, function (r, err) {
-                    if (err) toasts.show(qsTr("ScreenScraper: %1").arg(err), "error")
-                    else toasts.show(qsTr("ScreenScraper connected. Fetching the games' media…"), "info")
-                    loadSettings()
-                })
-            }, qsTr("Password"), true)
-        }, qsTr("User name"))
-    }
-    // The newest update state seen: a settings answer computed before an "update" event can
-    // arrive after it, and must not bring "Checking…" back (it then stayed forever).
-    property var lastUpd: null
-    function freshUpd(r) {
-        if (r && r.update && r.update.update && lastUpd && (r.update.update.seq || 0) < (lastUpd.seq || 0))
-            r.update = Object.assign({}, r.update, { update: lastUpd })
-        return r
-    }
-    function loadSettings() { api("GET", "/api/v1/settings", null, function (r) { if (r) { settings = freshUpd(r); emuInstallSeen(r.emulators) } }) }
-    // "Update now" / "Install" on an emulator: said when pressed, and its outcome said when done.
-    property string emuAsked: ""
-    function emuInstallSeen(e) {
-        const t = e ? e.task : null
-        if (emuAsked === "" || !t || t.id !== emuAsked || t.running) return
-        const p = (e.programs || []).find(x => x.id === emuAsked)
-        const name = p ? p.name : emuAsked
-        emuAsked = ""
-        const d = t.done
-        if (t.error) toasts.show(qsTr("%1: %2").arg(name).arg(CoreText.tr(t.error)), "error")
-        else if (d && d.what === "uptodate") toasts.show(qsTr("%1 is already up to date (version %2).").arg(name).arg(d.version), "ok")
-        else if (d && d.what === "updated") toasts.show(d.version === "flatpak" ? qsTr("%1 updated with Flathub.").arg(name) : qsTr("%1 updated to version %2.").arg(name).arg(d.version), "ok")
-        else if (d && d.what === "installed") toasts.show(qsTr("%1 installed.").arg(name), "ok")
-    }
-    function settingsMenu() {
-        loadSettings()
-        refreshStatus()
-        api("GET", "/api/v1/controls", null, function (r) { if (r) settingsPage.controlsAll = r })
-        api("GET", "/api/v1/steam", null, function (r) { if (r) settingsPage.steam = r })
-        settingsPage.reset()
-        overlay = "settings"
-    }
-    function loadEmuOptions(program) {
-        settingsPage.consoleOpts = null
-        if (!program) return
-        api("GET", "/api/v1/emulators/" + program + "/options", null, function (r) { if (r) settingsPage.consoleOpts = r })
-    }
-    function settingsAction(id, payload) {
-        const post = function (body) {
-            api("POST", "/api/v1/settings", body, function (r, err) { if (err) toasts.show(err, "error"); else settings = freshUpd(r) })
-        }
-        if (id === "back") { sfx.play("back"); overlay = ""; return }
-        sfx.play("accept")
-        if (id === "install") {
-            if (payload === "stream" && !settings.stream.available) {
-                toasts.show(qsTr("Playing from the network is unavailable here: %1").arg(CoreText.tr(settings.stream.error || "")), "error")
-                return
-            }
-            post({ install_mode: payload })
-        }
-        else if (id === "cache") post({ stream_cache_mb: payload })
-        else if (id === "channel") post({ update_channel: payload })
-        else if (id === "auto") post({ update_auto: payload })
-        else if (id === "savesync") post({ save_sync: payload })
-        else if (id === "needs-forget") api("POST", "/api/v1/needs/forget", {}, function (r, err) {
-            if (err) toasts.show(err, "error"); else toasts.show(qsTr("Borne asks again before those games."), "info")
-        })
-        else if (id === "pref") prefs[payload.key] = payload.value
-        else if (id === "sf-all") api("POST", "/api/v1/system-files/from-romm", {}, function (r, err) {
-            if (err) toasts.show(err, "error")
-            else toasts.show(r.added > 0 ? qsTr("%n file(s) taken from RomM.", "", r.added) : qsTr("Nothing new to take from RomM."), "info")
-            loadSettings()
-        })
-        else if (id.startsWith("sf-romm:")) {
-            const k = id.substring(8).split("/")
-            api("GET", "/api/v1/system-files/" + k[0] + "/romm", null, function (c, err) {
-                if (err) { toasts.show(err, "error"); return }
-                const list = c[k[1]] || []
-                if (!list.length) { toasts.show(qsTr("RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here."), "info"); return }
-                const items = list.map(f => ({ id: String(f.id), label: f.file_name, detail: fmtSize(f.size) }))
-                items.push({ id: "close", label: qsTr("Close") })
-                menu.open(qsTr("From RomM"), qsTr("Files RomM keeps for this console"), items, function (fid) {
-                    if (fid === "close") return
-                    api("POST", "/api/v1/system-files/" + k[0] + "/" + k[1], { romm: Number(fid) }, function (r, err2) { if (err2) toasts.show(err2, "error"); loadSettings() })
-                })
-            })
-        }
-        else if (id.startsWith("sf-pick:")) {
-            const k = id.substring(8).split("/")
-            api("POST", "/api/v1/system-files/" + k[0] + "/" + k[1], { pick: true, title: "Borne" }, function (r, err) {
-                if (!err) { loadSettings(); return }
-                if (err.indexOf("no file chosen") >= 0) return
-                // No file chooser here (game mode…): the path is typed.
-                nameEntry.open(qsTr("Full path of the file"), "", function (p) {
-                    api("POST", "/api/v1/system-files/" + k[0] + "/" + k[1], { path: p }, function (r2, err2) { if (err2) toasts.show(err2, "error"); loadSettings() })
-                }, qsTr("Path"), false, 600)
-            })
-        }
-        else if (id.startsWith("sf-url:")) {
-            const k = id.substring(7).split("/")
-            nameEntry.open(qsTr("Link to the file (http or https)"), "https://", function (u) {
-                api("POST", "/api/v1/system-files/" + k[0] + "/" + k[1], { url: u }, function (r, err) { if (err) toasts.show(err, "error"); loadSettings() })
-            }, qsTr("Link"), false, 1000)
-        }
-        else if (id.startsWith("sf-remove:")) {
-            const k = id.substring(10).split("/")
-            menu.open(qsTr("Remove this file?"), qsTr("The games that need it will not start until it is added again."),
-                      [{ id: "yes", label: qsTr("Remove") }, { id: "no", label: qsTr("Cancel") }], function (c) {
-                if (c === "yes") api("DELETE", "/api/v1/system-files/" + k[0] + "/" + k[1], null, function (r, err) { if (err) toasts.show(err, "error"); loadSettings() })
-            })
-        }
-        else if (id === "display") api("POST", "/api/v1/display", payload, function (r, err) {
-            if (err) toasts.show(CoreText.tr(err), "error")
-            if (payload.console) { if (r && settingsPage.consoleSlug === payload.console) settingsPage.consoleDisplay = r }
-            else loadSettings()
-        })
-        // A console's page: its picture, and its emulator's options for all games.
-        else if (id === "console-open") {
-            api("GET", "/api/v1/display?console=" + encodeURIComponent(payload.slug), null, function (r) { if (r && settingsPage.consoleSlug === payload.slug) settingsPage.consoleDisplay = r })
-            api("GET", "/api/v1/consoles/" + encodeURIComponent(payload.slug) + "/controls", null, function (r) { if (r && settingsPage.consoleSlug === payload.slug) settingsPage.consoleControls = r })
-            loadEmuOptions(payload.program)
-        }
-        else if (id === "emu-option") api("POST", "/api/v1/emulators/" + payload.program + "/options", { key: payload.key, value: payload.value }, function (r, err) {
-            if (err) toasts.show(CoreText.tr(err), "error"); else settingsPage.consoleOpts = r
-        })
-        else if (id === "emu-options-reset") {
-            const own = settingsPage.consoleOpts ? settingsPage.consoleOpts.options.filter(o => o.own) : []
-            for (const o of own) api("POST", "/api/v1/emulators/" + payload.program + "/options", { key: o.key, value: "default" }, function (r) { if (r) settingsPage.consoleOpts = r })
-        }
-        else if (id === "pick-consoles") pickConsoles()
-        else if (id === "steam-add") api("POST", "/api/v1/steam", {}, function (r, err) {
-            if (err) { toasts.show(CoreText.tr(err), "error"); return }
-            settingsPage.steam = r
-            toasts.show(r.chimera ? qsTr("Borne shows in Steam after the next Steam session start.") : qsTr("Borne shows in Steam the next time it starts."), "ok")
-        })
-        else if (id === "steam-remove") api("DELETE", "/api/v1/steam", null, function (r) { if (r) settingsPage.steam = r })
-        else if (id === "controls") controlsChange(payload.scope, { key: payload.key, value: payload.value })
-        else if (id === "controls-capture") startCapture(payload.scope, payload.button, payload.name)
-        else if (id === "console-emu") api("POST", "/api/v1/consoles/" + payload.slug + "/emulator", { engine: payload.engine }, function (r, err) {
-            if (err) toasts.show(CoreText.tr(err), "error")
-            api("GET", "/api/v1/settings", null, function (r2) {
-                if (!r2) return
-                settings = freshUpd(r2)
-                // The console's page shows the options of the emulator now chosen.
-                const c = (r2.emulators.consoles || []).find(x => x.slug === payload.slug)
-                const ch = c ? c.choices.find(x => x.id === c.chosen) : null
-                if (settingsPage.consoleSlug === payload.slug) loadEmuOptions(ch ? ch.program : "")
-            })
-        })
-        else if (id === "emu-dismiss") api("POST", "/api/v1/emulators/task/dismiss", {}, function () { loadSettings() })
-        else if (id === "emu-auto") api("POST", "/api/v1/emulators/auto-update", { on: payload }, function (r, err) { if (err) toasts.show(err, "error"); loadSettings() })
-        else if (id.startsWith("emu-install:")) {
-            const pid = id.substring(12)
-            const p = settings && settings.emulators ? (settings.emulators.programs || []).find(x => x.id === pid) : null
-            api("POST", "/api/v1/emulators/" + pid + "/install", {}, function (r, err) {
-                if (err) { toasts.show(CoreText.tr(err), "error"); return }
-                emuAsked = pid
-                toasts.show(p && p.managed ? qsTr("Looking for a newer %1…").arg(p.name) : qsTr("Installing %1…").arg(p ? p.name : pid), "info")
-                loadSettings()
-            })
-        }
-        else if (id.startsWith("emu-forget:")) api("POST", "/api/v1/emulators/" + id.substring(11) + "/path", { path: "" }, function (r, err) { if (err) toasts.show(err, "error"); loadSettings() })
-        // Developer mode (Settings → Help, then Developer).
-        else if (id === "dev-mode") api("POST", "/api/v1/dev", { on: payload === "on" }, function (r, err) {
-            if (err) toasts.show(err, "error"); else { settings = freshUpd(r); if (payload === "on") toasts.show(qsTr("Developer mode is on: see Settings → Developer."), "info") }
-        })
-        else if (id === "system-pic") {
-            const body = payload.choice === "auto" ? { auto: true } : { n: Number(payload.choice) }
-            api("POST", "/api/v1/systems/" + payload.slug + "/picture", body, function (r, err) {
-                if (err) toasts.show(CoreText.tr(err), "error"); else { loadSettings(); loadPlatforms() }
-            })
-        }
-        else if (id.startsWith("spic-own:")) {
-            const slug = id.substring(9)
-            const send = function (p) {
-                api("POST", "/api/v1/systems/" + slug + "/picture", { path: p }, function (r, err) {
-                    if (err) toasts.show(CoreText.tr(err), "error"); else { loadSettings(); loadPlatforms() }
-                })
-            }
-            api("POST", "/api/v1/systems/pick-picture", {}, function (r, err) {
-                if (!err && r && r.path) send(r.path)
-                else nameEntry.open(qsTr("Full path of the picture"), "", send, "/home/…/console.png", false, 600)
-            })
-        }
-        else if (id === "dev-tune") { overlay = ""; setTab("store"); homeZone = "wall"; designTuner.open() }
-        else if (id.startsWith("dev-open:")) api("POST", "/api/v1/dev/open/" + id.substring(9), {}, function (r, err) { if (err) toasts.show(CoreText.tr(err), "error") })
-        else if (id.startsWith("dev-args:")) {
-            const prog = id.substring(9)
-            const cur = settings && settings.dev ? (settings.dev.programs.find(p => p.id === prog) || {}).args || "" : ""
-            nameEntry.open(qsTr("Extra arguments, given before the game"), cur, function (t) {
-                api("POST", "/api/v1/dev/args/" + prog, { args: t }, function (r, err) { if (err) toasts.show(err, "error"); else settings = freshUpd(r) })
-            }, "--option value", false, 400)
-        }
-        else if (id.startsWith("dev-undo:")) api("POST", "/api/v1/dev/undo/" + id.substring(9), {}, function (r, err) {
-            if (err) toasts.show(err, "error"); else { settings = freshUpd(r.settings); toasts.show(qsTr("Settings put back as they were before it was opened (%n file(s)).", "", r.restored), "info") }
-        })
-        else if (id === "dev-own-add") devOwnProgram("")
-        else if (id.startsWith("dev-own-exe:")) devOwnProgram(id.substring(12))
-        else if (id.startsWith("dev-own-name:")) {
-            const o = devOwn(id.substring(13))
-            nameEntry.open(qsTr("Name of the emulator"), o ? o.name : "", function (t) { devOwnPut({ id: o.id, name: t }) }, qsTr("Name"))
-        }
-        else if (id.startsWith("dev-own-args:")) {
-            const o = devOwn(id.substring(13))
-            nameEntry.open(qsTr("Arguments ({rom}: the game's file)"), o ? o.args : "{rom}", function (t) { devOwnPut({ id: o.id, args: t }) }, "-f {rom}", false, 400)
-        }
-        else if (id.startsWith("dev-own-consoles:")) {
-            const o = devOwn(id.substring(17))
-            api("GET", "/api/v1/consoles", null, function (d) {
-                if (!d) return
-                devConsolePicker.ownId = o.id
-                devConsolePicker.title = qsTr("Consoles %1 plays").arg(o.name)
-                devConsolePicker.open(d, false, o.consoles)
-            })
-        }
-        else if (id.startsWith("dev-own-remove:")) api("DELETE", "/api/v1/dev/own/" + id.substring(15), null, function (r, err) {
-            if (err) toasts.show(err, "error"); else settings = freshUpd(r)
-        })
-        else if (id.startsWith("emu-path:")) {
-            const emu = id.substring(9)
-            nameEntry.open(qsTr("Full path of the emulator's program"), "", function (p) {
-                api("POST", "/api/v1/emulators/" + emu + "/path", { path: p }, function (r, err) { if (err) toasts.show(err, "error"); loadSettings() })
-            }, qsTr("Path"), false, 600)
-        }
-        else if (id === "ss-pause" || id === "ss-resume") api("POST", "/api/v1/screenscraper/pause", { paused: id === "ss-pause" }, function () { loadSettings() })
-        else if (id === "ss-stop") api("POST", "/api/v1/screenscraper/stop", {}, function () { loadSettings() })
-        else if (id === "ss-signin") ssSignIn()
-        else if (id === "ss-signout") api("DELETE", "/api/v1/screenscraper", null, function () { loadSettings() })
-        else if (id === "ss-report") ssReport()
-        else if (id === "ss-fetch" || id === "ss-again") api("POST", "/api/v1/screenscraper/fetch", { again: id === "ss-again" }, function (r, err) { if (err) toasts.show(err, "error"); loadSettings() })
-        else if (id === "media-refresh") api("POST", "/api/v1/media/refresh", {}, function (r, err) { if (err) toasts.show(err, "error"); else { toasts.show(qsTr("Fetching the game media again."), "info"); refreshStatus() } })
-        else if (id === "sync") api("POST", "/api/v1/sync", {}, function (r, err) { if (err) toasts.show(err, "error"); else { toasts.show(qsTr("Sync started."), "info"); refreshStatus() } })
-        else if (id === "server") { overlay = ""; showServer() }
-        else if (id === "profile") { overlay = ""; showProfiles() }
-        else if (id === "diag") diag.open()
-        else if (id === "device-check") deviceCheck.open()
-        else if (id === "quit") Qt.quit()
-        else if (id === "report") {
-            toasts.show(qsTr("Writing the diagnostic report…"), "info")
-            api("POST", "/api/v1/diagnostic-report", {}, function (r, err) {
-                if (err) { toasts.show(err, "error"); return }
-                reportPaths = r.paths
-                toasts.show(qsTr("Report saved: %1").arg(r.paths[r.paths.length - 1]), "ok")
-            })
-        }
-        else if (id === "update-check") api("POST", "/api/v1/update/check", {}, function () { loadSettings() })
-        else if (id === "update-to-dev") api("POST", "/api/v1/settings", { update_channel: "dev" }, function (r, err) {
-            if (err) { toasts.show(err, "error"); return }
-            api("POST", "/api/v1/update/check", {}, function () { loadSettings() })
-        })
-        else if (id === "update-force") api("POST", "/api/v1/update/check", { force: true }, function () { loadSettings() })
-        else if (id === "update-github") {
-            const u = settingsPage.upd
-            const a = u && settingsPage.updState && settingsPage.updState.available ? settingsPage.updState.available.assets[u.current.platform] : null
-            const link = a && a.url ? a.url : (u ? u.release_page : "")
-            // Only a web page is ever opened (never a file or another program's scheme).
-            Qt.openUrlExternally(/^https:\/\//.test(link) ? link : "https://github.com/Lightmaster00/borne/releases")
-        }
-        else if (id === "update-download") api("POST", "/api/v1/update/download", {}, function (r, err) { if (err) toasts.show(err, "error"); loadSettings() })
-        else if (id === "update-apply") {
-            api("POST", "/api/v1/update/apply", {}, function (r, err) {
-                if (err) { toasts.show(err, "error"); return }
-                toasts.show(qsTr("Installing the update: Borne restarts…"), "info")
-                quitForUpdate.start()
-            })
-        }
-    }
     // The core restarts on the new version once the UI has quit.
     Timer { id: quitForUpdate; interval: 800; onTriggered: Qt.quit() }
-    function onUpdateEvent(u) {
-        if (!lastUpd || (u.seq || 0) >= (lastUpd.seq || 0)) lastUpd = u
-        else return
-        if (settings && settings.update) {
-            const s = Object.assign({}, settings)
-            s.update = Object.assign({}, s.update, { update: u })
-            settings = s
-        }
-        if (u.state === "available" && u.available && prefs.notifiedBuild !== u.available.build) {
-            prefs.notifiedBuild = u.available.build
-            toasts.show(qsTr("Version %1 is available: Settings → Updates.").arg(u.available.version), "info")
-        }
-    }
-    // ScreenScraper corrections from the game settings: the box region, or the right game.
-    function regionName(code) {
-        const names = { eu: qsTr("Europe"), us: qsTr("USA"), jp: qsTr("Japan"), wor: qsTr("World"), fr: qsTr("France"), de: qsTr("Germany"),
-                        uk: qsTr("United Kingdom"), es: qsTr("Spain"), it: qsTr("Italy"), au: qsTr("Australia"), kr: qsTr("Korea"), br: qsTr("Brazil"), ss: qsTr("ScreenScraper") }
-        return names[code] || code.toUpperCase()
-    }
-    function searchScreenScraper(g, name) {
-        toasts.show(qsTr("Searching ScreenScraper…"), "info")
-        api("GET", "/api/v1/screenscraper/search?q=" + encodeURIComponent(name) + "&platform=" + encodeURIComponent(g.platform_slug || ""), null, function (list, err) {
-            if (err) { toasts.show(qsTr("ScreenScraper: %1").arg(err), "error"); return }
-            if (!list || !list.length) { toasts.show(qsTr("Nothing found for “%1”.").arg(name), "error"); return }
-            menu.open(qsTr("Which game is it?"), qsTr("%n result(s) for “%1”", "", list.length).arg(name),
-                      list.map(x => ({ id: "ss:" + x.id, label: x.name, detail: [x.year, x.system, x.publisher].filter(v => v).join(" · ") }))
-                          .concat([{ id: "close", label: qsTr("Cancel") }]), function (c) {
-                if (c.indexOf("ss:") === 0) correctImages(g, { ss_id: parseInt(c.slice(3)) })
-            })
-        })
-    }
-    function correctImages(g, body) {
-        api("POST", "/api/v1/games/" + g.rom_id + "/screenscraper", body, function (r, err) {
-            if (err) toasts.show(qsTr("ScreenScraper: %1").arg(err), "error")
-            else toasts.show(qsTr("Fetching the images again…"), "info")
-        })
-    }
-    // ScreenScraper's report: per console, then the games it did not recognise.
-    function ssReport() {
-        api("GET", "/api/v1/screenscraper/report", null, function (list, err) {
-            if (err || !list) { toasts.show(err || qsTr("No report"), "error"); return }
-            menu.open(qsTr("Games found, per console"), qsTr("Choose a console to see the games not found"),
-                      list.map(c => ({ id: c.slug, label: c.name, detail: qsTr("%1 found · %2 not found · %3 not looked up").arg(c.found).arg(c.not_found).arg(c.pending), disabled: c.not_found === 0 }))
-                          .concat([{ id: "close", label: qsTr("Close") }]), function (slug) {
-                const c = list.find(x => x.slug === slug)
-                if (!c) return
-                menu.open(qsTr("Not found · %1").arg(c.name), qsTr("Open a game to search ScreenScraper for it"),
-                          c.missing.map(m => ({ id: "g:" + m.rom_id, label: m.name })).concat([{ id: "close", label: qsTr("Close") }]), function (k) {
-                    if (k.indexOf("g:") === 0) { overlay = ""; openGame(parseInt(k.slice(2))) }
-                })
-            })
-        })
-    }
-    // Favourites (per profile): from the game page or the menu.
-    function setFavourite(g, on) {
-        api("POST", "/api/v1/games/" + g.rom_id + "/favourite", { on: on }, function (r, err) {
-            if (err) { toasts.show(err, "error"); return }
-            toasts.show(on ? qsTr("%1 added to your favourites.").arg(g.name) : qsTr("%1 removed from your favourites.").arg(g.name), "info")
-            if (page && pageGame && pageGame.rom_id === g.rom_id) reloadGame()
-            libReload.restart()
-        })
+    SettingsActions {
+        id: settingsActions
+        win: win
+        nameEntry: nameEntry
+        toasts: toasts
+        settingsPage: settingsPage
+        sfx: sfx
+        prefs: prefs
+        menu: menu
+        home: home
+        designTuner: designTuner
+        devConsolePicker: devConsolePicker
+        diag: diag
+        deviceCheck: deviceCheck
+        quitForUpdate: quitForUpdate
+        search: search
+        libReload: libReload
     }
     // ---------- Library: tabs, filter, order ----------
     function setTab(t) {
@@ -1309,7 +997,7 @@ Window {
         else if (id === "store") setTab("store")
         else if (id === "downloads") { sfx.play("accept"); openDownloads() }
         else if (id === "search") openSearch("", false)
-        else if (id === "settings") settingsMenu()
+        else if (id === "settings") settingsActions.settingsMenu()
         else if (id === "profile") { sfx.play("back"); showProfiles() }
         else if (id === "quit") menu.open(qsTr("Quit Borne?"), "", [{ id: "yes", label: qsTr("Quit") }, { id: "no", label: qsTr("Cancel") }],
                                           function (c) { if (c === "yes") Qt.quit() })
@@ -1428,7 +1116,7 @@ Window {
         api("POST", "/api/v1/profiles/" + profile.id + "/activate", {}, function (r, err) {
             if (err) { enteringProfile = ""; toasts.show(err, "error"); return }
             refreshStatus()
-            loadSettings()
+            settingsActions.loadSettings()
             // A library already loaded shows at once; it is refreshed for this profile behind.
             if (ready) enteringProfile = ""
             screen = "library"
@@ -1601,7 +1289,7 @@ Window {
         if (a === "a") primaryAction()
         else if (a === "y") openSort()
         else if (a === "select") openSearch("", false)
-        else if (a === "start") settingsMenu()
+        else if (a === "start") settingsActions.settingsMenu()
         else if (a === "b" && folder) {
             // Back from a folder, on what opened it.
             const f = folder
@@ -1638,7 +1326,7 @@ Window {
             picBusy = false
             if (err) { toasts.show(CoreText.tr(err), "error"); return }
             toasts.show(qsTr("Picture %1 of %2: %3").arg(n + 1).arg(list.length).arg((kinds[p.type] || p.type) + (p.region ? " (" + String(p.region).toUpperCase() + ")" : "")), "info")
-            loadSettings(); loadPlatforms()
+            settingsActions.loadSettings(); loadPlatforms()
         })
     }
 
@@ -1693,10 +1381,10 @@ Window {
             else if (m.type === "play_failed") { if (!win.gameMode) toasts.show(CoreText.tr(m.error), "error") }
             // The save of the game just ended, sent after it (another game can start meanwhile).
             else if (m.type === "saves") win.onSaves(m.note)
-            else if (m.type === "emulators" || m.type === "systemfiles") { if (win.overlay === "settings" || win.emuAsked !== "") loadSettings() }
+            else if (m.type === "emulators" || m.type === "systemfiles") { if (win.overlay === "settings" || settingsActions.emuAsked !== "") settingsActions.loadSettings() }
             else if (m.type === "facts") { if (win.page && win.overlay === "game") win.loadFacts(win.page.game.rom_id) }
-            else if (m.type === "update") win.onUpdateEvent(m.update)
-            else if (m.type === "screenscraper") { if (win.overlay === "settings") loadSettings() }
+            else if (m.type === "update") settingsActions.onUpdateEvent(m.update)
+            else if (m.type === "screenscraper") { if (win.overlay === "settings") settingsActions.loadSettings() }
             else if (m.type === "sync") {
                 if (win.status) { const s = win.status; s.sync = m.sync; win.status = s; win.statusChanged() }
                 if (!m.sync.running && m.sync.error) toasts.show(qsTr("Sync: %1").arg(CoreText.tr(m.sync.error)), "error")
@@ -1742,7 +1430,7 @@ Window {
     function devOwnPut(body, then) {
         api("POST", "/api/v1/dev/own", body, function (r, err) {
             if (err) { toasts.show(err, "error"); return }
-            settings = freshUpd(r.settings); loadPlatforms()
+            settings = settingsActions.freshUpd(r.settings); loadPlatforms()
             if (then) then(r.own)
         })
     }
@@ -1755,7 +1443,7 @@ Window {
         api("POST", "/api/v1/dev/pick", {}, function (r, err) {
             if (err || !r || !r.path) { typed(); return }
             devOwnPut(o ? { id: o.id, exe: r.path } : { exe: r.path }, function (own) {
-                if (!o) settingsAction("dev-own-consoles:" + own.id)
+                if (!o) settingsActions.settingsAction("dev-own-consoles:" + own.id)
             })
         })
     }
@@ -2147,7 +1835,7 @@ Window {
             emuLanguage: gamePage.emuLanguage
             defaultLang: win.gameLang
             languageName: function (c) { return gamePage.languageName(c) }
-            regionName: function (c) { return win.regionName(c) }
+            regionName: function (c) { return settingsActions.regionName(c) }
             onAction: (id, payload) => win.gameSettingsAction(id, payload)
         }
         SettingsPage {
@@ -2163,7 +1851,7 @@ Window {
             version: win.coreVersion
             reportPaths: win.reportPaths
             prefs: prefs
-            onAction: (id, payload) => win.settingsAction(id, payload)
+            onAction: (id, payload) => settingsActions.settingsAction(id, payload)
         }
 
     }
@@ -2221,7 +1909,7 @@ Window {
         onChoose: (p) => { if (p.paired) { win.enteringProfile = p.id; win.enterLibrary(p) } else win.startPairing(p) }
         onAdd: win.addProfile()
         onOptions: (p) => win.profileOptions(p)
-        onSettings: win.settingsMenu()
+        onSettings: settingsActions.settingsMenu()
     }
     PairingScreen {
         id: pairingScreen
@@ -2304,7 +1992,7 @@ Window {
         onDone: (slugs) => {
             win.api("POST", "/api/v1/consoles/chosen", { shown: slugs }, function () {
                 win.loadPlatforms(); libReload.restart()
-                if (win.overlay === "settings") win.loadSettings()
+                if (win.overlay === "settings") settingsActions.loadSettings()
             })
         }
     }
