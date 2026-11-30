@@ -828,12 +828,13 @@ pub fn controllers(
     players: &[PadRef],
     src: &dyn Fn(&str) -> Option<&'static str>,
 ) -> Result<(), String> {
-    controllers_as(program, data, userdir, players, src, "")
+    controllers_as(program, data, userdir, players, src, "", false)
 }
 
 /// The same, player 1 shown to the game as `device` (controls::devices: a Switch Pro Controller,
 /// Joy-Con pair or handheld; a Wii Remote with its Nunchuk, alone, sideways, or a Classic
-/// Controller; a Wii U GamePad or Pro Controller), "" for the console's usual one.
+/// Controller; a Wii U GamePad or Pro Controller), "" for the console's usual one; with the
+/// multitap in port 1 (`multitap`, controls::multitap: PCSX2 and DuckStation), players 1 to 4 on it.
 pub fn controllers_as(
     program: &str,
     data: &Path,
@@ -841,6 +842,7 @@ pub fn controllers_as(
     players: &[PadRef],
     src: &dyn Fn(&str) -> Option<&'static str>,
     device: &str,
+    multitap: bool,
 ) -> Result<(), String> {
     let same = |b: &str| crate::controls::BUTTONS.iter().find(|x| x.0 == b).map(|x| x.0);
     if program == "rpcs3" {
@@ -888,7 +890,22 @@ pub fn controllers_as(
         // Azahar and Ryujinx count among the pads of the same kind ("SDL/0/<name>", "port:0").
         let number = if matches!(program, "pcsx2" | "duckstation") { p.index } else { p.rank.max(1) - 1 };
         let dev = if slot == 0 { device } else { "" };
-        player(program, data, userdir, slot, number, Some(p.name.as_str()), p.guid.as_deref(), s, players.len() == 1, dev)?;
+        player(
+            program,
+            data,
+            userdir,
+            slot,
+            pad_section(slot, multitap),
+            number,
+            Some(p.name.as_str()),
+            p.guid.as_deref(),
+            s,
+            players.len() == 1,
+            dev,
+        )?;
+    }
+    if !players.is_empty() && matches!(program, "pcsx2" | "duckstation") {
+        playstation_ports(program, data, players.len(), multitap)?;
     }
     // The Switch's slots past the players are disconnected: a player of an earlier game (or a pad
     // gone since) would otherwise stay connected, and the game would count him.
@@ -896,6 +913,33 @@ pub fn controllers_as(
         switch_disconnect(program, data, userdir, players.len())?;
     }
     Ok(())
+}
+
+/// The pad section ("Pad<n>", from 0) of a player in PCSX2 and DuckStation: their pads are
+/// numbered 1A, 2A, then 1B, 1C, 1D on port 1's multitap (both emulators' ConvertPadToPortAndSlot),
+/// so with the multitap players 1 to 4 are pads 0, 2, 3, 4.
+fn pad_section(slot: usize, multitap: bool) -> usize {
+    match (multitap, slot) {
+        (true, 0) => 0,
+        (true, s @ 1..=3) => s + 1,
+        _ => slot,
+    }
+}
+
+/// PCSX2's and DuckStation's ports: the multitap in port 1 or none, and every pad section no
+/// player has set to no controller (an earlier game's players would stay plugged in).
+fn playstation_ports(program: &str, data: &Path, count: usize, multitap: bool) -> Result<(), String> {
+    let path = if program == "pcsx2" { data.join("PCSX2/inis/PCSX2.ini") } else { data.join("data/duckstation/settings.ini") };
+    let used: Vec<usize> = (0..count).map(|s| pad_section(s, multitap)).collect();
+    let sections: Vec<String> = (0..8).filter(|n| !used.contains(n)).map(|n| format!("Pad{}", n + 1)).collect();
+    let mut v: Vec<(&str, &str, &str)> = sections.iter().map(|s| (s.as_str(), "Type", "None")).collect();
+    if program == "pcsx2" {
+        v.push(("Pad", "MultitapPort1", if multitap { "true" } else { "false" }));
+        v.push(("Pad", "MultitapPort2", "false"));
+    } else {
+        v.push(("ControllerPorts", "MultitapMode", if multitap { "Port1Only" } else { "Disabled" }));
+    }
+    crate::emulators::ini_set(&path, &v)
 }
 
 /// Eden's and Citron's input settings (qt-config.ini).
@@ -1118,11 +1162,13 @@ pub fn dolphin_logging(userdir: &Path) -> Result<(), String> {
 
 /// One player's pad (`slot`, 0 for player 1) in a standalone emulator's settings.
 #[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments)]
 fn player(
     program: &str,
     data: &Path,
     userdir: &Path,
     slot: usize,
+    section: usize,
     index: usize,
     pad: Option<&str>,
     guid: Option<&str>,
@@ -1354,7 +1400,7 @@ fn player(
                 ("SmallMotor", fixed("SmallMotor")),
                 ("LargeMotor", fixed("LargeMotor")),
             ];
-            let section = format!("Pad{n1}");
+            let section = format!("Pad{}", section + 1);
             let mut v: Vec<(&str, &str, &str)> = map.iter().map(|(k, x)| (section.as_str(), *k, x.as_str())).collect();
             v.push(("InputSources", "SDL", "true"));
             // DuckStation: most PS1 games read the D-pad only (digital mode); the left stick moves
@@ -1689,6 +1735,42 @@ mod tests {
     }
 
     #[test]
+    fn playstation_multitap_then_two_players() {
+        let d = std::env::temp_dir().join(format!("borne-mtap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let pads = |n: usize| -> Vec<PadRef> { (0..n).map(|i| PadRef { index: i, name: "Pad".into(), guid: None, rank: i + 1 }).collect() };
+        let ini = d.join("PCSX2/inis/PCSX2.ini");
+        let section = |t: &str, name: &str| -> String {
+            let start = t.find(&format!("[{name}]")).unwrap_or(t.len());
+            let rest = &t[start..];
+            rest[..rest[1..].find('[').map(|i| i + 1).unwrap_or(rest.len())].to_string()
+        };
+        // Four players on the multitap in port 1: pads 1A, 1B, 1C, 1D (sections Pad1, 3, 4, 5).
+        controllers_as("pcsx2", &d, &d, &pads(4), &same, "", true).unwrap();
+        let t = std::fs::read_to_string(&ini).unwrap();
+        assert!(t.contains("MultitapPort1 = true"));
+        for (sec, pad) in [("Pad1", 0), ("Pad3", 1), ("Pad4", 2), ("Pad5", 3)] {
+            let sct = section(&t, sec);
+            assert!(sct.contains("Type = DualShock2") && sct.contains(&format!("SDL-{pad}/FaceSouth")), "{sec}: {sct}");
+        }
+        assert!(section(&t, "Pad2").contains("Type = None"));
+        // Two players next: ports 1 and 2, no multitap, the others unplugged.
+        controllers_as("pcsx2", &d, &d, &pads(2), &same, "", false).unwrap();
+        let t = std::fs::read_to_string(&ini).unwrap();
+        assert!(t.contains("MultitapPort1 = false"));
+        assert!(section(&t, "Pad2").contains("Type = DualShock2") && section(&t, "Pad2").contains("SDL-1/"));
+        for sec in ["Pad3", "Pad4", "Pad5", "Pad8"] {
+            assert!(section(&t, sec).contains("Type = None"), "{sec}");
+        }
+        // DuckStation: the same pads, its own switch.
+        controllers_as("duckstation", &d, &d, &pads(3), &same, "", true).unwrap();
+        let t = std::fs::read_to_string(d.join("data/duckstation/settings.ini")).unwrap();
+        assert!(t.contains("MultitapMode = Port1Only"));
+        assert!(section(&t, "Pad4").contains("Type = AnalogController") && section(&t, "Pad2").contains("Type = None"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn eight_players_on_the_switch_then_two() {
         let d = std::env::temp_dir().join(format!("borne-eight-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
@@ -1908,7 +1990,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         let pad = [PadRef { index: 0, name: "Pad".to_string(), guid: Some("030000005e040000e002000000000000".into()), rank: 1 }];
         let wii = |dev: &str| {
-            controllers_as("dolphin", &d, &d, &pad, &same, dev).unwrap();
+            controllers_as("dolphin", &d, &d, &pad, &same, dev, false).unwrap();
             std::fs::read_to_string(d.join("Config/WiimoteNew.ini")).unwrap()
         };
         let w = wii("sideways");
@@ -1923,7 +2005,7 @@ mod tests {
         assert!(w.contains("Extension = Nunchuk") && w.contains("Options/Sideways Wiimote = False"));
         // Eden: the Joy-Con pair; in hand, the handheld slot gets the controls.
         let qt = |dev: &str| {
-            controllers_as("eden", &d, &d, &pad, &same, dev).unwrap();
+            controllers_as("eden", &d, &d, &pad, &same, dev, false).unwrap();
             let p = if cfg!(target_os = "macos") { d.join("config/qt-config.ini") } else { d.join("config/eden/qt-config.ini") };
             std::fs::read_to_string(p).unwrap()
         };
@@ -1937,13 +2019,13 @@ mod tests {
             r#"{"input_config": [{"player_index": "Player1", "controller_type": "ProController"}]}"#,
         )
         .unwrap();
-        controllers_as("ryubing", &d, &d, &pad, &same, "handheld").unwrap();
+        controllers_as("ryubing", &d, &d, &pad, &same, "handheld", false).unwrap();
         let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(d.join("Config.json")).unwrap()).unwrap();
         let list = v["input_config"].as_array().unwrap();
         assert_eq!(list.len(), 1);
         assert_eq!(list[0]["player_index"], "Handheld");
         assert_eq!(list[0]["controller_type"], "Handheld");
-        controllers_as("ryubing", &d, &d, &pad, &same, "dual").unwrap();
+        controllers_as("ryubing", &d, &d, &pad, &same, "dual", false).unwrap();
         let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(d.join("Config.json")).unwrap()).unwrap();
         let list = v["input_config"].as_array().unwrap();
         assert_eq!(

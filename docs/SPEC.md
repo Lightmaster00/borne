@@ -806,7 +806,16 @@ blocks a launch just because a game was not tested or a community database rates
   `controls::max_players`) in Dolphin (GameCube pads and Wii Remotes), PCSX2, DuckStation, Eden,
   Citron, Ryujinx and RPCS3; player 1 has the game's controls. The Switch's slots past the players
   are disconnected before each game (Eden and Citron's `player_N_connected`, Ryujinx's list), so a
-  pad of an earlier game never stays a player. The pad chosen for a game is remembered by name and GUID, found again wherever it is
+  pad of an earlier game never stays a player.
+- Multitap: with three pads or more and a game made for more than two (its player count, IGDB's
+  multiplayer modes: `controls::multitap`), the console's multitap is plugged in: Snes9x's Super
+  Multitap in port 2 (`input_libretro_device_p2 = 257`, five players), Genesis Plus GX's Team
+  Player in port 1 (1793), or EA's 4 Way Play on both ports for a game by Electronic Arts (1281),
+  SwanStation's multitap in port 1 (its option, in an option file of its own), PCSX2's
+  `MultitapPort1` and DuckStation's `Port1Only`, whose players 1 to 4 are then pads 1A to 1D
+  (sections Pad1, Pad3, Pad4, Pad5: both emulators' ConvertPadToPortAndSlot). The device numbers
+  come from each core's sources. PCSX2's and DuckStation's pad sections no player has are set to
+  no controller. Other cores (bsnes, PicoDrive, Beetle PSX) are left as they are. The pad chosen for a game is remembered by name and GUID, found again wherever it is
   plugged. Pads are numbered the way each emulator counts them (SDL's list for PCSX2/DuckStation,
   per kind for the others).
 - shadPS4 gets the game's controls in its input file (default and each game's).

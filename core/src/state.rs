@@ -119,3 +119,24 @@ impl App {
         })
     }
 }
+
+/// An App for tests: its database in memory, its files under `root`, the pads given.
+#[cfg(test)]
+pub fn test_app(root: &std::path::Path, pads: crate::pad::PadState) -> Shared {
+    use std::sync::{Condvar, Mutex};
+    std::sync::Arc::new(App {
+        paths: Paths { root: root.to_path_buf() },
+        db: Db::memory(),
+        hub: Broadcaster::default(),
+        pads: std::sync::Arc::new(Mutex::new(pads)),
+        resources: root.join("resources"),
+        pairing: Mutex::new(None),
+        pairing_gen: AtomicU64::new(0),
+        sync: Mutex::new(SyncState::default()),
+        dl_cancel: Mutex::new(Default::default()),
+        dl_pause: Mutex::new(Default::default()),
+        dl_wake: (Mutex::new(false), Condvar::new()),
+        online: AtomicBool::new(false),
+        debug_input: false,
+    })
+}

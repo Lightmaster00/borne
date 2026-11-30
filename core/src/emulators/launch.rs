@@ -225,7 +225,8 @@ pub(super) fn command(
         players
     };
     let device = crate::controls::device(app, &group);
-    crate::gamesettings::controllers_as(&p.id, &data_dir(app, &profile, &p.id), &userdir, &players, &src, &device)?;
+    let multitap = matches!(crate::controls::multitap(app, &group, players.len()), Some("psx" | "ps2"));
+    crate::gamesettings::controllers_as(&p.id, &data_dir(app, &profile, &p.id), &userdir, &players, &src, &device, multitap)?;
     let _ = lang;
     let lang_dolphin = if system == "ngc" { dolphin_language(&language).unwrap_or("") } else { "" };
     let renamed = renamed_rom(app, p, rom)?;

@@ -42,12 +42,45 @@ pub fn pad_index(app: &Shared, group: &str, pads: &[String], guids: &[String], l
 }
 
 /// How many players a console's emulators take, one pad each: eight on the Switch (its
-/// emulators have eight player slots), four elsewhere.
+/// emulators have eight player slots), five on the Super Nintendo (a pad and a multitap of four),
+/// four elsewhere.
 pub fn max_players(slug: &str) -> usize {
-    if slug == "switch" {
-        8
-    } else {
-        4
+    match slug {
+        "switch" => 8,
+        "snes" | "sfam" => 5,
+        _ => 4,
+    }
+}
+
+/// The multitap a console needed for more than two players, and which one this game takes:
+/// "snes" (Super Multitap), "teamplayer" (Sega's Team Player), "wayplay" (EA's 4 Way Play, for
+/// EA's own games), "psx" or "ps2" (the multitap in port 1). Only for a game made for more than
+/// two players with three pads or more connected: a multitap plugged in can upset a game that
+/// does not expect one.
+pub fn multitap(app: &Shared, group: &str, players: usize) -> Option<&'static str> {
+    if players < 3 {
+        return None;
+    }
+    let games = app.db.group(group);
+    let first = games.first()?;
+    let extras: Vec<Value> =
+        games.iter().filter_map(|g| app.db.game_extra(g.rom_id)).filter_map(|e| serde_json::from_str(&e).ok()).collect();
+    let (most, _, _) = crate::criteria::of(&extras, first.players.as_deref().unwrap_or(""), first.genres.as_deref().unwrap_or(""));
+    if most <= 2 {
+        return None;
+    }
+    let by_ea = extras.iter().any(|e| {
+        e["companies"].as_array().into_iter().flatten().filter_map(|c| c.as_str()).any(|c| {
+            let c = c.to_lowercase();
+            c.contains("electronic arts") || c.starts_with("ea ")
+        })
+    });
+    match first.platform_slug.as_str() {
+        "snes" | "sfam" => Some("snes"),
+        "genesis" | "megadrive" => Some(if by_ea { "wayplay" } else { "teamplayer" }),
+        "psx" => Some("psx"),
+        "ps2" => Some("ps2"),
+        _ => None,
     }
 }
 
@@ -514,6 +547,34 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
     for (n, (_, full)) in placed.iter().enumerate() {
         v.push((format!("input_player{}_joypad_index", n + 1), full.to_string()));
     }
+    // The console's multitap for a game made for more than two (`multitap`), in the core's own
+    // device numbers (RETRO_DEVICE_SUBCLASS of the joypad, from each core's sources). This file is
+    // written anew for each game: the next one starts without it.
+    let tap = multitap(app, group, placed.len());
+    match (core, tap) {
+        // Snes9x: the Super Multitap in port 2, players 2 to 5 on it.
+        ("snes9x", Some("snes")) => v.push(("input_libretro_device_p2".into(), "257".into())),
+        // Genesis Plus GX: Sega's Team Player in port 1 (6-button pads), players 1 to 4 on it; EA's
+        // 4 Way Play takes both ports.
+        ("genesis_plus_gx", Some("teamplayer")) => v.push(("input_libretro_device_p1".into(), "1793".into())),
+        ("genesis_plus_gx", Some("wayplay")) => {
+            v.push(("input_libretro_device_p1".into(), "1281".into()));
+            v.push(("input_libretro_device_p2".into(), "1281".into()));
+        }
+        _ => {}
+    }
+    // SwanStation sets its multitap among its core options: a file of its own, written each time.
+    if core == "swanstation" {
+        let opt = remaps.with_file_name("swanstation.opt");
+        let mode = if tap == Some("psx") { "Port1Only" } else { "Disabled" };
+        if crate::paths::write_atomic(&opt, format!("swanstation_ControllerPorts_MultitapMode = \"{mode}\"\n")).is_ok() {
+            v.push(("global_core_options".into(), "true".into()));
+            v.push(("core_options_path".into(), opt.to_string_lossy().replace('"', "")));
+        }
+    }
+    if let Some(t) = tap {
+        app.db.log("pads", &format!("{core}: multitap {t} for {} players", placed.len()));
+    }
     let stem = rom.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     let mut text = String::from("input_remap_port_p1 = \"0\"\n");
     for (name, target) in mapping(app, group) {
@@ -560,5 +621,76 @@ mod tests {
     fn library_folders() {
         assert_eq!(library_names("mgba", "mGBA"), vec!["mGBA"]);
         assert_eq!(library_names("nestopia", "Nestopia UE"), vec!["Nestopia", "Nestopia UE"]);
+    }
+}
+
+#[cfg(test)]
+mod multitap_tests {
+    use crate::db::GameUpsert;
+
+    fn game(id: i64, slug: &str, players: &str, companies: &[&str]) -> GameUpsert {
+        GameUpsert {
+            rom_id: id,
+            platform_id: 1,
+            platform_slug: slug.into(),
+            platform_name: slug.into(),
+            name: format!("Game {id}"),
+            sort_key: format!("game {id}"),
+            fs_name: format!("g{id}.bin"),
+            group_key: format!("g{id}"),
+            players: Some(players.into()),
+            extra: Some(serde_json::json!({ "companies": companies }).to_string()),
+            ..Default::default()
+        }
+    }
+
+    fn device(cfg: &[(String, String)], key: &str) -> Option<String> {
+        cfg.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone())
+    }
+
+    #[test]
+    fn the_right_multitap_for_the_game_and_the_pads() {
+        let root = std::env::temp_dir().join(format!("borne-tap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let three = crate::pad::PadState {
+            pads: vec!["Pad".into(); 3],
+            guids: vec!["030000005e0400008e02000014010000".into(); 3],
+            ids: vec![(0x045e, 0x028e); 3],
+            ..Default::default()
+        };
+        let app = crate::state::test_app(&root, three);
+        app.db.upsert_games(
+            &[
+                game(1, "snes", "1-4", &[]),
+                game(2, "genesis", "1-4", &["Sega"]),
+                game(3, "genesis", "1-4", &["Electronic Arts"]),
+                game(4, "snes", "1-2", &[]),
+                game(5, "psx", "1-4", &[]),
+            ],
+            1,
+        );
+        let remaps = root.join("remaps");
+        let cfg = |g: &str, core: &str| super::retroarch(&app, g, &remaps, core, core, std::path::Path::new("g.bin"));
+        // Snes9x: the Super Multitap in port 2, players 1 to 3 in RetroArch.
+        let c = cfg("g1", "snes9x");
+        assert_eq!(device(&c, "input_libretro_device_p2").as_deref(), Some("257"));
+        assert_eq!(device(&c, "input_max_users").as_deref(), Some("3"));
+        // Genesis Plus GX: Sega's Team Player in port 1; EA's 4 Way Play on both ports for EA.
+        assert_eq!(device(&cfg("g2", "genesis_plus_gx"), "input_libretro_device_p1").as_deref(), Some("1793"));
+        let ea = cfg("g3", "genesis_plus_gx");
+        assert_eq!(
+            (device(&ea, "input_libretro_device_p1"), device(&ea, "input_libretro_device_p2")),
+            (Some("1281".into()), Some("1281".into()))
+        );
+        // A game for two never gets one, even with three pads.
+        assert_eq!(device(&cfg("g4", "snes9x"), "input_libretro_device_p2"), None);
+        // SwanStation: its option file says Port1Only.
+        let c = cfg("g5", "swanstation");
+        let opt = device(&c, "core_options_path").unwrap();
+        assert!(std::fs::read_to_string(opt).unwrap().contains("swanstation_ControllerPorts_MultitapMode = \"Port1Only\""));
+        // With two pads, no multitap anywhere.
+        app.pads.lock().unwrap().pads.truncate(2);
+        assert_eq!(super::multitap(&app, "g1", 2), None);
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
