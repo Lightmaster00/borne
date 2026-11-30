@@ -1520,5 +1520,21 @@
  "RetroAchievements: %1": "RetroAchievements：%1",
  "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements：下一次游戏时 RetroArch 将以 %1 登录。",
  "RomM lists no achievements for this game": "RomM 未列出此游戏的成就",
- "To earn": "待获得"
+ "To earn": "待获得",
+ "the account's password is needed": "需要账号密码",
+ "a parent code is 4 to 8 buttons": "家长密码为 4 到 8 个按键",
+ "action: pull or push": "操作：pull 或 push",
+ "invalid RetroAchievements user name": "RetroAchievements 用户名无效",
+ "invalid badge": "徽章无效",
+ "max_age: 3, 7, 12 or 16": "年龄：3、7、12 或 16",
+ "no badge on RomM": "RomM 上没有徽章",
+ "no badge": "没有徽章",
+ "no profile": "没有档案",
+ "parent code needed": "需要家长密码",
+ "set a parent code first": "请先设置家长密码",
+ "this emulator takes no command from Borne": "此模拟器不接受 Borne 的命令",
+ "this game is not for this profile": "此游戏不适合此档案",
+ "this password cannot be given to RetroArch": "此密码无法交给 RetroArch",
+ "unknown badge": "未知徽章",
+ "unknown command": "未知命令"
 }

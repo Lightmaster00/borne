@@ -23,7 +23,7 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.8
       options: --privileged
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Crates for an offline build
         run: python3 scripts/flatpak/cargo-sources.py core/Cargo.lock > packaging/flatpak/cargo-sources.json
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6

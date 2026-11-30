@@ -1477,6 +1477,74 @@
         <source>no box for this region</source>
         <translation>この地域のパッケージはありません</translation>
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation>RomM にはこのゲームの実績がありません</translation>
+    </message>
+    <message>
+        <source>invalid badge</source>
+        <translation>無効なバッジ</translation>
+    </message>
+    <message>
+        <source>unknown badge</source>
+        <translation>不明なバッジ</translation>
+    </message>
+    <message>
+        <source>no badge</source>
+        <translation>バッジなし</translation>
+    </message>
+    <message>
+        <source>no badge on RomM</source>
+        <translation>RomM にバッジがありません</translation>
+    </message>
+    <message>
+        <source>invalid RetroAchievements user name</source>
+        <translation>RetroAchievements のユーザー名が無効です</translation>
+    </message>
+    <message>
+        <source>this password cannot be given to RetroArch</source>
+        <translation>このパスワードは RetroArch に渡せません</translation>
+    </message>
+    <message>
+        <source>the account's password is needed</source>
+        <translation>アカウントのパスワードが必要です</translation>
+    </message>
+    <message>
+        <source>no profile</source>
+        <translation>プロフィールがありません</translation>
+    </message>
+    <message>
+        <source>action: pull or push</source>
+        <translation>アクション：pull または push</translation>
+    </message>
+    <message>
+        <source>this game is not for this profile</source>
+        <translation>このゲームはこのプロフィール向けではありません</translation>
+    </message>
+    <message>
+        <source>parent code needed</source>
+        <translation>ペアレンタルコードが必要です</translation>
+    </message>
+    <message>
+        <source>set a parent code first</source>
+        <translation>先にペアレンタルコードを決めてください</translation>
+    </message>
+    <message>
+        <source>max_age: 3, 7, 12 or 16</source>
+        <translation>年齢：3、7、12、16</translation>
+    </message>
+    <message>
+        <source>unknown command</source>
+        <translation>不明なコマンド</translation>
+    </message>
+    <message>
+        <source>this emulator takes no command from Borne</source>
+        <translation>このエミュレーターは Borne からのコマンドを受け付けません</translation>
+    </message>
+    <message>
+        <source>a parent code is 4 to 8 buttons</source>
+        <translation>ペアレンタルコードは 4〜8 ボタンです</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

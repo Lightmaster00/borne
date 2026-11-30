@@ -1520,5 +1520,21 @@
  "RetroAchievements: %1": "RetroAchievements：%1",
  "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements：次のゲームで RetroArch が %1 としてログインします。",
  "RomM lists no achievements for this game": "RomM にはこのゲームの実績がありません",
- "To earn": "未獲得"
+ "To earn": "未獲得",
+ "the account's password is needed": "アカウントのパスワードが必要です",
+ "a parent code is 4 to 8 buttons": "ペアレンタルコードは 4〜8 ボタンです",
+ "action: pull or push": "アクション：pull または push",
+ "invalid RetroAchievements user name": "RetroAchievements のユーザー名が無効です",
+ "invalid badge": "無効なバッジ",
+ "max_age: 3, 7, 12 or 16": "年齢：3、7、12、16",
+ "no badge on RomM": "RomM にバッジがありません",
+ "no badge": "バッジなし",
+ "no profile": "プロフィールがありません",
+ "parent code needed": "ペアレンタルコードが必要です",
+ "set a parent code first": "先にペアレンタルコードを決めてください",
+ "this emulator takes no command from Borne": "このエミュレーターは Borne からのコマンドを受け付けません",
+ "this game is not for this profile": "このゲームはこのプロフィール向けではありません",
+ "this password cannot be given to RetroArch": "このパスワードは RetroArch に渡せません",
+ "unknown badge": "不明なバッジ",
+ "unknown command": "不明なコマンド"
 }

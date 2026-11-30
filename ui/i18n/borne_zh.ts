@@ -1477,6 +1477,74 @@
         <source>no box for this region</source>
         <translation>该地区没有包装盒图片</translation>
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation>RomM 未列出此游戏的成就</translation>
+    </message>
+    <message>
+        <source>invalid badge</source>
+        <translation>徽章无效</translation>
+    </message>
+    <message>
+        <source>unknown badge</source>
+        <translation>未知徽章</translation>
+    </message>
+    <message>
+        <source>no badge</source>
+        <translation>没有徽章</translation>
+    </message>
+    <message>
+        <source>no badge on RomM</source>
+        <translation>RomM 上没有徽章</translation>
+    </message>
+    <message>
+        <source>invalid RetroAchievements user name</source>
+        <translation>RetroAchievements 用户名无效</translation>
+    </message>
+    <message>
+        <source>this password cannot be given to RetroArch</source>
+        <translation>此密码无法交给 RetroArch</translation>
+    </message>
+    <message>
+        <source>the account's password is needed</source>
+        <translation>需要账号密码</translation>
+    </message>
+    <message>
+        <source>no profile</source>
+        <translation>没有档案</translation>
+    </message>
+    <message>
+        <source>action: pull or push</source>
+        <translation>操作：pull 或 push</translation>
+    </message>
+    <message>
+        <source>this game is not for this profile</source>
+        <translation>此游戏不适合此档案</translation>
+    </message>
+    <message>
+        <source>parent code needed</source>
+        <translation>需要家长密码</translation>
+    </message>
+    <message>
+        <source>set a parent code first</source>
+        <translation>请先设置家长密码</translation>
+    </message>
+    <message>
+        <source>max_age: 3, 7, 12 or 16</source>
+        <translation>年龄：3、7、12 或 16</translation>
+    </message>
+    <message>
+        <source>unknown command</source>
+        <translation>未知命令</translation>
+    </message>
+    <message>
+        <source>this emulator takes no command from Borne</source>
+        <translation>此模拟器不接受 Borne 的命令</translation>
+    </message>
+    <message>
+        <source>a parent code is 4 to 8 buttons</source>
+        <translation>家长密码为 4 到 8 个按键</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

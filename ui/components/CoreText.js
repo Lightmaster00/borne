@@ -218,6 +218,24 @@ function entries() {
         // Saves
         ["sent later: {}", qsTr("sent later: %1")],
         ["save sent to RomM", qsTr("save sent to RomM")],
+        // Achievements, child profiles, the Guide menu
+        ["RomM lists no achievements for this game", qsTr("RomM lists no achievements for this game")],
+        ["invalid badge", qsTr("invalid badge")],
+        ["unknown badge", qsTr("unknown badge")],
+        ["no badge", qsTr("no badge")],
+        ["no badge on RomM", qsTr("no badge on RomM")],
+        ["invalid RetroAchievements user name", qsTr("invalid RetroAchievements user name")],
+        ["this password cannot be given to RetroArch", qsTr("this password cannot be given to RetroArch")],
+        ["the account's password is needed", qsTr("the account's password is needed")],
+        ["no profile", qsTr("no profile")],
+        ["action: pull or push", qsTr("action: pull or push")],
+        ["this game is not for this profile", qsTr("this game is not for this profile")],
+        ["parent code needed", qsTr("parent code needed")],
+        ["set a parent code first", qsTr("set a parent code first")],
+        ["max_age: 3, 7, 12 or 16", qsTr("max_age: 3, 7, 12 or 16")],
+        ["unknown command", qsTr("unknown command")],
+        ["this emulator takes no command from Borne", qsTr("this emulator takes no command from Borne")],
+        ["a parent code is 4 to 8 buttons", qsTr("a parent code is 4 to 8 buttons")],
         // Installing emulators, pictures, updates, Switch packages, settings (core_texts.py
         // checks that every message of the core is here).
         ["no emulator for this console", qsTr("no emulator for this console")],

@@ -56,7 +56,7 @@ jobs:
         run: python3 scripts/ci/core_texts.py
       - name: Scripts
         run: |
-          python3 -m py_compile scripts/release/*.py scripts/i18n/*.py scripts/ci/*.py tests/*.py
+          python3 -m py_compile scripts/release/*.py scripts/i18n/*.py scripts/ci/*.py scripts/flatpak/*.py tests/*.py
           bash -n scripts/*.sh scripts/ci/*.sh scripts/i18n/*.sh tests/*.sh
 
   windows:

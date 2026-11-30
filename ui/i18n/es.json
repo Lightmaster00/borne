@@ -1553,5 +1553,21 @@
  "RetroAchievements: %1": "RetroAchievements: %1",
  "RetroAchievements: RetroArch signs in as %1 at the next game.": "RetroAchievements: RetroArch inicia sesión como %1 en la próxima partida.",
  "RomM lists no achievements for this game": "RomM no lista logros para este juego",
- "To earn": "Por conseguir"
+ "To earn": "Por conseguir",
+ "the account's password is needed": "se necesita la contraseña de la cuenta",
+ "a parent code is 4 to 8 buttons": "un código parental tiene de 4 a 8 botones",
+ "action: pull or push": "acción: pull o push",
+ "invalid RetroAchievements user name": "nombre de usuario de RetroAchievements no válido",
+ "invalid badge": "insignia no válida",
+ "max_age: 3, 7, 12 or 16": "edad: 3, 7, 12 o 16",
+ "no badge on RomM": "no hay insignia en RomM",
+ "no badge": "sin insignia",
+ "no profile": "ningún perfil",
+ "parent code needed": "se necesita el código parental",
+ "set a parent code first": "elige primero un código parental",
+ "this emulator takes no command from Borne": "este emulador no acepta órdenes de Borne",
+ "this game is not for this profile": "este juego no es para este perfil",
+ "this password cannot be given to RetroArch": "esta contraseña no se puede dar a RetroArch",
+ "unknown badge": "insignia desconocida",
+ "unknown command": "orden desconocida"
 }

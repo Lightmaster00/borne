@@ -1477,6 +1477,74 @@
         <source>no box for this region</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>invalid badge</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>unknown badge</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no badge</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no badge on RomM</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>invalid RetroAchievements user name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this password cannot be given to RetroArch</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the account's password is needed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>action: pull or push</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this game is not for this profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>parent code needed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>set a parent code first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>max_age: 3, 7, 12 or 16</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>unknown command</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this emulator takes no command from Borne</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>a parent code is 4 to 8 buttons</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>

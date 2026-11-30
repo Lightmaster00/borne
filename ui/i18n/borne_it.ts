@@ -1477,6 +1477,74 @@
         <source>no box for this region</source>
         <translation>nessuna confezione per questa regione</translation>
     </message>
+    <message>
+        <source>RomM lists no achievements for this game</source>
+        <translation>RomM non elenca obiettivi per questo gioco</translation>
+    </message>
+    <message>
+        <source>invalid badge</source>
+        <translation>badge non valido</translation>
+    </message>
+    <message>
+        <source>unknown badge</source>
+        <translation>badge sconosciuto</translation>
+    </message>
+    <message>
+        <source>no badge</source>
+        <translation>nessun badge</translation>
+    </message>
+    <message>
+        <source>no badge on RomM</source>
+        <translation>nessun badge su RomM</translation>
+    </message>
+    <message>
+        <source>invalid RetroAchievements user name</source>
+        <translation>nome utente RetroAchievements non valido</translation>
+    </message>
+    <message>
+        <source>this password cannot be given to RetroArch</source>
+        <translation>questa password non può essere passata a RetroArch</translation>
+    </message>
+    <message>
+        <source>the account's password is needed</source>
+        <translation>serve la password dell’account</translation>
+    </message>
+    <message>
+        <source>no profile</source>
+        <translation>nessun profilo</translation>
+    </message>
+    <message>
+        <source>action: pull or push</source>
+        <translation>azione: pull o push</translation>
+    </message>
+    <message>
+        <source>this game is not for this profile</source>
+        <translation>questo gioco non è per questo profilo</translation>
+    </message>
+    <message>
+        <source>parent code needed</source>
+        <translation>serve il codice genitori</translation>
+    </message>
+    <message>
+        <source>set a parent code first</source>
+        <translation>scegli prima un codice genitori</translation>
+    </message>
+    <message>
+        <source>max_age: 3, 7, 12 or 16</source>
+        <translation>età: 3, 7, 12 o 16</translation>
+    </message>
+    <message>
+        <source>unknown command</source>
+        <translation>comando sconosciuto</translation>
+    </message>
+    <message>
+        <source>this emulator takes no command from Borne</source>
+        <translation>questo emulatore non riceve comandi da Borne</translation>
+    </message>
+    <message>
+        <source>a parent code is 4 to 8 buttons</source>
+        <translation>un codice genitori ha da 4 a 8 tasti</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
