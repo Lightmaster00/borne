@@ -109,7 +109,7 @@ def main():
               "## Updates", "",
               "Borne updates itself (Settings → Updates) and downloads only the parts that changed:", "",
               "| | Whole version | Programs | Interface | Qt runtime |", "|---|---|---|---|---|"]
-    for key, (archive, _, label) in PLATFORMS.items():
+    for key, (_, _, label) in PLATFORMS.items():
         a = assets.get(key)
         if a:
             p = a["parts"]

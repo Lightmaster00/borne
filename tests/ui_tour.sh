@@ -22,7 +22,7 @@ pad a sleep:2 right right right a sleep:1 a left left left sleep:1  # game page,
 pad down right left a sleep:1 right b up x sleep:1     # its screenshots, its video
 pad y sleep:2 b sleep:1                            # Y: its settings, and back
 pad right right a sleep:2                          # its settings, every section row by row
-for section in 1 2 3 4 5 6 7; do
+for _ in 1 2 3 4 5 6 7; do
   pad right; for _ in $(seq 1 10); do pad down; done; pad b down sleep:0.5
 done
 pad b sleep:0.5 b sleep:1
@@ -30,7 +30,7 @@ pad y sleep:1 down a sleep:1 y sleep:1 up a sleep:1  # sort: by name, then back
 pad select sleep:1 b                             # search
 pad r3 sleep:1 down up right x b sleep:1         # the downloads
 pad start sleep:2                                # settings
-for section in 1 2 3 4 5 6 7 8 9 10 11; do
+for _ in 1 2 3 4 5 6 7 8 9 10 11; do
   pad right; for _ in $(seq 1 14); do pad down; done; pad b down sleep:0.5
 done
 pad b sleep:1

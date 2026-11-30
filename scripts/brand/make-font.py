@@ -197,7 +197,7 @@ def main():
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
-    for name, g in glyphs.items():
+    for g in glyphs.values():
         g.recalcBounds(fb.font["glyf"])
     fb.setupHorizontalMetrics({k: (w, glyphs[k].xMin if hasattr(glyphs[k], "xMin") else 0) for k, (w, _) in metrics.items()})
     fb.setupHorizontalHeader(ascent=850, descent=-150)

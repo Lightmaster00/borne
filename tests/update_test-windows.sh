@@ -27,8 +27,9 @@ FHASH() { python3 -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],
 # A release key made for this test: the builds take only manifests signed with it (as official
 # builds do when the repository has one), and every manifest below is signed with it.
 openssl genpkey -algorithm ed25519 -out "$WORK/key.pem" 2>/dev/null
-export UPDATE_SIGNING_KEY="$(cat "$WORK/key.pem")"
-export UPDATE_PUBLIC_KEY="$(openssl pkey -in "$WORK/key.pem" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')"
+UPDATE_SIGNING_KEY="$(cat "$WORK/key.pem")"
+UPDATE_PUBLIC_KEY="$(openssl pkey -in "$WORK/key.pem" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')"
+export UPDATE_SIGNING_KEY UPDATE_PUBLIC_KEY
 export BORNE_UPDATE_PUBKEY="$UPDATE_PUBLIC_KEY"
 # Signs a manifest (again, after a change: its old signature taken off first).
 sign() {
@@ -70,7 +71,6 @@ SRV=$!
 export BORNE_DATA_DIR="$WORK/data" BORNE_UPDATE_URL="$BASE"
 unset HTTPS_PROXY HTTP_PROXY https_proxy http_proxy
 "$WORK/install/Borne/bin/borne.exe" --no-ui > "$WORK/core.log" 2>&1 &
-CORE=$!
 api() { grep -ao 'API http://[^ ]*' "$WORK/core.log" | tail -1 | cut -d' ' -f2; }
 for _ in $(seq 1 40); do [ -n "$(api)" ] && break; sleep 0.25; done
 API=$(api); [ -n "$API" ] || fail "the core did not start"

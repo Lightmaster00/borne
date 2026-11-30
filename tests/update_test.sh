@@ -23,8 +23,9 @@ ok() { echo "  ok  $1"; }
 # A release key made for this test: the builds take only manifests signed with it (as official
 # builds do when the repository has one), and every manifest below is signed with it.
 openssl genpkey -algorithm ed25519 -out "$WORK/key.pem" 2>/dev/null
-export UPDATE_SIGNING_KEY="$(cat "$WORK/key.pem")"
-export UPDATE_PUBLIC_KEY="$(openssl pkey -in "$WORK/key.pem" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')"
+UPDATE_SIGNING_KEY="$(cat "$WORK/key.pem")"
+UPDATE_PUBLIC_KEY="$(openssl pkey -in "$WORK/key.pem" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')"
+export UPDATE_SIGNING_KEY UPDATE_PUBLIC_KEY
 export BORNE_UPDATE_PUBKEY="$UPDATE_PUBLIC_KEY"
 # Signs a manifest (again, after a change: its old signature taken off first).
 sign() {
