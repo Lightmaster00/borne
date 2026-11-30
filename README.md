@@ -38,7 +38,7 @@ and SteamOS).
 
 Each build of `main` makes a Flatpak bundle (the **Flatpak** workflow's artifact,
 `borne-<build>.flatpak`): `flatpak install --user borne-<build>.flatpak`, then `flatpak run
-io.github.lightmaster00.Borne`. It needs the KDE 6.8 runtime from Flathub. In the sandbox Borne
+io.github.lightmaster00.Borne`. It needs the KDE 6.10 runtime from Flathub. In the sandbox Borne
 updates with Flatpak, the emulators from Flathub run on the host (the Guide menu does not pause
 them), and playing from the network is unavailable. To build it yourself:
 `python3 scripts/flatpak/cargo-sources.py core/Cargo.lock > packaging/flatpak/cargo-sources.json`

@@ -1,4 +1,4 @@
-# Borne as a Flatpak (KDE runtime; Qt PDF from the Qt WebEngine base app).
+# Borne as a Flatpak (KDE 6.10 runtime, Rust from its 25.08 SDK; Qt PDF from the Qt WebEngine base app).
 #
 #   python3 scripts/flatpak/cargo-sources.py core/Cargo.lock > packaging/flatpak/cargo-sources.json
 #   flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.lightmaster00.Borne.yml
@@ -8,10 +8,10 @@
 # paused by the Guide menu); playing from the network (FUSE) is unavailable.
 app-id: io.github.lightmaster00.Borne
 runtime: org.kde.Platform
-runtime-version: '6.8'
+runtime-version: '6.10'
 sdk: org.kde.Sdk
 base: io.qt.qtwebengine.BaseApp
-base-version: '6.8'
+base-version: '6.10'
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: borne
