@@ -86,6 +86,8 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   emulator, controller); its screenshots from RomM and ScreenScraper; its manual, when RomM has one
   (PDF, Markdown or text), read on screen with the controller: LB / RB turn the pages, the triggers
   zoom.
+- **Play together**: every controller connected is a player, set up by itself whatever its brand,
+  up to eight on the Switch and four elsewhere.
 - **Each game its controller**: the version and the language, and the controller the console sees,
   per console or per game: a Switch Pro Controller, a pair of Joy-Con or the console in hand (the
   Pokémon Let's Go games get the console in hand, undocked, by themselves); a Wii Remote with its Nunchuk, alone, held

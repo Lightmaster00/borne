@@ -41,8 +41,18 @@ pub fn pad_index(app: &Shared, group: &str, pads: &[String], guids: &[String], l
     chosen.filter(|i| *i < count).or_else(|| last.filter(|i| *i < count)).unwrap_or(0)
 }
 
+/// How many players a console's emulators take, one pad each: eight on the Switch (its
+/// emulators have eight player slots), four elsewhere.
+pub fn max_players(slug: &str) -> usize {
+    if slug == "switch" {
+        8
+    } else {
+        4
+    }
+}
+
 /// The players of a game: player 1's pad first, then the other connected pads in order (local
-/// multiplayer), up to four.
+/// multiplayer), as many as its console takes (`max_players`).
 pub fn players(app: &Shared, group: &str) -> Vec<crate::gamesettings::PadRef> {
     players_placed(app, group).into_iter().map(|(p, _)| p).collect()
 }
@@ -71,7 +81,7 @@ pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::Pa
     let first = pad_index(app, group, &pads, &guids, last);
     let order = std::iter::once(first).chain((0..pads.len()).filter(|i| *i != first));
     order
-        .take(4)
+        .take(max_players(&group.strip_prefix("@console:").map(String::from).or_else(|| console_of(app, group)).unwrap_or_default()))
         .map(|i| {
             (
                 crate::gamesettings::PadRef {

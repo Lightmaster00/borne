@@ -818,7 +818,8 @@ pub struct PadRef {
 }
 
 /// The pads of a game, player 1 first (with the game's controls, `src`), the others as they are
-/// (local multiplayer, up to four). Written before each game.
+/// (local multiplayer, up to eight on the Switch, four elsewhere: controls::max_players). Written
+/// before each game.
 #[cfg(test)]
 pub fn controllers(
     program: &str,
@@ -847,7 +848,8 @@ pub fn controllers_as(
         let path = data.join("input_configs/global/Default.yml");
         let _ = std::fs::create_dir_all(path.parent().unwrap());
         let mut yml = String::new();
-        for (slot, p) in players.iter().take(4).enumerate() {
+        // RPCS3 has seven pad slots.
+        for (slot, p) in players.iter().take(7).enumerate() {
             let s: &dyn Fn(&str) -> Option<&'static str> = if slot == 0 { src } else { &same };
             yml.push_str(&rpcs3_player(slot, p, s));
         }
@@ -869,14 +871,14 @@ pub fn controllers_as(
         if cfg!(target_os = "macos") {
             cemu_graphic_api(data, "1")?;
         }
-        for (slot, p) in players.iter().take(4).enumerate() {
+        for (slot, p) in players.iter().take(8).enumerate() {
             if let Some(g) = p.guid.as_deref() {
                 cemu_controller(data, slot, p.rank.max(1), g, &p.name, if slot == 0 { device } else { "" })?;
             }
         }
         return Ok(());
     }
-    for (slot, p) in players.iter().take(4).enumerate() {
+    for (slot, p) in players.iter().take(8).enumerate() {
         // The 3DS has one player.
         if slot > 0 && program == "azahar" {
             break;
@@ -888,7 +890,50 @@ pub fn controllers_as(
         let dev = if slot == 0 { device } else { "" };
         player(program, data, userdir, slot, number, Some(p.name.as_str()), p.guid.as_deref(), s, players.len() == 1, dev)?;
     }
+    // The Switch's slots past the players are disconnected: a player of an earlier game (or a pad
+    // gone since) would otherwise stay connected, and the game would count him.
+    if !players.is_empty() {
+        switch_disconnect(program, data, userdir, players.len())?;
+    }
     Ok(())
+}
+
+/// Eden's and Citron's input settings (qt-config.ini).
+fn yuzu_config(program: &str, data: &Path, userdir: &Path) -> PathBuf {
+    if cfg!(target_os = "macos") {
+        data.join("config/qt-config.ini")
+    } else {
+        userdir.join("config").join(program).join("qt-config.ini")
+    }
+}
+
+/// The Switch emulators' player slots from `count` on (eight in all), disconnected: Eden and
+/// Citron's `player_N_connected`, Ryujinx's entries for those players in its Config.json.
+fn switch_disconnect(program: &str, data: &Path, userdir: &Path, count: usize) -> Result<(), String> {
+    match program {
+        "eden" | "citron" => {
+            let keys: Vec<String> = (count..8).map(|n| format!("player_{n}_connected")).collect();
+            let v: Vec<(&str, &str, &str)> = keys.iter().map(|k| ("Controls", k.as_str(), "false")).collect();
+            if v.is_empty() {
+                return Ok(());
+            }
+            crate::emulators::ini_set(&yuzu_config(program, data, userdir), &v)
+        }
+        "ryubing" => {
+            let path = data.join("Config.json");
+            let Ok(text) = std::fs::read_to_string(&path) else { return Ok(()) };
+            let Ok(mut cfg) = serde_json::from_str::<serde_json::Value>(&text) else { return Ok(()) };
+            let gone: Vec<String> = (count + 1..=8).map(|n| format!("Player{n}")).collect();
+            let Some(list) = cfg["input_config"].as_array_mut() else { return Ok(()) };
+            let before = list.len();
+            list.retain(|c| !c["player_index"].as_str().is_some_and(|p| gone.iter().any(|g| g == p)));
+            if list.len() == before {
+                return Ok(());
+            }
+            crate::paths::write_atomic(&path, serde_json::to_string_pretty(&cfg).unwrap_or_default()).map_err(|e| e.to_string())
+        }
+        _ => Ok(()),
+    }
 }
 
 /// shadPS4: its input file ("output = input" lines, shadPS4's names from
@@ -1332,8 +1377,7 @@ fn player(
                     },
                     "profiles\\1\\",
                 ),
-                _ if cfg!(target_os = "macos") => (data.join("config/qt-config.ini"), "player_0_"),
-                _ => (userdir.join("config").join(program).join("qt-config.ini"), "player_0_"),
+                _ => (yuzu_config(program, data, userdir), "player_0_"),
             };
             let player_prefix = format!("player_{slot}_");
             let prefix = if program == "azahar" { prefix } else { player_prefix.as_str() };
@@ -1641,6 +1685,43 @@ mod tests {
         assert!(t.contains("player_0_button_a\\default = false"));
         controllers("rpcs3", &d, &d, &[PadRef { index: 0, name: "Pad".to_string(), guid: None, rank: 1 }], &same).unwrap();
         assert!(std::fs::read_to_string(d.join("input_configs/global/Default.yml")).unwrap().contains("Handler: SDL"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn eight_players_on_the_switch_then_two() {
+        let d = std::env::temp_dir().join(format!("borne-eight-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let pads = |n: usize| -> Vec<PadRef> {
+            (0..n)
+                .map(|i| PadRef { index: i, name: "Pad".into(), guid: Some("030000005e0400008e02000014010000".into()), rank: i + 1 })
+                .collect()
+        };
+        let ini = if cfg!(target_os = "macos") { d.join("config/qt-config.ini") } else { d.join("config/eden/qt-config.ini") };
+        // Eight pads: eight players connected, each on its pad.
+        controllers("eden", &d, &d, &pads(8), &same).unwrap();
+        let t = std::fs::read_to_string(&ini).unwrap();
+        for n in 0..8 {
+            assert!(t.contains(&format!("player_{n}_connected = true")), "player {n}");
+            assert!(t.contains(&format!("port:{n},engine:sdl")));
+        }
+        // Two pads in the next game: the six others are disconnected, not left as ghosts.
+        controllers("eden", &d, &d, &pads(2), &same).unwrap();
+        let t = std::fs::read_to_string(&ini).unwrap();
+        assert!(t.contains("player_1_connected = true"));
+        for n in 2..8 {
+            assert!(t.contains(&format!("player_{n}_connected = false")), "player {n}");
+        }
+        // Ryujinx: a player per pad, and the players gone removed from its list.
+        crate::paths::write_atomic(d.join("Config.json"), r#"{"input_config": []}"#).unwrap();
+        controllers("ryubing", &d, &d, &pads(8), &same).unwrap();
+        let count = || {
+            let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(d.join("Config.json")).unwrap()).unwrap();
+            v["input_config"].as_array().unwrap().iter().map(|c| c["player_index"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+        };
+        assert_eq!(count(), (1..=8).map(|n| format!("Player{n}")).collect::<Vec<_>>());
+        controllers("ryubing", &d, &d, &pads(3), &same).unwrap();
+        assert_eq!(count(), ["Player1", "Player2", "Player3"]);
         let _ = std::fs::remove_dir_all(&d);
     }
 
