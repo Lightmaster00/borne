@@ -678,7 +678,6 @@
  "Path": "Caminho",
  "Path of the .pnach file": "Caminho do ficheiro .pnach",
  "Pause": "Pausa",
- "Pause and quit the game": "Pausar e sair do jogo",
  "Paused": "Em pausa",
  "Paused: %1 / %2 games, %3 found": "Em pausa: %1 / %2 jogos, %3 encontrados",
  "Photo": "Foto",
@@ -976,7 +975,6 @@
  "This week": "Esta semana",
  "To fix": "Por corrigir",
  "Today": "Hoje",
- "Together: pause and quit the game": "Em conjunto: pausar e sair do jogo",
  "Toggle full screen": "Alternar ecrã inteiro",
  "Top button": "Botão superior",
  "Touch screen: found.": "Ecrã tátil: encontrado.",
@@ -1515,5 +1513,19 @@
  "Controller ready: %1": "Controle pronto: %1",
  "Everything is ready. Have fun!": "Tudo pronto. Divirta-se!",
  "No controller yet: plug one in, or use the keyboard (arrows, Enter).": "Ainda sem controle: conecte um ou use o teclado (setas, Enter).",
- "Welcome": "Boas-vindas"
+ "Welcome": "Boas-vindas",
+ "Go back to the last save here": "Voltar ao último salvamento aqui",
+ "Just started": "Acabou de começar",
+ "Pause: the Guide menu": "Pausa: o menu Guia",
+ "Playing for %1 h %2": "Jogando há %1 h %2",
+ "Playing for %n minute(s)": [
+  "Jogando há %n minuto",
+  "Jogando há %n minutos"
+ ],
+ "Save here": "Salvar aqui",
+ "The game stays paused while you read": "O jogo fica pausado enquanto você lê",
+ "Together: pause, the Guide menu": "Juntos: pausa, o menu Guia",
+ "What was not saved is lost": "O que não foi salvo é perdido",
+ "What was played since is lost": "O que foi jogado desde então é perdido",
+ "Where you are now, to come back to it later": "Onde você está agora, para voltar depois"
 }

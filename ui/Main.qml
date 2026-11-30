@@ -631,6 +631,15 @@ Window {
     property var pageStates: []
     // The game's manual (RomM's): the core keeps a copy on disk; a PDF opens from it, a text
     // manual comes in the answer.
+    // The manual of the game being played, from the Guide menu.
+    function openManualFor(g) {
+        sfx.play("accept")
+        api("GET", "/api/v1/games/" + g.rom_id + "/manual", null, function (r, err) {
+            if (err || !r) { toasts.show(err || qsTr("no manual in RomM for this game"), "error"); return }
+            if (r.kind === "pdf") manualViewer.open(g.name, "pdf", localUrl(r.path))
+            else manualViewer.open(g.name, r.kind, r.text || "")
+        })
+    }
     function openManual(g) {
         sfx.play("accept")
         api("GET", "/api/v1/games/" + g.rom_id + "/manual", null, function (r, err) {
@@ -813,7 +822,7 @@ Window {
     // (The launcher's `quitKey`, absent when the page runs elsewhere: connected once loaded.)
     function quitKeyPressed() {
         if (!win.session || !win.session.running) return
-        if (win.session.paused) quitAsk.answered(false)
+        if (win.session.paused) quitAsk.chosen("resume")
         else win.api("POST", "/api/v1/session/ask", {}, function () {})
     }
     function onSession(s) {
@@ -1202,7 +1211,15 @@ Window {
         if (capture) { if (a === "b" && source !== "pad") endCapture(""); return }
         if (needsAsk.shown) return needsAsk.handle(a)
         if (overlay === "check") return deviceCheck.handle(a)
-        if (session && session.running) return session.paused ? quitAsk.handle(a) : undefined
+        if (session && session.running) {
+            if (!session.paused) return
+            // In the Guide menu (or the manual read from it): the game stays paused.
+            api("POST", "/api/v1/session/hold", {}, function () {})
+            if (manualViewer.shown) { sfx.play(a === "b" ? "back" : "move"); return manualViewer.handle(a) }
+            const r = quitAsk.handle(a)
+            if (r) sfx.play(r)
+            return
+        }
         if (devTools.bench.running && a !== "start") return
         if (consolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return consolePicker.handle(a) }
         if (devConsolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return devConsolePicker.handle(a) }
@@ -2042,24 +2059,27 @@ Window {
         }
     }
     // Quitting a game: asked when the core paused it on the quit chord or on Escape.
-    QuitConfirm {
+    // The Guide menu: shown when the core paused the game (Escape, or Select + Start).
+    GuideMenu {
         id: quitAsk
         anchors.fill: parent
         z: 32
         theme: win.theme
-        game: win.session && win.session.name ? win.session.name : ""
+        session: win.session
         shown: !!(win.session && win.session.running && win.session.paused)
-        // Back to the emulator (Escape again, or B): Borne steps behind it (macOS: the core brings it forward).
+        // Back to the emulator: Borne steps behind it (macOS: the core brings it forward).
         onShownChanged: {
             if (shown) { win.raise(); win.requestActivate() }
             else if (win.session && win.session.running && Qt.platform.os !== "osx") win.lower()
         }
-        onAnswered: function (quit) {
-            sfx.play(quit ? "accept" : "back")
-            if (quit) win.api("POST", "/api/v1/session/stop", {}, function () {})
-            else win.api("POST", "/api/v1/session/resume", {}, function () {
-                // Back to the emulator: Borne steps behind it (macOS: the core brings it forward).
-                if (Qt.platform.os !== "osx") win.lower()
+        onChosen: function (id) {
+            const back = function () { if (Qt.platform.os !== "osx") win.lower() }
+            if (id === "quit") win.api("POST", "/api/v1/session/stop", {}, function () {})
+            else if (id === "resume") win.api("POST", "/api/v1/session/resume", {}, back)
+            else if (id === "manual") win.openManualFor({ rom_id: win.session.rom_id, name: win.session.name })
+            else win.api("POST", "/api/v1/session/command", { command: id }, function (r, err) {
+                if (err) toasts.show(err, "error")
+                back()
             })
         }
     }

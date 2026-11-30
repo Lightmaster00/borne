@@ -3309,6 +3309,65 @@
     </message>
 </context>
 <context>
+    <name>GuideMenu</name>
+    <message>
+        <source>Back to the game</source>
+        <translation>返回游戏</translation>
+    </message>
+    <message>
+        <source>Save here</source>
+        <translation>在此存档</translation>
+    </message>
+    <message>
+        <source>Where you are now, to come back to it later</source>
+        <translation>当前的位置，稍后可回到这里</translation>
+    </message>
+    <message>
+        <source>Go back to the last save here</source>
+        <translation>回到这里最近的存档</translation>
+    </message>
+    <message>
+        <source>What was played since is lost</source>
+        <translation>之后玩的内容会丢失</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>说明书</translation>
+    </message>
+    <message>
+        <source>The game stays paused while you read</source>
+        <translation>阅读时游戏保持暂停</translation>
+    </message>
+    <message>
+        <source>Quit the game</source>
+        <translation>退出游戏</translation>
+    </message>
+    <message>
+        <source>What was not saved is lost</source>
+        <translation>未保存的进度会丢失</translation>
+    </message>
+    <message>
+        <source>Just started</source>
+        <translation>刚刚开始</translation>
+    </message>
+    <message numerus="yes">
+        <source>Playing for %n minute(s)</source>
+        <translation><numerusform>已玩 %n 分钟</numerusform></translation>
+    </message>
+    <message>
+        <source>Playing for %1 h %2</source>
+        <translation>已玩 %1 小时 %2 分</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <source>Select + Start again: quit at once</source>
+        <translation>再次 Select + Start：立即退出</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -3346,12 +3405,12 @@
         <translation>正在启动游戏…</translation>
     </message>
     <message>
-        <source>Pause and quit the game</source>
-        <translation>暂停并退出游戏</translation>
+        <source>Pause: the Guide menu</source>
+        <translation>暂停：指南菜单</translation>
     </message>
     <message>
-        <source>Together: pause and quit the game</source>
-        <translation>同时按下：暂停并退出游戏</translation>
+        <source>Together: pause, the Guide menu</source>
+        <translation>同时按下：暂停，指南菜单</translation>
     </message>
 </context>
 <context>

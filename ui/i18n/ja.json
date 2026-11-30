@@ -653,7 +653,6 @@
  "Path": "パス",
  "Path of the .pnach file": ".pnach ファイルのパス",
  "Pause": "一時停止",
- "Pause and quit the game": "一時停止してゲームを終了",
  "Paused": "一時停止中",
  "Paused: %1 / %2 games, %3 found": "一時停止中：%1 / %2 本、%3 本見つかりました",
  "Photo": "写真",
@@ -948,7 +947,6 @@
  "This week": "今週",
  "To fix": "要修正",
  "Today": "今日",
- "Together: pause and quit the game": "同時押し：一時停止してゲームを終了",
  "Toggle full screen": "全画面切り替え",
  "Top button": "上ボタン",
  "Touch screen: found.": "タッチ画面：検出されました。",
@@ -1485,5 +1483,18 @@
  "Controller ready: %1": "コントローラーの準備完了：%1",
  "Everything is ready. Have fun!": "準備完了。楽しんでね！",
  "No controller yet: plug one in, or use the keyboard (arrows, Enter).": "まだコントローラーがありません。接続するか、キーボード（矢印キー、Enter）を使ってください。",
- "Welcome": "ようこそ"
+ "Welcome": "ようこそ",
+ "Go back to the last save here": "ここで最後にセーブした所へ戻る",
+ "Just started": "始めたばかり",
+ "Pause: the Guide menu": "ポーズ：ガイドメニュー",
+ "Playing for %1 h %2": "プレイ時間 %1 時間 %2 分",
+ "Playing for %n minute(s)": [
+  "プレイ時間 %n 分"
+ ],
+ "Save here": "ここでセーブ",
+ "The game stays paused while you read": "読んでいる間、ゲームは一時停止します",
+ "Together: pause, the Guide menu": "同時押し：ポーズ、ガイドメニュー",
+ "What was not saved is lost": "セーブしていない進行は失われます",
+ "What was played since is lost": "それ以降のプレイは失われます",
+ "Where you are now, to come back to it later": "今いる場所。あとでここに戻れます"
 }

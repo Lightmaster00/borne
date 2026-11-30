@@ -458,7 +458,8 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         ("notification_show_patch_applied".into(), "false".into()),
         ("notification_show_refresh_rate".into(), "false".into()),
         ("notification_show_set_initial_disk".into(), "false".into()),
-        ("notification_show_save_state".into(), "false".into()),
+        // Said in the game when the Guide menu saves or loads where the player is.
+        ("notification_show_save_state".into(), "true".into()),
         ("notification_show_screenshot".into(), "false".into()),
         ("menu_show_load_content_animation".into(), "false".into()),
         ("input_menu_toggle_gamepad_combo".into(), "0".into()),
@@ -474,6 +475,8 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         ("auto_remaps_enable".into(), "false".into()),
         ("game_specific_options".into(), "false".into()),
         ("network_cmd_enable".into(), "false".into()),
+        // The Guide menu's commands come on the standard input (Unix), never from the network.
+        ("stdin_cmd_enable".into(), if cfg!(unix) { "true" } else { "false" }.into()),
         ("check_firmware_before_loading".into(), "true".into()),
         // Errors in the output, so that a game that does not load closes RetroArch (fails).
         ("log_verbosity".into(), "true".into()),
@@ -878,7 +881,10 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     let _ = std::fs::create_dir_all(log.parent().unwrap());
     let out = std::fs::File::create(&log).map_err(|e| e.to_string())?;
     let err = out.try_clone().map_err(|e| e.to_string())?;
-    cmd.stdin(Stdio::null()).stdout(out).stderr(err);
+    // RetroArch reads the Guide menu's commands (save, load a state) on its standard input (Unix:
+    // its Windows builds have no such input).
+    let commands = p.id == "retroarch" && cfg!(unix);
+    cmd.stdin(if commands { Stdio::piped() } else { Stdio::null() }).stdout(out).stderr(err);
     // Its own process group, so that stopping the game also stops what the emulator started
     // (Flatpak's sandbox, helper processes).
     crate::sys::isolate(&mut cmd);
@@ -887,8 +893,12 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     } else {
         Path::new(cmd.get_program()).ancestors().find(|a| a.extension().map(|e| e == "app").unwrap_or(false)).map(Path::to_path_buf)
     };
-    let child = cmd.spawn().map_err(|err| format!("{} could not start: {err}", p.name))?;
+    let mut child = cmd.spawn().map_err(|err| format!("{} could not start: {err}", p.name))?;
     let group = crate::sys::Group::adopt(&child);
+    let commands = child.stdin.take();
+    let manual = app.db.group(&g.group_key).iter().any(|v| {
+        app.db.game_extra(v.rom_id).and_then(|e| serde_json::from_str::<Value>(&e).ok()).map(|x| x["manual"].is_string()).unwrap_or(false)
+    });
     app.db.log("play", &format!("{} with {} ({})", g.name, e.name, found.describe()));
     *SESSION.lock().unwrap_or_else(|e| e.into_inner()) = Some(Session {
         rom_id,
@@ -904,6 +914,9 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         sync,
         failure: None,
         paused: false,
+        held: Instant::now(),
+        commands,
+        manual,
         bundle,
         via_open,
         flatpak: match &found {
@@ -1029,6 +1042,9 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
         sync: None,
         failure: None,
         paused: false,
+        held: Instant::now(),
+        commands: None,
+        manual: false,
         bundle,
         via_open: false,
         flatpak: match &found {

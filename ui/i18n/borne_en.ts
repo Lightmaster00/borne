@@ -3309,6 +3309,65 @@
     </message>
 </context>
 <context>
+    <name>GuideMenu</name>
+    <message>
+        <source>Back to the game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Save here</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Where you are now, to come back to it later</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Go back to the last save here</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>What was played since is lost</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The game stays paused while you read</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Quit the game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>What was not saved is lost</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Just started</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>Playing for %n minute(s)</source>
+        <translation><numerusform>Playing for %n minute</numerusform><numerusform>Playing for %n minutes</numerusform></translation>
+    </message>
+    <message>
+        <source>Playing for %1 h %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Select + Start again: quit at once</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -3346,11 +3405,11 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Together: pause and quit the game</source>
+        <source>Pause: the Guide menu</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Pause and quit the game</source>
+        <source>Together: pause, the Guide menu</source>
         <translation type="unfinished" />
     </message>
 </context>

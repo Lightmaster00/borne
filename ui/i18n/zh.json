@@ -653,7 +653,6 @@
  "Path": "路径",
  "Path of the .pnach file": ".pnach 文件路径",
  "Pause": "暂停",
- "Pause and quit the game": "暂停并退出游戏",
  "Paused": "已暂停",
  "Paused: %1 / %2 games, %3 found": "已暂停：%1 / %2 款游戏，找到 %3 款",
  "Photo": "照片",
@@ -948,7 +947,6 @@
  "This week": "本周",
  "To fix": "待修复",
  "Today": "今天",
- "Together: pause and quit the game": "同时按下：暂停并退出游戏",
  "Toggle full screen": "切换全屏",
  "Top button": "上方按键",
  "Touch screen: found.": "触摸屏：已找到。",
@@ -1485,5 +1483,18 @@
  "Controller ready: %1": "手柄已就绪：%1",
  "Everything is ready. Have fun!": "一切就绪，玩得开心！",
  "No controller yet: plug one in, or use the keyboard (arrows, Enter).": "还没有手柄：接上一个，或使用键盘（方向键、回车）。",
- "Welcome": "欢迎"
+ "Welcome": "欢迎",
+ "Go back to the last save here": "回到这里最近的存档",
+ "Just started": "刚刚开始",
+ "Pause: the Guide menu": "暂停：指南菜单",
+ "Playing for %1 h %2": "已玩 %1 小时 %2 分",
+ "Playing for %n minute(s)": [
+  "已玩 %n 分钟"
+ ],
+ "Save here": "在此存档",
+ "The game stays paused while you read": "阅读时游戏保持暂停",
+ "Together: pause, the Guide menu": "同时按下：暂停，指南菜单",
+ "What was not saved is lost": "未保存的进度会丢失",
+ "What was played since is lost": "之后玩的内容会丢失",
+ "Where you are now, to come back to it later": "当前的位置，稍后可回到这里"
 }

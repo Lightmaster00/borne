@@ -118,5 +118,9 @@
  "%n controller(s) ready: %1": [
   "%n controller ready: %1",
   "%n controllers ready: %1"
+ ],
+ "Playing for %n minute(s)": [
+  "Playing for %n minute",
+  "Playing for %n minutes"
  ]
 }

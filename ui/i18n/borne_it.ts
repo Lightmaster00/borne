@@ -3309,6 +3309,65 @@
     </message>
 </context>
 <context>
+    <name>GuideMenu</name>
+    <message>
+        <source>Back to the game</source>
+        <translation>Torna al gioco</translation>
+    </message>
+    <message>
+        <source>Save here</source>
+        <translation>Salva qui</translation>
+    </message>
+    <message>
+        <source>Where you are now, to come back to it later</source>
+        <translation>Dove sei ora, per tornarci più tardi</translation>
+    </message>
+    <message>
+        <source>Go back to the last save here</source>
+        <translation>Torna all’ultimo salvataggio qui</translation>
+    </message>
+    <message>
+        <source>What was played since is lost</source>
+        <translation>Ciò che hai giocato da allora va perso</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Manuale</translation>
+    </message>
+    <message>
+        <source>The game stays paused while you read</source>
+        <translation>Il gioco resta in pausa mentre leggi</translation>
+    </message>
+    <message>
+        <source>Quit the game</source>
+        <translation>Esci dal gioco</translation>
+    </message>
+    <message>
+        <source>What was not saved is lost</source>
+        <translation>Ciò che non è salvato va perso</translation>
+    </message>
+    <message>
+        <source>Just started</source>
+        <translation>Appena iniziato</translation>
+    </message>
+    <message numerus="yes">
+        <source>Playing for %n minute(s)</source>
+        <translation><numerusform>In gioco da %n minuto</numerusform><numerusform>In gioco da %n minuti</numerusform></translation>
+    </message>
+    <message>
+        <source>Playing for %1 h %2</source>
+        <translation>In gioco da %1 h %2</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>In pausa</translation>
+    </message>
+    <message>
+        <source>Select + Start again: quit at once</source>
+        <translation>Select + Start di nuovo: esci subito</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -3346,12 +3405,12 @@
         <translation>Avvio del gioco…</translation>
     </message>
     <message>
-        <source>Pause and quit the game</source>
-        <translation>Metti in pausa ed esci dal gioco</translation>
+        <source>Pause: the Guide menu</source>
+        <translation>Pausa: il menu Guida</translation>
     </message>
     <message>
-        <source>Together: pause and quit the game</source>
-        <translation>Insieme: metti in pausa ed esci dal gioco</translation>
+        <source>Together: pause, the Guide menu</source>
+        <translation>Insieme: pausa, il menu Guida</translation>
     </message>
 </context>
 <context>

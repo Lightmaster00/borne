@@ -66,6 +66,18 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             crate::emulators::ask_quit(app);
             ok(req, crate::emulators::session())
         }
+        // The Guide menu: the player is there (the game stays paused); a command to the game.
+        (Method::Post, ["api", "v1", "session", "hold"]) => {
+            crate::emulators::hold();
+            ok(req, json!({ "ok": true }))
+        }
+        (Method::Post, ["api", "v1", "session", "command"]) => {
+            let body = body_json(&mut req);
+            match crate::emulators::send_command(app, body["command"].as_str().unwrap_or("")) {
+                Ok(()) => ok(req, crate::emulators::session()),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         (Method::Post, ["api", "v1", "session", "resume"]) => {
             crate::emulators::resume(app);
             ok(req, crate::emulators::session())

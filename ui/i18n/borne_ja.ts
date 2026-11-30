@@ -3309,6 +3309,65 @@
     </message>
 </context>
 <context>
+    <name>GuideMenu</name>
+    <message>
+        <source>Back to the game</source>
+        <translation>ゲームに戻る</translation>
+    </message>
+    <message>
+        <source>Save here</source>
+        <translation>ここでセーブ</translation>
+    </message>
+    <message>
+        <source>Where you are now, to come back to it later</source>
+        <translation>今いる場所。あとでここに戻れます</translation>
+    </message>
+    <message>
+        <source>Go back to the last save here</source>
+        <translation>ここで最後にセーブした所へ戻る</translation>
+    </message>
+    <message>
+        <source>What was played since is lost</source>
+        <translation>それ以降のプレイは失われます</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>説明書</translation>
+    </message>
+    <message>
+        <source>The game stays paused while you read</source>
+        <translation>読んでいる間、ゲームは一時停止します</translation>
+    </message>
+    <message>
+        <source>Quit the game</source>
+        <translation>ゲームを終了</translation>
+    </message>
+    <message>
+        <source>What was not saved is lost</source>
+        <translation>セーブしていない進行は失われます</translation>
+    </message>
+    <message>
+        <source>Just started</source>
+        <translation>始めたばかり</translation>
+    </message>
+    <message numerus="yes">
+        <source>Playing for %n minute(s)</source>
+        <translation><numerusform>プレイ時間 %n 分</numerusform></translation>
+    </message>
+    <message>
+        <source>Playing for %1 h %2</source>
+        <translation>プレイ時間 %1 時間 %2 分</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>一時停止中</translation>
+    </message>
+    <message>
+        <source>Select + Start again: quit at once</source>
+        <translation>もう一度 Select + Start：すぐに終了</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -3346,12 +3405,12 @@
         <translation>ゲームを起動中…</translation>
     </message>
     <message>
-        <source>Pause and quit the game</source>
-        <translation>一時停止してゲームを終了</translation>
+        <source>Pause: the Guide menu</source>
+        <translation>ポーズ：ガイドメニュー</translation>
     </message>
     <message>
-        <source>Together: pause and quit the game</source>
-        <translation>同時押し：一時停止してゲームを終了</translation>
+        <source>Together: pause, the Guide menu</source>
+        <translation>同時押し：ポーズ、ガイドメニュー</translation>
     </message>
 </context>
 <context>

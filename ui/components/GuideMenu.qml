@@ -1,0 +1,114 @@
+pragma ComponentBehavior: Bound
+// The Guide menu, during a game: Escape, or Select + Start, pauses it (its processes stopped by the
+// core) and opens this. Back to the game first; then save or load where you are (RetroArch, its
+// first slot), the manual, and quitting. Select + Start again quits at once.
+import QtQuick
+import Borne.Theme
+
+Item {
+    id: guide
+    property Theme theme
+    property var session: null           // GET /api/v1/session
+    property bool shown: false
+    property int index: 0
+    signal chosen(string id)
+
+    readonly property var items: {
+        const s = session
+        const out = [{ id: "resume", label: qsTr("Back to the game"), hint: "" }]
+        if (s && s.states) {
+            out.push({ id: "save_state", label: qsTr("Save here"), hint: qsTr("Where you are now, to come back to it later") })
+            out.push({ id: "load_state", label: qsTr("Go back to the last save here"), hint: qsTr("What was played since is lost") })
+        }
+        if (s && s.manual) out.push({ id: "manual", label: qsTr("Manual"), hint: qsTr("The game stays paused while you read") })
+        out.push({ id: "quit", label: qsTr("Quit the game"), hint: qsTr("What was not saved is lost") })
+        return out
+    }
+    function played(secs) {
+        const m = Math.floor((secs || 0) / 60)
+        return m < 1 ? qsTr("Just started") : m < 60 ? qsTr("Playing for %n minute(s)", "", m)
+               : qsTr("Playing for %1 h %2").arg(Math.floor(m / 60)).arg(String(m % 60).padStart(2, "0"))
+    }
+    function handle(a) {
+        if (a === "up" || a === "down") {
+            index = (index + (a === "down" ? 1 : items.length - 1)) % items.length
+            return "move"
+        }
+        if (a === "a") { guide.chosen(items[index].id); return "accept" }
+        if (a === "b") { guide.chosen("resume"); return "back" }
+        return ""
+    }
+    onShownChanged: if (shown) index = 0
+
+    visible: opacity > 0
+    opacity: shown ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+    Rectangle { anchors.fill: parent; color: Qt.rgba(0.02, 0.024, 0.04, 0.82) }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 80, 720)
+        height: col.implicitHeight + 72
+        radius: 28
+        color: guide.theme.panel
+        border { width: 1; color: guide.theme.panelBorder }
+
+        Column {
+            id: col
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 36 }
+            spacing: 8
+
+            Text {
+                width: parent.width
+                elide: Text.ElideRight
+                text: guide.session && guide.session.name ? guide.session.name : ""
+                color: guide.theme.fg
+                font { family: guide.theme.displayFont; pixelSize: 34; weight: Font.ExtraBold }
+            }
+            Text {
+                text: qsTr("Paused") + (guide.session ? " · " + guide.played(guide.session.seconds) : "")
+                color: guide.theme.fgMuted
+                font { family: guide.theme.fontFamily; pixelSize: 18 }
+                bottomPadding: 16
+            }
+            Repeater {
+                model: guide.items
+                Rectangle {
+                    id: entry
+                    required property var modelData
+                    required property int index
+                    readonly property bool focused: guide.index === entry.index
+                    width: col.width
+                    height: entry.modelData.hint ? 78 : 62
+                    radius: 18
+                    color: entry.focused ? guide.theme.fg : "transparent"
+                    Behavior on color { ColorAnimation { duration: 110 } }
+                    Column {
+                        anchors { left: parent.left; leftMargin: 24; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
+                        spacing: 2
+                        Text {
+                            text: entry.modelData.label
+                            color: entry.focused ? guide.theme.bg : entry.modelData.id === "quit" ? guide.theme.badSoft : guide.theme.fg
+                            font { family: guide.theme.fontFamily; pixelSize: 23; weight: entry.focused ? Font.Bold : Font.DemiBold }
+                        }
+                        Text {
+                            visible: !!entry.modelData.hint
+                            text: entry.modelData.hint
+                            color: entry.focused ? Qt.rgba(0, 0, 0, 0.62) : guide.theme.fgMuted
+                            font { family: guide.theme.fontFamily; pixelSize: 16 }
+                        }
+                    }
+                }
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                topPadding: 14
+                text: qsTr("Select + Start again: quit at once")
+                color: guide.theme.fgFaint
+                font { family: guide.theme.fontFamily; pixelSize: 16 }
+            }
+        }
+    }
+}

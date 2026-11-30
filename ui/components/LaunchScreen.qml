@@ -150,8 +150,8 @@ Item {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: screen.keyboard ? qsTr("Pause and quit the game")
-                                  : qsTr("Together: pause and quit the game")
+            text: screen.keyboard ? qsTr("Pause: the Guide menu")
+                                  : qsTr("Together: pause, the Guide menu")
             color: screen.theme ? screen.theme.fgSoft : "#ccc"
             font { family: screen.theme ? screen.theme.fontFamily : "Manrope"; pixelSize: 18 }
         }

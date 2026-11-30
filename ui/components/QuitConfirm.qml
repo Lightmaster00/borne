@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
-// Asked when Select and Start are pressed together during a game: the game is paused (its
-// processes stopped by the core) until the player answers. Keep playing is chosen first.
-// Its words can be another question's (before playing a console whose games need what this
+// A question of two answers, the first chosen first (it was the quit question, now the Guide menu:
+// GuideMenu.qml). Its words are the question's (before playing a console whose games need what this
 // computer lacks): title, body, stayText, goText, footer.
 import QtQuick
 import Borne.Theme

@@ -33,8 +33,15 @@ pub(super) struct Session {
     pub(super) stopping: bool,
     /// The line of the emulator's output that showed the game did not start, if any.
     pub(super) failure: Option<String>,
-    /// Paused while the player is asked whether to quit (the process group stopped).
+    /// Paused while the Guide menu is shown (the process group stopped).
     pub(super) paused: bool,
+    /// The last sign of the player in the Guide menu: it goes back to the game after a while
+    /// without one (the menu may be hidden behind the emulator on some desktops).
+    pub(super) held: Instant,
+    /// RetroArch's standard input, where it reads Borne's commands (save, load a state; Unix).
+    pub(super) commands: Option<std::process::ChildStdin>,
+    /// A manual of the game on RomM, readable from the Guide menu.
+    pub(super) manual: bool,
     /// The emulator's .app on macOS, brought back to the front after that question.
     pub(super) bundle: Option<PathBuf>,
     /// The Flatpak the emulator runs in: its sandbox lives apart from the process group.
@@ -94,7 +101,8 @@ pub fn playing_rom() -> Option<i64> {
 pub fn session() -> Value {
     match SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(s) => {
-            json!({ "running": true, "rom_id": s.rom_id, "name": s.name, "emulator": s.emulator, "seconds": s.started.elapsed().as_secs(), "paused": s.paused, "tool": s.tool })
+            json!({ "running": true, "rom_id": s.rom_id, "name": s.name, "emulator": s.emulator, "seconds": s.started.elapsed().as_secs(), "paused": s.paused, "tool": s.tool,
+                    "states": s.commands.is_some(), "manual": s.manual })
         }
         None => json!({ "running": false }),
     }
@@ -386,16 +394,25 @@ pub fn ask_quit(app: &Shared) {
     let pid = s.child.id() as i32;
     signal_session(s, crate::sys::Signal::Pause);
     s.paused = true;
+    s.held = Instant::now();
     drop(g);
     crate::quitkey::hide_game(pid);
     app.emit(json!({ "type": "session", "session": session() }));
     let app = app.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(ASK_QUIT_FOR);
-        let still =
-            SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.paused && s.child.id() as i32 == pid).unwrap_or(false);
-        if still {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(2));
+        let (still, idle) = SESSION
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .map(|s| (s.paused && s.child.id() as i32 == pid, s.held.elapsed()))
+            .unwrap_or((false, Duration::ZERO));
+        if !still {
+            return;
+        }
+        if idle >= ASK_QUIT_FOR {
             resume(&app);
+            return;
         }
     });
 }
@@ -417,6 +434,28 @@ pub fn resume(app: &Shared) {
         let _ = Command::new("open").arg("-a").arg(b).status();
     }
     app.emit(json!({ "type": "session", "session": session() }));
+}
+
+/// The player is in the Guide menu (or reading the manual from it): the game stays paused.
+pub fn hold() {
+    if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_mut().filter(|s| s.paused) {
+        s.held = Instant::now();
+    }
+}
+
+/// A command of the Guide menu to RetroArch, the game going on: "save_state" or "load_state"
+/// (its first slot, as the game page's Continue reads it).
+pub fn send_command(app: &Shared, what: &str) -> Result<(), String> {
+    let line = match what {
+        "save_state" => "SAVE_STATE\n",
+        "load_state" => "LOAD_STATE\n",
+        _ => return Err("unknown command".into()),
+    };
+    resume(app);
+    let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+    let pipe = g.as_mut().and_then(|s| s.commands.as_mut()).ok_or("this emulator takes no command from Borne")?;
+    use std::io::Write;
+    pipe.write_all(line.as_bytes()).and_then(|_| pipe.flush()).map_err(|e| e.to_string())
 }
 
 /// Ends the running game (the emulator is asked to quit, then stopped).

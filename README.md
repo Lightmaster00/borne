@@ -137,6 +137,8 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   hacks, CPU overclock, Switch docked or handheld…), picture (shape, resolution, sharp, smooth or CRT
   pixels), controls for every emulator (which controller plays, A/B and X/Y swapped, what each
   button does), cheats, language, cover.
+- **A Guide menu in every game** (Escape, or Select + Start): back to the game, save here and go back to
+  it (RetroArch), the game's manual, quit.
 - **Child profiles**: only the games rated for the child's age (3, 7, 12 or 16), no game settings, and a
   parent code of four controller buttons to leave the profile or change its limits.
 - **Saves on RomM**, per profile: fetched before a game when newer, sent after it, replaced copies
