@@ -80,6 +80,7 @@ impl Paths {
             self.screenshots(),
             self.art(),
             self.videos(),
+            self.manuals(),
             self.profiles(),
             self.reports(),
             self.stream_cache(),

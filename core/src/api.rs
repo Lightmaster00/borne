@@ -1783,7 +1783,7 @@ pub fn start(app: Shared, token: String) -> std::io::Result<u16> {
                 Ok(r) => r,
                 Err(_) => return,
             };
-            handle(req, &app, &token, &roots);
+            serve(req, &app, &token, &roots);
         })?;
     }
     let file_prefix = format!("/{token}/file?");
@@ -1794,10 +1794,19 @@ pub fn start(app: Shared, token: String) -> std::io::Result<u16> {
                 continue;
             }
             let (app, token, roots) = (app.clone(), token.clone(), roots.clone());
-            std::thread::spawn(move || handle(req, &app, &token, &roots));
+            std::thread::spawn(move || serve(req, &app, &token, &roots));
         }
     })?;
     Ok(port)
+}
+
+/// One request, a panic in it kept to it: the request is dropped (the interface sees it fail)
+/// and its worker serves the next one. Without this a panicking request (a database read
+/// failing on a damaged disk) ended one of the file workers for good, until none were left.
+fn serve(req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
+    if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| handle(req, app, token, roots))).is_err() {
+        app.db.log("api", "a request failed unexpectedly (its panic is in the log file)");
+    }
 }
 
 /// Expensive actions asked again and again (a stuck key, a script) run once per short period.
