@@ -1573,6 +1573,10 @@
         <source>a parent code is 4 to 8 buttons</source>
         <translation>un codice genitori ha da 4 a 8 tasti</translation>
     </message>
+    <message>
+        <source>an AppImage does not change itself: download the new one from the releases</source>
+        <translation>un’AppImage non si modifica da sola: scarica la nuova dalle release</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

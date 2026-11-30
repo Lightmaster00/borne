@@ -236,6 +236,9 @@ pub fn unsupported_reason() -> Option<String> {
     if std::env::var_os("FLATPAK_ID").is_some() {
         return Some("installed with Flatpak: update it with Flatpak".into());
     }
+    if std::env::var_os("APPIMAGE").is_some() {
+        return Some("an AppImage does not change itself: download the new one from the releases".into());
+    }
     let Some(pkg) = package_dir() else {
         return Some("installation folder not recognized".into());
     };

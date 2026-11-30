@@ -1587,5 +1587,6 @@
  "Works here": "Marche ici",
  "Works well": "Marche bien",
  "You said it has problems here (%1, %2).": "Tu as dit qu’il a des problèmes ici (%1, %2).",
- "You said it works well here (%1, %2).": "Tu as dit qu’il marche bien ici (%1, %2)."
+ "You said it works well here (%1, %2).": "Tu as dit qu’il marche bien ici (%1, %2).",
+ "an AppImage does not change itself: download the new one from the releases": "une AppImage ne se modifie pas elle-même : télécharge la nouvelle depuis les releases"
 }

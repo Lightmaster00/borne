@@ -40,6 +40,9 @@ def mb(n):
     return f"{n / 1048576:.1f} MB"
 
 
+EXTRA = ["Borne-linux-x86_64.AppImage", "Borne-linux-x86_64.flatpak"]
+
+
 def changes(tag, channel):
     """Commit subjects since the previous stable tag (stable), or this build's commit (dev)."""
     if channel == "stable":
@@ -67,6 +70,8 @@ def main():
                       for name, p in parts.items()},
         }
         files += [archive] + [p["file"] for p in parts.values()]
+    # Other ways to install, outside updates: checked like the rest.
+    files += [f for f in EXTRA if os.path.exists(os.path.join(dist, f))]
     subjects = changes(tag, channel)
     # A stable release can have its notes written by hand (docs/releases/<tag>.md: a first line,
     # then "- " points): used instead of the commit subjects (the first release has them all).
@@ -101,6 +106,9 @@ def main():
               "  ```", "  tar xzf Borne-linux-x86_64.tar.gz && ./Borne/install.sh", "  ```",
               "  Borne is added to your applications menu and to Steam, with its artwork (on ChimeraOS it shows",
               "  after the next Steam session start; elsewhere Steam must be closed, or use Settings → Help → Add to Steam).",
+              "  Or `Borne-linux-x86_64.AppImage` (make it executable and run it; download the next one to update), or",
+              "  `Borne-linux-x86_64.flatpak` (`flatpak install --user Borne-linux-x86_64.flatpak`; needs Flathub's KDE 6.10",
+              "  runtime; updates with Flatpak).",
               "- **macOS** (Apple Silicon): download `Borne-macos-arm64.zip`, move `Borne.app` to Applications, then the",
               "  first time right-click it → **Open** (the app is not notarized).",
               "- **Windows** (x86_64, Windows 10 or 11): download `Borne-windows-x86_64.zip`, extract it anywhere you can",

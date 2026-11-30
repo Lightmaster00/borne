@@ -213,6 +213,7 @@ function entries() {
         ["this copy was built locally; updates come with the builds published on GitHub", qsTr("this copy was built locally; updates come with the builds published on GitHub")],
         ["macOS runs Borne from a temporary read-only copy: move Borne.app to Applications and open it again", qsTr("macOS runs Borne from a temporary read-only copy: move Borne.app to Applications and open it again")],
         ["installed with Flatpak: update it with Flatpak", qsTr("installed with Flatpak: update it with Flatpak")],
+        ["an AppImage does not change itself: download the new one from the releases", qsTr("an AppImage does not change itself: download the new one from the releases")],
         ["installation folder not recognized", qsTr("installation folder not recognized")],
         ["{} is not writable", qsTr("%1 is not writable")],
         // Saves

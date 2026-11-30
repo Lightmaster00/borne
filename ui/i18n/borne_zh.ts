@@ -1573,6 +1573,10 @@
         <source>a parent code is 4 to 8 buttons</source>
         <translation>家长密码为 4 到 8 个按键</translation>
     </message>
+    <message>
+        <source>an AppImage does not change itself: download the new one from the releases</source>
+        <translation>AppImage 不会自行更新：请从发布页面下载新版本</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

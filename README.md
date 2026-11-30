@@ -34,14 +34,14 @@ AppImages in `~/Applications` (EmuDeck's folder) — otherwise Borne installs it
 `~/.local/share/borne`. Playing from the network needs FUSE (`fusermount3`, present on ChimeraOS
 and SteamOS).
 
-**Linux, as a Flatpak** (preview)
+**Linux, as a Flatpak or an AppImage**
 
-Each build of `main` makes a Flatpak bundle (the **Flatpak** workflow's artifact,
-`borne-<build>.flatpak`): `flatpak install --user borne-<build>.flatpak`, then `flatpak run
-io.github.lightmaster00.Borne`. It needs the KDE 6.10 runtime from Flathub. In the sandbox Borne
-updates with Flatpak, the emulators from Flathub run on the host, and playing from the network
-is unavailable. To build it yourself:
-`python3 scripts/flatpak/cargo-sources.py core/Cargo.lock > packaging/flatpak/cargo-sources.json`
+The releases also carry `Borne-linux-x86_64.flatpak` (`flatpak install --user
+Borne-linux-x86_64.flatpak`, then `flatpak run io.github.lightmaster00.Borne`; it needs Flathub's
+KDE 6.10 runtime and updates with Flatpak) and `Borne-linux-x86_64.AppImage` (make it executable and
+run it; to update, download the next one). What each way can and cannot do is in
+[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md). To build the Flatpak yourself:
+`python3 scripts/flatpak/cargo-sources.py core/Cargo.lock > packaging/flatpak/cargo-sources.json`,
 then `flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.lightmaster00.Borne.yml`.
 
 **macOS** (Apple Silicon)

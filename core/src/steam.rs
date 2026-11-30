@@ -52,6 +52,10 @@ fn chimera_file() -> PathBuf {
 /// What starts Borne: the package's `borne` script (next to bin/), else this program (Windows:
 /// always `bin\borne.exe`).
 pub fn launcher() -> PathBuf {
+    // An AppImage runs from a mount that changes at each start: the AppImage file itself.
+    if let Some(app_image) = std::env::var_os("APPIMAGE").map(PathBuf::from).filter(|p| p.is_file()) {
+        return app_image;
+    }
     let exe = std::env::current_exe()
         .ok()
         .and_then(|p| p.canonicalize().ok())

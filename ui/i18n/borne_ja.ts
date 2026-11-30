@@ -1573,6 +1573,10 @@
         <source>a parent code is 4 to 8 buttons</source>
         <translation>ペアレンタルコードは 4〜8 ボタンです</translation>
     </message>
+    <message>
+        <source>an AppImage does not change itself: download the new one from the releases</source>
+        <translation>AppImage は自分自身を更新しません。リリースから新しいものをダウンロードしてください</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
