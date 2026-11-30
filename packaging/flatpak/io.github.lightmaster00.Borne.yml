@@ -56,7 +56,6 @@ modules:
       - install -Dm644 packaging/flatpak/io.github.lightmaster00.Borne.desktop /app/share/applications/io.github.lightmaster00.Borne.desktop
       - install -Dm644 packaging/flatpak/io.github.lightmaster00.Borne.metainfo.xml /app/share/metainfo/io.github.lightmaster00.Borne.metainfo.xml
       - install -Dm644 resources/borne.svg /app/share/icons/hicolor/scalable/apps/io.github.lightmaster00.Borne.svg
-      - install -Dm644 resources/borne.png /app/share/icons/hicolor/512x512/apps/io.github.lightmaster00.Borne.png
     sources:
       - type: dir
         path: ../..
