@@ -3481,6 +3481,14 @@
         <source>Select + Start again: quit at once</source>
         <translation>Select + Start di nuovo: esci subito</translation>
     </message>
+    <message>
+        <source>Start again with the controllers here now</source>
+        <translation>Riavvia con i controller collegati ora</translation>
+    </message>
+    <message>
+        <source>Save in the game first: it starts again from the beginning</source>
+        <translation>Salva prima nel gioco: ricomincia dall’inizio</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4058,22 +4066,6 @@
         <translation>Audio attivato</translation>
     </message>
     <message>
-        <source>Connected to RomM (%1).</source>
-        <translation>Connesso a RomM (%1).</translation>
-    </message>
-    <message>
-        <source>Change the RomM server?</source>
-        <translation>Cambiare il server RomM?</translation>
-    </message>
-    <message>
-        <source>Every profile will have to be paired again with the new server.</source>
-        <translation>Ogni profilo dovrà essere associato di nuovo al nuovo server.</translation>
-    </message>
-    <message>
-        <source>Change the server</source>
-        <translation>Cambia il server</translation>
-    </message>
-    <message>
         <source>Opening your library…</source>
         <translation>Apertura della tua libreria…</translation>
     </message>
@@ -4172,10 +4164,6 @@
     <message>
         <source>Everything is ready. Have fun!</source>
         <translation>Tutto pronto. Buon divertimento!</translation>
-    </message>
-    <message>
-        <source>As the system</source>
-        <translation>Come il sistema</translation>
     </message>
     <message>
         <source>RomM lists no achievements for this game</source>
@@ -6699,6 +6687,33 @@
     <message>
         <source>Surprise me</source>
         <translation>Sorprendimi</translation>
+    </message>
+</context>
+<context>
+    <name>StartScreens</name>
+    <message>
+        <source>As the system</source>
+        <translation>Come il sistema</translation>
+    </message>
+    <message>
+        <source>Connected to RomM (%1).</source>
+        <translation>Connesso a RomM (%1).</translation>
+    </message>
+    <message>
+        <source>Change the RomM server?</source>
+        <translation>Cambiare il server RomM?</translation>
+    </message>
+    <message>
+        <source>Every profile will have to be paired again with the new server.</source>
+        <translation>Ogni profilo dovrà essere associato di nuovo al nuovo server.</translation>
+    </message>
+    <message>
+        <source>Change the server</source>
+        <translation>Cambia il server</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
     </message>
 </context>
 <context>

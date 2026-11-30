@@ -49,8 +49,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     // the one the game is known to want.
                     let device = crate::controls::device(app, &g.group_key);
                     let device_wanted = crate::controls::wanted_device(&g.platform_slug, &g.name);
-                    // What this console's games need that this machine lacks, the accessory the game
-                    // is made for first; and that accessory, found here or not.
+                    // What this console's games need that this machine lacks, the accessory the
+                    // game is made for first; and that accessory, found here or not.
                     let hw = crate::consoles::hardware(app);
                     let equipment = crate::equipment::view(&g.platform_slug, &g.name, &hw);
                     let warnings: Vec<Value> = equipment
@@ -59,8 +59,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                         .chain(crate::consoles::warnings(&g.platform_slug, &hw))
                         .filter(|w| w["missing"] == true)
                         .collect();
-                    // Whether this machine runs the console's games well (perf.rs), with what it has;
-                    // and, for a game not here yet, whether the disk has room for it.
+                    // Whether this machine runs the console's games well (perf.rs), with what it
+                    // has; and, for a game not here yet, whether the disk has room for it.
                     let performance = crate::perf::verdict(&g.platform_slug, &hw).map(|mut v| {
                 v["machine"] = json!({ "cpu": crate::perf::tidy(&hw.cpu), "gpu": crate::perf::tidy(&hw.gpu), "threads": hw.threads, "ram_gb": hw.ram_gb });
                 v
@@ -91,8 +91,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                             "languages": library::game_languages(&all),
                             "install_mode": install_mode(app),
                             "stream": stream::status(app),
-                            // What the downloaded files say about themselves (a 3DS dump encrypted or
-                            // not), per version: known before pressing Play.
+                            // What the downloaded files say about themselves (a 3DS dump encrypted
+                            // or not), per version: known before pressing Play.
                             "file_notes": all.iter().filter_map(|v| crate::emulators::file_note(v).map(|n| (v.rom_id.to_string(), n))).collect::<serde_json::Map<_, _>>(),
                             "emulator": emulator,
                             "device": device,
@@ -155,7 +155,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 let state = body["state"].as_str().map(String::from);
                 // {saves}: the player's choice for saves changed here and on RomM.
                 let saves = body["saves"].clone();
-                // {players}: the pads' places chosen on the "Who's playing?" screen, player 1 first.
+                // {players}: the pads' places chosen on the "Who's playing?" screen, player 1
+                // first.
                 if let Some(g) = app.db.game(rom_id) {
                     let places = body["players"].as_array().map(|a| a.iter().filter_map(|p| p.as_u64().map(|p| p as usize)).collect());
                     crate::controls::choose_players(&g.group_key, places);

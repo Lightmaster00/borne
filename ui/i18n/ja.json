@@ -1536,5 +1536,7 @@
  "this game is not for this profile": "このゲームはこのプロフィール向けではありません",
  "this password cannot be given to RetroArch": "このパスワードは RetroArch に渡せません",
  "unknown badge": "不明なバッジ",
- "unknown command": "不明なコマンド"
+ "unknown command": "不明なコマンド",
+ "Start again with the controllers here now": "今つながっているコントローラーで再起動",
+ "Save in the game first: it starts again from the beginning": "先にゲーム内でセーブしてください。最初からやり直しになります"
 }

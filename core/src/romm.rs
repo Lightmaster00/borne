@@ -558,7 +558,8 @@ impl Client {
 }
 
 impl Client {
-    /// Reads bytes `start..start + len` of a game file (virtual mount). Shorter at the end of the file.
+    /// Reads bytes `start..start + len` of a game file (virtual mount). Shorter at the end of the
+    /// file.
     pub fn fetch_range(&self, file_id: i64, file_name: &str, start: u64, len: u64) -> Result<Vec<u8>> {
         let url = format!("{}/api/roms/{}/files/content/{}", self.base, file_id, percent_encode(file_name));
         // A range is small: a stalled one fails within two minutes and is asked again.

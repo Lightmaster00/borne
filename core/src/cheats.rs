@@ -27,7 +27,8 @@ const LIBRETRO_ZIP: &str = "https://buildbot.libretro.com/assets/frontend/cheats
 /// DS: DeadSkullzJr's database (cheats.xml). His own GitHub repository was taken down; this public
 /// copy of it on GitHub keeps the file. Without it, libretro's DS cheat files are used.
 const DS_XML: &str = "https://raw.githubusercontent.com/murmury/nds-i-cheat-databases/main/Cheat%20Databases/cheats.xml";
-/// Switch: HamletDuFromage's database in Atmosphère's layout (contents/<title id>/cheats/<build id>.txt).
+/// Switch: HamletDuFromage's database in Atmosphère's layout (contents/<title id>/cheats/<build
+/// id>.txt).
 const SWITCH_ZIP: &str = "https://github.com/HamletDuFromage/switch-cheats-db/releases/latest/download/contents.zip";
 
 /// libretro database folders per console.
@@ -247,7 +248,8 @@ pub fn pick_cht(names: &[String], fs_name: &str) -> Option<usize> {
             let t = tags(&stem(n));
             let same = my_region.is_some() && region(&t) == my_region;
             let device = t.iter().any(|x| x.contains("action replay") || x.contains("game genie") || x.contains("gameshark"));
-            // Best first: same region, then the plain set, then the fewest extra tags, then the first.
+            // Best first: same region, then the plain set, then the fewest extra tags, then the
+            // first.
             (!same, device, t.len(), *i)
         })
         .map(|(i, _)| i)
@@ -833,7 +835,8 @@ mod tests {
         let c = parse_pnach("gametitle=Test\n[Infinite HP]\npatch=1,EE,00100000,word,00000001\n// Max money\npatch=1,EE,00200000,word,00000002\npatch=1,EE,00200004,word,00000003\n");
         assert_eq!(c.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), vec!["Infinite HP", "Max money"]);
         assert_eq!(c[1].code.lines().count(), 2);
-        // A tiny ISO: PVD at sector 16, root at sector 18 holding SYSTEM.CNF (sector 19) and the ELF (sector 20).
+        // A tiny ISO: PVD at sector 16, root at sector 18 holding SYSTEM.CNF (sector 19) and the
+        // ELF (sector 20).
         let mut iso = vec![0u8; 2048 * 21];
         let pvd = 16 * 2048;
         iso[pvd] = 1;

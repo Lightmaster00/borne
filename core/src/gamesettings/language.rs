@@ -1,4 +1,5 @@
-//! The console's language, set in each emulator: RetroArch's, and the standalone ones' own settings.
+//! The console's language, set in each emulator: RetroArch's, and the standalone ones' own
+//! settings.
 
 use super::*;
 

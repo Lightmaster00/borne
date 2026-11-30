@@ -1,6 +1,6 @@
 //! System files: BIOS, keys and firmware the emulators need, provided by the user in Borne
-//! (Settings → Consoles → the console) from a file on the computer or from a link, then placed by Borne
-//! where each emulator looks for them. Borne never ships or downloads such files by itself.
+//! (Settings → Consoles → the console) from a file on the computer or from a link, then placed by
+//! Borne where each emulator looks for them. Borne never ships or downloads such files by itself.
 //!
 //! What each console needs is in `systemfiles.json`. Files are checked when they are added
 //! (expected size, PS3 update header, keys format, .nca files in a firmware archive) and kept in
@@ -91,7 +91,8 @@ pub fn status(app: &Shared) -> Value {
             let list: Vec<Value> = items(slug)
                 .iter()
                 .map(|i| {
-                    // Each BIOS with what its checksum says: a known dump (and which), or not known.
+                    // Each BIOS with what its checksum says: a known dump (and which), or not
+                    // known.
                     let f: Vec<String> = files(app, slug, &i.id)
                         .iter()
                         .filter_map(|p| {
@@ -382,7 +383,8 @@ fn check_and_place(d: &Path, it: &Item, name: &str, tmp: &Path, size: u64) -> Re
             if !it.ext.is_empty() && !it.ext.iter().any(|e| lower.ends_with(e)) {
                 return Err(format!("a {} file is expected", it.ext.join(" or ")));
             }
-            // Known names: a dump named differently ("SCPH-5502.BIN") gets the name emulators expect.
+            // Known names: a dump named differently ("SCPH-5502.BIN") gets the name emulators
+            // expect.
             let normalized = lower.replace('-', "");
             let target = if it.names.is_empty() {
                 name.to_string()

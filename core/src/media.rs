@@ -384,7 +384,8 @@ fn dominant_color_cached(path: &str) -> Option<String> {
 }
 
 /// The colour most present in a picture, as "#rrggbb": pixels are sorted into coarse colour bins
-/// (16 levels per channel), and the fullest bin's pixels are averaged. Transparent pixels are left out.
+/// (16 levels per channel), and the fullest bin's pixels are averaged. Transparent pixels are left
+/// out.
 pub fn dominant_color(img: &DynamicImage) -> Option<String> {
     let small = img.thumbnail(96, 96).to_rgba8();
     let mut bins: HashMap<u32, (u64, [u64; 3])> = HashMap::new();

@@ -3481,6 +3481,14 @@
         <source>Select + Start again: quit at once</source>
         <translation>もう一度 Select + Start：すぐに終了</translation>
     </message>
+    <message>
+        <source>Start again with the controllers here now</source>
+        <translation>今つながっているコントローラーで再起動</translation>
+    </message>
+    <message>
+        <source>Save in the game first: it starts again from the beginning</source>
+        <translation>先にゲーム内でセーブしてください。最初からやり直しになります</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4058,22 +4066,6 @@
         <translation>サウンドオン</translation>
     </message>
     <message>
-        <source>Connected to RomM (%1).</source>
-        <translation>RomM に接続しました（%1）。</translation>
-    </message>
-    <message>
-        <source>Change the RomM server?</source>
-        <translation>RomM サーバーを変更しますか？</translation>
-    </message>
-    <message>
-        <source>Every profile will have to be paired again with the new server.</source>
-        <translation>すべてのプロフィールを新しいサーバーと再度ペアリングする必要があります。</translation>
-    </message>
-    <message>
-        <source>Change the server</source>
-        <translation>サーバーを変更</translation>
-    </message>
-    <message>
         <source>Opening your library…</source>
         <translation>ライブラリを開いています…</translation>
     </message>
@@ -4172,10 +4164,6 @@
     <message>
         <source>Everything is ready. Have fun!</source>
         <translation>準備完了。楽しんでね！</translation>
-    </message>
-    <message>
-        <source>As the system</source>
-        <translation>システムと同じ</translation>
     </message>
     <message>
         <source>RomM lists no achievements for this game</source>
@@ -6699,6 +6687,33 @@
     <message>
         <source>Surprise me</source>
         <translation>おまかせ</translation>
+    </message>
+</context>
+<context>
+    <name>StartScreens</name>
+    <message>
+        <source>As the system</source>
+        <translation>システムと同じ</translation>
+    </message>
+    <message>
+        <source>Connected to RomM (%1).</source>
+        <translation>RomM に接続しました（%1）。</translation>
+    </message>
+    <message>
+        <source>Change the RomM server?</source>
+        <translation>RomM サーバーを変更しますか？</translation>
+    </message>
+    <message>
+        <source>Every profile will have to be paired again with the new server.</source>
+        <translation>すべてのプロフィールを新しいサーバーと再度ペアリングする必要があります。</translation>
+    </message>
+    <message>
+        <source>Change the server</source>
+        <translation>サーバーを変更</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
     </message>
 </context>
 <context>

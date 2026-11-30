@@ -341,8 +341,8 @@ pub fn file_note(g: &crate::db::GameRow) -> Option<Value> {
 
 /// What a PS Vita game folder (its `sce_sys/param.sfo` given) says of itself: a game dumped from a
 /// console keeps its executable encrypted and needs its license (`sce_sys/package/work.bin`, a
-/// NoNpDrm dump) for Vita3K to open it; a fully decrypted executable (an ELF) needs none. A raw dump
-/// without its license cannot be played: said on the game's page rather than left to fail.
+/// NoNpDrm dump) for Vita3K to open it; a fully decrypted executable (an ELF) needs none. A raw
+/// dump without its license cannot be played: said on the game's page rather than left to fail.
 pub(super) fn vita_license_note(param_sfo: &Path) -> Option<Value> {
     use std::io::Read;
     let root = param_sfo.parent()?.parent()?;

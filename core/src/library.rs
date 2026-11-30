@@ -1,11 +1,12 @@
 //! Library view: versions of the same game (regions, languages, revisions) grouped into one entry.
 //!
-//! Group key: the platform plus the first metadata id RomM matched (IGDB, MobyGames, ScreenScraper…),
-//! the same identity RomM uses for its "sibling" ROMs. Unmatched ROMs fall back to their file name
-//! without tags ("Zelda (Europe) (Fr,De).sfc" -> "zelda").
+//! Group key: the platform plus the first metadata id RomM matched (IGDB, MobyGames,
+//! ScreenScraper…), the same identity RomM uses for its "sibling" ROMs. Unmatched ROMs fall back to
+//! their file name without tags ("Zelda (Europe) (Fr,De).sfc" -> "zelda").
 //!
 //! The version shown for a group is, in order: the one the profile chose, an installed or linked
-//! one, then the best match for the UI language (languages, then regions), then the latest revision.
+//! one, then the best match for the UI language (languages, then regions), then the latest
+//! revision.
 
 use crate::db::GameRow;
 use serde_json::{json, Value};

@@ -3481,6 +3481,14 @@
         <source>Select + Start again: quit at once</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Start again with the controllers here now</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Save in the game first: it starts again from the beginning</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3734,10 +3742,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Connected to RomM (%1).</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Start through borne (BORNE_API / BORNE_WS variables missing).</source>
         <translation type="unfinished" />
     </message>
@@ -3879,18 +3883,6 @@
     </message>
     <message>
         <source>Game mode (test) — Esc to go back</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Change the RomM server?</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Every profile will have to be paired again with the new server.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Change the server</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4171,10 +4163,6 @@
     </message>
     <message>
         <source>Everything is ready. Have fun!</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>As the system</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -6698,6 +6686,33 @@
     </message>
     <message>
         <source>Surprise me</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>StartScreens</name>
+    <message>
+        <source>As the system</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Connected to RomM (%1).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Change the RomM server?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Every profile will have to be paired again with the new server.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Change the server</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel</source>
         <translation type="unfinished" />
     </message>
 </context>

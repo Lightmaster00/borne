@@ -1536,5 +1536,7 @@
  "this game is not for this profile": "此游戏不适合此档案",
  "this password cannot be given to RetroArch": "此密码无法交给 RetroArch",
  "unknown badge": "未知徽章",
- "unknown command": "未知命令"
+ "unknown command": "未知命令",
+ "Start again with the controllers here now": "用现在连接的手柄重新开始",
+ "Save in the game first: it starts again from the beginning": "请先在游戏中存档：游戏会从头开始"
 }

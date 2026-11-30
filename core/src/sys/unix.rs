@@ -152,6 +152,9 @@ impl Group {
 }
 
 /// One process (macOS: the emulator `open` started, outside the group).
+/// (Windows only: Linux and macOS give RetroArch its commands on its input.)
+pub fn press_key(_name: &str) {}
+
 pub fn signal_pid(pid: u32, s: Signal) {
     unsafe { libc::kill(pid as i32, number(s)) };
 }

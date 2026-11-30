@@ -1,4 +1,5 @@
-//! The players' pads in the standalone emulators: one player per pad, the multitap, the Switch's slots, shadPS4's and RPCS3's files, Dolphin's pad names.
+//! The players' pads in the standalone emulators: one player per pad, the multitap, the Switch's
+//! slots, shadPS4's and RPCS3's files, Dolphin's pad names.
 
 use super::*;
 
@@ -33,7 +34,8 @@ pub fn controllers(
 /// The same, player 1 shown to the game as `device` (controls::devices: a Switch Pro Controller,
 /// Joy-Con pair or handheld; a Wii Remote with its Nunchuk, alone, sideways, or a Classic
 /// Controller; a Wii U GamePad or Pro Controller), "" for the console's usual one; with the
-/// multitap in port 1 (`multitap`, controls::multitap: PCSX2 and DuckStation), players 1 to 4 on it.
+/// multitap in port 1 (`multitap`, controls::multitap: PCSX2 and DuckStation), players 1 to 4 on
+/// it.
 pub fn controllers_as(
     program: &str,
     data: &Path,
@@ -315,8 +317,8 @@ pub(super) fn dolphin_seen_pads(userdir: &Path) -> Vec<String> {
     out
 }
 
-/// Dolphin's log of the pads it finds and of the Wii's system memory, read by the next game (`dolphin_seen_pads`) and kept in
-/// the diagnostic report.
+/// Dolphin's log of the pads it finds and of the Wii's system memory, read by the next game
+/// (`dolphin_seen_pads`) and kept in the diagnostic report.
 pub fn dolphin_logging(userdir: &Path) -> Result<(), String> {
     crate::emulators::ini_set(
         &userdir.join("Config/Logger.ini"),

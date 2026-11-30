@@ -1,4 +1,5 @@
-//! The core itself: hello, status, diagnostics and reports, the RomM server, sync, settings, updates, the game session, Steam, the interface's own reports.
+//! The core itself: hello, status, diagnostics and reports, the RomM server, sync, settings,
+//! updates, the game session, Steam, the interface's own reports.
 
 use super::*;
 

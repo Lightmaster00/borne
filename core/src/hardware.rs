@@ -289,7 +289,8 @@ fn input_devices() -> (bool, bool, Vec<(u16, u16)>, Vec<String>) {
         let abs = read(&format!("{p}/capabilities/abs"));
         let rel = read(&format!("{p}/capabilities/rel"));
         let key = read(&format!("{p}/capabilities/key"));
-        // A touch screen: "direct" input (INPUT_PROP_DIRECT) with multi-touch positions (ABS_MT_POSITION_X = 0x35).
+        // A touch screen: "direct" input (INPUT_PROP_DIRECT) with multi-touch positions
+        // (ABS_MT_POSITION_X = 0x35).
         if has_bit(&props, 1) && has_bit(&abs, 0x35) {
             touch = true;
         }

@@ -20,6 +20,9 @@ Item {
             out.push({ id: "save_state", label: qsTr("Save here"), hint: qsTr("Where you are now, to come back to it later") })
             out.push({ id: "load_state", label: qsTr("Go back to the last save here"), hint: qsTr("What was played since is lost") })
         }
+        // A controller came or went since the start: this emulator sees it only when it starts.
+        if (s && s.pads_changed) out.push({ id: "restart", label: qsTr("Start again with the controllers here now"),
+                                            hint: qsTr("Save in the game first: it starts again from the beginning") })
         if (s && s.manual) out.push({ id: "manual", label: qsTr("Manual"), hint: qsTr("The game stays paused while you read") })
         out.push({ id: "quit", label: qsTr("Quit the game"), hint: qsTr("What was not saved is lost") })
         return out

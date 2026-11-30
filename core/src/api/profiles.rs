@@ -113,7 +113,8 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             if username.is_empty() || password.is_empty() {
                 return err(req, 400, "user name and password needed");
             }
-            // The profile: the one given, else the one already bound to this account, else a new one.
+            // The profile: the one given, else the one already bound to this account, else a new
+            // one.
             let existing = body["profile_id"]
                 .as_str()
                 .and_then(|id| app.db.profile(id))

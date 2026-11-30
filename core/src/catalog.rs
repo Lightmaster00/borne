@@ -408,7 +408,8 @@ fn fetch_covers(app: &Shared, client: &crate::romm::Client, covers: Vec<(i64, St
                 .unwrap_or("img");
             let path = dir.join(format!("{rom_id}.{ext}"));
             if let Ok(bytes) = client.fetch_bytes(&remote, 20 * 1024 * 1024) {
-                // RomM may answer an HTML page (proxy login, error page) with 200: keep images only.
+                // RomM may answer an HTML page (proxy login, error page) with 200: keep images
+                // only.
                 if !looks_like_image(&bytes) {
                     failed.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                     let mut s = app.sync.lock().unwrap_or_else(|e| e.into_inner());

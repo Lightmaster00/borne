@@ -3481,6 +3481,14 @@
         <source>Select + Start again: quit at once</source>
         <translation>Select + Start à nouveau : quitter tout de suite</translation>
     </message>
+    <message>
+        <source>Start again with the controllers here now</source>
+        <translation>Relancer avec les manettes branchées maintenant</translation>
+    </message>
+    <message>
+        <source>Save in the game first: it starts again from the beginning</source>
+        <translation>Sauvegarde d’abord dans le jeu : il repart du début</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3726,10 +3734,6 @@
         <translation>Synchronisation de la bibliothèque…</translation>
     </message>
     <message>
-        <source>Connected to RomM (%1).</source>
-        <translation>Connecté à RomM (%1).</translation>
-    </message>
-    <message>
         <source>Start through borne (BORNE_API / BORNE_WS variables missing).</source>
         <translation>Lancer via borne (variables BORNE_API / BORNE_WS absentes).</translation>
     </message>
@@ -3880,18 +3884,6 @@
     <message>
         <source>Game mode (test) — Esc to go back</source>
         <translation>Mode jeu (test) — Échap pour revenir</translation>
-    </message>
-    <message>
-        <source>Change the RomM server?</source>
-        <translation>Changer de serveur RomM ?</translation>
-    </message>
-    <message>
-        <source>Every profile will have to be paired again with the new server.</source>
-        <translation>Chaque profil devra être associé de nouveau au nouveau serveur.</translation>
-    </message>
-    <message>
-        <source>Change the server</source>
-        <translation>Changer de serveur</translation>
     </message>
     <message>
         <source>%1 is compressed on RomM: it is downloaded first and starts as soon as it is ready.</source>
@@ -4172,10 +4164,6 @@
     <message>
         <source>Everything is ready. Have fun!</source>
         <translation>Tout est prêt. Bon jeu !</translation>
-    </message>
-    <message>
-        <source>As the system</source>
-        <translation>Comme le système</translation>
     </message>
     <message>
         <source>RomM lists no achievements for this game</source>
@@ -6699,6 +6687,33 @@
     <message>
         <source>Surprise me</source>
         <translation>Surprends-moi</translation>
+    </message>
+</context>
+<context>
+    <name>StartScreens</name>
+    <message>
+        <source>As the system</source>
+        <translation>Comme le système</translation>
+    </message>
+    <message>
+        <source>Connected to RomM (%1).</source>
+        <translation>Connecté à RomM (%1).</translation>
+    </message>
+    <message>
+        <source>Change the RomM server?</source>
+        <translation>Changer de serveur RomM ?</translation>
+    </message>
+    <message>
+        <source>Every profile will have to be paired again with the new server.</source>
+        <translation>Chaque profil devra être associé de nouveau au nouveau serveur.</translation>
+    </message>
+    <message>
+        <source>Change the server</source>
+        <translation>Changer de serveur</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>

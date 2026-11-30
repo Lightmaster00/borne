@@ -474,6 +474,28 @@ impl Drop for Group {
 }
 
 /// One process and those it started.
+/// A function key pressed and released as the keyboard would, for the window in front (the Guide
+/// menu's save and load in RetroArch, whose Windows builds read no command on their input).
+pub fn press_key(name: &str) {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_F2, VK_F4,
+    };
+    let vk = match name {
+        "F2" => VK_F2,
+        "F4" => VK_F4,
+        _ => return,
+    };
+    let key = |flags| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: vk, wScan: 0, dwFlags: flags, time: 0, dwExtraInfo: 0 } },
+    };
+    let inputs = [key(0), key(KEYEVENTF_KEYUP)];
+    // SAFETY: two well-formed keyboard inputs, their size given.
+    unsafe {
+        SendInput(inputs.len() as u32, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32);
+    }
+}
+
 pub fn signal_pid(pid: u32, s: Signal) {
     apply(&process_tree(pid), s);
 }

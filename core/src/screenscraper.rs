@@ -350,7 +350,8 @@ pub fn localize(app: &Shared, v: &mut Value, lang: &str) {
 /// region's title (`alt_names`, for the search), from one reading of the record. (A record is
 /// tens of kilobytes: read once a game, not once a field; and one at a time, not all held.)
 pub fn localize_listing(app: &Shared, v: &mut Value, lang: &str) {
-    // Only its titles and descriptions: the rest (the media list, most of it) is skipped, not built.
+    // Only its titles and descriptions: the rest (the media list, most of it) is skipped, not
+    // built.
     #[derive(serde::Deserialize)]
     struct Light {
         jeu: LightGame,

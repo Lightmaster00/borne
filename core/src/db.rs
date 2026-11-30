@@ -151,7 +151,8 @@ pub fn now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
-/// A time (seconds since 1970) as its UTC date and second of the day (H. Hinnant's civil-from-days).
+/// A time (seconds since 1970) as its UTC date and second of the day (H. Hinnant's
+/// civil-from-days).
 pub fn civil_utc(t: i64) -> (i64, i64, i64, i64) {
     let (days, secs) = (t.div_euclid(86_400), t.rem_euclid(86_400));
     let z = days + 719_468;
@@ -785,7 +786,8 @@ impl Db {
             .execute("DELETE FROM ss_records WHERE group_key NOT LIKE 'system:%' AND group_key NOT IN (SELECT group_key FROM games)", [])
             .unwrap_or(0)
     }
-    /// `PRAGMA optimize`, and a `VACUUM` when a fifth of the file is free pages. True when compacted.
+    /// `PRAGMA optimize`, and a `VACUUM` when a fifth of the file is free pages. True when
+    /// compacted.
     pub fn tidy(&self) -> bool {
         let c = self.c();
         let _ = c.execute_batch("PRAGMA optimize;");

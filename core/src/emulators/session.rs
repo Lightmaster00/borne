@@ -42,6 +42,11 @@ pub(super) struct Session {
     pub(super) commands: Option<std::process::ChildStdin>,
     /// A manual of the game on RomM, readable from the Guide menu.
     pub(super) manual: bool,
+    /// The pads connected when the game started (their GUIDs), and whether that changed when the
+    /// Guide menu opened: an emulator of its own reads its controllers at its start only, so the
+    /// menu then offers to start the game again with them (RetroArch takes them as they come).
+    pub(super) pads: Vec<String>,
+    pub(super) pads_changed: bool,
     /// The emulator's .app on macOS, brought back to the front after that question.
     pub(super) bundle: Option<PathBuf>,
     /// The Flatpak the emulator runs in: its sandbox lives apart from the process group.
@@ -55,6 +60,22 @@ pub(super) struct Session {
 /// Sends a signal to the game: its processes, and with `open`, the emulator's own processes.
 pub(super) fn signal_session(s: &Session, sig: crate::sys::Signal) {
     s.group.signal(sig);
+    // From Borne's own Flatpak, a Flatpak emulator runs on the host, out of reach of the group:
+    // every process of its sandbox (its PID namespace) paused or resumed there.
+    if let (true, Some(id)) = (in_sandbox(), s.flatpak.as_deref()) {
+        let name = match sig {
+            crate::sys::Signal::Pause => "STOP",
+            crate::sys::Signal::Resume => "CONT",
+            _ => return,
+        };
+        for pid in host_sandbox_pids(id) {
+            let _ = Command::new("flatpak-spawn")
+                .args(["--host", "pkill", "--signal", name, "--ns", &pid.to_string(), "--nslist", "pid"])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
+    }
     if s.via_open {
         if let Some(b) = &s.bundle {
             let exe_dir = b.join("Contents/MacOS");
@@ -66,6 +87,21 @@ pub(super) fn signal_session(s: &Session, sig: crate::sys::Signal) {
             }
         }
     }
+}
+
+/// The host's process ids of the first process in each sandbox of this Flatpak application.
+fn host_sandbox_pids(id: &str) -> Vec<u32> {
+    let out = flatpak_command().args(["ps", "--columns=application,child-pid"]).output();
+    parse_flatpak_ps(&out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default(), id)
+}
+
+fn parse_flatpak_ps(text: &str, id: &str) -> Vec<u32> {
+    text.lines()
+        .filter_map(|l| {
+            let mut f = l.split_whitespace();
+            (f.next()? == id).then(|| f.next()?.parse().ok()).flatten()
+        })
+        .collect()
 }
 
 /// Ends every sandbox of this Flatpak application.
@@ -102,7 +138,8 @@ pub fn session() -> Value {
     match SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(s) => {
             json!({ "running": true, "rom_id": s.rom_id, "name": s.name, "emulator": s.emulator, "seconds": s.started.elapsed().as_secs(), "paused": s.paused, "tool": s.tool,
-                    "states": s.commands.is_some(), "manual": s.manual })
+                    "states": s.commands.is_some() || (cfg!(windows) && s.program == "retroarch"), "manual": s.manual,
+                    "pads_changed": s.pads_changed && s.program != "retroarch" })
         }
         None => json!({ "running": false }),
     }
@@ -395,6 +432,7 @@ pub fn ask_quit(app: &Shared) {
     signal_session(s, crate::sys::Signal::Pause);
     s.paused = true;
     s.held = Instant::now();
+    s.pads_changed = app.pads.lock().unwrap_or_else(|e| e.into_inner()).guids != s.pads;
     drop(g);
     crate::quitkey::hide_game(pid);
     app.emit(json!({ "type": "session", "session": session() }));
@@ -453,6 +491,15 @@ pub fn send_command(app: &Shared, what: &str) -> Result<(), String> {
     };
     resume(app);
     let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+    // Windows: RetroArch's own keys (F2 saves, F4 loads), once its window is back in front.
+    if cfg!(windows) && g.as_ref().map(|s| s.program == "retroarch").unwrap_or(false) {
+        let key = if what == "save_state" { "F2" } else { "F4" };
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(600));
+            crate::sys::press_key(key);
+        });
+        return Ok(());
+    }
     let pipe = g.as_mut().and_then(|s| s.commands.as_mut()).ok_or("this emulator takes no command from Borne")?;
     use std::io::Write;
     pipe.write_all(line.as_bytes()).and_then(|_| pipe.flush()).map_err(|e| e.to_string())
@@ -484,4 +531,14 @@ pub fn stop() -> bool {
         }
     });
     true
+}
+
+#[cfg(test)]
+mod flatpak_ps_tests {
+    #[test]
+    fn sandboxes_found_by_application() {
+        let text = "org.DolphinEmu.dolphin-emu\t4242\nio.github.lightmaster00.Borne\t17\norg.DolphinEmu.dolphin-emu\t5000\n";
+        assert_eq!(super::parse_flatpak_ps(text, "org.DolphinEmu.dolphin-emu"), vec![4242, 5000]);
+        assert!(super::parse_flatpak_ps(text, "net.pcsx2.PCSX2").is_empty());
+    }
 }

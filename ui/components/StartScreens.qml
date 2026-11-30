@@ -1,0 +1,104 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import Borne.Theme
+
+// The screens before the library, out of Main.qml: the first start's welcome and its steps, the
+// RomM server, the profiles, the pairing and the boot screen. Main hands over itself (win) and
+// what these screens use; it reaches them through the aliases below.
+Item {
+    id: start
+    required property var win
+    required property var consolePicker
+    required property var graphite
+    required property var menu
+    required property var prefs
+    required property var settingsActions
+    required property var settingsPage
+    required property var sfx
+    required property var toasts
+    property alias welcome: welcomeScreen
+    property alias setup: setup
+    property alias picker: picker
+    property alias pairingScreen: pairingScreen
+
+    Welcome {
+        id: welcomeScreen
+        anchors.fill: parent
+        visible: start.win.screen === "welcome"
+        theme: start.win.theme
+        languages: [["auto", qsTr("As the system")]].concat(start.settingsPage.uiLanguages)
+        current: start.prefs.language
+        onPick: (code) => { start.prefs.language = code; start.sfx.play("move") }
+        onNext: { start.sfx.play("accept"); start.win.showServer() }
+    }
+    ServerSetup {
+        id: setup
+        anchors.fill: parent
+        visible: start.win.screen === "server" && start.win.overlay !== "settings"
+        theme: start.win.theme
+        brandShown: !start.win.onboarding
+        function connect(url) {
+            busy = true
+            start.win.api("POST", "/api/v1/server", { url: url }, function (r, err) {
+                start.setup.busy = false
+                if (err) { start.setup.error = err; return }
+                start.toasts.show(qsTr("Connected to RomM (%1).").arg(r.url), "ok")
+                start.win.showProfiles()
+            })
+        }
+        onSubmit: (url) => {
+            const current = start.win.status && start.win.status.server_url ? start.win.status.server_url : ""
+            const paired = start.win.status && start.win.status.profiles ? start.win.status.profiles.some(p => p.paired) : false
+            // Another server: every profile has to be paired again. Asked first.
+            if (current && paired && url.replace(/\/+$/, "").toLowerCase() !== current.toLowerCase())
+                start.menu.open(qsTr("Change the RomM server?"), qsTr("Every profile will have to be paired again with the new server."),
+                          [{ id: "yes", label: qsTr("Change the server") }, { id: "no", label: qsTr("Cancel") }],
+                          function (c) { if (c === "yes") start.setup.connect(url) })
+            else connect(url)
+        }
+        onCancelled: if (start.win.status && start.win.status.server_url) start.win.showProfiles()
+        // First start: RomM looked for on the local network, so its address is already there.
+        onVisibleChanged: {
+            if (!visible || (start.win.status && start.win.status.server_url) || searching) return
+            searching = true
+            start.win.api("GET", "/api/v1/server/discover", null, function (r) {
+                start.setup.searching = false
+                if (r) start.setup.offer(r.servers)
+            })
+        }
+    }
+    ProfilePicker {
+        id: picker
+        anchors.fill: parent
+        // Stays while the chosen profile's library opens (its avatar ringed by a loading ring),
+        // then fades onto it.
+        readonly property bool shown: (start.win.screen === "profiles" || (start.win.screen === "library" && !start.win.ready && start.win.enteringProfile !== ""))
+                                      && start.win.overlay !== "settings"
+        opacity: shown ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 380 * start.graphite.motion; easing.type: Easing.InOutQuad } }
+        loading: start.win.enteringProfile
+        theme: start.win.theme
+        brandShown: !start.win.onboarding
+        serverUrl: start.win.status && start.win.status.server_url ? start.win.status.server_url : ""
+        online: start.win.status ? start.win.status.online : false
+        onChoose: (p) => { if (p.paired) { start.win.enteringProfile = p.id; start.win.enterLibrary(p) } else start.win.startPairing(p) }
+        onAdd: start.win.addProfile()
+        onOptions: (p) => start.win.profileOptions(p)
+        onSettings: start.settingsActions.settingsMenu()
+    }
+    PairingScreen {
+        id: pairingScreen
+        anchors.fill: parent
+        visible: start.win.screen === "pairing" && start.win.overlay !== "settings"
+        theme: start.win.theme
+        brandShown: !start.win.onboarding
+        serverUrl: start.win.status && start.win.status.server_url ? start.win.status.server_url : ""
+        pairing: start.win.pairing
+        profileName: start.win.pairingProfile ? start.win.pairingProfile.name : ""
+        qrUrl: start.win.apiBase + "/api/v1/pairing/qr.svg"
+        qrRevision: start.win.qrRevision
+        onRetry: start.win.startPairing(start.win.pairingProfile)
+        onBack: { start.win.api("DELETE", "/api/v1/pairing", null, null); start.win.showProfiles() }
+    }
+}

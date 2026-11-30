@@ -833,6 +833,9 @@ Window {
         if (win.session.paused) quitAsk.chosen("resume")
         else win.api("POST", "/api/v1/session/ask", {}, function () {})
     }
+    // The game to start again once it has ended (Guide menu: the controllers changed).
+    property var restartGame: null
+    Timer { id: restartLater; interval: 1500; onTriggered: { const g = win.restartGame; win.restartGame = null; if (g) win.play(g) } }
     function onSession(s) {
         // The end of another game than the one running is not this one's end.
         if (s && !s.running && session && session.running && s.rom_id !== undefined && s.rom_id !== session.rom_id) return
@@ -849,6 +852,7 @@ Window {
         } else {
             launchPlayers = null
             gameMode = false
+            if (restartGame && s && !s.waiting) restartLater.restart()
             // The game moves to the other emulator, which must be installed or prepared first.
             if (s && s.waiting) {
                 launchPhase = ""
@@ -1059,20 +1063,20 @@ Window {
     function chooseParentCode(why, cb) { parentCode.choose(why, cb) }
     function showWelcome() {
         onboarding = true
-        welcomeScreen.open()
+        startScreens.welcome.open()
         screen = "welcome"
-        api("GET", "/api/v1/pads", null, function (p) { if (p && p.pads) welcomeScreen.pads = p.pads })
+        api("GET", "/api/v1/pads", null, function (p) { if (p && p.pads) startScreens.welcome.pads = p.pads })
     }
     function showServer() {
-        setup.reset(status && status.server_url ? status.server_url : "http://")
+        startScreens.setup.reset(status && status.server_url ? status.server_url : "http://")
         screen = "server"
     }
     function showProfiles() {
         refreshStatus(function (s) {
             if (!s) return
-            picker.profiles = s.profiles
-            picker.lastUsed = s.active_profile ? s.active_profile.id : ""
-            picker.focusLastUsed()
+            startScreens.picker.profiles = s.profiles
+            startScreens.picker.lastUsed = s.active_profile ? s.active_profile.id : ""
+            startScreens.picker.focusLastUsed()
             screen = "profiles"
         })
     }
@@ -1271,10 +1275,10 @@ Window {
             return
         }
         if (overlay === "game") { if (a !== "a" && a !== "b") sfx.play("move"); return gamePage.handle(a) }
-        if (screen === "welcome") return welcomeScreen.handle(a)
-        if (screen === "server") return setup.handle(a)
-        if (screen === "profiles") return picker.handle(a)
-        if (screen === "pairing") return pairingScreen.handle(a)
+        if (screen === "welcome") return startScreens.welcome.handle(a)
+        if (screen === "server") return startScreens.setup.handle(a)
+        if (screen === "profiles") return startScreens.picker.handle(a)
+        if (screen === "pairing") return startScreens.pairingScreen.handle(a)
         if (screen !== "library") return
         if (a === "a") primaryAction()
         else if (a === "y") openSort()
@@ -1383,7 +1387,7 @@ Window {
             else if (m.type === "status") win.refreshStatus()
             else if (m.type === "profiles") {
                 // Data update only: never change screens on an event.
-                win.refreshStatus(function (s) { if (s) picker.profiles = s.profiles })
+                win.refreshStatus(function (s) { if (s) startScreens.picker.profiles = s.profiles })
             }
             else if (m.type === "pairing") {
                 win.pairing = m.pairing
@@ -1499,7 +1503,7 @@ Window {
             }
             // Text entry: the physical keyboard types directly.
             if (win.textEntry && !menu.visible) {
-                const target = nameEntry.visible ? nameEntry : setup
+                const target = nameEntry.visible ? nameEntry : startScreens.setup
                 if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { e.accepted = true; target.handle("start"); return }
                 if (e.key === Qt.Key_Escape) { e.accepted = true; target.handle("select"); return }
                 if (e.key === Qt.Key_Backspace) { e.accepted = true; target.backspace(); return }
@@ -1848,95 +1852,21 @@ Window {
 
     }
 
-    // ---------- Screens outside the library ----------
-    Welcome {
-        id: welcomeScreen
+    // ---------- Screens outside the library (StartScreens.qml) ----------
+    StartScreens {
+        id: startScreens
         anchors.fill: parent
-        visible: win.screen === "welcome"
-        theme: win.theme
-        languages: [["auto", qsTr("As the system")]].concat(settingsPage.uiLanguages)
-        current: prefs.language
-        onPick: (code) => { prefs.language = code; sfx.play("move") }
-        onNext: { sfx.play("accept"); win.showServer() }
+        win: win
+        consolePicker: consolePicker
+        graphite: graphite
+        menu: menu
+        prefs: prefs
+        settingsActions: settingsActions
+        settingsPage: settingsPage
+        sfx: sfx
+        toasts: toasts
     }
-    // The first start's steps, over its screens.
-    StepBar {
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 22 }
-        z: 70
-        theme: win.theme
-        step: win.onboardingStep
-        visible: win.onboarding && win.overlay === "" && (win.screen !== "library" || win.importing || consolePicker.visible)
-    }
-    ServerSetup {
-        id: setup
-        anchors.fill: parent
-        visible: win.screen === "server" && win.overlay !== "settings"
-        theme: win.theme
-        brandShown: !win.onboarding
-        function connect(url) {
-            busy = true
-            win.api("POST", "/api/v1/server", { url: url }, function (r, err) {
-                setup.busy = false
-                if (err) { setup.error = err; return }
-                toasts.show(qsTr("Connected to RomM (%1).").arg(r.url), "ok")
-                win.showProfiles()
-            })
-        }
-        onSubmit: (url) => {
-            const current = win.status && win.status.server_url ? win.status.server_url : ""
-            const paired = win.status && win.status.profiles ? win.status.profiles.some(p => p.paired) : false
-            // Another server: every profile has to be paired again. Asked first.
-            if (current && paired && url.replace(/\/+$/, "").toLowerCase() !== current.toLowerCase())
-                menu.open(qsTr("Change the RomM server?"), qsTr("Every profile will have to be paired again with the new server."),
-                          [{ id: "yes", label: qsTr("Change the server") }, { id: "no", label: qsTr("Cancel") }],
-                          function (c) { if (c === "yes") setup.connect(url) })
-            else connect(url)
-        }
-        onCancelled: if (win.status && win.status.server_url) win.showProfiles()
-        // First start: RomM looked for on the local network, so its address is already there.
-        onVisibleChanged: {
-            if (!visible || (win.status && win.status.server_url) || searching) return
-            searching = true
-            win.api("GET", "/api/v1/server/discover", null, function (r) {
-                setup.searching = false
-                if (r) setup.offer(r.servers)
-            })
-        }
-    }
-    ProfilePicker {
-        id: picker
-        anchors.fill: parent
-        // Stays while the chosen profile's library opens (its avatar ringed by a loading ring),
-        // then fades onto it.
-        readonly property bool shown: (win.screen === "profiles" || (win.screen === "library" && !win.ready && win.enteringProfile !== ""))
-                                      && win.overlay !== "settings"
-        opacity: shown ? 1 : 0
-        visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 380 * graphite.motion; easing.type: Easing.InOutQuad } }
-        loading: win.enteringProfile
-        theme: win.theme
-        brandShown: !win.onboarding
-        serverUrl: win.status && win.status.server_url ? win.status.server_url : ""
-        online: win.status ? win.status.online : false
-        onChoose: (p) => { if (p.paired) { win.enteringProfile = p.id; win.enterLibrary(p) } else win.startPairing(p) }
-        onAdd: win.addProfile()
-        onOptions: (p) => win.profileOptions(p)
-        onSettings: settingsActions.settingsMenu()
-    }
-    PairingScreen {
-        id: pairingScreen
-        anchors.fill: parent
-        visible: win.screen === "pairing" && win.overlay !== "settings"
-        theme: win.theme
-        brandShown: !win.onboarding
-        serverUrl: win.status && win.status.server_url ? win.status.server_url : ""
-        pairing: win.pairing
-        profileName: win.pairingProfile ? win.pairingProfile.name : ""
-        qrUrl: win.apiBase + "/api/v1/pairing/qr.svg"
-        qrRevision: win.qrRevision
-        onRetry: win.startPairing(win.pairingProfile)
-        onBack: { win.api("DELETE", "/api/v1/pairing", null, null); win.showProfiles() }
-    }
+
     BootScreen {
         anchors.fill: parent
         z: 59
@@ -1947,6 +1877,15 @@ Window {
         failed: !!win.fatal || !win.apiBase
         message: win.fatal || (win.apiBase ? (win.screen === "library" ? qsTr("Opening your library…") : qsTr("Starting…"))
                                            : qsTr("Start through borne (BORNE_API / BORNE_WS variables missing)."))
+    }
+
+    // The first start's steps, over its screens.
+    StepBar {
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 22 }
+        z: 70
+        theme: win.theme
+        step: win.onboardingStep
+        visible: win.onboarding && win.overlay === "" && (win.screen !== "library" || win.importing || consolePicker.visible)
     }
 
     ImportScreen { win: win }
@@ -2084,6 +2023,11 @@ Window {
         onChosen: function (id) {
             const back = function () { if (Qt.platform.os !== "osx") win.lower() }
             if (id === "quit") win.api("POST", "/api/v1/session/stop", {}, function () {})
+            else if (id === "restart") {
+                // Started again once it has ended, with the controllers connected now.
+                win.restartGame = win.launchGame
+                win.api("POST", "/api/v1/session/stop", {}, function () {})
+            }
             else if (id === "resume") win.api("POST", "/api/v1/session/resume", {}, back)
             else if (id === "manual") win.openManualFor({ rom_id: win.session.rom_id, name: win.session.name })
             else win.api("POST", "/api/v1/session/command", { command: id }, function (r, err) {

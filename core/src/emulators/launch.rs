@@ -477,6 +477,9 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         ("network_cmd_enable".into(), "false".into()),
         // The Guide menu's commands come on the standard input (Unix), never from the network.
         ("stdin_cmd_enable".into(), if cfg!(unix) { "true" } else { "false" }.into()),
+        // Windows: the Guide menu's save and load press these keys (RetroArch's own).
+        ("input_save_state".into(), "f2".into()),
+        ("input_load_state".into(), "f4".into()),
         ("check_firmware_before_loading".into(), "true".into()),
         // Errors in the output, so that a game that does not load closes RetroArch (fails).
         ("log_verbosity".into(), "true".into()),
@@ -921,6 +924,8 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         held: Instant::now(),
         commands,
         manual,
+        pads: app.pads.lock().unwrap_or_else(|e| e.into_inner()).guids.clone(),
+        pads_changed: false,
         bundle,
         via_open,
         flatpak: match &found {
@@ -1050,6 +1055,8 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
         held: Instant::now(),
         commands: None,
         manual: false,
+        pads: vec![],
+        pads_changed: false,
         bundle,
         via_open: false,
         flatpak: match &found {

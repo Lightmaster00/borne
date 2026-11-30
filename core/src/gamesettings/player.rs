@@ -1,4 +1,5 @@
-//! One player's pad in each standalone emulator's own settings (Dolphin, PCSX2, DuckStation, Eden, Citron, Azahar, Ryujinx).
+//! One player's pad in each standalone emulator's own settings (Dolphin, PCSX2, DuckStation, Eden,
+//! Citron, Azahar, Ryujinx).
 
 use super::*;
 
@@ -128,7 +129,8 @@ pub(super) fn player(
                     wii.extend(shake("r"));
                 }
                 "classic" => {
-                    // The Classic Controller's buttons by place, as Nintendo's (its a on the right).
+                    // The Classic Controller's buttons by place, as Nintendo's (its a on the
+                    // right).
                     let stick = |side: &str, axis: &str| -> Vec<(String, String)> {
                         vec![
                             (format!("Classic/{side} Stick/Up"), q(&format!("{axis} Y+"))),

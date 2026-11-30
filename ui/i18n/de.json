@@ -1569,5 +1569,7 @@
  "this game is not for this profile": "dieses Spiel ist nicht für dieses Profil",
  "this password cannot be given to RetroArch": "dieses Passwort kann RetroArch nicht übergeben werden",
  "unknown badge": "unbekanntes Abzeichen",
- "unknown command": "unbekannter Befehl"
+ "unknown command": "unbekannter Befehl",
+ "Start again with the controllers here now": "Mit den jetzt verbundenen Controllern neu starten",
+ "Save in the game first: it starts again from the beginning": "Speichere zuerst im Spiel: es beginnt von vorn"
 }

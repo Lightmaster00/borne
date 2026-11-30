@@ -1,8 +1,9 @@
 //! Borne in Steam, as a non-Steam game: its entry, artwork and icon.
 //!
-//! - ChimeraOS (Chimera installed): a shortcut file in `~/.local/share/chimera/shortcuts/borne.yaml`;
-//!   Chimera adds it to every Steam account when the Steam session starts. Written at each start
-//!   of Borne (so it follows the program when it moves), unless the user removed Borne from there.
+//! - ChimeraOS (Chimera installed): a shortcut file in
+//!   `~/.local/share/chimera/shortcuts/borne.yaml`; Chimera adds it to every Steam account when
+//!   the Steam session starts. Written at each start of Borne (so it follows the program when it
+//!   moves), unless the user removed Borne from there.
 //! - Elsewhere (SteamOS desktop, any Linux with Steam): the entry is written into each account's
 //!   `userdata/<id>/config/shortcuts.vdf` (binary VDF), only while Steam is closed (Steam rewrites
 //!   that file when it quits), with its grid artwork. `borne --add-to-steam` does it from a

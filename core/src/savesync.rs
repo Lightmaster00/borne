@@ -631,7 +631,8 @@ pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
                 match choices[&it.remote_name].as_str() {
                     Some("there") => {}
                     Some("here") => {
-                        // This device's copy goes to RomM after the game, RomM's kept in the archive.
+                        // This device's copy goes to RomM after the game, RomM's kept in the
+                        // archive.
                         archive_remote(app, &client, profile, &it, id);
                         let mut v = prev.clone();
                         v["remote"] = json!(remote_time);

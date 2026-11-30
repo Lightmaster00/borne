@@ -586,8 +586,9 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
     // written anew for each game: the next one starts without it.
     let tap = multitap(app, group, placed.len());
     match (core, tap) {
-        // Snes9x: the Super Multitap in port 2, players 2 to 5 on it.
+        // Snes9x and bsnes: the Super Multitap in port 2, players 2 to 5 on it.
         ("snes9x", Some("snes")) => v.push(("input_libretro_device_p2".into(), "257".into())),
+        (c, Some("snes")) if c.starts_with("bsnes") => v.push(("input_libretro_device_p2".into(), "257".into())),
         // Genesis Plus GX: Sega's Team Player in port 1 (6-button pads), players 1 to 4 on it; EA's
         // 4 Way Play takes both ports.
         ("genesis_plus_gx", Some("teamplayer")) => v.push(("input_libretro_device_p1".into(), "1793".into())),
@@ -597,11 +598,19 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
         }
         _ => {}
     }
-    // SwanStation sets its multitap among its core options: a file of its own, written each time.
-    if core == "swanstation" {
-        let opt = remaps.with_file_name("swanstation.opt");
-        let mode = if tap == Some("psx") { "Port1Only" } else { "Disabled" };
-        if crate::paths::write_atomic(&opt, format!("swanstation_ControllerPorts_MultitapMode = \"{mode}\"\n")).is_ok() {
+    // Cores that set their multitap among their core options (SwanStation, PicoDrive, Beetle PSX):
+    // a file of options of its own, written each time (none for a game without it).
+    let option = match (core, tap) {
+        ("swanstation", t) => Some(("swanstation_ControllerPorts_MultitapMode", if t == Some("psx") { "Port1Only" } else { "Disabled" })),
+        ("picodrive", Some("teamplayer")) => Some(("picodrive_input1", "team player")),
+        ("picodrive", Some("wayplay")) => Some(("picodrive_input1", "4way play")),
+        ("mednafen_psx_hw", Some("psx")) => Some(("beetle_psx_hw_enable_multitap_port1", "enabled")),
+        ("mednafen_psx", Some("psx")) => Some(("beetle_psx_enable_multitap_port1", "enabled")),
+        _ => None,
+    };
+    if let Some((key, value)) = option {
+        let opt = remaps.with_file_name(format!("{core}.opt"));
+        if crate::paths::write_atomic(&opt, format!("{key} = \"{value}\"\n")).is_ok() {
             v.push(("global_core_options".into(), "true".into()));
             v.push(("core_options_path".into(), opt.to_string_lossy().replace('"', "")));
         }
@@ -725,6 +734,13 @@ mod multitap_tests {
         let c = cfg("g5", "swanstation");
         let opt = device(&c, "core_options_path").unwrap();
         assert!(std::fs::read_to_string(opt).unwrap().contains("swanstation_ControllerPorts_MultitapMode = \"Port1Only\""));
+        // bsnes as Snes9x; PicoDrive and Beetle PSX by their core options.
+        assert_eq!(device(&cfg("g1", "bsnes"), "input_libretro_device_p2").as_deref(), Some("257"));
+        let opt_of = |c: &[(String, String)]| std::fs::read_to_string(device(c, "core_options_path").unwrap()).unwrap();
+        assert!(opt_of(&cfg("g2", "picodrive")).contains("picodrive_input1 = \"team player\""));
+        assert!(opt_of(&cfg("g3", "picodrive")).contains("picodrive_input1 = \"4way play\""));
+        assert!(opt_of(&cfg("g5", "mednafen_psx_hw")).contains("beetle_psx_hw_enable_multitap_port1 = \"enabled\""));
+        assert_eq!(device(&cfg("g4", "picodrive"), "core_options_path"), None);
         // Chosen on the "Who's playing?" screen: the third pad then the first, and only them.
         super::choose_players("g1", Some(vec![2, 0]));
         let order: Vec<usize> = super::players(&app, "g1").iter().map(|p| p.index).collect();

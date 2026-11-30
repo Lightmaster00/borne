@@ -4,8 +4,8 @@
 #   flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.lightmaster00.Borne.yml
 #
 # In the sandbox: Borne updates with Flatpak (never by itself); the emulators it installs from
-# their releases run in its sandbox, those from Flathub on the host (flatpak-spawn: they are not
-# paused by the Guide menu); playing from the network (FUSE) is unavailable.
+# their releases run in its sandbox, those from Flathub on the host (flatpak-spawn); playing from
+# the network (FUSE) is unavailable.
 app-id: io.github.lightmaster00.Borne
 runtime: org.kde.Platform
 runtime-version: '6.10'

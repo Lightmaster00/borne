@@ -52,7 +52,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                         .into_iter()
                         .filter(|m| std::path::Path::new(&m.path).is_file())
                         .collect();
-                    // Which picture of the console it is, so a new choice is not taken from a cache.
+                    // Which picture of the console it is, so a new choice is not taken from a
+                    // cache.
                     v["photo_rev"] = json!(media
                         .iter()
                         .find(|m| m.kind == "photo")
@@ -130,7 +131,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 crate::screenscraper::localize_listing(app, v, &lang);
             }
             library::shelf_order(&mut list);
-            // The profile's record: favourites, recently played; then the tab, filter and order asked.
+            // The profile's record: favourites, recently played; then the tab, filter and order
+            // asked.
             let stats = app.active_profile().map(|p| app.db.play_stats(&p.id)).unwrap_or_default();
             for v in list.iter_mut() {
                 let (last, secs, fav) = v["group_key"].as_str().and_then(|k| stats.get(k)).cloned().unwrap_or((None, 0, false));

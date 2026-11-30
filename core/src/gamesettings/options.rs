@@ -1,4 +1,5 @@
-//! Emulator options of one game (overclock, widescreen, renderer…): what each emulator offers, chosen per game, written before it starts.
+//! Emulator options of one game (overclock, widescreen, renderer…): what each emulator offers,
+//! chosen per game, written before it starts.
 
 use super::*;
 

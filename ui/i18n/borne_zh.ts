@@ -3481,6 +3481,14 @@
         <source>Select + Start again: quit at once</source>
         <translation>再次 Select + Start：立即退出</translation>
     </message>
+    <message>
+        <source>Start again with the controllers here now</source>
+        <translation>用现在连接的手柄重新开始</translation>
+    </message>
+    <message>
+        <source>Save in the game first: it starts again from the beginning</source>
+        <translation>请先在游戏中存档：游戏会从头开始</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4058,22 +4066,6 @@
         <translation>声音开启</translation>
     </message>
     <message>
-        <source>Connected to RomM (%1).</source>
-        <translation>已连接到 RomM（%1）。</translation>
-    </message>
-    <message>
-        <source>Change the RomM server?</source>
-        <translation>更换 RomM 服务器？</translation>
-    </message>
-    <message>
-        <source>Every profile will have to be paired again with the new server.</source>
-        <translation>每个档案都需要与新服务器重新配对。</translation>
-    </message>
-    <message>
-        <source>Change the server</source>
-        <translation>更换服务器</translation>
-    </message>
-    <message>
         <source>Opening your library…</source>
         <translation>正在打开你的游戏库…</translation>
     </message>
@@ -4172,10 +4164,6 @@
     <message>
         <source>Everything is ready. Have fun!</source>
         <translation>一切就绪，玩得开心！</translation>
-    </message>
-    <message>
-        <source>As the system</source>
-        <translation>跟随系统</translation>
     </message>
     <message>
         <source>RomM lists no achievements for this game</source>
@@ -6699,6 +6687,33 @@
     <message>
         <source>Surprise me</source>
         <translation>随便玩一个</translation>
+    </message>
+</context>
+<context>
+    <name>StartScreens</name>
+    <message>
+        <source>As the system</source>
+        <translation>跟随系统</translation>
+    </message>
+    <message>
+        <source>Connected to RomM (%1).</source>
+        <translation>已连接到 RomM（%1）。</translation>
+    </message>
+    <message>
+        <source>Change the RomM server?</source>
+        <translation>更换 RomM 服务器？</translation>
+    </message>
+    <message>
+        <source>Every profile will have to be paired again with the new server.</source>
+        <translation>每个档案都需要与新服务器重新配对。</translation>
+    </message>
+    <message>
+        <source>Change the server</source>
+        <translation>更换服务器</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
