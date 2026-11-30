@@ -807,6 +807,11 @@ blocks a launch just because a game was not tested or a community database rates
   Citron, Ryujinx and RPCS3; player 1 has the game's controls. The Switch's slots past the players
   are disconnected before each game (Eden and Citron's `player_N_connected`, Ryujinx's list), so a
   pad of an earlier game never stays a player.
+- A pad plugged in during a RetroArch game joins it: the player places left (up to the console's
+  players) wait for the pads RetroArch numbers next, after those connected at the start (pads
+  connected but left out on "Who's playing?" stay out). The standalone emulators bind each player
+  to a pad known at the start: a pad plugged in later plays from the next game. The multitap is
+  decided at the start (three pads or more).
 - "Who's playing?" (WhoPlays.qml): Play on a game made for several, with two pads or more connected,
   first asks who plays. The pad that pressed Play is player 1; each other pad presses A to take the
   next place (B to leave it); Start, or A again on player 1's pad, starts the game. The pads' places

@@ -569,10 +569,18 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
     // One player per pad in hands: a pad is never two players at once (with Steam Input, the
     // pad itself and Steam's virtual pad are both seen by RetroArch; only one of them plays).
     let placed = players_placed(app, group);
-    v.push(("input_max_users".into(), placed.len().max(1).to_string()));
     for (n, (_, full)) in placed.iter().enumerate() {
         v.push((format!("input_player{}_joypad_index", n + 1), full.to_string()));
     }
+    // A pad plugged in during the game joins it: the places left (up to the console's players)
+    // wait for the pads RetroArch numbers next, after every pad connected now. Pads connected now
+    // but not chosen on "Who's playing?" keep out.
+    let connected = app.pads.lock().unwrap_or_else(|e| e.into_inner()).pads.len();
+    let most = max_players(&group.strip_prefix("@console:").map(String::from).or_else(|| console_of(app, group)).unwrap_or_default());
+    for (k, n) in (placed.len()..most).enumerate() {
+        v.push((format!("input_player{}_joypad_index", n + 1), (connected + k).to_string()));
+    }
+    v.push(("input_max_users".into(), most.max(placed.len()).max(1).to_string()));
     // The console's multitap for a game made for more than two (`multitap`), in the core's own
     // device numbers (RETRO_DEVICE_SUBCLASS of the joypad, from each core's sources). This file is
     // written anew for each game: the next one starts without it.
@@ -700,7 +708,10 @@ mod multitap_tests {
         // Snes9x: the Super Multitap in port 2, players 1 to 3 in RetroArch.
         let c = cfg("g1", "snes9x");
         assert_eq!(device(&c, "input_libretro_device_p2").as_deref(), Some("257"));
-        assert_eq!(device(&c, "input_max_users").as_deref(), Some("3"));
+        // Five places on the Super Nintendo: the two free ones wait for pads plugged in later.
+        assert_eq!(device(&c, "input_max_users").as_deref(), Some("5"));
+        assert_eq!(device(&c, "input_player4_joypad_index").as_deref(), Some("3"));
+        assert_eq!(device(&c, "input_player5_joypad_index").as_deref(), Some("4"));
         // Genesis Plus GX: Sega's Team Player in port 1; EA's 4 Way Play on both ports for EA.
         assert_eq!(device(&cfg("g2", "genesis_plus_gx"), "input_libretro_device_p1").as_deref(), Some("1793"));
         let ea = cfg("g3", "genesis_plus_gx");
