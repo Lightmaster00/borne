@@ -213,6 +213,9 @@ Window {
     // Game page
     property var page: null              // API answer for the open game
     property var pageGame: null          // its shown version, as a library row
+    // Its download as it goes ({rom_id, dl_state, dl_received, dl_total, dl_error}, from the
+    // core's events), laid over pageGame by the page; null when none since the page was read.
+    property var pageDownload: null
 
     // ---------- Local API ----------
     // Calls to the core still waiting, each with its deadline (apiWatch): a core that does not
@@ -451,7 +454,16 @@ Window {
         if (m.state === "done") toasts.show(qsTr("%1 is installed.").arg(name), "ok")
         if (m.state === "failed") toasts.show(qsTr("%1: %2").arg(name).arg(m.error ? CoreText.tr(m.error) : qsTr("download failed")), "error")
         if (downloadsPanel.shown) downloadsRefresh.restart()
-        if (page && page.versions.some(v => v.rom_id === m.rom_id)) pageReload.restart()
+        // The game's page follows the download as it goes: its progress patched in place at each
+        // event (every quarter second), the page read again only when the state changes (a reload
+        // per event was put off by the next one, so the page stood still until the end).
+        if (pageGame && pageGame.rom_id === m.rom_id) {
+            const st = m.state === "done" || m.state === "cancelled" ? "" : m.state
+            const was = pageDownload ? pageDownload.dl_state : pageGame.dl_state
+            pageDownload = { rom_id: m.rom_id, dl_state: st, dl_received: m.received || 0, dl_total: m.total || 0,
+                             dl_error: CoreText.tr(m.error || "") }
+            if (st !== was) pageReload.restart()
+        } else if (page && page.versions.some(v => v.rom_id === m.rom_id)) pageReload.restart()
     }
 
     // ---------- Game actions ----------
@@ -489,6 +501,7 @@ Window {
             if (!page || page.game.rom_id !== d.game.rom_id) pageStates = []
             page = d
             pageGame = toRow(d.game)
+            pageDownload = null
             if (first) { pageFacts = null; gamePage.reset(); videoRested = false; overlay = "game"; sfx.play("accept") }
             loadFacts(romId)
             loadStates(romId)
@@ -629,6 +642,7 @@ Window {
         overlay = ""
         page = null
         pageGame = null
+        pageDownload = null
         pageFacts = null
         pageTrailer = ""; pageTrailerState = ""; pageTrailerFor = -1
         libReload.restart()
@@ -1956,7 +1970,8 @@ Window {
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }
             videoShown: ambience.videoShown
             theme: win.theme
-            game: win.pageGame
+            row: win.pageGame
+            download: win.pageDownload
             saveStates: win.pageStates
             apiBase: win.apiBase
             versions: win.page ? win.page.versions : []

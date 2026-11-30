@@ -17,7 +17,10 @@ import "Devices.js" as Devices
 Item {
     id: page
     property QtObject theme
-    property var game: null            // shown version, as a library row (cover, trailer, states…)
+    property var row: null             // shown version, as a library row (cover, trailer, states…)
+    property var download: null        // its download as it goes (Main.pageDownload), or null
+    // The row with its download's progress laid over it: the page follows the download live.
+    readonly property var game: row && download && download.rom_id === row.rom_id ? Object.assign({}, row, download) : row
     // Its save states here (GET /api/v1/games/{id}/states), newest first; and the core's address,
     // for their pictures.
     property var saveStates: []
@@ -412,7 +415,7 @@ Item {
                 Rectangle {
                     height: parent.height; radius: 3; color: theme.fg
                     width: parent.width * page.progress
-                    Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutQuart } }
+                    Behavior on width { NumberAnimation { duration: 300 } }
                 }
             }
         }
