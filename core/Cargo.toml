@@ -12,7 +12,7 @@ path = "src/main.rs"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 ureq = { version = "3", features = ["json", "platform-verifier"] }
 tiny_http = "0.12"
 tungstenite = "0.30"
@@ -23,15 +23,15 @@ sha1_smol = "1"
 sha2 = "0.11"
 md-5 = "0.11"
 # Switch packages read before a game starts (their NCA headers, AES-XTS with the keys of the player).
-aes = "0.8"
-xts-mode = "0.5"
-ctr = "0.9"
-zstd = "0.13"
+aes = "0.9"
+xts-mode = "0.6"
+ctr = "0.10"
+zstd = "0.14"
 zip = { version = "9", default-features = false, features = ["deflate", "deflate64"] }
-sevenz-rust2 = { version = "0.25", default-features = false, features = ["util"] }
+sevenz-rust2 = { version = "0.27", default-features = false, features = ["util"] }
 quick-xml = "0.42"
 crc32fast = "1"
-qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast"] }
 
@@ -62,8 +62,8 @@ windows-sys = { version = "0.61", features = [
 
 # Borne virtual mount (games played from RomM without a download). Linux only.
 [target.'cfg(target_os = "linux")'.dependencies]
-fuser = { version = "0.18", default-features = false }
-x11rb = { version = "0.13", features = ["res"] }
+fuser = { version = "0.19", default-features = false }
+x11rb = { version = "0.14", features = ["res"] }
 
 # Windows: Borne's icon embedded in borne.exe (build.rs).
 [target.'cfg(windows)'.build-dependencies]
