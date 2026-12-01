@@ -319,13 +319,13 @@ function jumpGroup(tiles, f, d) {
 // Who made each console and when it came out (for the orders by maker and by date).
 const MADE = {
     nes: ["Nintendo", 1983], famicom: ["Nintendo", 1983], fds: ["Nintendo", 1986], snes: ["Nintendo", 1990], sfam: ["Nintendo", 1990],
-    n64: ["Nintendo", 1996], ngc: ["Nintendo", 2001], wii: ["Nintendo", 2006], wiiu: ["Nintendo", 2012], switch: ["Nintendo", 2017],
+    n64: ["Nintendo", 1996], ngc: ["Nintendo", 2001], wii: ["Nintendo", 2006], wiiu: ["Nintendo", 2012], switch: ["Nintendo", 2017], "switch-2": ["Nintendo", 2025],
     gb: ["Nintendo", 1989], gbc: ["Nintendo", 1998], gba: ["Nintendo", 2001], nds: ["Nintendo", 2004], "3ds": ["Nintendo", 2011],
     n3ds: ["Nintendo", 2014], virtualboy: ["Nintendo", 1995], "pokemon-mini": ["Nintendo", 2001],
-    psx: ["Sony", 1994], ps: ["Sony", 1994], ps2: ["Sony", 2000], ps3: ["Sony", 2006], ps4: ["Sony", 2013], psp: ["Sony", 2004], psvita: ["Sony", 2011],
+    psx: ["Sony", 1994], ps: ["Sony", 1994], ps2: ["Sony", 2000], ps3: ["Sony", 2006], ps4: ["Sony", 2013], ps5: ["Sony", 2020], psp: ["Sony", 2004], psvita: ["Sony", 2011],
     sms: ["Sega", 1985], genesis: ["Sega", 1988], megadrive: ["Sega", 1988], segacd: ["Sega", 1991], sega32: ["Sega", 1994],
     saturn: ["Sega", 1994], dc: ["Sega", 1998], gamegear: ["Sega", 1990],
-    xbox: ["Microsoft", 2001], xbox360: ["Microsoft", 2005], "tg16": ["NEC", 1987], pce: ["NEC", 1987], ngp: ["SNK", 1998], neogeo: ["SNK", 1990],
+    xbox: ["Microsoft", 2001], xbox360: ["Microsoft", 2005], xboxone: ["Microsoft", 2013], "series-x-s": ["Microsoft", 2020], "tg16": ["NEC", 1987], pce: ["NEC", 1987], ngp: ["SNK", 1998], neogeo: ["SNK", 1990],
     atari2600: ["Atari", 1977], lynx: ["Atari", 1989], jaguar: ["Atari", 1993], wonderswan: ["Bandai", 1999], arcade: ["Arcade", 1978]
 }
 function madeBy(slug) { return (MADE[slug] || ["", 0])[0] }

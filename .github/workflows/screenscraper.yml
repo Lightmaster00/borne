@@ -1,0 +1,65 @@
+# Borne against the real ScreenScraper: the account answers, a handful of known games are found on
+# their consoles, one game's record is read and its box art downloaded through Borne's own code
+# (core/src/screenscraper.rs, live_screenscraper). About fifteen requests: weekly, when the
+# ScreenScraper code changes, or by hand.
+#
+# Needs the repository secrets SCREENSCRAPER_DEV_ID and SCREENSCRAPER_DEV_PASSWORD (Borne's
+# developer credentials, as for the releases) and SCREENSCRAPER_TEST_USER and
+# SCREENSCRAPER_TEST_PASSWORD (a ScreenScraper account). Without them the run says what is missing
+# and passes.
+name: ScreenScraper
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - core/src/screenscraper.rs
+      - .github/workflows/screenscraper.yml
+  workflow_dispatch:
+
+concurrency:
+  group: screenscraper
+  cancel-in-progress: false
+
+jobs:
+  live:
+    name: Against ScreenScraper
+    # Forks have no credentials.
+    if: github.repository == 'Lightmaster00/borne'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BORNE_SS_DEV_ID: ${{ secrets.SCREENSCRAPER_DEV_ID }}
+      BORNE_SS_DEV_PASSWORD: ${{ secrets.SCREENSCRAPER_DEV_PASSWORD }}
+      BORNE_SS_TEST_USER: ${{ secrets.SCREENSCRAPER_TEST_USER }}
+      BORNE_SS_TEST_PASSWORD: ${{ secrets.SCREENSCRAPER_TEST_PASSWORD }}
+    steps:
+      - name: Credentials
+        id: creds
+        run: |
+          missing=""
+          for v in BORNE_SS_DEV_ID BORNE_SS_DEV_PASSWORD BORNE_SS_TEST_USER BORNE_SS_TEST_PASSWORD; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::ScreenScraper test skipped: missing secrets (${missing# }); see docs/DEVELOPMENT.md"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.creds.outputs.ready == 'true'
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.creds.outputs.ready == 'true'
+      - uses: swatinem/rust-cache@v2
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          workspaces: core
+      - name: System packages
+        if: steps.creds.outputs.ready == 'true'
+        run: sudo apt-get update -q && sudo apt-get install -yq libudev-dev
+      - name: Live test
+        if: steps.creds.outputs.ready == 'true'
+        run: cargo test --release --manifest-path core/Cargo.toml -- --ignored live_screenscraper --nocapture

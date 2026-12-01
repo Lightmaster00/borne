@@ -194,7 +194,7 @@ Item {
     // What a console still needs: [{text, tone}] ("bad": its games cannot start; "info": done by itself).
     function consoleIssues(c) {
         const out = []
-        if (!c.choices.length) { out.push({ text: c.known ? qsTr("No emulator can run these games yet") : qsTr("Not supported by Borne yet"), tone: "info" }); return out }
+        if (!c.choices.length) { out.push({ text: c.known ? qsTr("Borne has no emulator for these games: add yours below") : qsTr("Not supported by Borne yet"), tone: "info" }); return out }
         if (!c.available) out.push({ text: qsTr("No build of its emulator for this computer"), tone: "bad" })
         const ch = chosenOf(c), p = ch ? programOf(ch.program) : null
         if (ch && !ch.ready && p) {
@@ -303,6 +303,20 @@ Item {
         const ch = chosenOf(c), p = ch ? programOf(ch.program) : null
         if (p) rows.push({ id: "prog:" + p.id, kind: "buttons", title: c.choices.length > 1 ? p.name : qsTr("%1 plays these games").arg(ch.name),
                            desc: programText(p), items: programButtons(p) })
+        // Emulators of the player's own for this console: the only way to play a console Borne
+        // has none for (Switch 2, PS5…), beside Borne's in developer mode.
+        const mine = (settings && settings.dev ? settings.dev.own : []).filter(o => o.consoles.indexOf(c.slug) >= 0)
+        const builtIn = c.choices.filter(x => !String(x.id).startsWith("!")).length
+        if (!builtIn || devOn || mine.length) {
+            mine.forEach(o => rows.push({ id: "dev-own:" + o.id, kind: "buttons", title: o.name,
+                desc: [o.exe + (o.found ? "" : "  ⚠ " + qsTr("not found")), qsTr("Arguments: %1").arg(o.args || "{rom}")].join("\n"),
+                items: [{ id: "dev-own-args:" + o.id, label: qsTr("Arguments") }, { id: "dev-own-exe:" + o.id, label: qsTr("Program") },
+                        { id: "dev-own-name:" + o.id, label: qsTr("Rename") }, { id: "dev-own-remove:" + o.id, label: qsTr("Remove") }] }))
+            rows.push({ id: "own-add:" + c.slug, kind: "buttons", title: qsTr("Add an emulator"),
+                desc: builtIn ? qsTr("Any emulator program on this computer, offered beside Borne's for these games")
+                              : qsTr("Borne has no emulator for this console. Choose one installed on this computer: it is started with the game's file, and Arguments says how ({rom} stands for the file)."),
+                items: [{ id: "own-add:" + c.slug, label: qsTr("Choose its program"), primary: !mine.length }] })
+        }
         // The emulator's own options: for every game it runs (other consoles included).
         const opts = (consoleOpts && p && consoleOpts.program === p.id ? consoleOpts.options : []).filter(o => devOn || basicOpts.includes(o.key))
         if (opts.length) {
@@ -535,6 +549,8 @@ Item {
             group(qsTr("Saves")),
             { id: "savesync", kind: "chips", title: qsTr("Saves on RomM"), desc: qsTr("Each profile's saves follow it: taken from RomM before a game when newer, sent after it. Replaced saves are archived."),
               selected: settings && settings.save_sync === false ? "off" : "on", items: onOff() },
+            { id: "shareplay", kind: "chips", title: qsTr("Play time and screenshots on RomM"), desc: qsTr("After each game, how long you played and the screenshots you took go to your RomM account, for this device"),
+              selected: settings && settings.share_play === false ? "off" : "on", items: onOff() },
             group(qsTr("Picture in every game"))
         ].filter(r => r.id !== "cache" || installMode === "stream").concat(displayRows())
         if (id === "updates") return [
@@ -692,6 +708,7 @@ Item {
         else if (r.id === "channel") page.action("channel", item.id)
         else if (r.id === "auto") page.action("auto", item.id === "on")
         else if (r.id === "savesync") page.action("savesync", item.id === "on")
+        else if (r.id === "shareplay") page.action("shareplay", item.id === "on")
         else if (r.id === "kid" || r.id === "kid-unrated" || r.id === "ra-hardcore") page.action(r.id, item.id)
         else if (r.id.startsWith("pref:")) page.action("pref", { key: r.id.substring(5), value: item.value })
         else if (r.id.startsWith("disp:")) page.action("display", { console: "", key: r.id.substring(5), value: item.id })

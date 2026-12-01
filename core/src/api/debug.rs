@@ -48,6 +48,17 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 _ => err(req, 400, "action: pull or push"),
             }
         }
+        // Automated tests: a session of `seconds` on `program` that just ended, as after a game
+        // (body {rom_id, program, seconds}): its play time and new screenshots go to RomM.
+        (Method::Post, ["api", "v1", "debug", "playlog"]) if app.debug_input => {
+            let b = body_json(&mut req);
+            let Some(p) = app.active_profile() else { return err(req, 400, "no profile") };
+            let (rom_id, program, seconds) =
+                (b["rom_id"].as_i64().unwrap_or(0), b["program"].as_str().unwrap_or(""), b["seconds"].as_u64().unwrap_or(0));
+            crate::playlog::record(app, &p.id, rom_id, program, seconds);
+            let dirs = crate::emulators::screenshot_dirs(app, &p.id, program);
+            ok(req, json!({ "screenshot_dirs": dirs }))
+        }
         (Method::Post, ["api", "v1", "debug", "stick"]) if app.debug_input => {
             let f = |k: &str| query(q, k).and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0).clamp(-1.0, 1.0);
             app.emit(json!({ "type": "stick", "x": f("x"), "y": f("y") }));

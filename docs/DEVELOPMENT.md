@@ -172,6 +172,14 @@ still finds its files. CI checks that a fresh install from the full archive has 
 parts (so its first update is by parts), and the release notes state what updating from the
 previous published build downloads. Before downloading, Settings → Updates shows that size.
 
+The ScreenScraper workflow (`.github/workflows/screenscraper.yml`) checks Borne against the real
+ScreenScraper each week and when `core/src/screenscraper.rs` changes: a few known games searched on
+their consoles, one record read, its box art downloaded (`live_screenscraper`, about fifteen
+requests). It needs, besides the developer credentials below, a ScreenScraper account in the
+secrets `SCREENSCRAPER_TEST_USER` and `SCREENSCRAPER_TEST_PASSWORD`; without them it passes with a
+notice. Locally: `BORNE_SS_DEV_ID=… BORNE_SS_DEV_PASSWORD=… BORNE_SS_TEST_USER=…
+BORNE_SS_TEST_PASSWORD=… cargo test --release -- --ignored live_screenscraper --nocapture`.
+
 ScreenScraper developer credentials come from the repository secrets `SCREENSCRAPER_DEV_ID` and
 `SCREENSCRAPER_DEV_PASSWORD`, compiled masked into official builds (`core/build.rs`); they never
 appear in the code or the logs.

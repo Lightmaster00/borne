@@ -30,6 +30,8 @@ const CASES = {
     xbox:      { w: 135, h: 190, d: 14, color: "#141416" },
     wii:       { w: 135, h: 190, d: 14, color: "#eceef1" },
     xbox360:   { w: 135, h: 190, d: 14, color: "#4f9a3a" },
+    xboxone:   { w: 135, h: 170, d: 12, color: "#2f7d32" },
+    "series-x-s": { w: 135, h: 170, d: 12, color: "#2f7d32" },
     wiiu:      { w: 135, h: 170, d: 13, color: "#2a8fd0" },
     ps3:       { w: 135, h: 171, d: 12, color: "#2b4f96" },
     ps4:       { w: 135, h: 171, d: 12, color: "#2b4f96" },
@@ -37,6 +39,8 @@ const CASES = {
     nds:       { w: 125, h: 137, d: 14, color: "#18181b" },
     "3ds":     { w: 125, h: 137, d: 13, color: "#eceef1" },
     switch:    { w: 105, h: 170, d: 11, color: "#d0202b" },
+    "switch-2": { w: 105, h: 170, d: 11, color: "#d0202b" },
+    ps5:       { w: 135, h: 171, d: 12, color: "#eceef1" },
     // Neo Geo AES: a big cardboard box.
     neogeoaes: { w: 140, h: 191, d: 42, color: "#26262a" },
     neogeo:    { w: 140, h: 191, d: 42, color: "#26262a" }
@@ -56,7 +60,7 @@ function ratio(slug) {
 
 const TINTS = {
     // Nintendo: the red of the logo and the Switch, each console's own colour otherwise.
-    switch: "#E60012", nes: "#E4000F", famicom: "#B8232B", snes: "#5B4B9A", sfam: "#5B4B9A",
+    switch: "#E60012", "switch-2": "#E60012", nes: "#E4000F", famicom: "#B8232B", snes: "#5B4B9A", sfam: "#5B4B9A",
     n64: "#009B48", ngc: "#5C4B9E", wii: "#34BEED", wiiu: "#009AC7", virtualboy: "#C8102E",
     gb: "#8B1F4E", gbc: "#8B1F4E", gba: "#4C3F9B", nds: "#7D8590", "3ds": "#D12228",
     // Sony: PlayStation blue, grey for the first console's body.
@@ -66,7 +70,7 @@ const TINTS = {
     sms: "#C8102E", genesis: "#D3222A", segacd: "#D3222A", sega32: "#D3222A", gamegear: "#0060A8",
     saturn: "#5B5FC7", dc: "#E26A1B",
     // Others.
-    xbox: "#107C10", xbox360: "#107C10", atari2600: "#C46A1E", pce: "#E8612C", neogeo: "#C9A227",
+    xbox: "#107C10", xbox360: "#107C10", xboxone: "#107C10", "series-x-s": "#107C10", atari2600: "#C46A1E", pce: "#E8612C", neogeo: "#C9A227",
     arcade: "#F2A900"
 }
 function tint(slug) { return TINTS[slug] || "#5A6DB0" }

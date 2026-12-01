@@ -199,7 +199,12 @@ pub fn start_sync(app: &Shared) {
             let mut s = app.sync.lock().unwrap_or_else(|e| e.into_inner());
             s.running = false;
             match result {
-                Ok(()) => s.last_sync = Some(crate::db::now()),
+                Ok(()) => {
+                    s.last_sync = Some(crate::db::now());
+                    // RomM answers again: play time and screenshots still waiting go now.
+                    let app = app.clone();
+                    std::thread::spawn(move || crate::playlog::flush(&app));
+                }
                 Err(e) => {
                     if matches!(e, RommError::Offline(_)) {
                         app.set_online(false);

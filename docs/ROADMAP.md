@@ -21,6 +21,9 @@ What is left to build or to check. Done work is described in [`SPEC.md`](SPEC.md
 - The new features on real data: a save conflict between two devices, the Guide menu's save and
   load in a RetroArch game (stdin on Linux and macOS, F2 and F4 on Windows), RetroAchievements
   with a RomM that has its API key, the Flatpak and the AppImage on a real desktop.
+- On a Steam Deck: sleep and wake during a download and during a game, Game Mode's full screen,
+  and the screenshots each emulator writes reaching RomM's gallery (their folders are known, not
+  yet seen on every emulator).
 
 ## To build
 
@@ -31,5 +34,5 @@ What is left to build or to check. Done work is described in [`SPEC.md`](SPEC.md
 
 ## Tests to add
 
-- A real ScreenScraper run in CI (secret-gated, a handful of known games), once the developer
-  credentials are granted.
+- The ScreenScraper run in CI is in place (`screenscraper.yml`): it waits for a ScreenScraper
+  account in the secrets `SCREENSCRAPER_TEST_USER` and `SCREENSCRAPER_TEST_PASSWORD`.

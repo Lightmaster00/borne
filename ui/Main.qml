@@ -30,6 +30,9 @@ Window {
     property string wsUrl: ""
     property bool safeMode: false
     property int uiRestarts: 0
+    // A handheld (Steam Deck…): the window fills the screen, in Game Mode as on its desktop.
+    property bool handheld: false
+    visibility: handheld ? Window.FullScreen : Window.Windowed
     property string uiRoot: ""
     property string qtVersion: ""
 
@@ -205,8 +208,8 @@ Window {
     }
     readonly property var shortNames: ({ "nes": "NES", "snes": "Super Nintendo", "n64": "Nintendo 64", "gb": "Game Boy", "gbc": "Game Boy Color",
                                          "gba": "Game Boy Advance", "nds": "Nintendo DS", "genesis": "Mega Drive", "sms": "Master System",
-                                         "ngc": "GameCube", "wii": "Wii", "wiiu": "Wii U", "switch": "Switch", "ps": "PlayStation", "psx": "PlayStation",
-                                         "ps2": "PS2", "ps3": "PS3", "psp": "PSP", "psvita": "PS Vita", "dc": "Dreamcast", "saturn": "Saturn",
+                                         "ngc": "GameCube", "wii": "Wii", "wiiu": "Wii U", "switch": "Switch", "switch-2": "Switch 2", "ps": "PlayStation", "psx": "PlayStation",
+                                         "ps2": "PS2", "ps3": "PS3", "ps4": "PS4", "ps5": "PS5", "psp": "PSP", "psvita": "PS Vita", "dc": "Dreamcast", "saturn": "Saturn",
                                          "arcade": "Arcade", "3ds": "3DS", "n3ds": "New 3DS" })
     // Videos: the selected game's behind the library (it plays by itself) and those on a game page.
     // Safe mode (the interface crashed several times in a row) holds videos back for this run
@@ -1385,6 +1388,9 @@ Window {
                 if (!m.sync.running) libReload.restart()
             }
             else if (m.type === "status") win.refreshStatus()
+            // Back from sleep (a Steam Deck's power button): what is shown is read again; the core
+            // catches up with RomM once the network is back.
+            else if (m.type === "woke") { win.refreshStatus(); libReload.restart() }
             else if (m.type === "profiles") {
                 // Data update only: never change screens on an event.
                 win.refreshStatus(function (s) { if (s) startScreens.picker.profiles = s.profiles })
@@ -1429,17 +1435,22 @@ Window {
             if (then) then(r.own)
         })
     }
-    // Its program: the system's file chooser when there is one, else typed.
-    function devOwnProgram(oid) {
+    // Its program: the system's file chooser when there is one, else typed. A new one added from a
+    // console's page (`slug`) plays that console; otherwise its consoles are asked next.
+    function devOwnProgram(oid, slug) {
         const o = oid ? devOwn(oid) : null
+        const body = function (path) { return o ? { id: o.id, exe: path } : slug ? { exe: path, consoles: [slug] } : { exe: path } }
+        const done = function (own) {
+            if (o) return
+            if (slug) toasts.show(qsTr("%1 added: it plays these games now").arg(own.name), "ok")
+            else settingsActions.settingsAction("dev-own-consoles:" + own.id)
+        }
         const typed = function () {
-            nameEntry.open(qsTr("Full path of the emulator's program"), o ? o.exe : "", function (p) { devOwnPut(o ? { id: o.id, exe: p } : { exe: p }) }, qsTr("Path"), false, 600)
+            nameEntry.open(qsTr("Full path of the emulator's program"), o ? o.exe : "", function (p) { devOwnPut(body(p), done) }, qsTr("Path"), false, 600)
         }
         api("POST", "/api/v1/dev/pick", {}, function (r, err) {
             if (err || !r || !r.path) { typed(); return }
-            devOwnPut(o ? { id: o.id, exe: r.path } : { exe: r.path }, function (own) {
-                if (!o) settingsActions.settingsAction("dev-own-consoles:" + own.id)
-            })
+            devOwnPut(body(r.path), done)
         })
     }
     function pickConsoles() {

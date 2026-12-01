@@ -1,5 +1,5 @@
 {
-  "_comment": "Emulators Borne installs, configures and starts. 'programs' says where each program comes from on each system and how it is started ({rom}, {core}, {config}, {lang_dolphin}); 'consoles' lists, per console, the choices offered in Settings -> Emulators (the first one is the default). Read by core/src/emulators.rs and core/src/emuinstall.rs. A console with an empty list has no usable emulator yet (Xbox One).",
+  "_comment": "Emulators Borne installs, configures and starts. 'programs' says where each program comes from on each system and how it is started ({rom}, {core}, {config}, {lang_dolphin}); 'consoles' lists, per console, the choices offered in Settings -> Emulators (the first one is the default). Read by core/src/emulators.rs and core/src/emuinstall.rs. A console with an empty list has no usable emulator yet (Xbox One, Switch 2, PS5, Xbox Series): only the player's own emulators can run its games.",
   "programs": [
     {
       "id": "vita3k",
@@ -1063,6 +1063,9 @@
       ]
     ],
     "xboxone": [],
+    "switch-2": [],
+    "ps5": [],
+    "series-x-s": [],
     "dc": [
       [
         "flycast",

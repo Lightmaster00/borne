@@ -33,7 +33,8 @@ analytics and no crash upload. Diagnostic reports stay on your computer until yo
 one. Borne connects only to:
 
 - **your RomM server**, the address you type, to read your library, download games and keep your
-  saves;
+  saves, and (unless turned off in Settings) to record your play time and the screenshots taken
+  in games, in your own account there;
 - **the image hosts your RomM's records point to** (IGDB's, for instance), to show those
   pictures, without your RomM token;
 - **ScreenScraper** (`api.screenscraper.fr`), only once you connect your own ScreenScraper

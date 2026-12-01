@@ -182,8 +182,19 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   archived. With RomM's Device Sync, a save changed on two devices is asked about ("Which save do
   you keep?"), never overwritten — for RetroArch, memory cards per game (Dolphin, PCSX2, DuckStation), Switch, PS3, PS4,
   Xbox 360 save folders. Profiles never share saves.
+- **Play time and screenshots on RomM**: after each game, how long you played and the screenshots
+  you took (from the Guide menu in RetroArch games, or with the emulator's own key) go to your RomM
+  account, for this device; they wait while RomM is out of reach. Settings › Games and saves turns
+  it off.
 - **RetroAchievements**: your account signs RetroArch in; each game's page lists its achievements and
   those you earned, as RomM knows them.
+
+### Steam Deck and handhelds
+
+- **Made for Game Mode**: added to Steam with its artwork, full screen on a handheld's desktop too,
+  the same screens at 1280×800 as on a TV.
+- **Back from sleep**: when the Deck wakes, Borne waits for the Wi-Fi, catches up with RomM, goes on
+  with the downloads the sleep cut, and sends what was waiting.
 
 ### Settings
 
@@ -191,6 +202,9 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   size, animations, clock, sounds), the picture in games, each console's emulator and system files,
   game images, RomM, updates of Borne and its emulators, help (diagnostics report without any
   password or token). The technical ones wait in developer mode.
+- **Your own emulators**: for a console Borne has no emulator for (the Switch 2, the PS5…), its
+  page in Settings › Consoles adds any emulator installed on the computer, started with the
+  game's file.
 - **Languages**: the interface in English, French, Spanish, Italian, German, Portuguese, Japanese or
   Simplified Chinese, following the system or chosen in Settings → Language (`BORNE_LANG=es` and so
   on forces one); the games in another language if you like, and any game in its own. Japanese and

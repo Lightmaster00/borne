@@ -311,6 +311,14 @@
         <source>Back</source>
         <translation>Zurück</translation>
     </message>
+    <message>
+        <source>with an emulator of your own</source>
+        <translation>mit einem eigenen Emulator</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.</source>
+        <translation>Borne hat keinen Emulator für diese Konsole. Zeige sie an und füge dann auf ihrer Seite unter Einstellungen › Konsolen einen auf diesem Computer installierten hinzu.</translation>
+    </message>
 </context>
 <context>
     <name>Controls</name>
@@ -536,10 +544,6 @@
     <message>
         <source>Borne cannot run %1 games yet</source>
         <translation>Borne kann noch keine %1-Spiele ausführen</translation>
-    </message>
-    <message>
-        <source>no emulator can run %1 games yet</source>
-        <translation>noch kann kein Emulator %1-Spiele ausführen</translation>
     </message>
     <message>
         <source>%1 could not start the game: %2</source>
@@ -1576,6 +1580,10 @@
     <message>
         <source>an AppImage does not change itself: download the new one from the releases</source>
         <translation>ein AppImage ändert sich nicht selbst: lade das neue aus den Releases herunter</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
+        <translation>Borne hat keinen Emulator für %1-Spiele: Füge deinen unter Einstellungen › Konsolen hinzu</translation>
     </message>
 </context>
 <context>
@@ -3557,6 +3565,14 @@
         <source>Save in the game first: it starts again from the beginning</source>
         <translation>Speichere zuerst im Spiel: es beginnt von vorn</translation>
     </message>
+    <message>
+        <source>Take a screenshot</source>
+        <translation>Bildschirmfoto aufnehmen</translation>
+    </message>
+    <message>
+        <source>Added to the game's gallery on RomM after you play</source>
+        <translation>Kommt nach dem Spielen in die Galerie des Spiels auf RomM</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4236,6 +4252,10 @@
     <message>
         <source>RomM lists no achievements for this game</source>
         <translation>RomM listet keine Erfolge für dieses Spiel</translation>
+    </message>
+    <message>
+        <source>%1 added: it plays these games now</source>
+        <translation>%1 hinzugefügt: Er startet diese Spiele jetzt</translation>
     </message>
 </context>
 <context>
@@ -5442,10 +5462,6 @@
         <translation>Dieses Programm vergessen</translation>
     </message>
     <message>
-        <source>No emulator can run these games yet</source>
-        <translation>Noch kann kein Emulator diese Spiele ausführen</translation>
-    </message>
-    <message>
         <source>Not supported by Borne yet</source>
         <translation>Von Borne noch nicht unterstützt</translation>
     </message>
@@ -6552,6 +6568,30 @@
     <message>
         <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
         <translation>Erfolge auf die harte Tour: keine Spielstände, kein Zurückspulen, keine Cheats während des Spiels.</translation>
+    </message>
+    <message>
+        <source>Any emulator program on this computer, offered beside Borne's for these games</source>
+        <translation>Ein beliebiger Emulator auf diesem Computer, neben denen von Borne für diese Spiele angeboten</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Choose one installed on this computer: it is started with the game's file, and Arguments says how ({rom} stands for the file).</source>
+        <translation>Borne hat keinen Emulator für diese Konsole. Wähle einen auf diesem Computer installierten: Er wird mit der Datei des Spiels gestartet, und Argumente legt fest, wie ({rom} steht für die Datei).</translation>
+    </message>
+    <message>
+        <source>Choose its program</source>
+        <translation>Programm wählen</translation>
+    </message>
+    <message>
+        <source>Play time and screenshots on RomM</source>
+        <translation>Spielzeit und Bildschirmfotos auf RomM</translation>
+    </message>
+    <message>
+        <source>After each game, how long you played and the screenshots you took go to your RomM account, for this device</source>
+        <translation>Nach jedem Spiel gehen deine Spielzeit und deine Bildschirmfotos an dein RomM-Konto, für dieses Gerät</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for these games: add yours below</source>
+        <translation>Borne hat keinen Emulator für diese Spiele: Füge unten deinen hinzu</translation>
     </message>
 </context>
 <context>

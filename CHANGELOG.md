@@ -18,6 +18,9 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Search by what a game is like: two players, online, four or more, horror, feel-good, a console
 - Game manuals read on screen, save states on the game's page, a warning when this machine is too weak for a console, the download's progress live
 - Windows builds, a Flatpak and an AppImage alongside the Linux archive and the macOS app
+- Play time and screenshots on RomM: after each game, the time played and the screenshots taken (Take a screenshot in the Guide menu for RetroArch games) go to your RomM account
+- Switch 2, PS5 and Xbox Series games played with an emulator of your own, added from the console's page in Settings
+- Steam Deck: full screen on its desktop too, and back from sleep Borne reconnects, resumes the downloads the sleep cut and sends what was waiting
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
 

@@ -311,6 +311,14 @@
         <source>Back</source>
         <translation>戻る</translation>
     </message>
+    <message>
+        <source>with an emulator of your own</source>
+        <translation>自分のエミュレーターで</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.</source>
+        <translation>Borne にはこの機種のエミュレーターがありません。表示したうえで、設定 › ゲーム機 のページから、このコンピューターにインストール済みのものを追加してください。</translation>
+    </message>
 </context>
 <context>
     <name>Controls</name>
@@ -536,10 +544,6 @@
     <message>
         <source>Borne cannot run %1 games yet</source>
         <translation>Borne はまだ %1 のゲームを動かせません</translation>
-    </message>
-    <message>
-        <source>no emulator can run %1 games yet</source>
-        <translation>%1 のゲームを動かせるエミュレーターはまだありません</translation>
     </message>
     <message>
         <source>%1 could not start the game: %2</source>
@@ -1576,6 +1580,10 @@
     <message>
         <source>an AppImage does not change itself: download the new one from the releases</source>
         <translation>AppImage は自分自身を更新しません。リリースから新しいものをダウンロードしてください</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
+        <translation>Borne には %1 のゲーム用エミュレーターがありません。設定 › ゲーム機 から追加してください</translation>
     </message>
 </context>
 <context>
@@ -3557,6 +3565,14 @@
         <source>Save in the game first: it starts again from the beginning</source>
         <translation>先にゲーム内でセーブしてください。最初からやり直しになります</translation>
     </message>
+    <message>
+        <source>Take a screenshot</source>
+        <translation>スクリーンショットを撮る</translation>
+    </message>
+    <message>
+        <source>Added to the game's gallery on RomM after you play</source>
+        <translation>プレイ後に RomM のゲームのギャラリーに追加されます</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4236,6 +4252,10 @@
     <message>
         <source>RomM lists no achievements for this game</source>
         <translation>RomM にはこのゲームの実績がありません</translation>
+    </message>
+    <message>
+        <source>%1 added: it plays these games now</source>
+        <translation>%1 を追加しました。これらのゲームを起動できます</translation>
     </message>
 </context>
 <context>
@@ -5442,10 +5462,6 @@
         <translation>このプログラムを解除</translation>
     </message>
     <message>
-        <source>No emulator can run these games yet</source>
-        <translation>これらのゲームを動かせるエミュレーターはまだありません</translation>
-    </message>
-    <message>
         <source>Not supported by Borne yet</source>
         <translation>Borne は未対応</translation>
     </message>
@@ -6552,6 +6568,30 @@
     <message>
         <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
         <translation>ハードな実績：プレイ中はステートセーブ、巻き戻し、チートなし。</translation>
+    </message>
+    <message>
+        <source>Any emulator program on this computer, offered beside Borne's for these games</source>
+        <translation>このコンピューターにある任意のエミュレーター。これらのゲームで Borne のものと並べて表示されます</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Choose one installed on this computer: it is started with the game's file, and Arguments says how ({rom} stands for the file).</source>
+        <translation>Borne にはこの機種のエミュレーターがありません。このコンピューターにインストール済みのものを選んでください。ゲームのファイルを渡して起動し、その方法は「引数」で指定します（{rom} がファイルを表します）。</translation>
+    </message>
+    <message>
+        <source>Choose its program</source>
+        <translation>プログラムを選ぶ</translation>
+    </message>
+    <message>
+        <source>Play time and screenshots on RomM</source>
+        <translation>RomM へのプレイ時間とスクリーンショット</translation>
+    </message>
+    <message>
+        <source>After each game, how long you played and the screenshots you took go to your RomM account, for this device</source>
+        <translation>ゲームのたびに、プレイ時間と撮ったスクリーンショットがこのデバイスとして RomM アカウントに送られます</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for these games: add yours below</source>
+        <translation>Borne にはこれらのゲーム用エミュレーターがありません。下から追加してください</translation>
     </message>
 </context>
 <context>

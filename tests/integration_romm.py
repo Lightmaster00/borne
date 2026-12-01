@@ -416,6 +416,39 @@ try:
     check(any(".romm." in a for a in archived), "RomM's copy archived here first")
     check(me["paired"], "the profile's device known to RomM")
 
+    print("Play time and screenshots on RomM")
+    shots = os.path.join(data_dir, "profiles", p1["id"], "screenshots", "retroarch")
+    os.makedirs(shots, exist_ok=True)
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+    with open(os.path.join(shots, "Sync Test-251201-120000.png"), "wb") as f:
+        f.write(png)
+    def sessions():
+        return romm("GET", f"/api/play-sessions?rom_id={rid}&limit=100")
+    known = {x["id"] for x in sessions()}  # a RomM used before keeps older runs' sessions and pictures
+    old_shots = {x["id"] for x in romm("GET", f"/api/roms/{rid}")["user_screenshots"]}
+    before = len(known)
+    s, r = call(api, "POST", "/api/v1/debug/playlog", {"rom_id": rid, "program": "retroarch", "seconds": 600})
+    check(s == 200 and shots in r["screenshot_dirs"], "RetroArch's screenshots looked for in the profile's folder")
+    new = wait(lambda: [x for x in sessions() if x["id"] not in known and x["duration_ms"] == 600000] or None, 30, "play session on RomM")
+    borne_devices = [d["id"] for d in romm("GET", "/api/devices") if d.get("client") == "borne"]
+    check(len(new) == 1 and new[0].get("device_id") in borne_devices, "a game's play time sent to RomM as this device")
+    gallery = wait(lambda: [x for x in romm("GET", f"/api/roms/{rid}")["user_screenshots"] if x["id"] not in old_shots and x["file_name"].startswith("borne-")] or None, 30, "screenshot in RomM's gallery")
+    check(len(gallery) == 1 and gallery[0]["file_name"].endswith("Sync Test-251201-120000.png"), "the screenshot taken during the game in the account's gallery for it")
+    pending = os.path.join(data_dir, "profiles", p1["id"], "screenshots", "pending")
+    wait(lambda: not os.path.exists(os.path.join(pending, str(rid))), 10, "pending screenshots cleared")
+    check(True, "nothing left waiting once RomM has it")
+    call(api, "POST", "/api/v1/debug/playlog", {"rom_id": rid, "program": "retroarch", "seconds": 5})
+    time.sleep(2)
+    check(len(sessions()) == before + 1, "a session of a few seconds is not sent")
+    s, st = call(api, "POST", "/api/v1/settings", {"share_play": False})
+    check(s == 200 and st["share_play"] is False, "play time and screenshots can be kept on this device")
+    with open(os.path.join(shots, "later.png"), "wb") as f:
+        f.write(png)
+    call(api, "POST", "/api/v1/debug/playlog", {"rom_id": rid, "program": "retroarch", "seconds": 300})
+    time.sleep(2)
+    check(len(sessions()) == before + 1 and not os.path.exists(os.path.join(pending, str(rid))), "nothing sent while it is off")
+    call(api, "POST", "/api/v1/settings", {"share_play": True})
+
     print("Second profile")
     s, p2 = call(api, "POST", "/api/v1/profiles", {"name": "Guest"})
     pair(api, p2["id"], USER2, PWD2)

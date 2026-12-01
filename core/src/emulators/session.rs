@@ -383,6 +383,10 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                         app.db.record_play(&p.id, &g.group_key, played as i64);
                     }
                 }
+                // The play time and the screenshots taken, for RomM (sent on their own thread).
+                if let Some(p) = app.active_profile() {
+                    crate::playlog::record(&app, &p.id, rom_id, &program_id, played);
+                }
                 app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": error, "saving": sync.is_some() } }));
                 let saved = sync.map(|(profile, system, program, rom, emu)| {
                     crate::savesync::push(&app, &profile, rom_id, &system, &program, &rom, &emu)
@@ -482,18 +486,24 @@ pub fn hold() {
 }
 
 /// A command of the Guide menu to RetroArch, the game going on: "save_state" or "load_state"
-/// (its first slot, as the game page's Continue reads it).
+/// (its first slot, as the game page's Continue reads it), or "screenshot" (sent to RomM after
+/// the game, `playlog`).
 pub fn send_command(app: &Shared, what: &str) -> Result<(), String> {
     let line = match what {
         "save_state" => "SAVE_STATE\n",
         "load_state" => "LOAD_STATE\n",
+        "screenshot" => "SCREENSHOT\n",
         _ => return Err("unknown command".into()),
     };
     resume(app);
     let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
     // Windows: RetroArch's own keys (F2 saves, F4 loads), once its window is back in front.
     if cfg!(windows) && g.as_ref().map(|s| s.program == "retroarch").unwrap_or(false) {
-        let key = if what == "save_state" { "F2" } else { "F4" };
+        let key = match what {
+            "save_state" => "F2",
+            "load_state" => "F4",
+            _ => "F8",
+        };
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(600));
             crate::sys::press_key(key);

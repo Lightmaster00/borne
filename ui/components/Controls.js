@@ -29,7 +29,7 @@ function consoleButtons(slug) {
         return [["a", "A"], ["x", "B"], ["l2", "Z"], ["l", "L"], ["r", "R"], ["start", "Start"]]
     case "nds": case "3ds": case "n3ds":
         return nintendo.concat(slug === "nds" ? [] : [["l2", "ZL"], ["r2", "ZR"]]).concat([["start", "Start"], ["select", "Select"]])
-    case "switch": case "wiiu":
+    case "switch": case "switch-2": case "wiiu":
         return nintendo.concat([["l2", "ZL"], ["r2", "ZR"], ["start", "+"], ["select", "−"]])
     case "ngc":
         return [["a", "A"], ["x", "B"], ["b", "X"], ["y", "Y"], ["r", "Z"], ["l2", "L"], ["r2", "R"], ["start", "Start"]]
@@ -39,7 +39,7 @@ function consoleButtons(slug) {
         return sega.concat([["select", "Mode"]])
     case "saturn":
         return sega.concat([["l2", "L"], ["r2", "R"]])
-    case "psx": case "ps2": case "ps3": case "ps4":
+    case "psx": case "ps2": case "ps3": case "ps4": case "ps5":
         return ps
     case "psp": case "psvita":
         return [["a", "✕"], ["b", "○"], ["x", "□"], ["y", "△"], ["l", "L"], ["r", "R"], ["start", "Start"], ["select", "Select"]]

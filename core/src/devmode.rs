@@ -68,11 +68,9 @@ pub fn set_on(app: &Shared, on: bool) {
     load(app);
 }
 
-/// The player's own emulators, in effect only while developer mode is on.
+/// The player's own emulators, in use whether developer mode is on or not: added from developer
+/// mode, or from a console's page for a console Borne has no emulator for (the Switch 2…).
 pub fn own() -> Vec<Own> {
-    if !on() {
-        return vec![];
-    }
     OWN.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 

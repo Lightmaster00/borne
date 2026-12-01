@@ -41,6 +41,28 @@ pub fn data_dir(app: &Shared, profile: &str, program: &str) -> PathBuf {
     }
 }
 
+/// Where an emulator puts the screenshots taken in a game, for the profile: RetroArch's is set by
+/// Borne (`retroarch_config`), the others are each emulator's own folder in its data. Borne only
+/// reads there the pictures made during a session (`playlog`).
+pub fn screenshot_dirs(app: &Shared, profile: &str, program: &str) -> Vec<PathBuf> {
+    let data = data_dir(app, profile, program);
+    match program {
+        "retroarch" => vec![retroarch_screenshots(app, profile)],
+        "dolphin" => vec![app.paths.profiles().join(profile).join("dolphin").join("ScreenShots")],
+        "pcsx2" => vec![data.join("PCSX2/snaps")],
+        "duckstation" => vec![data.join("data/duckstation/screenshots"), data.join("screenshots")],
+        "eden" | "citron" | "rpcs3" | "cemu" | "azahar" => vec![data.join("screenshots")],
+        // Ryujinx keeps them in the user's Pictures folder.
+        "ryubing" => dirs::picture_dir().map(|p| vec![p.join("Ryujinx")]).unwrap_or_default(),
+        _ => vec![],
+    }
+}
+
+/// RetroArch's screenshots for a profile (its `screenshot_directory`).
+pub fn retroarch_screenshots(app: &Shared, profile: &str) -> PathBuf {
+    app.paths.profiles().join(profile).join("screenshots").join("retroarch")
+}
+
 /// Linux: the emulator's data and configuration in Borne's per-profile folder.
 pub fn xdg_env(app: &Shared, profile: &str, program: &str) -> Vec<(String, String)> {
     if !cfg!(target_os = "linux") || program == "retroarch" || program == "dolphin" {

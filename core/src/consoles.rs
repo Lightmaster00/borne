@@ -133,6 +133,8 @@ pub fn list(app: &Shared) -> Value {
                 "slug": p.slug, "name": p.name, "games": p.rom_count,
                 "shown": !hidden.contains(&p.slug),
                 "supported": known.contains(&p.slug),
+                // Known, without an emulator of Borne's: one of the player's can play it.
+                "own_only": !known.contains(&p.slug) && crate::emulators::console_known(&p.slug),
                 "warnings": warnings(&p.slug, &hw),
             })
         })

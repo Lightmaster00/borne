@@ -47,6 +47,7 @@ mod pad;
 mod pairing;
 mod paths;
 mod perf;
+mod playlog;
 mod quitkey;
 mod romm;
 mod savesync;
@@ -60,6 +61,7 @@ mod switchcheck;
 mod sys;
 mod systemfiles;
 mod update;
+mod wake;
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -229,6 +231,7 @@ fn main() {
     downloads::spawn_worker(app.clone());
     stream::start(&app);
     update::start(&app);
+    wake::watch(&app);
     {
         let app = app.clone();
         std::thread::spawn(move || {
@@ -267,6 +270,9 @@ fn main() {
         }
     }
 
+    // A handheld (Steam Deck, ROG Ally…): the interface fills its screen even outside Game Mode
+    // (the Deck's desktop), as gamescope makes it there.
+    let handheld = matches!(hardware::detect(&[], &[]).machine.as_str(), "steamdeck" | "handheld");
     let mut crashes: Vec<Instant> = vec![];
     loop {
         let safe_mode = crashes.iter().filter(|t| t.elapsed() < Duration::from_secs(60)).count() >= 2;
@@ -278,6 +284,7 @@ fn main() {
             .env("BORNE_WS", &ws_url)
             .env("BORNE_SAFE_MODE", if safe_mode { "1" } else { "0" })
             .env("BORNE_UI_RESTARTS", crashes.len().to_string())
+            .env("BORNE_HANDHELD", if handheld { "1" } else { "0" })
             .spawn()
             .and_then(|mut ui| wait_ui(&mut ui));
         match status {

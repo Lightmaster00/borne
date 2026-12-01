@@ -311,6 +311,14 @@
         <source>Good to know</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>with an emulator of your own</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Controls</name>
@@ -491,10 +499,6 @@
     </message>
     <message>
         <source>Borne cannot run %1 games yet</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>no emulator can run %1 games yet</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -1575,6 +1579,10 @@
     </message>
     <message>
         <source>an AppImage does not change itself: download the new one from the releases</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -3557,6 +3565,14 @@
         <source>Save in the game first: it starts again from the beginning</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Take a screenshot</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Added to the game's gallery on RomM after you play</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4235,6 +4251,10 @@
     </message>
     <message>
         <source>RomM lists no achievements for this game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 added: it plays these games now</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5135,10 +5155,6 @@
     </message>
     <message>
         <source>Forget this program</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>No emulator can run these games yet</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -6551,6 +6567,30 @@
     </message>
     <message>
         <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Any emulator program on this computer, offered beside Borne's for these games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Choose one installed on this computer: it is started with the game's file, and Arguments says how ({rom} stands for the file).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose its program</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play time and screenshots on RomM</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>After each game, how long you played and the screenshots you took go to your RomM account, for this device</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne has no emulator for these games: add yours below</source>
         <translation type="unfinished" />
     </message>
 </context>

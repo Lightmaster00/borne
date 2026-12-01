@@ -433,15 +433,42 @@ impl Client {
         overwrite: bool,
     ) -> Result<Value> {
         let field = if kind == "states" { "stateFile" } else { "saveFile" };
+        let dev = device.map(|d| format!("&device_id={}", percent_encode(d))).unwrap_or_default();
+        let url = format!("/api/{kind}?rom_id={rom_id}&emulator={}&overwrite={overwrite}{dev}", percent_encode(emulator));
+        self.post_file(&url, field, file_name, "application/octet-stream", data)
+    }
+
+    /// A screenshot taken in a game, into the account's gallery for it (private until shared from
+    /// RomM).
+    pub fn upload_screenshot(&self, rom_id: i64, file_name: &str, data: &[u8]) -> Result<Value> {
+        let kind = if file_name.to_ascii_lowercase().ends_with(".png") { "image/png" } else { "image/jpeg" };
+        self.post_file(&format!("/api/screenshots?rom_id={rom_id}"), "screenshotFile", file_name, kind, data)
+    }
+
+    /// Play sessions (RomM 5.4: `POST /api/play-sessions`, 100 at most), for this device.
+    /// Returns RomM's answer: how many were created and skipped (already there).
+    pub fn play_sessions(&self, device: Option<&str>, sessions: &[Value]) -> Result<Value> {
+        let mut body = serde_json::json!({ "sessions": sessions });
+        if let Some(d) = device {
+            body["device_id"] = serde_json::json!(d);
+        }
+        let (code, v) = self.post_json("/api/play-sessions", &body)?;
+        if !(200..300).contains(&code) {
+            return Err(status_error(code, &v.to_string()));
+        }
+        Ok(v)
+    }
+
+    /// One file sent as a form (the upload agent: no short timeout).
+    fn post_file(&self, path: &str, field: &str, file_name: &str, content_type: &str, data: &[u8]) -> Result<Value> {
         let boundary = format!("borne{:016x}", rand::random::<u64>());
         let safe_name: String = file_name.chars().filter(|c| *c != '"' && *c != '\r' && *c != '\n').collect();
         let mut body = Vec::with_capacity(data.len() + 512);
-        body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{safe_name}\"\r\nContent-Type: application/octet-stream\r\n\r\n").as_bytes());
+        body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{safe_name}\"\r\nContent-Type: {content_type}\r\n\r\n").as_bytes());
         body.extend_from_slice(data);
         body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
-        let dev = device.map(|d| format!("&device_id={}", percent_encode(d))).unwrap_or_default();
-        let url = format!("{}/api/{kind}?rom_id={rom_id}&emulator={}&overwrite={overwrite}{dev}", self.base, percent_encode(emulator));
-        let mut req = self.dl.post(url).header("Content-Type", &format!("multipart/form-data; boundary={boundary}"));
+        let mut req =
+            self.dl.post(format!("{}{path}", self.base)).header("Content-Type", &format!("multipart/form-data; boundary={boundary}"));
         if let Some(a) = self.auth() {
             req = req.header("Authorization", a);
         }

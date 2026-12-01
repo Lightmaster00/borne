@@ -1459,4 +1459,76 @@ mod tests {
         assert_eq!(pick(&m, &["box-2D"], &ui_regions("fr")), Some("E"));
         assert_eq!(pick(&m, &["wheel-hd", "wheel"], &ui_regions("fr")), Some("W"));
     }
+
+    /// Against the real ScreenScraper (`.github/workflows/screenscraper.yml`): run with
+    /// `cargo test --release -- --ignored live_screenscraper`, the developer credentials compiled
+    /// in or in BORNE_SS_DEV_ID / BORNE_SS_DEV_PASSWORD, and a ScreenScraper account in
+    /// BORNE_SS_TEST_USER / BORNE_SS_TEST_PASSWORD. Without them it says so and passes. About
+    /// fifteen requests, one at a time: well inside a free account's daily quota.
+    #[test]
+    #[ignore]
+    fn live_screenscraper() {
+        let (Ok(user), Ok(password)) = (std::env::var("BORNE_SS_TEST_USER"), std::env::var("BORNE_SS_TEST_PASSWORD")) else {
+            eprintln!("skipped: no ScreenScraper test account (BORNE_SS_TEST_USER, BORNE_SS_TEST_PASSWORD)");
+            return;
+        };
+        if developer().is_none() {
+            eprintln!("skipped: no ScreenScraper developer credentials in this build");
+            return;
+        }
+        let c = Credentials { user, password };
+        let pause = || std::thread::sleep(Duration::from_millis(1200));
+
+        // The account answers, with its quota.
+        let v = call(&c, "ssuserInfos.php", &[]).expect("ssuserInfos");
+        let u = &v["response"]["ssuser"];
+        assert!(u["id"].as_str().map(|s| !s.is_empty()).unwrap_or(false), "the account is known: {u}");
+        let max = u["maxrequestsperday"].as_str().and_then(|s| s.parse::<i64>().ok()).unwrap_or(0);
+        assert!(max > 0, "a daily quota is given");
+        eprintln!("account ok, {} of {max} requests used today", u["requeststoday"]);
+
+        // A handful of well-known games, searched by name on their console (ScreenScraper's
+        // system ids, as Borne maps RomM's consoles: fetch_systems).
+        let games: &[(&str, i64, &str)] = &[
+            ("Super Mario Bros.", 3, "mario"),
+            ("Sonic the Hedgehog", 1, "sonic"),
+            ("Super Mario 64", 14, "mario"),
+            ("Final Fantasy VII", 57, "final fantasy"),
+            ("The Legend of Zelda: Breath of the Wild", 225, "zelda"),
+        ];
+        let mut first_id = None;
+        for (name, system, word) in games {
+            pause();
+            let v = call(&c, "jeuRecherche.php", &[("recherche", name.to_string()), ("systemeid", system.to_string())])
+                .unwrap_or_else(|e| panic!("search {name}: {e}"));
+            let found: Vec<&Value> = v["response"]["jeux"].as_array().into_iter().flatten().filter(|j| !j["id"].is_null()).collect();
+            let titles: Vec<String> = found
+                .iter()
+                .flat_map(|j| j["noms"].as_array().into_iter().flatten().filter_map(|n| n["text"].as_str().map(str::to_lowercase)))
+                .collect();
+            assert!(titles.iter().any(|t| t.contains(word)), "{name}: no match among {titles:?}");
+            if first_id.is_none() {
+                first_id = found.first().and_then(|j| j["id"].as_str().and_then(|s| s.parse::<i64>().ok()).or_else(|| j["id"].as_i64()));
+            }
+            eprintln!("{name}: {} result(s)", found.len());
+        }
+
+        // One game's whole record, as a sync reads it: titles, a synopsis, and its box art,
+        // downloaded through Borne's own media path (credentials added only for the request).
+        pause();
+        let id = first_id.expect("a game id");
+        let v = call(&c, "jeuInfos.php", &[("gameid", id.to_string())]).expect("jeuInfos");
+        let rec = json!({ "jeu": v["response"]["jeu"] });
+        assert!(title_in(&rec, "en").is_some() || title_in(&rec, "fr").is_some(), "a title");
+        assert!(synopsis_in(&rec, "en").is_some() || synopsis_in(&rec, "fr").is_some(), "a synopsis");
+        let medias = rec["jeu"]["medias"].as_array().cloned().unwrap_or_default();
+        let url = pick(&medias, &["box-2D", "ss"], &ui_regions("en")).expect("box art or a screenshot listed");
+        let noted = redact(url);
+        assert!(!noted.contains("devpassword") && !noted.contains("sspassword"), "no credentials kept in the address");
+        pause();
+        let bytes = download(&c, &noted).expect("media downloaded");
+        let picture = bytes.starts_with(&[0x89, b'P', b'N', b'G']) || bytes.starts_with(&[0xFF, 0xD8]);
+        assert!(picture && bytes.len() > 1000, "a real picture ({} bytes)", bytes.len());
+        eprintln!("record {id}: {} media, a picture of {} KB downloaded", medias.len(), bytes.len() / 1024);
+    }
 }

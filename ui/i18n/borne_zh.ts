@@ -311,6 +311,14 @@
         <source>Back</source>
         <translation>返回</translation>
     </message>
+    <message>
+        <source>with an emulator of your own</source>
+        <translation>使用你自己的模拟器</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.</source>
+        <translation>Borne 没有适用于此主机的模拟器。请先显示它，然后在 设置 › 主机 中它的页面上添加这台电脑上已安装的模拟器。</translation>
+    </message>
 </context>
 <context>
     <name>Controls</name>
@@ -536,10 +544,6 @@
     <message>
         <source>Borne cannot run %1 games yet</source>
         <translation>Borne 尚不能运行 %1 游戏</translation>
-    </message>
-    <message>
-        <source>no emulator can run %1 games yet</source>
-        <translation>尚无模拟器能运行 %1 游戏</translation>
     </message>
     <message>
         <source>%1 could not start the game: %2</source>
@@ -1576,6 +1580,10 @@
     <message>
         <source>an AppImage does not change itself: download the new one from the releases</source>
         <translation>AppImage 不会自行更新：请从发布页面下载新版本</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
+        <translation>Borne 没有适用于 %1 游戏的模拟器：请在 设置 › 主机 中添加你自己的</translation>
     </message>
 </context>
 <context>
@@ -3557,6 +3565,14 @@
         <source>Save in the game first: it starts again from the beginning</source>
         <translation>请先在游戏中存档：游戏会从头开始</translation>
     </message>
+    <message>
+        <source>Take a screenshot</source>
+        <translation>截图</translation>
+    </message>
+    <message>
+        <source>Added to the game's gallery on RomM after you play</source>
+        <translation>游戏结束后添加到 RomM 上该游戏的图库</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4236,6 +4252,10 @@
     <message>
         <source>RomM lists no achievements for this game</source>
         <translation>RomM 未列出此游戏的成就</translation>
+    </message>
+    <message>
+        <source>%1 added: it plays these games now</source>
+        <translation>已添加 %1：现在可用它运行这些游戏</translation>
     </message>
 </context>
 <context>
@@ -5442,10 +5462,6 @@
         <translation>移除此程序</translation>
     </message>
     <message>
-        <source>No emulator can run these games yet</source>
-        <translation>尚无模拟器能运行这些游戏</translation>
-    </message>
-    <message>
         <source>Not supported by Borne yet</source>
         <translation>Borne 尚不支持</translation>
     </message>
@@ -6552,6 +6568,30 @@
     <message>
         <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
         <translation>硬核成就：游戏中不能使用即时存档、倒带或作弊。</translation>
+    </message>
+    <message>
+        <source>Any emulator program on this computer, offered beside Borne's for these games</source>
+        <translation>这台电脑上的任意模拟器，会与 Borne 自带的一起提供给这些游戏</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for this console. Choose one installed on this computer: it is started with the game's file, and Arguments says how ({rom} stands for the file).</source>
+        <translation>Borne 没有适用于此主机的模拟器。请选择这台电脑上已安装的模拟器：它会用游戏文件启动，具体方式由“参数”决定（{rom} 代表文件）。</translation>
+    </message>
+    <message>
+        <source>Choose its program</source>
+        <translation>选择其程序</translation>
+    </message>
+    <message>
+        <source>Play time and screenshots on RomM</source>
+        <translation>在 RomM 上记录游戏时间和截图</translation>
+    </message>
+    <message>
+        <source>After each game, how long you played and the screenshots you took go to your RomM account, for this device</source>
+        <translation>每局游戏结束后，你的游戏时长和截图会以本设备的名义发送到你的 RomM 账户</translation>
+    </message>
+    <message>
+        <source>Borne has no emulator for these games: add yours below</source>
+        <translation>Borne 没有适用于这些游戏的模拟器：请在下方添加你自己的</translation>
     </message>
 </context>
 <context>

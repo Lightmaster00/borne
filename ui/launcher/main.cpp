@@ -251,12 +251,19 @@ int main(int argc, char *argv[])
         {QStringLiteral("wsUrl"), qEnvironmentVariable("BORNE_WS")},
         {QStringLiteral("safeMode"), qEnvironmentVariable("BORNE_SAFE_MODE") == QStringLiteral("1")},
         {QStringLiteral("uiRestarts"), qEnvironmentVariableIntValue("BORNE_UI_RESTARTS")},
+        {QStringLiteral("handheld"), qEnvironmentVariable("BORNE_HANDHELD") == QStringLiteral("1")},
         {QStringLiteral("uiRoot"), QUrl::fromLocalFile(ui).toString()},
         {QStringLiteral("qtVersion"), QString::fromLatin1(qVersion())},
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(2); }, Qt::QueuedConnection);
     engine.load(QUrl::fromLocalFile(ui + QStringLiteral("/Main.qml")));
+    // Automated tests: the window at a given size ("1280x800", a Steam Deck's screen).
+    const QStringList size = qEnvironmentVariable("BORNE_WINDOW_SIZE").split(QLatin1Char('x'));
+    if (size.size() == 2 && !engine.rootObjects().isEmpty()) {
+        if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().first()))
+            w->resize(size[0].toInt(), size[1].toInt());
+    }
     return app.exec();
 }
 

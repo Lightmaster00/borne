@@ -25,7 +25,7 @@ function entries() {
         ["download the game or play it from the network first", qsTr("download the game or play it from the network first")],
         ["download the game first: its exact version is read from the file", qsTr("download the game first: its exact version is read from the file")],
         ["Borne cannot run {} games yet", qsTr("Borne cannot run %1 games yet")],
-        ["no emulator can run {} games yet", qsTr("no emulator can run %1 games yet")],
+        ["Borne has no emulator for {} games: add yours in Settings › Consoles", qsTr("Borne has no emulator for %1 games: add yours in Settings › Consoles")],
         ["{} could not start the game: {}", qsTr("%1 could not start the game: %2")],
         ["{} stopped at once: {}", qsTr("%1 stopped at once: %2")],
         ["{} stopped at once ({})", qsTr("%1 stopped at once (%2)")],

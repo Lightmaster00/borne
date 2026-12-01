@@ -124,6 +124,12 @@ fn engine(id: &str, name: &str) -> Engine {
     }
 }
 
+/// A console Borne knows, even with no emulator of its own for it (Switch 2, PS5…): its games can
+/// be played with one of the player's.
+pub fn console_known(slug: &str) -> bool {
+    manifest().consoles.contains_key(slug)
+}
+
 /// The consoles Borne plays (an emulator in its list).
 pub fn known_consoles() -> Vec<String> {
     let mut v: Vec<String> = manifest().consoles.into_iter().filter(|(_, v)| !v.is_empty()).map(|(k, _)| k).collect();
@@ -534,6 +540,10 @@ mod tests {
         assert_eq!(engines("nes")[0].core.as_deref(), Some("mesen"));
         assert_eq!(engines("ps2")[0].program, "pcsx2");
         assert!(engines("xboxone").is_empty());
+        // Known, with no emulator of Borne's: only the player's own can run them.
+        for sys in ["switch-2", "ps5", "series-x-s"] {
+            assert!(manifest().consoles.contains_key(sys) && engines(sys).is_empty(), "{sys}");
+        }
         assert!(program("eden").unwrap().install_spec().is_some());
         for p in programs() {
             assert!(p.args.iter().any(|a| a.contains("{rom}")), "{}", p.id);

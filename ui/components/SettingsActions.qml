@@ -157,6 +157,7 @@ QtObject {
         else if (id === "channel") post({ update_channel: payload })
         else if (id === "auto") post({ update_auto: payload })
         else if (id === "savesync") post({ save_sync: payload })
+        else if (id === "shareplay") post({ share_play: payload })
         else if (id === "kid" || id === "kid-unrated") actions.setKid(id, payload)
         else if (id === "parent-code") actions.chooseParentCode(null)
         else if (id === "needs-forget") actions.win.api("POST", "/api/v1/needs/forget", {}, function (r, err) {
@@ -292,6 +293,7 @@ QtObject {
             if (err) actions.toasts.show(err, "error"); else { actions.win.settings = actions.freshUpd(r.settings); actions.toasts.show(qsTr("Settings put back as they were before it was opened (%n file(s)).", "", r.restored), "info") }
         })
         else if (id === "dev-own-add") actions.win.devOwnProgram("")
+        else if (id.startsWith("own-add:")) actions.win.devOwnProgram("", id.substring(8))
         else if (id.startsWith("dev-own-exe:")) actions.win.devOwnProgram(id.substring(12))
         else if (id.startsWith("dev-own-name:")) {
             const o = actions.win.devOwn(id.substring(13))

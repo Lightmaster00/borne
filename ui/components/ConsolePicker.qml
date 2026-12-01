@@ -113,7 +113,8 @@ Item {
                     font { family: picker.theme.fontFamily; pixelSize: 21; weight: Font.DemiBold }
                 }
                 Text {
-                    text: qsTr("%n game(s)", "", card.modelData.games) + (card.modelData.supported ? "" : " · " + qsTr("not playable in Borne yet"))
+                    text: qsTr("%n game(s)", "", card.modelData.games) + (card.modelData.supported ? ""
+                          : " · " + (card.modelData.own_only ? qsTr("with an emulator of your own") : qsTr("not playable in Borne yet")))
                     color: picker.theme.fgMuted
                     font { family: picker.theme.fontFamily; pixelSize: 16 }
                 }
@@ -144,7 +145,9 @@ Item {
             visible: !!picker.current && !picker.current.supported
             width: parent.width
             wrapMode: Text.WordWrap
-            text: qsTr("Borne cannot start these games yet: no emulator for this console.")
+            text: picker.current && picker.current.own_only
+                  ? qsTr("Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.")
+                  : qsTr("Borne cannot start these games yet: no emulator for this console.")
             color: picker.theme.fgMuted
             font { family: picker.theme.fontFamily; pixelSize: 18 }
         }

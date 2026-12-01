@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 // The Guide menu, during a game: Escape, or Select + Start, pauses it (its processes stopped by the
 // core) and opens this. Back to the game first; then save or load where you are (RetroArch, its
-// first slot), the manual, and quitting. Select + Start again quits at once.
+// first slot) or take a screenshot, the manual, and quitting. Select + Start again quits at once.
 import QtQuick
 import Borne.Theme
 
@@ -19,6 +19,7 @@ Item {
         if (s && s.states) {
             out.push({ id: "save_state", label: qsTr("Save here"), hint: qsTr("Where you are now, to come back to it later") })
             out.push({ id: "load_state", label: qsTr("Go back to the last save here"), hint: qsTr("What was played since is lost") })
+            out.push({ id: "screenshot", label: qsTr("Take a screenshot"), hint: qsTr("Added to the game's gallery on RomM after you play") })
         }
         // A controller came or went since the start: this emulator sees it only when it starts.
         if (s && s.pads_changed) out.push({ id: "restart", label: qsTr("Start again with the controllers here now"),

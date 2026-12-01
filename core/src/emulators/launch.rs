@@ -431,7 +431,8 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
     let base = app.paths.profiles().join(profile);
     let saves = base.join("saves").join(system);
     let states = base.join("states").join(system);
-    for d in [&saves, &states] {
+    let shots = retroarch_screenshots(app, profile);
+    for d in [&saves, &states, &shots] {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
     let q = |p: &Path| p.to_string_lossy().replace('"', "");
@@ -442,6 +443,9 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         ("system_directory".into(), q(&crate::systemfiles::bios_dir(app))),
         ("savefile_directory".into(), q(&saves)),
         ("savestate_directory".into(), q(&states)),
+        // Screenshots (the Guide menu's) where Borne finds them to send to RomM.
+        ("screenshot_directory".into(), q(&shots)),
+        ("sort_screenshots_by_content_enable".into(), "false".into()),
         ("sort_savefiles_enable".into(), "false".into()),
         ("sort_savestates_enable".into(), "false".into()),
         ("config_save_on_exit".into(), "false".into()),
@@ -460,7 +464,7 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         ("notification_show_set_initial_disk".into(), "false".into()),
         // Said in the game when the Guide menu saves or loads where the player is.
         ("notification_show_save_state".into(), "true".into()),
-        ("notification_show_screenshot".into(), "false".into()),
+        ("notification_show_screenshot".into(), "true".into()),
         ("menu_show_load_content_animation".into(), "false".into()),
         ("input_menu_toggle_gamepad_combo".into(), "0".into()),
         ("input_quit_gamepad_combo".into(), "0".into()),
@@ -477,9 +481,10 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         ("network_cmd_enable".into(), "false".into()),
         // The Guide menu's commands come on the standard input (Unix), never from the network.
         ("stdin_cmd_enable".into(), if cfg!(unix) { "true" } else { "false" }.into()),
-        // Windows: the Guide menu's save and load press these keys (RetroArch's own).
+        // Windows: the Guide menu's save, load and screenshot press these keys (RetroArch's own).
         ("input_save_state".into(), "f2".into()),
         ("input_load_state".into(), "f4".into()),
+        ("input_screenshot".into(), "f8".into()),
         ("check_firmware_before_loading".into(), "true".into()),
         // Errors in the output, so that a game that does not load closes RetroArch (fails).
         ("log_verbosity".into(), "true".into()),
@@ -693,7 +698,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     let system = g.platform_slug.clone();
     let e = chosen_for_game(app, &system, &g.group_key).ok_or_else(|| {
         if manifest().consoles.contains_key(&system) {
-            format!("no emulator can run {} games yet", g.platform_name)
+            format!("Borne has no emulator for {} games: add yours in Settings › Consoles", g.platform_name)
         } else {
             format!("Borne cannot run {} games yet", g.platform_name)
         }
@@ -850,6 +855,10 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     drop(SAVING.lock().unwrap_or_else(|e| e.into_inner()));
     crate::savesync::claim(app, &profile, &p.id);
     crate::savesync::retry_pending(app);
+    {
+        let app = app.clone();
+        std::thread::spawn(move || crate::playlog::flush(&app));
+    }
     match crate::savesync::pull(app, &profile, rom_id, &system, &p.id, &rom, saves) {
         Ok(pulled) => {
             for n in pulled.notes {
