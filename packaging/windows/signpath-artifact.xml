@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for Borne's Windows package (to paste as the project's default
+  artifact configuration in SignPath; docs/SIGNING.md). The artifact is the package folder as the
+  release workflow uploads it (bin/, plugins/, qml/, ui/, resources/). Only Borne's own two
+  programs are signed, and only when their version details name Borne; Qt's libraries stay as Qt
+  ships them. The release workflow passes the version being signed as the parameter "version":
+  both programs must carry it (product version), the same in each build.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <directory path="bin">
+      <pe-file path="borne.exe" product-name="Borne" product-version="${version}">
+        <authenticode-sign/>
+      </pe-file>
+      <pe-file path="borne-ui.exe" product-name="Borne" product-version="${version}">
+        <authenticode-sign/>
+      </pe-file>
+    </directory>
+  </zip-file>
+</artifact-configuration>

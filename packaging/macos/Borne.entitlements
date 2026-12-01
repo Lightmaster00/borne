@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Borne's entitlements under the hardened runtime (scripts/package-macos.sh, signed builds only).
+  allow-jit: the QML engine compiles the views' JavaScript to machine code; without it Qt falls
+  back to its slower interpreter. Nothing else: Borne is not sandboxed, launches the emulators as
+  their own apps and loads only libraries signed with its own certificate.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+</dict>
+</plist>

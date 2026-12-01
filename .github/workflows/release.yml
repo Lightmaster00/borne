@@ -142,7 +142,14 @@ jobs:
     name: macOS Apple Silicon
     needs: checks
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    # Signing and notarization, once the repository has these secrets (docs/SIGNING.md):
+    # MACOS_CERTIFICATE (the "Developer ID Application" certificate and key, .p12 in base64),
+    # MACOS_CERTIFICATE_PASSWORD, and an App Store Connect API key for the notary service:
+    # APPLE_API_KEY (the .p8 in base64), APPLE_API_KEY_ID, APPLE_API_ISSUER. Without them: an
+    # ad hoc signature, as before.
+    env:
+      MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-identity
@@ -157,8 +164,51 @@ jobs:
           version: "6.9.3"
           modules: "qtmultimedia qtwebsockets qtpdf"
           cache: true
+      # The certificate goes into a keychain of this run only, deleted with the runner.
+      - name: Signing certificate
+        if: env.MACOS_CERTIFICATE != ''
+        env:
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          KC="$RUNNER_TEMP/signing.keychain-db"
+          KCPASS=$(openssl rand -hex 24)
+          printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPASS" "$KC" >/dev/null
+          mapfile -t KEYCHAINS < <(security list-keychains -d user | tr -d '" ')
+          security list-keychains -d user -s "$KC" "${KEYCHAINS[@]}"
+          ID=$(security find-identity -v -p codesigning "$KC" | grep -o '"Developer ID Application: [^"]*"' | head -1 | tr -d '"')
+          [ -n "$ID" ] || { echo "::error::MACOS_CERTIFICATE holds no Developer ID Application identity"; exit 1; }
+          echo "MACOS_SIGN_IDENTITY=$ID" >> "$GITHUB_ENV"
       - name: Borne.app
         run: scripts/package-macos.sh "$PWD/out-macos"
+      # Apple checks the signed app and returns a ticket, stapled into it: Gatekeeper then opens
+      # it without asking, even offline. The zip is made again with the ticket inside.
+      - name: Notarization
+        if: env.MACOS_CERTIFICATE != ''
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          [ -n "$APPLE_API_KEY" ] && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ] \
+            || { echo "::error::APPLE_API_KEY, APPLE_API_KEY_ID and APPLE_API_ISSUER are needed to notarize"; exit 1; }
+          printf '%s' "$APPLE_API_KEY" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+          ditto -c -k --keepParent out-macos/Borne.app "$RUNNER_TEMP/notarize.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" --key "$RUNNER_TEMP/notary.p8" \
+            --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait --timeout 30m --output-format json \
+            | tee "$RUNNER_TEMP/notary.json"
+          rm "$RUNNER_TEMP/notary.p8"
+          STATUS=$(python3 -c "import json; print(json.load(open('$RUNNER_TEMP/notary.json'))['status'])")
+          [ "$STATUS" = Accepted ] || { echo "::error::Notarization: $STATUS (xcrun notarytool log gives Apple's reasons)"; exit 1; }
+          xcrun stapler staple out-macos/Borne.app
+          spctl --assess --type execute --verbose=2 out-macos/Borne.app
+          rm out-macos/Borne-macos-*.zip
+          ditto -c -k --keepParent out-macos/Borne.app "out-macos/Borne-macos-$(uname -m).zip"
       - name: Startup test
         run: scripts/smoke-test.sh "$PWD/out-macos/Borne.app/Contents/MacOS/borne"
       - name: Archive and parts
@@ -186,10 +236,16 @@ jobs:
     name: Windows x86_64
     needs: checks
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
+    # Signing of the released versions (tags vX.Y.Z) through SignPath Foundation, once the
+    # repository has the secret SIGNPATH_API_TOKEN and the variable SIGNPATH_ORGANIZATION_ID
+    # (docs/SIGNING.md). Each request waits for an approver's yes in SignPath, as its program
+    # requires; development builds stay unsigned.
+    env:
+      SIGN_WINDOWS: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-identity
@@ -206,6 +262,41 @@ jobs:
           cache: true
       - name: Package
         run: scripts/package-windows.sh "$QT_ROOT_DIR" "$PWD/out-windows"
+      # The package goes to SignPath, which signs borne.exe and borne-ui.exe (the Qt libraries
+      # are Qt's: packaging/windows/signpath-artifact.xml) and gives it back; the tests below
+      # then run on the signed programs.
+      - name: Unsigned package
+        id: unsigned
+        if: env.SIGN_WINDOWS == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-windows
+          path: out-windows/Borne
+          include-hidden-files: true
+          retention-days: 1
+      - name: Signing (SignPath)
+        if: env.SIGN_WINDOWS == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'borne' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-windows
+          parameters: |
+            version: "${{ env.BORNE_VERSION }}"
+      - name: Signed package
+        if: env.SIGN_WINDOWS == 'true'
+        run: |
+          for exe in borne borne-ui; do
+            status=$(powershell -NoProfile -Command "(Get-AuthenticodeSignature 'signed-windows/bin/$exe.exe').Status")
+            [ "$(echo "$status" | tr -d '\r')" = Valid ] || { echo "::error::$exe.exe came back from SignPath without a valid signature ($status)"; exit 1; }
+          done
+          rm -rf out-windows/Borne out-windows/Borne-windows-x86_64.zip
+          mv signed-windows out-windows/Borne
+          (cd out-windows && python3 -c "import shutil; shutil.make_archive('Borne-windows-x86_64', 'zip', root_dir='.', base_dir='Borne')")
       # On the runner's desktop (Direct3D's software renderer): timed, and a picture of the
       # first screen checked and kept with the run.
       - name: Startup test
@@ -250,6 +341,10 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      # Build provenance (below): a signed statement, kept by GitHub in Sigstore's public log,
+      # that each published file came out of this workflow at this commit.
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -274,6 +369,9 @@ jobs:
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
           UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+          # The same conditions as the macos and windows jobs' signing steps, for the notes.
+          MACOS_SIGNED: ${{ secrets.MACOS_CERTIFICATE != '' }}
+          WINDOWS_SIGNED: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             TAG="$GITHUB_REF_NAME"; CHANNEL=stable
@@ -291,6 +389,12 @@ jobs:
           scripts/release/sign.py dist/latest.json
           rm dist/parts-*.json
           cat notes.md >> "$GITHUB_STEP_SUMMARY"
+      # Anyone can check a download with `gh attestation verify <file> --repo Lightmaster00/borne`
+      # (docs/SIGNING.md): it proves the file was built here, from which commit.
+      - name: Build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

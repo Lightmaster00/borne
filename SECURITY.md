@@ -14,7 +14,8 @@ not in a public issue. Say what is affected, how to reproduce it and which versi
   SHA-256 per file), archives it extracts.
 - What Borne keeps: RomM tokens, ScreenScraper and RetroAchievements passwords (encrypted with the
   profile's secrets), the parent code (salted and hashed).
-- The packages: the archive, the Flatpak, the AppImage, the macOS app, the Windows folder.
+- The packages: the archive, the Flatpak, the AppImage, the macOS app, the Windows folder, and
+  their signatures and attestations ([`docs/SIGNING.md`](docs/SIGNING.md)).
 
 Emulators themselves, RomM and ScreenScraper are other projects: report their problems to them.
 

@@ -193,6 +193,14 @@ the file somewhere safe. The release workflow builds the public key into Borne
 refuses a manifest that is not signed with it. Setting only one of the two stops the release.
 Builds made before the key do not check signatures; the first build with it does from then on.
 
+### Signed packages
+
+Every published file gets a build provenance attestation in the publish job
+(`actions/attest-build-provenance`). The macOS app is signed and notarized once the Apple secrets
+are set, and the Windows programs of tagged releases are signed through SignPath Foundation once
+its token is: [`SIGNING.md`](SIGNING.md) gives the steps. Both programs carry Borne's product name
+and version on Windows (`core/build.rs`, `ui/launcher/borne-ui.rc.in`), from `core/Cargo.toml`.
+
 ## Conventions
 
 - Rust: `cargo fmt` (`core/rustfmt.toml`) and clippy without warnings.

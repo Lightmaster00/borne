@@ -26,8 +26,8 @@ What is left to build or to check. Done work is described in [`SPEC.md`](SPEC.md
 
 - More compatibility rules (`core/src/compat.json`), each with its source, as issues are found.
 - Publishing the Flatpak on Flathub (a submission to Flathub's own repository).
-- Signed releases (macOS notarization, Linux signature): needs an Apple developer account and a
-  signing key.
+- Turning signing on ([`SIGNING.md`](SIGNING.md)): the Apple Developer ID and notary key as
+  secrets (macOS), and SignPath Foundation's acceptance (Windows). The workflow is ready for both.
 
 ## Tests to add
 

@@ -70,8 +70,24 @@ fi
 # downloads at full speed.
 /usr/libexec/PlistBuddy -c "Add :NSAppSleepDisabled bool true" "$APP/Contents/Info.plist" 2>/dev/null || true
 
-# Ad hoc signature (required on Apple Silicon after the binaries were modified).
-codesign --force --deep --sign - "$APP"
+# Signature. With MACOS_SIGN_IDENTITY (a "Developer ID Application" certificate in the keychain):
+# the hardened runtime, a secure timestamp and Borne's entitlements, signed from the inside out
+# (QML and Qt plugins' libraries, the frameworks, the two executables, then the app), ready to be
+# notarized. Without it, an ad hoc signature, which Apple Silicon needs after the binaries were
+# changed: macOS then asks to open the app once with right-click › Open.
+if [ -n "${MACOS_SIGN_IDENTITY:-}" ]; then
+  ENT="$HERE/packaging/macos/Borne.entitlements"
+  sign() { codesign --force --timestamp --options runtime --sign "$MACOS_SIGN_IDENTITY" "$@"; }
+  find "$APP/Contents" -type f \( -name '*.dylib' -o -name '*.so' \) -not -path '*.framework/*' -print0 \
+    | while IFS= read -r -d '' lib; do sign "$lib"; done
+  for fw in "$APP"/Contents/Frameworks/*.framework; do sign "$fw"; done
+  sign --entitlements "$ENT" "$APP/Contents/MacOS/borne-ui"
+  sign --entitlements "$ENT" "$APP/Contents/MacOS/borne"
+  sign --entitlements "$ENT" "$APP"
+  codesign --verify --strict --deep --verbose=2 "$APP"
+else
+  codesign --force --deep --sign - "$APP"
+fi
 
 ditto -c -k --keepParent "$APP" "$OUT/Borne-macos-$(uname -m).zip"
 echo "App ready: $APP"

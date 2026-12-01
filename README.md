@@ -52,16 +52,17 @@ then `flatpak-builder --user --install --force-clean build-flatpak packaging/fla
 
 **macOS** (Apple Silicon)
 
-Unzip `Borne-macos-arm64.zip` and move `Borne.app` to Applications. The app is not notarized: the
-first time, right-click it → **Open** (or run `xattr -dr com.apple.quarantine /Applications/Borne.app`).
+Unzip `Borne-macos-arm64.zip` and move `Borne.app` to Applications. Until a release's notes say it
+is notarized, the first time, right-click it → **Open** (or run
+`xattr -dr com.apple.quarantine /Applications/Borne.app`).
 Data lives in `~/Library/Application Support/borne`.
 
 **Windows** (x86_64, Windows 10 or 11)
 
 Unzip `Borne-windows-x86_64.zip` in a folder of yours (your user folder rather than Program Files:
 Borne updates itself in place) and start `Borne\bin\borne.exe`, or pin a shortcut to it on the
-desktop or in the Start menu. There is no installer. Borne is not signed: the first time,
-Windows says it protected your PC, then **More info** → **Run anyway**. Emulators you already
+desktop or in the Start menu. There is no installer. Until a release's notes say its programs are
+signed, Windows says the first time that it protected your PC: **More info** → **Run anyway**. Emulators you already
 have are used (on the PATH, in Program Files or AppData), otherwise Borne installs its own. Your
 games, saves and settings live in `%LOCALAPPDATA%\borne`.
 
@@ -69,6 +70,10 @@ games, saves and settings live in `%LOCALAPPDATA%\borne`.
 `http://192.168.1.20:8080`) with the on-screen keyboard, create a profile and approve the pairing
 from RomM (QR code or the code shown) or sign in with the account's password, then choose the
 consoles to show.
+
+**Checking a download**: every published file has a build provenance attestation
+(`gh attestation verify <file> --repo Lightmaster00/borne`) and its hash in `SHA256SUMS`. See the
+[code signing policy](CODE_SIGNING_POLICY.md) and [`docs/SIGNING.md`](docs/SIGNING.md).
 
 ## Updates
 
@@ -227,6 +232,8 @@ Screen and sound). Borne is played with a gamepad or a keyboard only: the mouse 
 - [`CHANGELOG.md`](CHANGELOG.md) — what changed in each release.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — reporting a problem, changing the code, translating.
 - [`SECURITY.md`](SECURITY.md) — reporting a vulnerability privately.
+- [Code signing policy](CODE_SIGNING_POLICY.md) — who signs the releases, how, and what Borne
+  connects to; [`docs/SIGNING.md`](docs/SIGNING.md) — checking a download, turning signing on.
 
 ## License
 

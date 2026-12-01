@@ -101,6 +101,9 @@ def main():
     if intro:
         lines += [intro, ""]
     lines += ["## Changes" if not intro else "## Highlights", ""] + [f"- {s}" for s in subjects] + [""]
+    # Whether this build's macOS app was notarized and its Windows programs signed (release.yml says).
+    macos_signed = os.environ.get("MACOS_SIGNED") == "true"
+    windows_signed = os.environ.get("WINDOWS_SIGNED") == "true"
     lines += ["## Install", "",
               "- **Linux** (x86_64; ChimeraOS, SteamOS, any desktop): download `Borne-linux-x86_64.tar.gz`, then",
               "  ```", "  tar xzf Borne-linux-x86_64.tar.gz && ./Borne/install.sh", "  ```",
@@ -109,11 +112,14 @@ def main():
               "  Or `Borne-linux-x86_64.AppImage` (make it executable and run it; download the next one to update), or",
               "  `Borne-linux-x86_64.flatpak` (`flatpak install --user Borne-linux-x86_64.flatpak`; needs Flathub's KDE 6.10",
               "  runtime; updates with Flatpak).",
-              "- **macOS** (Apple Silicon): download `Borne-macos-arm64.zip`, move `Borne.app` to Applications, then the",
-              "  first time right-click it → **Open** (the app is not notarized).",
+              "- **macOS** (Apple Silicon): download `Borne-macos-arm64.zip` and move `Borne.app` to Applications."
+              + (" It is signed and notarized by Apple." if macos_signed else
+                 " The first time, right-click it → **Open** (the app is not notarized)."),
               "- **Windows** (x86_64, Windows 10 or 11): download `Borne-windows-x86_64.zip`, extract it anywhere you can",
               "  write (your user folder, not Program Files: Borne updates itself there) and start `Borne\\bin\\borne.exe`.",
-              "  The first time, Windows may say it protected your PC (the program is not signed): **More info** → **Run anyway**.", "",
+              ("  Its programs are signed (free code signing provided by SignPath.io, certificate by SignPath Foundation)."
+               if windows_signed else
+               "  The first time, Windows may say it protected your PC (the program is not signed): **More info** → **Run anyway**."), "",
               "## Updates", "",
               "Borne updates itself (Settings → Updates) and downloads only the parts that changed:", "",
               "| | Whole version | Programs | Interface | Qt runtime |", "|---|---|---|---|---|"]
@@ -139,7 +145,9 @@ def main():
             what = ", ".join({"core": "programs", "ui": "interface", "runtime": "Qt runtime"}[n] for n in changed) or "nothing"
             lines.append(f"- {label}: {what}, {mb(size)} instead of {mb(a['size'])}")
     lines += ["", "The Qt runtime only changes when Qt does; a usual update is the programs and the interface.",
-              "Every file is checked against its SHA-256 (`SHA256SUMS`)."]
+              "Every file is checked against its SHA-256 (`SHA256SUMS`), and each one has a build provenance",
+              "attestation: `gh attestation verify <file> --repo Lightmaster00/borne` proves it was built by this",
+              "repository's release workflow, and from which commit."]
     open("notes.md", "w").write("\n".join(lines) + "\n")
 
 

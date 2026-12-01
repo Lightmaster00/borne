@@ -38,14 +38,54 @@ fn main() {
     icon();
 }
 
-/// Windows: Borne's icon in borne.exe (Explorer, the taskbar, shortcuts), from a resource file
-/// written here with the icon's full path (the resource compiler resolves no relative one).
+/// Windows: Borne's icon in borne.exe (Explorer, the taskbar, shortcuts) and its version details
+/// (product name and version, which code signing checks; ui/launcher/borne-ui.rc.in gives
+/// borne-ui.exe the same), from a resource file written here with the icon's full path (the
+/// resource compiler resolves no relative one).
 #[cfg(windows)]
 fn icon() {
+    println!("cargo:rerun-if-env-changed=BORNE_VERSION");
+    println!("cargo:rerun-if-env-changed=BORNE_BUILD");
     let ico = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../resources/borne.ico");
     println!("cargo:rerun-if-changed={}", ico.display());
     let rc = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("borne.rc");
     let ico = ico.canonicalize().unwrap_or(ico).to_string_lossy().trim_start_matches(r"\\?\").replace('\\', "/");
-    std::fs::write(&rc, format!("1 ICON \"{ico}\"\n")).unwrap();
+    let version = std::env::var("BORNE_VERSION").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
+    let build: u16 = std::env::var("BORNE_BUILD").ok().and_then(|b| b.parse().ok()).unwrap_or(0);
+    let numbers: Vec<u16> = env!("CARGO_PKG_VERSION").split('.').map(|n| n.parse().unwrap_or(0)).collect();
+    let (major, minor, patch) = (numbers[0], numbers.get(1).copied().unwrap_or(0), numbers.get(2).copied().unwrap_or(0));
+    std::fs::write(
+        &rc,
+        format!(
+            r#"1 ICON "{ico}"
+1 VERSIONINFO
+FILEVERSION {major},{minor},{patch},{build}
+PRODUCTVERSION {major},{minor},{patch},{build}
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName", "Borne"
+      VALUE "FileDescription", "Borne"
+      VALUE "FileVersion", "{version}"
+      VALUE "InternalName", "borne"
+      VALUE "LegalCopyright", "Borne contributors, GPL-3.0-or-later"
+      VALUE "OriginalFilename", "borne.exe"
+      VALUE "ProductName", "Borne"
+      VALUE "ProductVersion", "{version}"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
+"#
+        ),
+    )
+    .unwrap();
     let _ = embed_resource::compile(&rc, embed_resource::NONE);
 }
