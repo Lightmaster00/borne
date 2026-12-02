@@ -75,6 +75,10 @@ const TINTS = {
 }
 function tint(slug) { return TINTS[slug] || "#5A6DB0" }
 
+// Printed cardboard boxes (their top and bottom printed like the spine), the others plastic cases.
+const CARDBOARD = ["nes", "famicom", "snes", "sfam", "n64", "gb", "gbc", "gba", "atari2600", "atari7800", "virtualboy", "neogeo"]
+function cardboard(slug) { return CARDBOARD.indexOf(slug) >= 0 }
+
 function of(slug) {
     return CASES[slug] || { w: 135, h: 190, d: 14, color: "#141416" }
 }

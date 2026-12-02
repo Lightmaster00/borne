@@ -5,6 +5,9 @@ pragma ComponentBehavior: Bound
 // spine scan (else the case's colour with the game's logo or name), the top and bottom the spine's
 // colour. Proportions: the front scan's, its thickness the real case's (Cases.js).
 // yaw / pitch turn it (degrees); light shades the faces by how much they face the viewer.
+// Its edges very slightly rounded, a fine grain over every face (plastic, or printed card). Top
+// and bottom: a plastic case's own edge (the clear sleeve's lip along the front, a moulded
+// groove down the middle, the bottom a shade deeper), a cardboard box's printed flaps.
 import QtQuick
 import QtQuick.Effects
 import "Cases.js" as Cases
@@ -33,6 +36,9 @@ Item {
     readonly property real bw: ar <= 1 ? boxH * ar : boxH
     readonly property real bd: Math.max(bh * 0.06, Math.max(bw, bh) * (kind.d || 14) / Math.max(kind.w, kind.h))
     readonly property color plastic: kind.color || "#141416"
+    readonly property bool cardboard: Cases.cardboard(game ? game.platform_slug : "")
+    // The corners' rounding: very slight (a plastic case's moulding; a box's folded card, less).
+    readonly property real corner: bh * (cardboard ? 0.006 : 0.014)
     readonly property color capColor: game && game.spine_color ? game.spine_color : plastic
     readonly property string frontUrl: has("front") ? game.art + "front" : game && game.cover ? game.cover : ""
     readonly property string backUrl: has("back") ? game.art + "back" : ""
@@ -87,9 +93,26 @@ Item {
         antialiasing: true
         transform: Matrix4x4 { matrix: box.placed(face.f.m, face.f.w, face.f.h) }
         default property alias content: inner.data
-        Item { id: inner; anchors.fill: parent }
+        readonly property real radius: Math.min(box.corner, width / 2, height / 2)
+        // Its content, its rounded corners cut out of it.
+        Item {
+            id: inner
+            anchors.fill: parent
+            layer.enabled: face.visible && face.radius > 0.5
+            layer.textureSize: box.theme ? box.theme.tex(width, height) : Qt.size(width, height)
+            layer.effect: MultiEffect { maskEnabled: true; maskSource: faceMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
+        }
+        Rectangle { id: faceMask; anchors.fill: parent; radius: face.radius; visible: false; layer.enabled: face.visible; antialiasing: true }
+        // The grain of the plastic or the card, fine, the same on every face.
+        Image {
+            anchors.fill: parent
+            source: face.visible ? "../brand/case-grain.png" : ""
+            fillMode: Image.Tile
+            opacity: box.cardboard ? 0.11 : 0.06
+            smooth: false
+        }
         // Shade: the more it turns away, the darker.
-        Rectangle { anchors.fill: parent; color: "#000000"; opacity: (1 - face.lit) * 0.55; antialiasing: true }
+        Rectangle { anchors.fill: parent; radius: face.radius; color: "#000000"; opacity: (1 - face.lit) * 0.55; antialiasing: true }
     }
 
     Face {
@@ -97,14 +120,58 @@ Item {
         Rectangle { anchors.fill: parent; color: box.capColor; antialiasing: true }
         Image { anchors.fill: parent; source: box.backUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH; smooth: true }
     }
-    Face {
-        side: "top"
-        Rectangle { anchors.fill: parent; color: Qt.lighter(box.capColor, 1.1); antialiasing: true }
+    // Top and bottom. A plastic case: its moulded edge in the case's colour, lighter where it
+    // rounds towards the light, the clear sleeve's lip along the front (a bright line, a faint
+    // band), a groove down the middle (a dark line with its lit edge). A cardboard box: printed
+    // flaps in the spine's colour, the fold lit along the front. The bottom a shade deeper.
+    component Cap: Item {
+        id: cap
+        property bool base: false
+        readonly property color body: box.cardboard ? box.capColor : box.plastic
+        anchors.fill: parent
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                // Across the case's depth, front to back.
+                GradientStop { position: 0.0; color: Qt.lighter(cap.body, cap.base ? 1.05 : 1.3) }
+                GradientStop { position: 0.35; color: Qt.lighter(cap.body, cap.base ? 0.95 : 1.12) }
+                GradientStop { position: 1.0; color: Qt.darker(cap.body, cap.base ? 1.45 : 1.2) }
+            }
+        }
+        // Along its length: deeper at the spine's end, brighter towards the light.
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.18) }
+                GradientStop { position: 0.6; color: Qt.rgba(1, 1, 1, 0.04) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.1) }
+            }
+        }
+        // The sleeve's lip, or the card's fold, along the front.
+        Rectangle { width: parent.width; height: Math.max(1, parent.height * 0.06); color: Qt.rgba(1, 1, 1, box.cardboard ? 0.22 : 0.42) }
+        Rectangle {
+            visible: !box.cardboard
+            y: parent.height * 0.06; width: parent.width; height: parent.height * 0.14
+            color: Qt.rgba(1, 1, 1, 0.07)
+        }
+        // The moulded groove.
+        Rectangle {
+            visible: !box.cardboard
+            y: parent.height * 0.52; width: parent.width; height: Math.max(1, parent.height * 0.05)
+            color: Qt.rgba(0, 0, 0, 0.45)
+        }
+        Rectangle {
+            visible: !box.cardboard
+            y: parent.height * 0.57; width: parent.width; height: Math.max(1, parent.height * 0.035)
+            color: Qt.rgba(1, 1, 1, 0.12)
+        }
+        // The back edge, in shadow.
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Math.max(1, parent.height * 0.05); color: Qt.rgba(0, 0, 0, 0.35) }
     }
-    Face {
-        side: "bottom"
-        Rectangle { anchors.fill: parent; color: Qt.darker(box.capColor, 1.2); antialiasing: true }
-    }
+    Face { side: "top"; Cap {} }
+    Face { side: "bottom"; Cap { base: true } }
+
     component Spine: Item {
         anchors.fill: parent
         Rectangle { anchors.fill: parent; color: box.capColor; antialiasing: true }
