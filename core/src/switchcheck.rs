@@ -12,8 +12,8 @@ use std::path::Path;
 use xts_mode::Xts128;
 
 /// Nintendo's XTS tweak: the sector number, big-endian.
-fn get_nintendo_tweak(sector: u128) -> [u8; 16] {
-    sector.to_be_bytes()
+fn get_nintendo_tweak(sector: u128) -> aes::cipher::Array<u8, aes::cipher::consts::U16> {
+    sector.to_be_bytes().into()
 }
 
 /// One content of the package.
