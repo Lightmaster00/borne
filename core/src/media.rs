@@ -463,7 +463,7 @@ mod tests {
         // A 60 px spine: 3 pale columns on the left, 2 on the right, a dark band, then the print.
         let mut img = image::RgbImage::new(60, 600);
         for (x, y, p) in img.enumerate_pixels_mut() {
-            *p = if x < 3 || x >= 58 {
+            *p = if !(3..58).contains(&x) {
                 image::Rgb([235, 232, 240])
             } else if x < 8 {
                 image::Rgb([20, 20, 60])

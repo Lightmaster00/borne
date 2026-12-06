@@ -75,7 +75,7 @@ Item {
     ListView {
         id: list
         x: 84
-        anchors { top: head.bottom; topMargin: 28; bottom: footer.top; bottomMargin: 20 }
+        anchors { top: head.bottom; topMargin: 28; bottom: hintBar.top; bottomMargin: 20 }
         width: parent.width * 0.48
         clip: true
         spacing: 8
@@ -176,7 +176,7 @@ Item {
     }
 
     HintBar {
-        id: footer
+        id: hintBar
         x: 84; anchors { bottom: parent.bottom; bottomMargin: 48 }
         theme: picker.theme
         hints: [["A", qsTr("Show or leave out"), "a"], ["Start", qsTr("Confirm"), "start"]].concat(picker.firstTime ? [] : [["B", qsTr("Back"), "b"]])

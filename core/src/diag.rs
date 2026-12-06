@@ -321,15 +321,6 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
     Ok(out)
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn redacts_credentials() {
-        assert_eq!(super::redact_url("https://bob:secret@romm.lan:8443/romm"), "https://romm.lan:8443/romm");
-        assert_eq!(super::redact_url("http://romm.lan"), "http://romm.lan");
-    }
-}
-
 /// The Switch side of the report: the keys and firmware each Switch emulator has, and for each
 /// Switch game on this device or played from the network, its files and what each package holds
 /// (read from its header: base game, update or DLC, by its ticket's title ID).
@@ -425,4 +416,13 @@ fn switch_report(app: &crate::state::Shared) -> String {
         }
     }
     r
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn redacts_credentials() {
+        assert_eq!(super::redact_url("https://bob:secret@romm.lan:8443/romm"), "https://romm.lan:8443/romm");
+        assert_eq!(super::redact_url("http://romm.lan"), "http://romm.lan");
+    }
 }

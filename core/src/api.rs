@@ -1598,6 +1598,21 @@ pub fn start(app: Shared, token: String) -> std::io::Result<u16> {
     Ok(port)
 }
 
+/// Expensive actions asked again and again (a stuck key, a script) run once per short period.
+fn too_soon(what: &'static str, seconds: u64) -> bool {
+    use std::collections::HashMap;
+    use std::time::{Duration, Instant};
+    static LAST: std::sync::Mutex<Option<HashMap<&'static str, Instant>>> = std::sync::Mutex::new(None);
+    let mut g = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    let map = g.get_or_insert_with(HashMap::new);
+    let now = Instant::now();
+    if map.get(what).map(|t| now.duration_since(*t) < Duration::from_secs(seconds)).unwrap_or(false) {
+        return true;
+    }
+    map.insert(what, now);
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1620,19 +1635,4 @@ mod tests {
         assert_eq!(parse_range("bytes=0-", 0), None);
         assert_eq!(parse_range("bytes=200-", 100), None);
     }
-}
-
-/// Expensive actions asked again and again (a stuck key, a script) run once per short period.
-fn too_soon(what: &'static str, seconds: u64) -> bool {
-    use std::collections::HashMap;
-    use std::time::{Duration, Instant};
-    static LAST: std::sync::Mutex<Option<HashMap<&'static str, Instant>>> = std::sync::Mutex::new(None);
-    let mut g = LAST.lock().unwrap_or_else(|e| e.into_inner());
-    let map = g.get_or_insert_with(HashMap::new);
-    let now = Instant::now();
-    if map.get(what).map(|t| now.duration_since(*t) < Duration::from_secs(seconds)).unwrap_or(false) {
-        return true;
-    }
-    map.insert(what, now);
-    false
 }

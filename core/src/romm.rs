@@ -602,9 +602,9 @@ mod tests {
         let c = Client::new("http://romm.lan:8080", Some("t".into()));
         assert_eq!(c.resolve("/assets/a.png").unwrap(), ("http://romm.lan:8080/assets/a.png".into(), true));
         assert_eq!(c.resolve("assets/a.png").unwrap(), ("http://romm.lan:8080/assets/a.png".into(), true));
-        assert_eq!(c.resolve("http://romm.lan:8080/x").unwrap().1, true);
-        assert_eq!(c.resolve("http://romm.lan:8080.evil.com/x").unwrap().1, false);
-        assert_eq!(c.resolve("https://images.igdb.com/x.jpg").unwrap().1, false);
+        assert!(c.resolve("http://romm.lan:8080/x").unwrap().1);
+        assert!(!c.resolve("http://romm.lan:8080.evil.com/x").unwrap().1);
+        assert!(!c.resolve("https://images.igdb.com/x.jpg").unwrap().1);
         assert!(c.resolve("//evil.com/x").is_err());
         assert_eq!(c.resolve("@evil.com/x").unwrap().0, "http://romm.lan:8080/@evil.com/x");
     }

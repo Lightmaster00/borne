@@ -511,7 +511,7 @@ mod tests {
         let up = std::fs::read(d.join("update/Up.nsp")).unwrap();
         let mut f = std::fs::File::open(d.join("update/Up.nsp")).unwrap();
         let es = entries(&mut f).unwrap();
-        assert!(&up[es[0].start as usize..] == &nca[..], "block compression too");
+        assert!(up[es[0].start as usize..] == nca[..], "block compression too");
         let _ = std::fs::remove_dir_all(d);
     }
 }

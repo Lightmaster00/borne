@@ -222,6 +222,8 @@ pub struct GameRow {
     pub download_error: Option<String>,
 }
 
+/// Files of linked games, read by the Linux virtual mount (`stream.rs`).
+#[cfg(target_os = "linux")]
 #[derive(Clone, Debug)]
 pub struct LinkedFile {
     pub file_id: i64,
@@ -757,6 +759,7 @@ impl Db {
         c.execute("DELETE FROM linked_games WHERE rom_id = ?1", [rom_id]).unwrap_or(0) > 0
     }
     /// Files of linked games: (file_id, rom_id, platform_slug, rel_path, file_name, size).
+    #[cfg(target_os = "linux")]
     pub fn linked_files(&self) -> Vec<LinkedFile> {
         let c = self.c();
         let mut st = c

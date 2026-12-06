@@ -75,6 +75,7 @@ fn run(app: &Shared) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 /// Escape pressed during a game: the question, or (when it is shown) back to the game.
+#[cfg(target_os = "linux")]
 pub fn pressed(app: &Shared) {
     if !crate::emulators::playing() {
         return;
