@@ -695,9 +695,9 @@ mod tests {
         // "vita3k" without its "!" made PS Vita games wait for a RetroArch core that does not
         // exist (404) instead of starting Vita3K.
         let programs: Vec<String> = programs().into_iter().map(|p| p.id).collect();
-        for (console, list) in manifest().consoles {
+        for (console, list) in &manifest().consoles {
             for (id, _) in list {
-                assert!(!programs.contains(&id), "{console}: {id} is a program, written without its '!'");
+                assert!(!programs.contains(id), "{console}: {id} is a program, written without its '!'");
             }
         }
     }

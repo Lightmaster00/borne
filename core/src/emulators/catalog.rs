@@ -46,12 +46,15 @@ pub(crate) struct Manifest {
     pub(crate) consoles: BTreeMap<String, Vec<(String, String)>>,
 }
 
-pub(crate) fn manifest() -> Manifest {
-    serde_json::from_str(include_str!("emulators.json")).expect("emulators.json")
+/// The catalog, parsed once: it never changes while Borne runs, and it is read on every listing,
+/// choice and launch.
+pub(crate) fn manifest() -> &'static Manifest {
+    static MANIFEST: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
+    MANIFEST.get_or_init(|| serde_json::from_str(include_str!("emulators.json")).expect("emulators.json"))
 }
 
 pub fn programs() -> Vec<Program> {
-    manifest().programs
+    manifest().programs.clone()
 }
 pub fn program(id: &str) -> Option<Program> {
     if let Some(o) = crate::devmode::own_program(id) {
@@ -69,5 +72,5 @@ pub fn program(id: &str) -> Option<Program> {
             logs: vec![],
         });
     }
-    programs().into_iter().find(|p| p.id == id)
+    manifest().programs.iter().find(|p| p.id == id).cloned()
 }

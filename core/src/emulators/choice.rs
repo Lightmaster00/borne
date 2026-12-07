@@ -22,7 +22,7 @@ pub(crate) fn engine(id: &str, name: &str) -> Engine {
 
 /// The consoles Borne plays (an emulator in its list).
 pub fn known_consoles() -> Vec<String> {
-    let mut v: Vec<String> = manifest().consoles.into_iter().filter(|(_, v)| !v.is_empty()).map(|(k, _)| k).collect();
+    let mut v: Vec<String> = manifest().consoles.iter().filter(|(_, v)| !v.is_empty()).map(|(k, _)| k.clone()).collect();
     // Consoles played by an emulator of the player's own (developer mode).
     for o in crate::devmode::own() {
         for c in o.consoles {
