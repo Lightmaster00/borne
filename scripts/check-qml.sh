@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks the syntax and blocking errors of every QML file in the UI.
-#   scripts/check-qml.sh <qt_dir>     (the Qt 6.8 folder containing qmllint or bin/qmllint)
+#   scripts/check-qml.sh <qt_dir>     (a Qt 6 folder containing qmllint or bin/qmllint; CI passes
+#                                      qt-ess/PySide6, a system Qt works too)
 set -uo pipefail
 QT="$1"; HERE="$(cd "$(dirname "$0")/.." && pwd)"
 LINT=""
@@ -16,16 +17,28 @@ while IFS= read -r f; do
   fi
 done < <(find "$HERE/ui" -name '*.qml' -not -path '*/launcher/*')
 # Second pass: mistakes that parse but break a component (a property declared twice, two
-# bindings on one property, alias or inheritance cycles) fail too.
+# bindings on one property, alias or inheritance cycles) fail too. The categories qmllint does
+# not know (renamed between Qt versions) are left out instead of failing every file.
+PROBE=$(mktemp -t borne-qml-probe).qml; printf 'import QtQuick\nItem {}\n' > "$PROBE"
 OFF=""
 for c in required unresolved-alias import with deprecated signal-handler-parameters missing-type unresolved-type \
          restricted-type prefixed-import-type incompatible-type missing-property non-list-property read-only-property \
          unqualified unused-imports multiline-strings var-used-before-declaration invalid-lint-directive \
          use-proper-function access-singleton-via-object top-level-component uncreatable-type compiler; do
+  if ! probe_out=$("$LINT" --"$c" disable "$PROBE" 2>&1); then
+    case "$probe_out" in *"Unknown option"*) continue ;; esac
+  fi
   OFF="$OFF --$c disable"
 done
+rm -f "$PROBE"
 while IFS= read -r f; do
   if ! out=$(LC_ALL=C.UTF-8 "$LINT" -I "$HERE/ui/imports" -I "$QT/qml" $OFF -W 0 "$f" 2>&1); then
+    # Some qmllint versions exit non-zero saying nothing (a known quirk of -W 0 with many
+    # checks disabled): the file is judged again without the promotion, and only a real
+    # message fails it.
+    if [ -z "$out" ]; then
+      if out=$(LC_ALL=C.UTF-8 "$LINT" -I "$HERE/ui/imports" -I "$QT/qml" $OFF "$f" 2>&1); then continue; fi
+    fi
     echo "✗ ${f#$HERE/}"; echo "$out" | grep -v "locale" | head -5; status=1
   fi
 done < <(find "$HERE/ui" -name '*.qml' -not -path '*/launcher/*')

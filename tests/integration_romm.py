@@ -665,5 +665,7 @@ finally:
         core.send_signal(signal.SIGTERM)
     except Exception:
         pass
-    subprocess.run(["fusermount3", "-u", "-z", os.path.join(data_dir, "mount")], capture_output=True)
+    # The mount exists on Linux only; fusermount3 is not there to unmount it elsewhere.
+    if shutil.which("fusermount3"):
+        subprocess.run(["fusermount3", "-u", "-z", os.path.join(data_dir, "mount")], capture_output=True)
     shutil.rmtree(data_dir, ignore_errors=True)

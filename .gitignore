@@ -17,3 +17,6 @@ __pycache__/
 packaging/flatpak/cargo-sources.json
 build-flatpak/
 .flatpak-builder/
+
+# macOS
+.DS_Store
