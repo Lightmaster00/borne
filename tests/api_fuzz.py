@@ -35,8 +35,10 @@ call("POST", "/api/v1/sync"); time.sleep(8)
 
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../core/src/api.rs")).read()
 routes = set(re.findall(r"//!\s+((?:GET|POST|PUT|DELETE)(?:\|POST)?)\s+(/api/v1/\S+)", src))
+# The pick routes open the system's file chooser (a modal dialog on macOS, zenity elsewhere):
+# they block until someone answers, so a headless run would hang on each of them.
 skip = ("install", "update/download", "update/apply", "debug/", "diagnostic-report", "media/refresh",
-        "screenscraper/fetch", "from-romm", "emulators/auto-update", "pairing")
+        "screenscraper/fetch", "from-romm", "emulators/auto-update", "pairing", "dev/pick", "pick-picture")
 ids = ["1", "4", "34", "0", "-1", "999999999", "abc", "..%2F..%2Fetc", "%00", "%C3%A9"]
 bodies = [None, b"", b"{", b"[]", b"null", {"x": 1}, {"path": "/etc/passwd"}, {"url": "file:///etc/passwd"},
           {"key": "../../x", "value": "\n[evil]"}, {"name": "x" * 5000}, {"on": "yes"}, {"version": "abc"},
