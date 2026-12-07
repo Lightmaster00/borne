@@ -45,12 +45,14 @@ struct Catalog {
     consoles: BTreeMap<String, Vec<Item>>,
 }
 
-fn catalog() -> BTreeMap<String, Vec<Item>> {
-    serde_json::from_str::<Catalog>(include_str!("systemfiles.json")).expect("systemfiles.json").consoles
+/// The catalog, parsed once (it is read on every preparation and check).
+fn catalog() -> &'static BTreeMap<String, Vec<Item>> {
+    static CATALOG: std::sync::OnceLock<BTreeMap<String, Vec<Item>>> = std::sync::OnceLock::new();
+    CATALOG.get_or_init(|| serde_json::from_str::<Catalog>(include_str!("systemfiles.json")).expect("systemfiles.json").consoles)
 }
 
 pub fn items(console: &str) -> Vec<Item> {
-    catalog().remove(console).unwrap_or_default()
+    catalog().get(console).cloned().unwrap_or_default()
 }
 
 fn dir(app: &Shared, console: &str, item: &str) -> PathBuf {

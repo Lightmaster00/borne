@@ -81,12 +81,15 @@ struct Manifest {
     consoles: BTreeMap<String, Vec<(String, String)>>,
 }
 
-fn manifest() -> Manifest {
-    serde_json::from_str(include_str!("../emulators.json")).expect("emulators.json")
+/// The catalog, parsed once: it never changes while Borne runs, and it is read on every listing,
+/// choice and launch.
+fn manifest() -> &'static Manifest {
+    static MANIFEST: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
+    MANIFEST.get_or_init(|| serde_json::from_str(include_str!("../emulators.json")).expect("emulators.json"))
 }
 
 pub fn programs() -> Vec<Program> {
-    manifest().programs
+    manifest().programs.clone()
 }
 
 pub fn program(id: &str) -> Option<Program> {
@@ -105,7 +108,7 @@ pub fn program(id: &str) -> Option<Program> {
             logs: vec![],
         });
     }
-    programs().into_iter().find(|p| p.id == id)
+    manifest().programs.iter().find(|p| p.id == id).cloned()
 }
 
 /// One choice for a console: a RetroArch core, or a standalone program.
@@ -132,7 +135,7 @@ pub fn console_known(slug: &str) -> bool {
 
 /// The consoles Borne plays (an emulator in its list).
 pub fn known_consoles() -> Vec<String> {
-    let mut v: Vec<String> = manifest().consoles.into_iter().filter(|(_, v)| !v.is_empty()).map(|(k, _)| k).collect();
+    let mut v: Vec<String> = manifest().consoles.iter().filter(|(_, v)| !v.is_empty()).map(|(k, _)| k.clone()).collect();
     // Consoles played by an emulator of the player's own (developer mode).
     for o in crate::devmode::own() {
         for c in o.consoles {
@@ -367,9 +370,9 @@ mod tests {
         // "vita3k" without its "!" made PS Vita games wait for a RetroArch core that does not
         // exist (404) instead of starting Vita3K.
         let programs: Vec<String> = programs().into_iter().map(|p| p.id).collect();
-        for (console, list) in manifest().consoles {
+        for (console, list) in &manifest().consoles {
             for (id, _) in list {
-                assert!(!programs.contains(&id), "{console}: {id} is a program, written without its '!'");
+                assert!(!programs.contains(id), "{console}: {id} is a program, written without its '!'");
             }
         }
     }
