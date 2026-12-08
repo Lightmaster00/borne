@@ -26,29 +26,36 @@ Item {
         NumberAnimation { target: fg; property: "breath"; from: 1; to: 0.7; duration: 1400; easing.type: Easing.InOutSine }
         NumberAnimation { target: fg; property: "breath"; from: 0.7; to: 1; duration: 1400; easing.type: Easing.InOutSine }
     }
-    Image {
-        id: amb
-        anchors { fill: parent; margins: -34 }
-        source: fg.on ? fg.source : ""
-        sourceSize: Qt.size(24, 24)
-        fillMode: Image.Stretch
-        smooth: true
-        asynchronous: true
-        opacity: fg.on && status === Image.Ready ? 0.75 * fg.br : 0
+    // The picture's light, blurred inside a transparent margin wider than the blur: it fades out
+    // softly on every side instead of stopping at the layer's edge in a lit rectangle.
+    Item {
+        id: ambWrap
+        anchors { fill: parent; margins: -34 - 72 }
+        opacity: fg.on && amb.status === Image.Ready ? 0.75 * fg.br : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: 400 } }
         layer.enabled: visible
-        layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64; saturation: 0.4; brightness: 0.1 }
+        layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64; saturation: 0.4; brightness: 0.1; autoPaddingEnabled: false }
+        Image {
+            id: amb
+            anchors { fill: parent; margins: 72 }
+            source: fg.on ? fg.source : ""
+            sourceSize: Qt.size(24, 24)
+            fillMode: Image.Stretch
+            smooth: true
+            asynchronous: true
+        }
     }
     Rectangle {
         visible: amb.status !== Image.Ready && opacity > 0.01
-        anchors { fill: parent; margins: -26 }
-        radius: fg.radius + 26
-        color: fg.tint
+        anchors { fill: parent; margins: -26 - 60 }
+        color: "transparent"
         opacity: fg.on ? 0.42 * fg.br : 0
         Behavior on opacity { NumberAnimation { duration: 300 } }
         layer.enabled: visible
-        layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 48 }
+        layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 48; autoPaddingEnabled: false }
+        // The console's colour, inside a margin wider than the blur.
+        Rectangle { anchors { fill: parent; margins: 60 } radius: fg.radius + 26; color: fg.tint }
     }
     Rectangle {
         visible: fg.on && fg.ring

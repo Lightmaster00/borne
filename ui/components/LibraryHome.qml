@@ -121,11 +121,31 @@ Item {
             }
 
             // ---------- the row ----------
+            // A margin (pad) round the row, so the selected cover's light is never cut in a
+            // rectangle: no clip; the covers fade out on the left before the rail instead.
             Item {
                 id: rowView
-                x: 172; y: 200
-                width: parent.width - x - 14; height: 540
-                clip: true
+                readonly property real pad: 96
+                x: 172 - pad; y: 200 - pad
+                width: parent.width - x - 14; height: 540 + 2 * pad
+                layer.enabled: visible
+                layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: rowFade; maskThresholdMin: 0.0; maskSpreadAtMin: 1.0 }
+                Item {
+                    id: rowFade
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: true
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: "transparent" }
+                            GradientStop { position: rowView.pad * 0.85 / Math.max(1, rowView.width); color: "white" }
+                            GradientStop { position: 1; color: "white" }
+                        }
+                    }
+                }
                 opacity: root.zone === "shelf" ? 0.4 : 1
                 Behavior on opacity { NumberAnimation { duration: 450 * root.motion } }
                 readonly property real coverH: 420
@@ -147,8 +167,8 @@ Item {
                 }
                 Item {
                     id: rowTrack
-                    x: 24 - Math.max(0, (rowView.geom[root.rowIndex] ? rowView.geom[root.rowIndex].x : 0) - 40)
-                    y: 26
+                    x: rowView.pad + 24 - Math.max(0, (rowView.geom[root.rowIndex] ? rowView.geom[root.rowIndex].x : 0) - 40)
+                    y: rowView.pad + 26
                     Behavior on x { NumberAnimation { duration: 520 * root.motion; easing.type: Easing.OutCubic } }
                     Repeater {
                         model: root.rowGames.length + 1

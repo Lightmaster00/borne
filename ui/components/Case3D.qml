@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 // RomM's cover), the back its back scan, the spine its spine scan (else the case's colour with the
 // game's logo or name), the top, bottom and opening side the moulded plastic (a cardboard box: its
 // card).
-// Its surfaces are textured (brand/case-*.png, scripts/brand/case-textures.py): a plastic case
+// Its surfaces are lightly textured (brand/case-*.png, scripts/brand/case-textures.py): a plastic case
 // the paper's tooth under its clear, glossy sleeve and the stippled matte skin of its shell; a
 // cardboard box the board's fibres under a satin varnish. Lit as in a studio: a soft box, a strip
 // light and a warm kicker (brand/studio.ktx, baked ahead: scripts/brand/studio-probe.py) and two
@@ -228,36 +228,31 @@ Item {
     Tile { id: stipple; source: "../brand/case-stipple.png" }
     Tile { id: paper; source: "../brand/case-paper.png" }
     Tile { id: fibre; source: "../brand/case-fibre.png" }
-    Tile { id: fibreRough; source: "../brand/case-fibre-rough.png" }
 
     component Printed: PrincipledMaterial {
         metalness: 0
         specularAmount: 0.5
-        // Plastic: the printed paper (its tooth) under the clear sleeve, smooth and glossy, the
-        // sleeve's own faint orange peel. Card: the board's fibres through a satin varnish.
+        // Plastic: the printed paper (a faint tooth) under the clear sleeve, a light gloss. Card:
+        // the board's fibres, barely, matte.
         normalMap: box.cardboard ? fibre : paper
-        normalStrength: box.cardboard ? 0.45 : 0.22
-        roughness: box.cardboard ? 1 : 0.5
-        roughnessMap: box.cardboard ? fibreRough : null
-        clearcoatAmount: box.cardboard ? 0.12 : 1.0
+        normalStrength: box.cardboard ? 0.12 : 0.07
+        roughness: box.cardboard ? 0.75 : 0.5
+        clearcoatAmount: box.cardboard ? 0 : 0.35
         clearcoatRoughnessAmount: box.cardboard ? 0.45 : 0.05
-        clearcoatNormalMap: box.cardboard ? null : stipple
-        clearcoatNormalStrength: 0.06
-    }
+            }
     // The shell: moulded plastic and its stippled matte skin; or the box's card.
     component Shell: PrincipledMaterial {
         baseColor: box.cardboard ? box.capColor : box.plastic
         normalMap: box.cardboard ? fibre : stipple
-        normalStrength: box.cardboard ? 0.45 : 0.6
-        roughness: box.cardboard ? 1 : 0.55
-        roughnessMap: box.cardboard ? fibreRough : null
+        normalStrength: box.cardboard ? 0.1 : 0.22
+        roughness: box.cardboard ? 0.8 : 0.55
         specularAmount: 0.6
     }
     // Inside: the case's moulded tray (a shade darker), or the box's raw grey board.
     component Inside: PrincipledMaterial {
         baseColor: box.cardboard ? "#8a8073" : Qt.darker(box.plastic, 1.25)
         normalMap: box.cardboard ? fibre : stipple
-        normalStrength: 0.25
+        normalStrength: 0.1
         roughness: box.cardboard ? 0.95 : 0.5
         cullMode: Material.NoCulling
     }
@@ -288,7 +283,7 @@ Item {
             antialiasingMode: SceneEnvironment.MSAA
             antialiasingQuality: SceneEnvironment.High
             lightProbe: Texture { source: "../brand/studio.ktx" }
-            probeExposure: 1.0
+            probeExposure: 0.75
             probeOrientation: Qt.vector3d(0, 190, 0)
             tonemapMode: SceneEnvironment.TonemapModeLinear
             specularAAEnabled: true
@@ -300,13 +295,13 @@ Item {
             clipFar: box.camZ * 4
         }
         // Key: a large soft light, upper front. Rim: behind, on the right, drawing the edges.
-        DirectionalLight { eulerRotation: Qt.vector3d(-30, 30, 0); brightness: 1.5; color: "#fff6ec" }
-        DirectionalLight { eulerRotation: Qt.vector3d(-10, 150, 0); brightness: 1.4; color: "#dfe8ff" }
+        DirectionalLight { eulerRotation: Qt.vector3d(-30, 30, 0); brightness: 1.25; color: "#fff8f2" }
+        DirectionalLight { eulerRotation: Qt.vector3d(-10, 150, 0); brightness: 0.6; color: "#eef2ff" }
 
         Node {
             id: rig
             y: box.lift
-            eulerRotation: Qt.vector3d(box.shownPitch, -box.shownYaw, 0)
+            eulerRotation: Qt.vector3d(box.shownPitch, box.shownYaw, 0)
 
             // Closed: one piece.
             Model {
@@ -389,6 +384,6 @@ Item {
     PrincipledMaterial { id: discTop; baseColorMap: mediaTex; roughness: 0.4; metalness: 0; specularAmount: 0.4 }
     PrincipledMaterial { id: discUnder; baseColor: box.media.under || "#c9ccd2"; metalness: 1; roughness: 0.12 }
     // A cartridge: its face (picture or label), its moulded plastic.
-    PrincipledMaterial { id: cartFace; baseColorMap: mediaTex; roughness: 0.45; normalMap: stipple; normalStrength: 0.3 }
-    PrincipledMaterial { id: cartShell; baseColor: box.media.color || "#555"; normalMap: stipple; normalStrength: 0.6; roughness: 0.55 }
+    PrincipledMaterial { id: cartFace; baseColorMap: mediaTex; roughness: 0.5; normalMap: stipple; normalStrength: 0.08 }
+    PrincipledMaterial { id: cartShell; baseColor: box.media.color || "#555"; normalMap: stipple; normalStrength: 0.2; roughness: 0.55 }
 }

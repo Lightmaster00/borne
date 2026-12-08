@@ -1,4 +1,4 @@
-# Tileable surface textures for the cases (normal maps and a roughness map), drawn from noise.
+# Tileable surface textures for the cases (normal maps), drawn from noise.
 import sys, numpy as np
 from PIL import Image
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -25,7 +25,5 @@ normal_map(norm(filt(w, gauss(2.2)) + 0.5 * filt(w, gauss(5.5))), 9.0, "case-sti
 h = sum(filt(noise(), gauss(16.0, 2.0, a)) for a in np.linspace(0, np.pi, 9, endpoint=False))
 h = norm(norm(h) + 0.45 * norm(filt(noise(), gauss(36))))
 normal_map(h, 9.0, "case-fibre.png")
-r = norm(filt(noise(), gauss(24)))
-Image.fromarray(((0.62 + 0.2 * r) * 255).astype(np.uint8)).save(f"{OUT}/case-fibre-rough.png")
 # The print under a case's clear sleeve: a faint paper tooth.
 normal_map(norm(filt(noise(), gauss(2.8))), 4.0, "case-paper.png")
