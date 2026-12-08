@@ -4277,6 +4277,14 @@
         <source>The console in 3D</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>The consoles in 3D</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The consoles' pictures</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

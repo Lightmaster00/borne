@@ -1576,5 +1576,7 @@
  "a 3D model is a .glb, .gltf or .obj file": "3D 模型是 .glb、.gltf 或 .obj 文件",
  "this model is too large (200 MB at most)": "此模型太大(最多 200 MB)",
  "Replace": "替换",
- "no console": "没有游戏机"
+ "no console": "没有游戏机",
+ "The consoles in 3D": "3D 游戏机",
+ "The consoles' pictures": "游戏机图片"
 }

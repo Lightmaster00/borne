@@ -22,7 +22,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Switch 2, PS5 and Xbox Series games played with an emulator of your own, added from the console's page in Settings
 - Steam Deck: full screen on its desktop too, and back from sleep Borne reconnects, resumes the downloads the sleep cut and sends what was waiting
 - A game's case modelled in 3D on its page: rounded edges, the plastic's grain and the card's fibres, studio lighting (and a secret code that opens it)
-- The Store's consoles in 3D: twelve consoles modelled, turning slowly on their cards, or your own model of any console (a .glb, .gltf or .obj file)
+- A secret in the Store: the consoles in 3D, twelve modelled, turning slowly on their cards, or your own model of any console (a .glb, .gltf or .obj file)
 - A game's case turned over with LB / RB to see its back
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down

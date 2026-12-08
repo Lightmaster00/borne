@@ -1282,6 +1282,7 @@ Window {
         if (view === "profiles") return startScreens.picker.handle(a)
         if (view === "pairing") return startScreens.pairingScreen.handle(a)
         if (view !== "library") return
+        if (storeCodeStep(a)) return
         if (a === "a") primaryAction()
         else if (a === "y") openSort()
         else if (a === "select") openSearch("", false)
@@ -1312,7 +1313,7 @@ Window {
         const list = pics ? pics.choices : []
         // A console modelled in 3D: the model first (Borne's choice), then each picture, then the
         // model again.
-        const modelled = ConsoleModels.of(c.slug) !== null || !!(settings && settings.console_models && settings.console_models.models[c.slug])
+        const modelled = prefs.consoles3d && (ConsoleModels.of(c.slug) !== null || !!(settings && settings.console_models && settings.console_models.models[c.slug]))
         if (list.length < (modelled ? 1 : 2)) { toasts.show(qsTr("ScreenScraper has no other picture of this console."), "info"); return }
         const firstPhoto = Math.max(0, list.findIndex(p => p.type === "photo"))
         const numbered = /^[0-9]+$/.test(pics.chosen)
@@ -1339,6 +1340,39 @@ Window {
             toasts.show(qsTr("Picture %1 of %2: %3").arg(n + 1).arg(list.length).arg((kinds[p.type] || p.type) + (p.region ? " (" + String(p.region).toUpperCase() + ")" : "")), "info")
             settingsActions.loadSettings(); loadPlatforms()
         })
+    }
+
+    // The Store's secret: the Konami code (up up down down left right left right B A) on the
+    // consoles shows them in 3D instead of their pictures, the code again puts the pictures back
+    // (kept between sessions). Once up up down down is in, the presses that go on with the code do
+    // nothing else (no move, no Back, no opening).
+    property var storeKeys: []
+    readonly property var konami: ["up", "up", "down", "down", "left", "right", "left", "right", "b", "a"]
+    function codeAt(seq) {
+        for (let n = Math.min(seq.length, konami.length); n > 0; n--)
+            if (seq.slice(-n).every((x, i) => x === konami[i])) return n
+        return 0
+    }
+    function storeCodeStep(a) {
+        if (libTab !== "store" || folder || overlay !== "") { storeKeys = []; return false }
+        const seq = storeKeys.concat([a]).slice(-konami.length)
+        storeKeys = seq
+        const k = codeAt(seq)
+        if (k === konami.length) {
+            storeKeys = []
+            prefs.consoles3d = !prefs.consoles3d
+            sfx.play("accept")
+            toasts.show(prefs.consoles3d ? qsTr("The consoles in 3D") : qsTr("The consoles' pictures"), "info")
+            return true
+        }
+        return k > 4
+    }
+    // Typed: the arrows, then the letters B and A.
+    function storeCodeKey(k) {
+        if (libTab !== "store" || folder || overlay !== "") return false
+        if (k === "b") { storeCodeStep("b"); return true }
+        if (k === "a" && codeAt(storeKeys) === konami.length - 1) { storeCodeStep("a"); return true }
+        return false
     }
 
     // ---------- Library helpers ----------
@@ -1521,6 +1555,9 @@ Window {
         }
         Keys.onPressed: (e) => {
             win.inputSeen = "keyboard"   // hints now show keyboard keys
+            // The Store's secret code, typed (the arrows, then the letters B and A).
+            if (view === "library" && !menu.visible && !nameEntry.visible && !search.visible && !e.isAutoRepeat && !(e.modifiers & Qt.ControlModifier)
+                && (e.key === Qt.Key_B || e.key === Qt.Key_A) && storeCodeKey(e.key === Qt.Key_B ? "b" : "a")) { e.accepted = true; return }
             // The game page's secret code, typed: the arrows, then the letters B and A.
             if (win.overlay === "game" && !menu.visible && !nameEntry.visible && !e.isAutoRepeat && !(e.modifiers & Qt.ControlModifier)
                 && (e.key === Qt.Key_B || e.key === Qt.Key_A) && gamePage.codeKey(e.key === Qt.Key_B ? "b" : "a")) { e.accepted = true; return }
@@ -1590,6 +1627,7 @@ Window {
             look: ({ card: prefs.lookCard, key: prefs.lookKey, floor: prefs.lookFloor, shadow: prefs.lookShadow })
             motionLook: ({ speed: prefs.moveSpeed, bounce: prefs.moveBounce, delay: prefs.moveDelay })
             systemPics: settings && settings.system_pics ? settings.system_pics : ({})
+            consoles3d: prefs.consoles3d
             consoleModels: {
                 const m = settings && settings.console_models ? settings.console_models.models : {}
                 const out = {}
@@ -2154,6 +2192,7 @@ Window {
         id: prefs
         category: "ui"
         property bool sounds: true
+        property bool consoles3d: false        // the Store's consoles in 3D (the secret code there)
         property bool trailers: true          // older builds: one switch for every video (copied once to the two below)
         property bool videosSplit: false
         property bool bgVideo: false          // the selected game's video behind the library

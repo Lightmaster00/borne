@@ -109,7 +109,7 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   emulator, controller); its screenshots from RomM and ScreenScraper; its manual, when RomM has one
   (PDF, Markdown or text), read on screen with the controller: LB / RB turn the pages, the triggers
   zoom.
-- **Consoles in 3D in the Store**: Borne's own models of twelve consoles, or yours: a 3D model of a
+- **Consoles in 3D in the Store** (a secret: find the code): Borne's own models of twelve consoles, or yours: a 3D model of a
   console (`.glb`, `.gltf` or `.obj`, from a 3D models site whose licence lets you use it), chosen
   in Settings → Consoles → the console → Your own 3D model, or put in Borne's data folder under
   `consoles/<console>.glb` (`ngc.glb`, `ps2.glb`…). Borne scales and centres it; a glTF model's

@@ -4277,6 +4277,14 @@
         <source>The console in 3D</source>
         <translation>3Dのゲーム機</translation>
     </message>
+    <message>
+        <source>The consoles in 3D</source>
+        <translation>3Dのゲーム機</translation>
+    </message>
+    <message>
+        <source>The consoles' pictures</source>
+        <translation>ゲーム機の画像</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

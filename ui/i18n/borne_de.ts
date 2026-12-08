@@ -4277,6 +4277,14 @@
         <source>The console in 3D</source>
         <translation>Die Konsole in 3D</translation>
     </message>
+    <message>
+        <source>The consoles in 3D</source>
+        <translation>Die Konsolen in 3D</translation>
+    </message>
+    <message>
+        <source>The consoles' pictures</source>
+        <translation>Die Bilder der Konsolen</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

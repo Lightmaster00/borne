@@ -22,6 +22,8 @@ Item {
     property var systemPics: ({})
     // The player's own 3D models of consoles ({ url, bounds } by slug), shown in place of Borne's.
     property var consoleModels: ({})
+    // The consoles in 3D on the Store's cards: the secret code there (Main.storeCodeStep).
+    property bool consoles3d: false
     property var indexByRom: ({})
     property string tab: "home"        // "home" | "store"
     property string zone: "row"        // "rail" | "row" | "shelf" | "wall"
@@ -956,7 +958,7 @@ Item {
         readonly property bool modelled: model3d.status === Loader.Ready && !!model3d.item && model3d.item.available
         Loader {
             id: model3d
-            active: card.on && card.near && (!root.systemPics[card.c.slug] || root.systemPics[card.c.slug].chosen === "auto")
+            active: root.consoles3d && card.on && card.near && (!root.systemPics[card.c.slug] || root.systemPics[card.c.slug].chosen === "auto")
             source: "Console3D.qml"
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 20 }
             width: 560; height: 340

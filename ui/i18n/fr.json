@@ -1609,5 +1609,7 @@
  "a 3D model is a .glb, .gltf or .obj file": "un modèle 3D est un fichier .glb, .gltf ou .obj",
  "this model is too large (200 MB at most)": "ce modèle est trop lourd (200 Mo au maximum)",
  "Replace": "Remplacer",
- "no console": "aucune console"
+ "no console": "aucune console",
+ "The consoles in 3D": "Les consoles en 3D",
+ "The consoles' pictures": "Les images des consoles"
 }

@@ -1576,5 +1576,7 @@
  "a 3D model is a .glb, .gltf or .obj file": "3Dモデルは .glb、.gltf、.obj ファイルです",
  "this model is too large (200 MB at most)": "このモデルは大きすぎます(最大200 MB)",
  "Replace": "置き換える",
- "no console": "ゲーム機がありません"
+ "no console": "ゲーム機がありません",
+ "The consoles in 3D": "3Dのゲーム機",
+ "The consoles' pictures": "ゲーム機の画像"
 }
