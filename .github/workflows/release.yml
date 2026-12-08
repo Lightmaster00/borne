@@ -162,7 +162,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.9.3"
-          modules: "qtmultimedia qtwebsockets qtpdf qtquick3d qtshadertools"
+          modules: "qtmultimedia qtwebsockets qtpdf qtquick3d qtshadertools qtquicktimeline"
           cache: true
       # The certificate goes into a keychain of this run only, deleted with the runner.
       - name: Signing certificate
@@ -258,7 +258,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.9.3"
-          modules: "qtmultimedia qtwebsockets qtpdf qtquick3d qtshadertools"
+          modules: "qtmultimedia qtwebsockets qtpdf qtquick3d qtshadertools qtquicktimeline"
           cache: true
       - name: Package
         run: scripts/package-windows.sh "$QT_ROOT_DIR" "$PWD/out-windows"
