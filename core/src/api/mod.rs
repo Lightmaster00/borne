@@ -585,7 +585,9 @@ mod tests {
         let src = root.path().join("cube.GLB");
         std::fs::write(&src, b"glb").unwrap();
         set_console_model(&app, "ngc", &json!({ "path": src.to_string_lossy() })).unwrap();
-        assert!(!dir.join("NGC.glb").exists());
+        // The file it had (NGC.glb) is gone, whatever the file system's case rules.
+        let names: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        assert!(names.contains(&"ngc.glb".to_string()) && !names.contains(&"NGC.glb".to_string()), "{names:?}");
         assert_eq!(std::fs::read(dir.join("ngc.glb")).unwrap(), b"glb");
         assert!(set_console_model(&app, "ngc", &json!({ "path": root.path().join("notes.txt").to_string_lossy() })).is_err());
         set_console_model(&app, "ngc", &json!({ "remove": true })).unwrap();

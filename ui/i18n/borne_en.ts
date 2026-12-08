@@ -1593,6 +1593,10 @@
         <source>this model is too large (200 MB at most)</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>no console</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>

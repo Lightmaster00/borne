@@ -1608,5 +1608,6 @@
  "Full path of the 3D model": "Chemin complet du modèle 3D",
  "a 3D model is a .glb, .gltf or .obj file": "un modèle 3D est un fichier .glb, .gltf ou .obj",
  "this model is too large (200 MB at most)": "ce modèle est trop lourd (200 Mo au maximum)",
- "Replace": "Remplacer"
+ "Replace": "Remplacer",
+ "no console": "aucune console"
 }

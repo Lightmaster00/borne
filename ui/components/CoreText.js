@@ -283,6 +283,7 @@ function entries() {
         ["this path is not a file", qsTr("this path is not a file")],
         ["this picture is too large (30 MB at most)", qsTr("this picture is too large (30 MB at most)")],
         ["a 3D model is a .glb, .gltf or .obj file", qsTr("a 3D model is a .glb, .gltf or .obj file")],
+        ["no console", qsTr("no console")],
         ["this model is too large (200 MB at most)", qsTr("this model is too large (200 MB at most)")],
         ["no picture chosen", qsTr("no picture chosen")],
         ["this picture is not on ScreenScraper any more", qsTr("this picture is not on ScreenScraper any more")],

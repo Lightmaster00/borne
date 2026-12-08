@@ -1575,5 +1575,6 @@
  "Full path of the 3D model": "3D 模型的完整路径",
  "a 3D model is a .glb, .gltf or .obj file": "3D 模型是 .glb、.gltf 或 .obj 文件",
  "this model is too large (200 MB at most)": "此模型太大(最多 200 MB)",
- "Replace": "替换"
+ "Replace": "替换",
+ "no console": "没有游戏机"
 }

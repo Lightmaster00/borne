@@ -1575,5 +1575,6 @@
  "Full path of the 3D model": "3Dモデルのフルパス",
  "a 3D model is a .glb, .gltf or .obj file": "3Dモデルは .glb、.gltf、.obj ファイルです",
  "this model is too large (200 MB at most)": "このモデルは大きすぎます(最大200 MB)",
- "Replace": "置き換える"
+ "Replace": "置き換える",
+ "no console": "ゲーム機がありません"
 }

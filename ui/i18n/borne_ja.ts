@@ -1593,6 +1593,10 @@
         <source>this model is too large (200 MB at most)</source>
         <translation>このモデルは大きすぎます(最大200 MB)</translation>
     </message>
+    <message>
+        <source>no console</source>
+        <translation>ゲーム機がありません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

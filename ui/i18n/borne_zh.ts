@@ -1593,6 +1593,10 @@
         <source>this model is too large (200 MB at most)</source>
         <translation>此模型太大(最多 200 MB)</translation>
     </message>
+    <message>
+        <source>no console</source>
+        <translation>没有游戏机</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
