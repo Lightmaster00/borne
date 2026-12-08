@@ -82,3 +82,24 @@ function cardboard(slug) { return CARDBOARD.indexOf(slug) >= 0 }
 function of(slug) {
     return CASES[slug] || { w: 135, h: 190, d: 14, color: "#141416" }
 }
+
+// What each console's case holds (the case opened on a game's page, Case3D.qml): a disc
+// (diameter in millimetres, its underside's tint) or a cartridge / card (width × height ×
+// thickness in millimetres, its plastic's colour; the label the game's cover, unless the core has a
+// picture of the cartridge itself, the "physical" scan).
+const DISC = (d, under) => ({ kind: "disc", d: d, under: under || "#c9ccd2" })
+const CART = (w, h, d, color) => ({ kind: "cart", w: w, h: h, d: d, color: color })
+const MEDIA = {
+    nes: CART(120, 133, 20, "#8d8e92"), famicom: CART(107, 70, 17, "#c9b47a"),
+    snes: CART(120, 104, 20, "#8d8e92"), sfam: CART(135, 92, 20, "#8d8e92"),
+    n64: CART(116, 75, 18, "#7e8084"), gb: CART(57, 65, 8, "#9a9a9e"), gbc: CART(57, 65, 8, "#26262a"),
+    gba: CART(57, 35, 8, "#8d8e92"), atari2600: CART(80, 105, 23, "#1e1e22"),
+    genesis: CART(109, 124, 18, "#141416"), sms: CART(122, 85, 16, "#141416"), gamegear: CART(68, 55, 9, "#141416"),
+    neogeo: CART(180, 125, 26, "#141416"), neogeoaes: CART(180, 125, 26, "#141416"),
+    nds: CART(35, 33, 4, "#3a3b40"), "3ds": CART(35, 33, 4, "#4a4b50"),
+    switch: CART(21, 31, 3.3, "#1a1a1d"), "switch-2": CART(21, 31, 3.3, "#c41e2a"),
+    psp: CART(64, 65, 4.2, "#2a2b30"),
+    ngc: DISC(80, "#b7aee0"), psx: DISC(120, "#2a2a2e"), ps: DISC(120, "#2a2a2e")
+}
+// A console's games' contents: its own, else a 120 mm disc (CD, DVD, Blu-ray).
+function media(slug) { return MEDIA[slug] || DISC(120) }

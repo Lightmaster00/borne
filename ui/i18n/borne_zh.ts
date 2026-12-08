@@ -4257,6 +4257,10 @@
         <source>%1 added: it plays these games now</source>
         <translation>已添加 %1：现在可用它运行这些游戏</translation>
     </message>
+    <message>
+        <source>The console in 3D</source>
+        <translation>3D 游戏机</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

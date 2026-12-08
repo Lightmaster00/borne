@@ -12,6 +12,7 @@ import Borne.Theme
 import "components"
 import "components/Cases.js" as Cases
 import "components/Shelf.js" as Shelf
+import "components/ConsoleModels.js" as ConsoleModels
 import "components/ConsoleNeeds.js" as ConsoleNeeds
 import "components/CoreText.js" as CoreText
 
@@ -1309,9 +1310,24 @@ Window {
         if (!c || picBusy) return
         const pics = settings && settings.system_pics ? settings.system_pics[c.slug] : null
         const list = pics ? pics.choices : []
-        if (list.length < 2) { toasts.show(qsTr("ScreenScraper has no other picture of this console."), "info"); return }
+        // A console modelled in 3D: the model first (Borne's choice), then each picture, then the
+        // model again.
+        const modelled = ConsoleModels.of(c.slug) !== null
+        if (list.length < (modelled ? 1 : 2)) { toasts.show(qsTr("ScreenScraper has no other picture of this console."), "info"); return }
         const firstPhoto = Math.max(0, list.findIndex(p => p.type === "photo"))
-        const cur = /^[0-9]+$/.test(pics.chosen) ? Number(pics.chosen) : firstPhoto
+        const numbered = /^[0-9]+$/.test(pics.chosen)
+        if (modelled && numbered && Number(pics.chosen) === list.length - 1) {
+            picBusy = true
+            sfx.play("move")
+            api("POST", "/api/v1/systems/" + c.slug + "/picture", { auto: true }, function (r, err) {
+                picBusy = false
+                if (err) { toasts.show(CoreText.tr(err), "error"); return }
+                toasts.show(qsTr("The console in 3D"), "info")
+                settingsActions.loadSettings(); loadPlatforms()
+            })
+            return
+        }
+        const cur = numbered ? Number(pics.chosen) : (modelled ? -1 : firstPhoto)
         const n = (cur + 1) % list.length
         const kinds = { photo: qsTr("Photo"), illustration: qsTr("Illustration"), BoitierConsole3D: qsTr("Its box"), controller: qsTr("Controller") }
         const p = list[n]
@@ -1570,6 +1586,7 @@ Window {
             anchors.fill: parent
             look: ({ card: prefs.lookCard, key: prefs.lookKey, floor: prefs.lookFloor, shadow: prefs.lookShadow })
             motionLook: ({ speed: prefs.moveSpeed, bounce: prefs.moveBounce, delay: prefs.moveDelay })
+            systemPics: settings && settings.system_pics ? settings.system_pics : ({})
             // Faded under the Downloads and the Settings, which stand where a folder does.
             opacity: win.attract ? 0 : (downloadsPanel.shown || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }

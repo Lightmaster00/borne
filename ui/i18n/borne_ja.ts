@@ -4257,6 +4257,10 @@
         <source>%1 added: it plays these games now</source>
         <translation>%1 を追加しました。これらのゲームを起動できます</translation>
     </message>
+    <message>
+        <source>The console in 3D</source>
+        <translation>3Dのゲーム機</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

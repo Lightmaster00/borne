@@ -305,6 +305,7 @@ Item {
         shotOpen = false
         sound = false
         tiltX = 0; tiltY = 0; keyTilt = ({})
+        caseOpen = false; codeKeys = []
     }
     // The case's tilt, -1 to 1 on each axis: the right stick, or W A S D (held); back to its
     // resting angle when let go.
@@ -321,7 +322,24 @@ Item {
         tiltX = (t.d ? 1 : 0) - (t.a ? 1 : 0)
         tiltY = (t.s ? 1 : 0) - (t.w ? 1 : 0)
     }
+    // The Konami code (up up down down left right left right B A) opens the case and shows what
+    // it holds; B or the code again closes it. Once up up down down is in, the presses that go on
+    // with the code are kept from the page (no move to the rail, no Back, no Download).
+    property bool caseOpen: false
+    property var codeKeys: []
+    readonly property var konami: ["up", "up", "down", "down", "left", "right", "left", "right", "b", "a"]
+    function codeStep(a) {
+        const seq = codeKeys.concat([a]).slice(-konami.length)
+        codeKeys = seq
+        let k = 0
+        for (let n = Math.min(seq.length, konami.length); n > 0 && !k; n--)
+            if (seq.slice(-n).every((x, i) => x === konami[i])) k = n
+        if (k === konami.length) { codeKeys = []; caseOpen = !caseOpen; return true }
+        return k > 4
+    }
     function handle(a) {
+        if (codeStep(a)) return
+        if (caseOpen && a === "b") { caseOpen = false; return }
         if (shotOpen) {
             if (a === "b" || a === "a") shotOpen = false
             else if (a === "left" && galleryIndex > 0) galleryIndex--
@@ -672,6 +690,7 @@ Item {
             Binding { target: box3d.item; property: "yaw"; value: page.shownYaw; when: box3d.item !== null }
             Binding { target: box3d.item; property: "pitch"; value: page.shownPitch; when: box3d.item !== null }
             Binding { target: box3d.item; property: "lift"; value: -caseArea.bob * 0.5; when: box3d.item !== null && box3d.modelled }
+            Binding { target: box3d.item; property: "open"; value: page.caseOpen; when: box3d.item !== null && box3d.modelled }
             // A spring towards the stick's angle, every frame: smooth however often the stick
             // reports, and still once it is reached.
             FrameAnimation {

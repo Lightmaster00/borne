@@ -4257,6 +4257,10 @@
         <source>%1 added: it plays these games now</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>The console in 3D</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

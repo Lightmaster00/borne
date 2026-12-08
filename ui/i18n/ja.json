@@ -1565,5 +1565,6 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne には %1 のゲーム用エミュレーターがありません。設定 › ゲーム機 から追加してください",
  "Borne has no emulator for these games: add yours below": "Borne にはこれらのゲーム用エミュレーターがありません。下から追加してください",
  "with an emulator of your own": "自分のエミュレーターで",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne にはこの機種のエミュレーターがありません。表示したうえで、設定 › ゲーム機 のページから、このコンピューターにインストール済みのものを追加してください。"
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne にはこの機種のエミュレーターがありません。表示したうえで、設定 › ゲーム機 のページから、このコンピューターにインストール済みのものを追加してください。",
+ "The console in 3D": "3Dのゲーム機"
 }

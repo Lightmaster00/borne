@@ -4257,6 +4257,10 @@
         <source>%1 added: it plays these games now</source>
         <translation>%1 ajouté : il lance ces jeux maintenant</translation>
     </message>
+    <message>
+        <source>The console in 3D</source>
+        <translation>La console en 3D</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

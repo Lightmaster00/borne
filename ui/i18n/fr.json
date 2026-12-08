@@ -1598,5 +1598,6 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne n’a pas d’émulateur pour les jeux %1 : ajoute le tien dans Paramètres → Consoles",
  "Borne has no emulator for these games: add yours below": "Borne n’a pas d’émulateur pour ces jeux : ajoute le tien ci-dessous",
  "with an emulator of your own": "avec un émulateur à toi",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne n’a pas d’émulateur pour cette console. Affiche-la, puis ajoute un émulateur installé sur cet ordinateur depuis sa page dans Paramètres → Consoles."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne n’a pas d’émulateur pour cette console. Affiche-la, puis ajoute un émulateur installé sur cet ordinateur depuis sa page dans Paramètres → Consoles.",
+ "The console in 3D": "La console en 3D"
 }

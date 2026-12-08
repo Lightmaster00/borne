@@ -1,21 +1,25 @@
 pragma ComponentBehavior: Bound
-// A game's case as a real 3D object (Qt Quick 3D): a box with rounded edges and corners, modelled
-// here as a mesh at the real case's size (Cases.js, millimetres; the front's proportions the
-// cover scan's), its pictures printed on it and wrapping round the edges: the front the cover scan
-// (else RomM's cover), the back its back scan, the spine its spine scan (else the case's colour
-// with the game's logo or name), the top, bottom and opening side the moulded plastic (a
-// cardboard box: its card).
+// A game's case as a real 3D object (Qt Quick 3D): a box with rounded edges and corners
+// (RoundedBox.js) at the real case's size (Cases.js, millimetres; the front's proportions the cover
+// scan's), its pictures printed on it and wrapping round the edges: the front the cover scan (else
+// RomM's cover), the back its back scan, the spine its spine scan (else the case's colour with the
+// game's logo or name), the top, bottom and opening side the moulded plastic (a cardboard box: its
+// card).
 // Its surfaces are textured (brand/case-*.png, scripts/brand/case-textures.py): a plastic case
 // the paper's tooth under its clear, glossy sleeve and the stippled matte skin of its shell; a
 // cardboard box the board's fibres under a satin varnish. Lit as in a studio: a soft box, a strip
 // light and a warm kicker (brand/studio.ktx, baked ahead: scripts/brand/studio-probe.py) and two
-// lights. Its reflection on a dark floor below.
-// Same use as Box3D: yaw / pitch turn it (degrees), boxH its height on screen; lift raises it
-// (millimetres) above its reflection, floating.
+// lights.
+// open (the Konami code on the game's page) opens it: a plastic case like a book, its disc or
+// cartridge rising from the tray; a cardboard box's top flap, its cartridge sliding out (Cases.media;
+// the core's picture of the cartridge or disc, "physical", else the cover as its label).
+// Same use as Box3D: yaw / pitch turn it (degrees), boxH its greatest height on screen; lift raises
+// it (millimetres), floating. The whole case always fits the view, open or closed.
 import QtQuick
 import QtQuick3D
 import QtQuick3D.Helpers
 import "Cases.js" as Cases
+import "RoundedBox.js" as RB
 import Borne.Theme
 
 Item {
@@ -26,11 +30,14 @@ Item {
     property real pitch: 5
     property real boxH: 440
     property real lift: 0
+    property bool open: false
 
     function has(k) { return !!(game && game.art_kinds && game.art_kinds.indexOf("," + k + ",") >= 0) }
     readonly property string slug: game ? game.platform_slug : ""
     readonly property var kind: Cases.of(slug)
+    readonly property var media: Cases.media(slug)
     readonly property bool cardboard: Cases.cardboard(slug)
+    readonly property bool isDisc: media.kind === "disc"
     readonly property real ar: {
         const g = game
         const a = g && has("front") && g.front_ar > 0 ? g.front_ar : g && g.cover_ar > 0 ? g.cover_ar : Cases.ratio(slug)
@@ -48,9 +55,34 @@ Item {
     readonly property string frontUrl: has("front") ? game.art + "front" : game && game.cover ? game.cover : ""
     readonly property string backUrl: has("back") ? game.art + "back" : ""
     readonly property string sideUrl: has("side") ? game.art + "side" : ""
+    readonly property string physicalUrl: has("physical") ? game.art + "physical" : ""
     readonly property bool sideLying: has("side") && game.side_ar > 1
     // Pictures drawn for the case's size on screen (Retina), 1024 to 2048 px tall.
     readonly property int texH: Math.max(1024, Math.min(2048, Math.round(boxH * 2.5)))
+
+    // ---------- the contents: a disc, or a cartridge at its picture's proportions ----------
+    readonly property real physAr: physImg.status === Image.Ready && physImg.implicitHeight > 0 ? physImg.implicitWidth / physImg.implicitHeight : 0
+    readonly property real cartW: !isDisc && physAr > 0 ? Math.sqrt(media.w * media.h * physAr) : (media.w || 0)
+    readonly property real cartH: !isDisc && physAr > 0 ? Math.sqrt(media.w * media.h / physAr) : (media.h || 0)
+    // A disc fits its case (a jewel case's or a mini disc's), a cartridge too.
+    readonly property real discD: Math.min(media.d || 120, mw - 8, mh - 8)
+    // A small card (Switch, DS) is shown larger, to be seen: at least 45 % of the case's height.
+    readonly property real contentScale: isDisc ? 1 : Math.min(Math.max(1, 0.45 * mh / Math.max(1, cartH)), (mw - 10) / Math.max(1, cartW), (cardboard ? 1.6 * mh : mh - 10) / Math.max(1, cartH))
+
+    // ---------- the opening ----------
+    // 0 closed, 1 open: the lid or flap (0 to 0.6), then the contents (0.4 to 1).
+    property real openT: 0
+    Behavior on openT { NumberAnimation { duration: 1700 * (box.theme ? box.theme.motion : 1); easing.type: Easing.InOutCubic } }
+    onOpenChanged: openT = open ? 1 : 0
+    function phase(t, a, b) { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
+    readonly property real tLid: phase(openT, 0, 0.6)
+    readonly property real tOut: phase(openT, 0.4, 1)
+    // The case turns to face you as it opens.
+    readonly property real shownYaw: yaw * (1 - 0.75 * tLid)
+    readonly property real shownPitch: pitch + 4 * tLid
+    // Something keeps turning once out: the disc, slowly.
+    property real spin
+    NumberAnimation on spin { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: box.open && box.isDisc && box.visible }
 
     // ---------- the pictures printed on it: drawn off screen by Qt Quick, used as textures ----------
     property Item frontPrint: Rectangle {
@@ -113,95 +145,79 @@ Item {
             font { family: box.theme ? box.theme.fontFamily : "sans"; pixelSize: Math.max(10, parent.width * 0.4); weight: Font.Bold }
         }
     }
-
-    // ---------- the mesh: a box whose every edge and corner is rounded ----------
-    function rows(half, inner, n) {
-        // Evenly over the flat part, then fine rows round the edge.
-        const pts = []
-        for (let i = 0; i <= n; i++) pts.push(-inner + 2 * inner * i / n)
-        for (let k = 1; k <= 8; k++) {
-            const t = inner + (half - inner) * (1 - Math.cos(k / 8 * Math.PI / 2))
-            pts.push(t); pts.push(-t)
+    // The disc's label or the cartridge's face: the core's picture of it, else the cover.
+    property Item mediaPrint: Rectangle {
+        width: 1024
+        height: box.isDisc ? 1024 : Math.round(1024 * box.cartH / Math.max(1, box.cartW))
+        color: box.isDisc ? "#e9e9ec" : box.media.color || "#555"
+        // A disc: its picture, else the cover printed on it (the round disc keeps the circle of
+        // it), a silver ring round the centre (the clear hub of a real disc).
+        Item {
+            visible: box.isDisc && physImg.status !== Image.Ready
+            anchors.fill: parent
+            Image {
+                id: discArt
+                anchors.fill: parent
+                source: box.isDisc ? box.frontUrl : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize.width: 1024
+            }
+            Rectangle { anchors.centerIn: parent; width: parent.width * 0.36; height: width; radius: width / 2; color: "#a9acb3"; border { width: 14; color: "#8e9199" } }
         }
-        pts.sort((a, b) => a - b)
-        return pts.filter((p, i) => i === 0 || Math.abs(p - pts[i - 1]) > 1e-6)
+        // A cartridge: the plastic, its label the cover.
+        Rectangle {
+            visible: !box.isDisc && physImg.status !== Image.Ready
+            x: parent.width * 0.1; width: parent.width * 0.8
+            y: parent.height * 0.08; height: parent.height * 0.62
+            radius: 8; clip: true; color: "#ffffff"
+            Image { anchors.fill: parent; anchors.margins: 6; source: !box.isDisc ? box.frontUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 1024 }
+        }
+        Image { id: physImg; anchors.fill: parent; source: box.physicalUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.width: 1024 }
+    }
+
+    // ---------- meshes ----------
+    function fill(m, subs, data) {
+        m.positions = data.positions; m.normals = data.normals; m.uv0s = data.uv0s; m.uv1s = data.uv1s; m.indexes = data.indexes
+        for (let g = 0; g < 4; g++) { subs[g].offset = data.groups[g][0]; subs[g].count = data.groups[g][1] }
     }
     function build() {
-        const w = mw, h = mh, d = md, r = Math.min(radius, d * 0.45)
-        const hx = w / 2, hy = h / 2, hz = d / 2
-        const ix = hx - r, iy = hy - r, iz = hz - r
-        const P = [], N = [], T = [], S = [], I = [[], [], [], []]   // front, back, spine, shell
-        function place(x, y, z) {
-            // Onto the rounded box: the nearest point of the inner box, then out by r.
-            const cx = Math.max(-ix, Math.min(ix, x)), cy = Math.max(-iy, Math.min(iy, y)), cz = Math.max(-iz, Math.min(iz, z))
-            let dx = x - cx, dy = y - cy, dz = z - cz
-            const l = Math.hypot(dx, dy, dz) || 1
-            dx /= l; dy /= l; dz /= l
-            return [[cx + dx * r, cy + dy * r, cz + dz * r], [dx, dy, dz]]
+        const w = mw, h = mh, d = md, r = radius
+        fill(whole, [w0, w1, w2, w3], RB.build(w, h, d, r))
+        if (cardboard) {
+            fill(half1, [a0, a1, a2, a3], RB.build(w, h, d, r, { noTop: true }))
+            fill(half2, [b0, b1, b2, b3], RB.build(w, 1.2, d, 0.5, { ny: 2 }))
+        } else {
+            const hr = Math.min(r, d / 4 - 0.05)
+            fill(half1, [a0, a1, a2, a3], RB.build(w, h, d / 2, hr, { spineU: [0, 0.5] }))
+            fill(half2, [b0, b1, b2, b3], RB.build(w, h, d / 2, hr, { spineU: [0.5, 1] }))
         }
-        // uv0: the picture over the whole face; uv1: in millimetres, the surface's texture.
-        function face(g, us, vs, at, uv) {
-            const base = P.length
-            for (const v of vs) for (const u of us) {
-                const q = place.apply(null, at(u, v))
-                P.push(q[0]); N.push(q[1]); T.push(uv(u, v)); S.push([u, v])
-            }
-            const cols = us.length
-            for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < cols - 1; i++) {
-                const a = base + j * cols + i, b = a + 1, c = a + cols, e = c + 1
-                // Wound to face outwards.
-                const pa = P[a], pb = P[b], pc = P[c], n = N[a]
-                const ux = pb[0] - pa[0], uy = pb[1] - pa[1], uz = pb[2] - pa[2]
-                const vx = pc[0] - pa[0], vy = pc[1] - pa[1], vz = pc[2] - pa[2]
-                const dot = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2]
-                if (dot >= 0) I[g].push(a, b, c, b, e, c)
-                else I[g].push(a, c, b, b, c, e)
-            }
-        }
-        const xs = rows(hx, ix, 20), ys = rows(hy, iy, 28), zs = rows(hz, iz, 3)
-        face(0, xs, ys, (u, v) => [u, v, hz], (u, v) => [(u + hx) / w, (v + hy) / h])
-        face(1, xs, ys, (u, v) => [-u, v, -hz], (u, v) => [(u + hx) / w, (v + hy) / h])
-        face(2, zs, ys, (u, v) => [-hx, v, u], (u, v) => [(u + hz) / d, (v + hy) / h])
-        face(3, zs, ys, (u, v) => [hx, v, -u], (u, v) => [1 - (u + hz) / d, (v + hy) / h])
-        face(3, xs, zs, (u, v) => [u, hy, -v], (u, v) => [(u + hx) / w, (v + hz) / d])
-        face(3, xs, zs, (u, v) => [u, -hy, v], (u, v) => [(u + hx) / w, (v + hz) / d])
-        const pos = [], nor = [], uvs = [], mm = [], idx = []
-        for (let i = 0; i < P.length; i++) {
-            pos.push(Qt.vector3d(P[i][0], P[i][1], P[i][2]))
-            nor.push(Qt.vector3d(N[i][0], N[i][1], N[i][2]))
-            uvs.push(Qt.vector2d(T[i][0], T[i][1]))
-            mm.push(Qt.vector2d(S[i][0] / 40, S[i][1] / 40))   // a texture tile every 40 mm
-        }
-        const subs = [s0, s1, s2, s3]
-        let at = 0
-        for (let g = 0; g < 4; g++) {
-            for (const k of I[g]) idx.push(k)
-            subs[g].offset = at; subs[g].count = I[g].length
-            at += I[g].length
-        }
-        mesh.positions = pos; mesh.normals = nor; mesh.uv0s = uvs; mesh.uv1s = mm; mesh.indexes = idx
+        if (isDisc) fill(content, [c0, c1, c2, c3], RB.disc(discD / 2, 7.5, 1.2))
+        else fill(content, [c0, c1, c2, c3], RB.build(cartW, cartH, media.d, Math.min(2.5, media.d * 0.3), { nx: 12, ny: 12, nz: 2 }))
     }
     Timer { id: rebuild; interval: 0; onTriggered: box.build() }
     onMwChanged: rebuild.restart()
     onMhChanged: rebuild.restart()
     onMdChanged: rebuild.restart()
     onRadiusChanged: rebuild.restart()
+    onCartWChanged: rebuild.restart()
+    onCartHChanged: rebuild.restart()
+    onIsDiscChanged: rebuild.restart()
+    onCardboardChanged: rebuild.restart()
     Component.onCompleted: build()
 
-    ProceduralMesh {
-        id: mesh
-        subsets: [
-            ProceduralMeshSubset { id: s0 },
-            ProceduralMeshSubset { id: s1 },
-            ProceduralMeshSubset { id: s2 },
-            ProceduralMeshSubset { id: s3 }
-        ]
-    }
+    // The closed case in one piece; open, its two halves (a plastic case's tray and lid, a box's
+    // body and top flap); and what it holds.
+    ProceduralMesh { id: whole; subsets: [ProceduralMeshSubset { id: w0 }, ProceduralMeshSubset { id: w1 }, ProceduralMeshSubset { id: w2 }, ProceduralMeshSubset { id: w3 }] }
+    ProceduralMesh { id: half1; subsets: [ProceduralMeshSubset { id: a0 }, ProceduralMeshSubset { id: a1 }, ProceduralMeshSubset { id: a2 }, ProceduralMeshSubset { id: a3 }] }
+    ProceduralMesh { id: half2; subsets: [ProceduralMeshSubset { id: b0 }, ProceduralMeshSubset { id: b1 }, ProceduralMeshSubset { id: b2 }, ProceduralMeshSubset { id: b3 }] }
+    ProceduralMesh { id: content; subsets: [ProceduralMeshSubset { id: c0 }, ProceduralMeshSubset { id: c1 }, ProceduralMeshSubset { id: c2 }, ProceduralMeshSubset { id: c3 }] }
 
     // ---------- textures and materials ----------
     Texture { id: frontTex; sourceItem: box.frontPrint; generateMipmaps: true; mipFilter: Texture.Linear }
     Texture { id: backTex; sourceItem: box.backPrint; generateMipmaps: true; mipFilter: Texture.Linear }
     Texture { id: spineTex; sourceItem: box.spinePrint; generateMipmaps: true; mipFilter: Texture.Linear }
+    Texture { id: mediaTex; sourceItem: box.mediaPrint; generateMipmaps: true; mipFilter: Texture.Linear }
     component Tile: Texture {
         indexUV: 1
         tilingModeHorizontal: Texture.Repeat
@@ -228,72 +244,49 @@ Item {
         clearcoatNormalMap: box.cardboard ? null : stipple
         clearcoatNormalStrength: 0.06
     }
-    component Mirror: CustomMaterial {
-        property TextureInput map: TextureInput { texture: frontTex }
-        property real useMap: 1
-        property color tint: box.cardboard ? box.capColor : box.plastic
-        property real floorY: box.floorY
-        property real reach: box.mh * 0.55
-        property real strength: 0.3
-        shadingMode: CustomMaterial.Unshaded
-        // Mirrored: its winding turned over.
-        cullMode: Material.FrontFaceCulling
-        sourceBlend: CustomMaterial.One
-        destinationBlend: CustomMaterial.OneMinusSrcAlpha
-        vertexShader: "case-mirror.vert"
-        fragmentShader: "case-mirror.frag"
+    // The shell: moulded plastic and its stippled matte skin; or the box's card.
+    component Shell: PrincipledMaterial {
+        baseColor: box.cardboard ? box.capColor : box.plastic
+        normalMap: box.cardboard ? fibre : stipple
+        normalStrength: box.cardboard ? 0.45 : 0.6
+        roughness: box.cardboard ? 1 : 0.55
+        roughnessMap: box.cardboard ? fibreRough : null
+        specularAmount: 0.6
     }
-    // The case (or, mirrored, its reflection), turned and lifted.
-    component Body: Node {
-        id: body
-        property bool mirrored: false
-        y: box.lift
-        eulerRotation: Qt.vector3d(box.pitch, -box.yaw, 0)
-        Model {
-            visible: !body.mirrored
-            geometry: mesh
-            materials: [
-                Printed { baseColorMap: frontTex },
-                Printed { baseColorMap: backTex },
-                Printed { baseColorMap: spineTex },
-                // The shell: moulded plastic and its stippled matte skin; or the box's card.
-                PrincipledMaterial {
-                    baseColor: box.cardboard ? box.capColor : box.plastic
-                    normalMap: box.cardboard ? fibre : stipple
-                    normalStrength: box.cardboard ? 0.45 : 0.6
-                    roughness: box.cardboard ? 1 : 0.55
-                    roughnessMap: box.cardboard ? fibreRough : null
-                    specularAmount: 0.6
-                }
-            ]
-        }
-        Model {
-            visible: body.mirrored
-            geometry: mesh
-            materials: [
-                Mirror {},
-                Mirror { map: TextureInput { texture: backTex } },
-                Mirror { map: TextureInput { texture: spineTex } },
-                Mirror { useMap: 0 }
-            ]
-        }
+    // Inside: the case's moulded tray (a shade darker), or the box's raw grey board.
+    component Inside: PrincipledMaterial {
+        baseColor: box.cardboard ? "#8a8073" : Qt.darker(box.plastic, 1.25)
+        normalMap: box.cardboard ? fibre : stipple
+        normalStrength: 0.25
+        roughness: box.cardboard ? 0.95 : 0.5
+        cullMode: Material.NoCulling
     }
 
     // ---------- the scene ----------
     readonly property real fov: 26
-    // The camera's distance putting the case boxH tall on screen.
-    readonly property real camZ: (mh / 2) / Math.tan(fov * Math.PI / 360) * Math.max(1, height) / Math.max(1, boxH)
-    // The floor: just under the case's lowest point when it stands upright.
-    readonly property real floorY: -Math.max(mh, mw) * 0.5 - 3
-    // The case raised in the view so its reflection has room below: its base at 74 % of the height.
-    readonly property real raise: (0.26 * height - boxH / 2) * mh / Math.max(1, boxH)
+    readonly property real tanHalf: Math.tan(fov * Math.PI / 360)
+    // What is shown, in millimetres, and where its middle is: the closed case turned; open, a
+    // plastic case as wide as two (its lid to the left), a box with its cartridge above it.
+    readonly property real yawRad: Math.abs(shownYaw) * Math.PI / 180
+    readonly property real closedW: mw * Math.cos(yawRad) + md * Math.sin(yawRad)
+    readonly property real rise: cardboard && !isDisc ? (cartH * contentScale + 14) * tOut : 0
+    readonly property real spanW: cardboard ? closedW : closedW + mw * 1.05 * tLid
+    readonly property real spanH: (mh + rise) * 1.06 + Math.abs(lift) * 2
+    readonly property real centreX: cardboard ? 0 : -mw * 0.52 * tLid
+    readonly property real centreY: rise / 2
+    // The camera's distance: the whole thing fits, never taller than boxH nor wider than the view.
+    readonly property real camZ: {
+        const H = Math.max(1, height), W = Math.max(1, width)
+        const tH = Math.min(boxH, H * 0.86), tW = W * 0.86
+        return Math.max(spanH / 2 * H / tH, spanW / 2 * H / tW) / tanHalf + md
+    }
 
     View3D {
         anchors.fill: parent
         environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Transparent
             antialiasingMode: SceneEnvironment.MSAA
-            antialiasingQuality: SceneEnvironment.VeryHigh
+            antialiasingQuality: SceneEnvironment.High
             lightProbe: Texture { source: "../brand/studio.ktx" }
             probeExposure: 1.0
             probeOrientation: Qt.vector3d(0, 190, 0)
@@ -301,9 +294,7 @@ Item {
             specularAAEnabled: true
         }
         PerspectiveCamera {
-            // A little above, looking down at the case.
-            position: Qt.vector3d(0, box.camZ * 0.07 + box.raise, box.camZ)
-            eulerRotation.x: -4
+            position: Qt.vector3d(box.centreX, box.centreY, box.camZ)
             fieldOfView: box.fov
             clipNear: 10
             clipFar: box.camZ * 4
@@ -311,12 +302,93 @@ Item {
         // Key: a large soft light, upper front. Rim: behind, on the right, drawing the edges.
         DirectionalLight { eulerRotation: Qt.vector3d(-30, 30, 0); brightness: 1.5; color: "#fff6ec" }
         DirectionalLight { eulerRotation: Qt.vector3d(-10, 150, 0); brightness: 1.4; color: "#dfe8ff" }
-        Body {}
-        // Its reflection: the whole case mirrored about the floor.
+
         Node {
-            y: box.floorY
-            scale.y: -1
-            Node { y: -box.floorY; Body { mirrored: true } }
+            id: rig
+            y: box.lift
+            eulerRotation: Qt.vector3d(box.shownPitch, -box.shownYaw, 0)
+
+            // Closed: one piece.
+            Model {
+                visible: box.openT === 0
+                geometry: whole
+                materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, Printed { baseColorMap: spineTex }, Shell {}]
+            }
+
+            // ----- a plastic case: the tray behind, the lid hinged at the spine -----
+            Node {
+                visible: box.openT > 0 && !box.cardboard
+                Model {
+                    z: -box.md / 4
+                    geometry: half1
+                    materials: [Inside {}, Printed { baseColorMap: backTex }, Printed { baseColorMap: spineTex }, Shell {}]
+                }
+                // The hinge: the spine's edge, halfway through the case.
+                Node {
+                    x: -box.mw / 2; z: 0
+                    eulerRotation.y: -165 * box.tLid
+                    Model {
+                        x: box.mw / 2; z: box.md / 4
+                        geometry: half2
+                        materials: [Printed { baseColorMap: frontTex }, Inside {}, Printed { baseColorMap: spineTex }, Shell {}]
+                    }
+                }
+                // The hub the disc sits on, moulded in the tray.
+                Model {
+                    visible: box.isDisc
+                    source: "#Cylinder"
+                    z: 0.6
+                    eulerRotation.x: 90
+                    scale: Qt.vector3d(0.3, 0.012, 0.3)
+                    materials: PrincipledMaterial { baseColor: Qt.lighter(box.plastic, 1.5); roughness: 0.45 }
+                }
+            }
+
+            // ----- a cardboard box: open at the top, its flap hinged at the back -----
+            Node {
+                visible: box.openT > 0 && box.cardboard
+                Model {
+                    geometry: half1
+                    materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, Printed { baseColorMap: spineTex }, Shell {}]
+                }
+                // The inside, seen through the opening.
+                Model {
+                    source: "#Cube"
+                    y: -0.6
+                    scale: Qt.vector3d((box.mw - 1.6) / 100, (box.mh - 1.4) / 100, (box.md - 1.6) / 100)
+                    materials: PrincipledMaterial { baseColor: "#8a8073"; roughness: 0.95; cullMode: Material.FrontFaceCulling }
+                }
+                Node {
+                    y: box.mh / 2; z: -box.md / 2
+                    eulerRotation.x: -115 * box.tLid
+                    Model {
+                        y: 0.6; z: box.md / 2
+                        geometry: half2
+                        materials: [Shell {}, Shell {}, Shell {}, Shell {}]
+                    }
+                }
+            }
+
+            // ----- what it holds -----
+            Node {
+                visible: box.openT > 0
+                // A plastic case: lifted from the tray towards you; a box: out of its top.
+                y: box.cardboard ? (-box.mh / 2 + box.cartH * box.contentScale / 2 + 2) * (1 - box.tOut) + (box.mh / 2 + box.cartH * box.contentScale / 2 + 10) * box.tOut
+                                 : 6 * box.tOut
+                z: box.cardboard ? 0 : 1.4 + (box.isDisc ? 0.6 : box.media.d / 2) + 26 * box.tOut
+                eulerRotation: Qt.vector3d(box.cardboard ? 0 : -8 * box.tOut, box.cardboard ? 22 * box.tOut : 0, box.isDisc ? box.spin : 0)
+                scale: Qt.vector3d(box.contentScale, box.contentScale, box.contentScale)
+                Model {
+                    geometry: content
+                    materials: box.isDisc ? [discTop, discUnder, discUnder, discUnder] : [cartFace, cartShell, cartShell, cartShell]
+                }
+            }
         }
     }
+    // A disc: its printed label; its underside a mirror of rainbow-tinted silver.
+    PrincipledMaterial { id: discTop; baseColorMap: mediaTex; roughness: 0.4; metalness: 0; specularAmount: 0.4 }
+    PrincipledMaterial { id: discUnder; baseColor: box.media.under || "#c9ccd2"; metalness: 1; roughness: 0.12 }
+    // A cartridge: its face (picture or label), its moulded plastic.
+    PrincipledMaterial { id: cartFace; baseColorMap: mediaTex; roughness: 0.45; normalMap: stipple; normalStrength: 0.3 }
+    PrincipledMaterial { id: cartShell; baseColor: box.media.color || "#555"; normalMap: stipple; normalStrength: 0.6; roughness: 0.55 }
 }
