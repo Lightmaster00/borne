@@ -653,18 +653,25 @@ Item {
                 NumberAnimation { from: 0; to: -8; duration: 3200; easing.type: Easing.InOutSine }
                 NumberAnimation { from: -8; to: 0; duration: 3200; easing.type: Easing.InOutSine }
             }
-            Box3D {
+            // The case modelled in 3D (Case3D, Qt Quick 3D); where Qt Quick 3D is missing, the
+            // case drawn with Qt Quick alone (Box3D).
+            Loader {
                 id: box3d
                 anchors.fill: parent
-                transform: Translate { y: caseArea.bob }
-                theme: page.theme
-                game: page.game
-                boxH: Math.min(480, parent.height - 110)
-                // At rest a little turned; the stick or W A S D turn it up to 30° more, followed
-                // frame by frame (caseSpring) rather than by an animation restarted at each move.
-                yaw: page.shownYaw
-                pitch: page.shownPitch
+                source: "Case3D.qml"
+                onStatusChanged: if (status === Loader.Error && modelled) source = "Box3D.qml"
+                readonly property bool modelled: source.toString().indexOf("Case3D") >= 0
+                // The drawn case floats whole; the modelled one rises above its reflection (lift).
+                transform: Translate { y: box3d.modelled ? 0 : caseArea.bob }
             }
+            Binding { target: box3d.item; property: "theme"; value: page.theme; when: box3d.item !== null }
+            Binding { target: box3d.item; property: "game"; value: page.game; when: box3d.item !== null }
+            Binding { target: box3d.item; property: "boxH"; value: Math.min(480, caseArea.height - 110); when: box3d.item !== null }
+            // At rest a little turned; the stick or W A S D turn it up to 30° more, followed frame
+            // by frame (caseSpring) rather than by an animation restarted at each move.
+            Binding { target: box3d.item; property: "yaw"; value: page.shownYaw; when: box3d.item !== null }
+            Binding { target: box3d.item; property: "pitch"; value: page.shownPitch; when: box3d.item !== null }
+            Binding { target: box3d.item; property: "lift"; value: -caseArea.bob * 0.5; when: box3d.item !== null && box3d.modelled }
             // A spring towards the stick's angle, every frame: smooth however often the stick
             // reports, and still once it is reached.
             FrameAnimation {

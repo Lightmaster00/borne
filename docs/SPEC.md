@@ -57,6 +57,7 @@ Version 1.8 — November 2026
 | 1.33 | Status top right: once every game is listed, a sync still fetching covers says how many are left instead of staying on "Syncing N/N". |
 | 1.34 | Game page: left from its first button reaches the rail (up/down along it, A goes there, right or B back to the page). Its header shows the console's logo (or name) once: where it was opened from only when that is not the console, its state only while something happens. Summaries' HTML entities (&quot;…) shown as characters. The server's status top right appears only when RomM cannot be reached; the footer's hairline is gone. |
 | 1.35 | A sync that has not counted the games yet says "Syncing the library…" (not 0/0). On a game's page with the rail focused, the footer shows the rail's buttons. |
+| 1.68 | The case on the game's page modelled in 3D (`Case3D.qml`, Qt Quick 3D; `Box3D.qml` where Qt Quick 3D is missing): a mesh at the real case's size with every edge and corner rounded (2.6 mm on a plastic case, 1.2 mm on a box), the scans printed on it and wrapping round the edges; textured surfaces (`ui/brand/case-*.png`, `scripts/brand/case-textures.py`): a plastic case the paper's tooth under its clear, glossy sleeve and the stippled matte skin of its shell, a box the board's fibres under a satin varnish; lit as in a studio (a light probe baked ahead, `ui/brand/studio.ktx`, so nothing is computed at start, and two lights); its reflection on a dark floor, fading, the case floating above it. The packages carry Qt Quick 3D. |
 | 1.67 | The 3D case on the game's page (`Box3D.qml`): its edges very slightly rounded (1.4 % of its height for a plastic case, 0.6 % for a cardboard box, cut out of each face's picture), a fine grain over every face (`ui/brand/case-grain.png`, stronger on card), and new top and bottom: a plastic case's moulded edge in the case's colour, lighter where it rounds towards the light, the clear sleeve's lip along the front and a groove down the middle, the bottom a shade deeper; a cardboard box's printed flaps in the spine's colour, the fold lit along the front (`Cases.cardboard`). |
 | 1.66 | Steam Deck and handhelds. Waking from sleep (`wake.rs`): the wall clock jumping ahead of the monotonic one (which stops while the machine sleeps, Linux and macOS) means the machine slept; then RomM is asked again until it answers (60 s for the Wi-Fi), the library catches up, downloads the sleep cut (their error says the network) go on where they stopped, now and 20 s later, and saves, play time and screenshots still waiting are sent; the interface is told (`woke`) and reads its status and library again. A handheld (the Steam Deck, ROG Ally, Legion Go…, `hardware.rs`) opens Borne full screen on its desktop too (`BORNE_HANDHELD`), as gamescope does in Game Mode. Checked at 1280×800 (`BORNE_WINDOW_SIZE` for the tests' window): every screen fits as at 1920×1080. |
 | 1.65 | Consoles Borne has no emulator for, played with one's own. The Switch 2 (`switch-2`), the PS5 and the Xbox Series (`series-x-s`) are known consoles with no emulator of Borne's, like the Xbox One (their names, makers, years and cases in the interface). The player's own emulators (`devmode::own`) are used whether developer mode is on or not, and a console's page in Settings › Consoles lists those that play it and offers Add an emulator (its program from the file chooser, else typed; `{rom}` in its arguments) whenever Borne has none for it, or in developer mode; the new one plays that console at once. Starting such a game without one says to add it there. |
@@ -379,11 +380,13 @@ effort thin, and a user QML theme is code that runs with the UI's rights.
   the heart (favourites), the game's settings (also Y) and the fact sheet (i), which takes the
   summary's place: studios, series, release date, players, rating, play time, last played, modes,
   age rating, regions, languages, versions, file size, emulator, controller. A line under the
-  buttons says what the one selected does. On the right the game's case in 3D (`Box3D.qml`, Qt
-  Quick alone: six faces placed by projected matrices, those turned away hidden, shaded by how much
-  they face you): the front scan, the back scan, the spine scan on both sides (else the case's colour
-  with the game's logo or name), the spine's colour on top and bottom, at the front scan's
-  proportions and the real case's thickness (`Cases.js`), a little turned and floating; the right
+  buttons says what the one selected does. On the right the game's case in 3D (`Case3D.qml`, Qt
+  Quick 3D: a mesh with rounded edges and corners, textured plastic or card, lit by a studio light
+  probe, its reflection on a dark floor; where Qt Quick 3D is missing, `Box3D.qml`, six faces placed
+  by projected matrices): the front scan, the back scan, the spine scan (else the case's colour
+  with the game's logo or name), the moulded plastic (a box: its card) on top, bottom and the
+  opening side, at the front scan's proportions and the real case's thickness (`Cases.js`), a
+  little turned and floating; the right
   stick (the core's `stick` events) or W A S D held turn it up to 30° more, and it comes back when
   let go. Down: the screenshots (RomM's, then ScreenScraper's in-game and title screens, up to 12;
   A: in large, left / right through them). The video (RomM's trailer, else ScreenScraper's capture of

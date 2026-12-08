@@ -21,6 +21,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Play time and screenshots on RomM: after each game, the time played and the screenshots taken (Take a screenshot in the Guide menu for RetroArch games) go to your RomM account
 - Switch 2, PS5 and Xbox Series games played with an emulator of your own, added from the console's page in Settings
 - Steam Deck: full screen on its desktop too, and back from sleep Borne reconnects, resumes the downloads the sleep cut and sends what was waiting
+- A game's case modelled in 3D on its page: rounded edges, the plastic's grain and the card's fibres, studio lighting and its reflection
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
 
