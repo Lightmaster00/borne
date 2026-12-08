@@ -19,6 +19,15 @@ if [ -f "$CACHE/list" ] && [ "$(cat "$CACHE/list")" = "$*" ] && ls "$CACHE"/*.de
   REPAIR=1
 fi
 
+# dpkg can leave packages unpacked and unconfigured (a failed install, or cached ones that no
+# longer fit the image): when the mirror has moved past their version nothing can complete them,
+# and every later attempt inherits the broken state. They are removed so a resolution starts clean.
+purge_broken() {
+  for p in $(dpkg -l | awk '$1 ~ /^i[^i]/ {print $2}'); do
+    sudo dpkg --remove --force-remove-reinstreq "$p" >/dev/null 2>&1 || true
+  done
+}
+
 # Mirrors tried by apt in priority order (mirror+file sources on ubuntu-24.04 runners); each
 # attempt puts another one first.
 MIRRORS=(http://azure.archive.ubuntu.com/ubuntu/ http://mirrors.edge.kernel.org/ubuntu/
@@ -36,8 +45,9 @@ for attempt in 1 2 3 4; do
   echo "attempt $attempt"
   mirrors $((attempt - 1))
   sudo timeout 120 apt-get "${APT[@]}" update || true
-  # Packages left half installed by the cache: put back in order first.
+  # Packages left half installed by the cache or a failed attempt: put back in order first.
   if [ "${REPAIR:-0}" = 1 ]; then
+    purge_broken
     sudo timeout 240 apt-get "${APT[@]}" -f install -y --no-install-recommends || true
   fi
   sudo rm -f /var/cache/apt/archives/*.deb
@@ -47,5 +57,7 @@ for attempt in 1 2 3 4; do
     echo "$*" > "$CACHE/list"
     exit 0
   fi
+  # This attempt failed: the next one starts from a clean dpkg state, not its leftovers.
+  REPAIR=1
 done
 echo "could not install the build dependencies"; exit 1
