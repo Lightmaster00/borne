@@ -291,6 +291,7 @@ Item {
         }
         if (videoShown) h.push(["X", qsTr("Video"), "x"])
         h.push(["RS", qsTr("Turn the case"), "", "W A S D"])
+        if (modelledCase) h.push(["LB RB", qsTr("Turn it over"), "", "Q E"])
         if (actions.some(x => x.id === "settings")) h.push(["Y", qsTr("Game settings"), "y"])
         h.push(["B", qsTr("Back"), "b"])
         return h
@@ -305,7 +306,7 @@ Item {
         shotOpen = false
         sound = false
         tiltX = 0; tiltY = 0; keyTilt = ({})
-        caseOpen = false; codeKeys = []
+        caseOpen = false; codeKeys = []; turned = false
     }
     // The case's tilt, -1 to 1 on each axis: the right stick, or W A S D (held); back to its
     // resting angle when let go.
@@ -328,18 +329,33 @@ Item {
     property bool caseOpen: false
     property var codeKeys: []
     readonly property var konami: ["up", "up", "down", "down", "left", "right", "left", "right", "b", "a"]
+    // How far into the code a run of presses is.
+    function codeAt(seq) {
+        for (let n = Math.min(seq.length, konami.length); n > 0; n--)
+            if (seq.slice(-n).every((x, i) => x === konami[i])) return n
+        return 0
+    }
     function codeStep(a) {
         const seq = codeKeys.concat([a]).slice(-konami.length)
         codeKeys = seq
-        let k = 0
-        for (let n = Math.min(seq.length, konami.length); n > 0 && !k; n--)
-            if (seq.slice(-n).every((x, i) => x === konami[i])) k = n
-        if (k === konami.length) { codeKeys = []; caseOpen = !caseOpen; return true }
+        const k = codeAt(seq)
+        if (k === konami.length) { codeKeys = []; caseOpen = !caseOpen; turned = false; return true }
         return k > 4
     }
+    // On a keyboard, the code's own letters too: the arrows, then B and A (A, which also turns the
+    // case, counts only as the code's last press).
+    function codeKey(k) {
+        if (k === "b") { codeStep("b"); return true }
+        if (k === "a" && codeAt(codeKeys) === konami.length - 1) { codeStep("a"); return true }
+        return false
+    }
+    // The case turned over (LB / RB): its back.
+    property bool turned: false
+    readonly property bool modelledCase: box3d.modelled
     function handle(a) {
         if (codeStep(a)) return
         if (caseOpen && a === "b") { caseOpen = false; return }
+        if ((a === "lb" || a === "rb") && !caseOpen) { turned = !turned; return }
         if (shotOpen) {
             if (a === "b" || a === "a") shotOpen = false
             else if (a === "left" && galleryIndex > 0) galleryIndex--
@@ -684,13 +700,14 @@ Item {
             }
             Binding { target: box3d.item; property: "theme"; value: page.theme; when: box3d.item !== null }
             Binding { target: box3d.item; property: "game"; value: page.game; when: box3d.item !== null }
-            Binding { target: box3d.item; property: "boxH"; value: Math.min(480, caseArea.height - 110); when: box3d.item !== null }
+            Binding { target: box3d.item; property: "boxH"; value: Math.min(620, caseArea.height - 40); when: box3d.item !== null }
             // At rest a little turned; the stick or W A S D turn it up to 30° more, followed frame
             // by frame (caseSpring) rather than by an animation restarted at each move.
             Binding { target: box3d.item; property: "yaw"; value: page.shownYaw; when: box3d.item !== null }
             Binding { target: box3d.item; property: "pitch"; value: page.shownPitch; when: box3d.item !== null }
             Binding { target: box3d.item; property: "lift"; value: -caseArea.bob * 0.5; when: box3d.item !== null && box3d.modelled }
             Binding { target: box3d.item; property: "open"; value: page.caseOpen; when: box3d.item !== null && box3d.modelled }
+            Binding { target: box3d.item; property: "turned"; value: page.turned; when: box3d.item !== null && box3d.modelled }
             // A spring towards the stick's angle, every frame: smooth however often the stick
             // reports, and still once it is reached.
             FrameAnimation {

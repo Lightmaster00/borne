@@ -1585,6 +1585,14 @@
         <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
         <translation>Borne non ha un emulatore per i giochi %1: aggiungi il tuo in Impostazioni › Console</translation>
     </message>
+    <message>
+        <source>a 3D model is a .glb, .gltf or .obj file</source>
+        <translation>un modello 3D è un file .glb, .gltf o .obj</translation>
+    </message>
+    <message>
+        <source>this model is too large (200 MB at most)</source>
+        <translation>questo modello è troppo grande (200 MB al massimo)</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3122,6 +3130,10 @@
     <message>
         <source>Compatibility</source>
         <translation>Compatibilità</translation>
+    </message>
+    <message>
+        <source>Turn it over</source>
+        <translation>Girala</translation>
     </message>
 </context>
 <context>
@@ -5054,6 +5066,14 @@
         <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
         <translation>RetroAchievements: RetroArch accede come %1 alla prossima partita.</translation>
     </message>
+    <message>
+        <source>Its model is on its card in the Store.</source>
+        <translation>Il suo modello è sulla sua carta nello Store.</translation>
+    </message>
+    <message>
+        <source>Full path of the 3D model</source>
+        <translation>Percorso completo del modello 3D</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -6596,6 +6616,22 @@
     <message>
         <source>Borne has no emulator for these games: add yours below</source>
         <translation>Borne non ha un emulatore per questi giochi: aggiungi il tuo qui sotto</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Sostituisci</translation>
+    </message>
+    <message>
+        <source>Your own 3D model</source>
+        <translation>Il tuo modello 3D</translation>
+    </message>
+    <message>
+        <source>Shown on its card in the Store: %1</source>
+        <translation>Mostrato sulla sua carta nello Store: %1</translation>
+    </message>
+    <message>
+        <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
+        <translation>Un modello 3D di questa console (.glb, .gltf o .obj), da un sito di modelli 3D, mostrato sulla sua carta nello Store al posto di quello di Borne. Oppure mettilo in %1 con il nome %2.glb</translation>
     </message>
 </context>
 <context>

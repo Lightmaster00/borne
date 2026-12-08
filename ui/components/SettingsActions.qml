@@ -280,6 +280,24 @@ QtObject {
                 else actions.nameEntry.open(qsTr("Full path of the picture"), "", send, "/home/…/console.png", false, 600)
             })
         }
+        else if (id.startsWith("cmodel-own:")) {
+            const slug = id.substring(11)
+            const send = function (p) {
+                actions.win.api("POST", "/api/v1/systems/" + slug + "/model", { path: p }, function (r, err) {
+                    if (err) actions.toasts.show(CoreText.tr(err), "error")
+                    else { actions.loadSettings(); actions.win.loadPlatforms(); actions.toasts.show(qsTr("Its model is on its card in the Store."), "info") }
+                })
+            }
+            actions.win.api("POST", "/api/v1/systems/pick-model", {}, function (r, err) {
+                if (!err && r && r.path) send(r.path)
+                else actions.nameEntry.open(qsTr("Full path of the 3D model"), "", send, "/home/…/console.glb", false, 600)
+            })
+        }
+        else if (id.startsWith("cmodel-remove:")) {
+            actions.win.api("POST", "/api/v1/systems/" + id.substring(14) + "/model", { remove: true }, function (r, err) {
+                if (err) actions.toasts.show(CoreText.tr(err), "error"); else { actions.loadSettings(); actions.win.loadPlatforms() }
+            })
+        }
         else if (id === "dev-tune") { actions.win.overlay = ""; actions.win.setTab("store"); actions.win.homeZone = "wall"; actions.designTuner.open() }
         else if (id.startsWith("dev-open:")) actions.win.api("POST", "/api/v1/dev/open/" + id.substring(9), {}, function (r, err) { if (err) actions.toasts.show(CoreText.tr(err), "error") })
         else if (id.startsWith("dev-args:")) {

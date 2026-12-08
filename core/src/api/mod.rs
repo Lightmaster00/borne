@@ -299,7 +299,76 @@ fn settings(app: &Shared) -> Value {
             "save_sync": crate::savesync::enabled(app),
             "share_play": crate::playlog::enabled(app),
             "dev": crate::devmode::view(app),
-            "system_pics": crate::screenscraper::system_pics(app) })
+            "system_pics": crate::screenscraper::system_pics(app),
+            "console_models": console_models(app) })
+}
+
+/// The consoles' 3D models the player added to the data folder's `consoles/` (a file per console,
+/// named by its slug: `ngc.glb`, `ps2.gltf`, `nes.obj`; 200 MB at most), shown in the Store in place
+/// of Borne's own: { dir, models: { slug: { path, bounds: { min, max } | null } } } (its extent, read
+/// from the file: models3d).
+pub(crate) fn console_models(app: &Shared) -> Value {
+    let dir = app.paths.console_models();
+    let mut models = serde_json::Map::new();
+    if let Ok(entries) = std::fs::read_dir(&dir) {
+        let mut files: Vec<_> = entries.flatten().map(|e| e.path()).collect();
+        files.sort();
+        for path in files {
+            let ext = path.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).unwrap_or_default();
+            let Some(slug) = path.file_stem().and_then(|s| s.to_str()).map(|s| s.to_ascii_lowercase()) else { continue };
+            let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(u64::MAX);
+            if !["glb", "gltf", "obj"].contains(&ext.as_str()) || size > 200 * 1024 * 1024 || models.contains_key(&slug) {
+                continue;
+            }
+            let extent = crate::models3d::bounds(&path).map(|(lo, hi)| json!({ "min": lo, "max": hi }));
+            models.insert(slug, json!({ "path": path.to_string_lossy(), "bounds": extent }));
+        }
+    }
+    json!({ "dir": dir.to_string_lossy(), "models": models })
+}
+
+/// Sets a console's 3D model of one's own: {path} copies the file (glTF or OBJ, 200 MB at most)
+/// into consoles/ as <slug>.<ext>, replacing the one there; {remove: true} deletes it. A .gltf's
+/// other files (its .bin, its textures) are not copied: a .glb holds everything.
+pub(crate) fn set_console_model(app: &Shared, slug: &str, body: &Value) -> Result<(), String> {
+    let slug: String =
+        slug.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').take(40).collect::<String>().to_ascii_lowercase();
+    if slug.is_empty() {
+        return Err("no console".into());
+    }
+    let dir = app.paths.console_models();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    // Whatever model it had, however its name was written (NGC.glb, ngc.gltf).
+    let remove_old = || {
+        for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let p = e.path();
+            let stem = p.file_stem().and_then(|s| s.to_str()).map(|s| s.to_ascii_lowercase());
+            let ext = p.extension().and_then(|s| s.to_str()).map(|s| s.to_ascii_lowercase()).unwrap_or_default();
+            if stem.as_deref() == Some(slug.as_str()) && ["glb", "gltf", "obj"].contains(&ext.as_str()) {
+                let _ = std::fs::remove_file(&p);
+            }
+        }
+    };
+    if body["remove"] == true {
+        remove_old();
+        return Ok(());
+    }
+    let path = std::path::Path::new(body["path"].as_str().ok_or("no file chosen")?.trim()).to_path_buf();
+    if !path.is_absolute() || !path.is_file() {
+        return Err("this path is not a file".into());
+    }
+    let ext = path.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).unwrap_or_default();
+    if !["glb", "gltf", "obj"].contains(&ext.as_str()) {
+        return Err("a 3D model is a .glb, .gltf or .obj file".into());
+    }
+    if std::fs::metadata(&path).map(|m| m.len()).unwrap_or(u64::MAX) > 200 * 1024 * 1024 {
+        return Err("this model is too large (200 MB at most)".into());
+    }
+    let target = dir.join(format!("{slug}.{ext}"));
+    let tmp = dir.join(format!(".{slug}.{ext}.part"));
+    std::fs::copy(&path, &tmp).map_err(|e| e.to_string())?;
+    remove_old();
+    std::fs::rename(&tmp, &target).map_err(|e| e.to_string())
 }
 
 /// Width / height of a cover file on disk (header only, remembered).
@@ -494,6 +563,34 @@ fn too_soon(what: &'static str, seconds: u64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lists_the_players_console_models() {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        app.paths.ensure().unwrap();
+        let dir = app.paths.console_models();
+        for f in ["NGC.glb", "ps2.gltf", "nes.obj", "snes.fbx", "notes.txt"] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        let v = console_models(&app);
+        let models = v["models"].as_object().unwrap();
+        let mut keys: Vec<_> = models.keys().cloned().collect();
+        keys.sort();
+        assert_eq!(keys, vec!["nes", "ngc", "ps2"], "glb, gltf and obj only, named by their slug");
+        assert!(models["ngc"]["path"].as_str().unwrap().ends_with("NGC.glb"));
+        assert!(models["ngc"]["bounds"].is_null(), "not a model: no extent");
+        assert_eq!(v["dir"].as_str().unwrap(), dir.to_string_lossy());
+        // One's own model for a console, copied in, replacing the one there; then removed.
+        let src = root.path().join("cube.GLB");
+        std::fs::write(&src, b"glb").unwrap();
+        set_console_model(&app, "ngc", &json!({ "path": src.to_string_lossy() })).unwrap();
+        assert!(!dir.join("NGC.glb").exists());
+        assert_eq!(std::fs::read(dir.join("ngc.glb")).unwrap(), b"glb");
+        assert!(set_console_model(&app, "ngc", &json!({ "path": root.path().join("notes.txt").to_string_lossy() })).is_err());
+        set_console_model(&app, "ngc", &json!({ "remove": true })).unwrap();
+        assert!(!dir.join("ngc.glb").exists());
+    }
 
     #[test]
     fn decodes_queries_without_panicking() {

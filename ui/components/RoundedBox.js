@@ -2,9 +2,10 @@
 // case, its halves, its contents, Case3D.qml). Millimetres; centred on the origin.
 //   build(w, h, d, r, opts) → { positions, normals, uv0s, uv1s, indexes, groups: [[offset, count] ×4] }
 // The triangles come in four groups, one material each: 0 the front (+z), 1 the back (−z),
-// 2 the left side (−x, a case's spine), 3 the rest (right side, top, bottom).
-// uv0 spans each face's picture (the left side's from opts.spineU[0] at the back to [1] at the
-// front, so the two halves of a case share one spine picture); uv1 is in millimetres / 40, for
+// 2 a side, the spine (the right one, +x; the left one, −x, with opts.spineLeft), 3 the rest
+// (the other side, top, bottom).
+// uv0 spans each face's picture (the spine's from opts.spineU[0] at the front to [1] at the back
+// seen from outside, so the two halves of a case share one spine picture); uv1 is in millimetres / 40, for
 // the surfaces' tiled textures. opts.noTop leaves the top (+y) open (a box with its flap lifted).
 .pragma library
 
@@ -64,8 +65,13 @@ function build(w, h, d, r, opts) {
     const xs = rows(hx, ix, opts.nx || 20), ys = rows(hy, iy, opts.ny || 28), zs = rows(hz, iz, opts.nz || 3)
     face(0, xs, ys, (u, v) => [u, v, hz], (u, v) => [(u + hx) / w, (v + hy) / h])
     face(1, xs, ys, (u, v) => [-u, v, -hz], (u, v) => [(u + hx) / w, (v + hy) / h])
-    face(2, zs, ys, (u, v) => [-hx, v, u], (u, v) => [su[0] + (su[1] - su[0]) * (u + hz) / d, (v + hy) / h])
-    face(3, zs, ys, (u, v) => [hx, v, -u], (u, v) => [1 - (u + hz) / d, (v + hy) / h])
+    if (opts.spineLeft) {
+        face(2, zs, ys, (u, v) => [-hx, v, u], (u, v) => [su[1] - (su[1] - su[0]) * (u + hz) / d, (v + hy) / h])
+        face(3, zs, ys, (u, v) => [hx, v, -u], (u, v) => [1 - (u + hz) / d, (v + hy) / h])
+    } else {
+        face(2, zs, ys, (u, v) => [hx, v, -u], (u, v) => [su[0] + (su[1] - su[0]) * (u + hz) / d, (v + hy) / h])
+        face(3, zs, ys, (u, v) => [-hx, v, u], (u, v) => [(u + hz) / d, (v + hy) / h])
+    }
     if (!opts.noTop) face(3, xs, zs, (u, v) => [u, hy, -v], (u, v) => [(u + hx) / w, (v + hz) / d])
     face(3, xs, zs, (u, v) => [u, -hy, v], (u, v) => [(u + hx) / w, (v + hz) / d])
     const positions = [], normals = [], uv0s = [], uv1s = [], indexes = [], groups = []

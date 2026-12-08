@@ -1585,6 +1585,14 @@
         <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>a 3D model is a .glb, .gltf or .obj file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this model is too large (200 MB at most)</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3121,6 +3129,10 @@
     </message>
     <message>
         <source>Compatibility</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Turn it over</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5054,6 +5066,14 @@
         <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Its model is on its card in the Store.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Full path of the 3D model</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -6595,6 +6615,22 @@
     </message>
     <message>
         <source>Borne has no emulator for these games: add yours below</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your own 3D model</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Shown on its card in the Store: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation type="unfinished" />
     </message>
 </context>

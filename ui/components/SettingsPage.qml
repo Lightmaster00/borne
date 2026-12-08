@@ -293,6 +293,17 @@ Item {
             rows.push({ id: "spic-own:" + c.slug, kind: "buttons", title: qsTr("Your own picture"), desc: qsTr("A picture file on this computer (PNG with a transparent background looks best)"),
                         items: [{ id: "spic-own:" + c.slug, label: qsTr("Choose a file") }] })
         }
+        // A 3D model of it of one's own (from a 3D models site), shown on its card in the Store.
+        const models = settings && settings.console_models ? settings.console_models : null
+        if (models) {
+            const has = !!models.models[c.slug]
+            const items = [{ id: "cmodel-own:" + c.slug, label: has ? qsTr("Replace") : qsTr("Choose a file") }]
+            if (has) items.push({ id: "cmodel-remove:" + c.slug, label: qsTr("Remove") })
+            rows.push({ id: "cmodel:" + c.slug, kind: "buttons", title: qsTr("Your own 3D model"),
+                        desc: (has ? qsTr("Shown on its card in the Store: %1").arg(models.models[c.slug].path)
+                                   : qsTr("A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb").arg(models.dir).arg(c.slug)),
+                        items: items })
+        }
         rows.push(group(qsTr("Emulator")))
         // A choice only when there is one to make.
         if (c.choices.length > 1)

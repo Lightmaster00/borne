@@ -29,12 +29,13 @@ cp -a "$QT/lib/." "$OUT/lib/"
   libQt6OpenGLWidgets* libQt6QuickWidgets* 2>/dev/null || true )
 
 for p in platforms xcbglintegrations wayland-decoration-client wayland-graphics-integration-client \
-         wayland-shell-integration multimedia imageformats tls networkinformation egldeviceintegrations; do
+         wayland-shell-integration multimedia imageformats tls networkinformation egldeviceintegrations assetimporters; do
   [ -d "$QT/plugins/$p" ] && cp -a "$QT/plugins/$p" "$OUT/plugins/"
 done
 
 for m in QtQuick QtQml QtCore QtMultimedia QtWebSockets QtQuick3D; do cp -a "$QT/qml/$m" "$OUT/qml/"; done
-# Qt Quick 3D: the case on a game's page. Not its XR, physics, particles or spatial audio.
+# Qt Quick 3D: the case on a game's page, the consoles in the Store (AssetUtils and the
+# assetimporters plugin load the player's own models). Not its XR, physics, particles or spatial audio.
 rm -rf "$OUT"/qml/QtQuick3D/{Xr,Physics,Particles3D,ParticleEffects,SpatialAudio}
 rm -rf "$OUT"/qml/QtQuick/{Controls,Dialogs,Templates,VirtualKeyboard,Scene2D,Scene3D,NativeStyle} \
        "$OUT"/qml/QtQuick/Timeline* "$OUT/qml/QtQml/StateMachine"

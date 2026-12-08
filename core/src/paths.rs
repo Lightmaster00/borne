@@ -8,6 +8,7 @@
 //!     profiles/<id>/    per-profile saves and states (stage 2)
 //!     mount/            Borne virtual mount: linked games read from RomM on demand (Linux)
 //!     cache/stream/     blocks of linked games already read (bounded)
+//!     consoles/         3D models of consoles the player adds (<slug>.glb, .gltf or .obj)
 //!
 //! BORNE_DATA_DIR overrides the root (tests, portable installs).
 
@@ -71,6 +72,11 @@ impl Paths {
     pub fn reports(&self) -> PathBuf {
         self.root.join("reports")
     }
+    /// 3D models of consoles the player adds (`<slug>.glb`, `.gltf` or `.obj`): shown in the Store
+    /// in place of Borne's own.
+    pub fn console_models(&self) -> PathBuf {
+        self.root.join("consoles")
+    }
 
     pub fn ensure(&self) -> std::io::Result<()> {
         for d in [
@@ -84,6 +90,7 @@ impl Paths {
             self.profiles(),
             self.reports(),
             self.stream_cache(),
+            self.console_models(),
         ] {
             std::fs::create_dir_all(d)?;
         }

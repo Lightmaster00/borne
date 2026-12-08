@@ -57,6 +57,7 @@ Version 1.8 — November 2026
 | 1.33 | Status top right: once every game is listed, a sync still fetching covers says how many are left instead of staying on "Syncing N/N". |
 | 1.34 | Game page: left from its first button reaches the rail (up/down along it, A goes there, right or B back to the page). Its header shows the console's logo (or name) once: where it was opened from only when that is not the console, its state only while something happens. Summaries' HTML entities (&quot;…) shown as characters. The server's status top right appears only when RomM cannot be reached; the footer's hairline is gone. |
 | 1.35 | A sync that has not counted the games yet says "Syncing the library…" (not 0/0). On a game's page with the rail focused, the footer shows the rail's buttons. |
+| 1.71 | The case on the game's page: its spine on the side it turns towards, larger (up to 620 units, its area's height less 40), the camera fixed while it turns, floats or is turned over (no zoom; only opening it draws the camera back), no sheen on the print (its rounded edges lit up in a pale line), a darker matte shell. LB / RB (Q / E) turn it over: its back scan the right way up. The Konami code on a keyboard: the arrows then the letters B and A (or Esc and Enter). Consoles of one's own in 3D: a `.glb`, `.gltf` or `.obj` model per console in the data folder's `consoles/` (Settings → Consoles → the console → Your own 3D model copies one there; POST /api/v1/systems/<slug>/model {path} or {remove: true}), its extent read from the file by the core (`models3d.rs`: glTF accessors' bounds through the node transforms, OBJ vertices) and given in the settings' `console_models`, loaded by Qt Quick 3D's RuntimeLoader, scaled and centred on the Store's card in place of Borne's own. |
 | 1.70 | The selected cover's light on the home row is no longer cut in a rectangle: the row no longer clips (a margin round it, its covers fading out on the left before the rail), and the light is blurred inside a transparent margin wider than its blur (`FocusGlow`). The case on the game's page turned the other way, its textures and light much quieter (a faint tooth under a light gloss, the card barely grained, a softer rim light). |
 | 1.69 | The case on the game's page: no reflection, always whole in its area (the camera fits the case, open or closed, to the area's height and width). The Konami code opens it and shows its disc or cartridge (`Cases.media`, `RoundedBox.js`). The Store's cards show the console in 3D: twelve consoles modelled without logos (`Console3D.qml`, `scripts/brand/consoles.py`, `ui/consoles/`), X from the model to the pictures and back. |
 | 1.68 | The case on the game's page modelled in 3D (`Case3D.qml`, Qt Quick 3D; `Box3D.qml` where Qt Quick 3D is missing): a mesh at the real case's size with every edge and corner rounded (2.6 mm on a plastic case, 1.2 mm on a box), the scans printed on it and wrapping round the edges; textured surfaces (`ui/brand/case-*.png`, `scripts/brand/case-textures.py`): a plastic case the paper's tooth under its clear, glossy sleeve and the stippled matte skin of its shell, a box the board's fibres under a satin varnish; lit as in a studio (a light probe baked ahead, `ui/brand/studio.ktx`, so nothing is computed at start, and two lights); The packages carry Qt Quick 3D. |
@@ -361,7 +362,8 @@ effort thin, and a user QML theme is code that runs with the UI's rights.
   (150 → 640 units) on the console in 3D (`Console3D.qml`: modelled without any logo by
   `scripts/brand/consoles.py`, `ui/consoles/<slug>/`, `ConsoleModels.js`; NES, Super Nintendo,
   Nintendo 64, GameCube, Wii, Switch, Game Boy, Game Boy Advance, Mega Drive, PlayStation,
-  PlayStation 2, Dreamcast), turned three-quarters and swaying, else on a picture of the console
+  PlayStation 2, Dreamcast; or the player's own model of it, the data folder's `consoles/<slug>.glb`,
+  `.gltf` or `.obj`), turned three-quarters and swaying, else on a picture of the console
   (ScreenScraper's system `photo`, else `illustration`; without one, three of its newest games;
   X goes from the model to each picture and back to the model) and its logo in white across its foot;
   a narrow card carries its logo along its length, slanted with it (its name without one). Under
@@ -394,7 +396,8 @@ effort thin, and a user QML theme is code that runs with the UI's rights.
   opening side, at the front scan's proportions and the real case's thickness (`Cases.js`), a
   little turned and floating; the right
   stick (the core's `stick` events) or W A S D held turn it up to 30° more, and it comes back when
-  let go. The Konami code (up up down down left right left right B A) opens it: a plastic case
+  let go. LB / RB (Q / E) turn it over to its back. The Konami code (up up down down left right
+  left right B A; on a keyboard the arrows then the letters B and A, or Esc and Enter) opens it: a plastic case
   like a book, its disc or cartridge rising from the tray towards you (the disc turning slowly); a
   cardboard box's top flap, its cartridge sliding out (`Cases.media`: each console's disc or
   cartridge, its size and plastic; the core's picture of it, `physical`, else the cover as its

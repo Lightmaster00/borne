@@ -1585,6 +1585,14 @@
         <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
         <translation>Borne には %1 のゲーム用エミュレーターがありません。設定 › ゲーム機 から追加してください</translation>
     </message>
+    <message>
+        <source>a 3D model is a .glb, .gltf or .obj file</source>
+        <translation>3Dモデルは .glb、.gltf、.obj ファイルです</translation>
+    </message>
+    <message>
+        <source>this model is too large (200 MB at most)</source>
+        <translation>このモデルは大きすぎます(最大200 MB)</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3122,6 +3130,10 @@
     <message>
         <source>Compatibility</source>
         <translation>互換性</translation>
+    </message>
+    <message>
+        <source>Turn it over</source>
+        <translation>裏返す</translation>
     </message>
 </context>
 <context>
@@ -5054,6 +5066,14 @@
         <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
         <translation>RetroAchievements：次のゲームで RetroArch が %1 としてログインします。</translation>
     </message>
+    <message>
+        <source>Its model is on its card in the Store.</source>
+        <translation>モデルがストアのカードに表示されます。</translation>
+    </message>
+    <message>
+        <source>Full path of the 3D model</source>
+        <translation>3Dモデルのフルパス</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -6596,6 +6616,22 @@
     <message>
         <source>Borne has no emulator for these games: add yours below</source>
         <translation>Borne にはこれらのゲーム用エミュレーターがありません。下から追加してください</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>置き換える</translation>
+    </message>
+    <message>
+        <source>Your own 3D model</source>
+        <translation>自分の3Dモデル</translation>
+    </message>
+    <message>
+        <source>Shown on its card in the Store: %1</source>
+        <translation>ストアのカードに表示: %1</translation>
+    </message>
+    <message>
+        <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
+        <translation>このゲーム機の3Dモデル(.glb、.gltf、.obj)を3Dモデルサイトから。Borneのものの代わりにストアのカードに表示されます。または %1 に %2.glb という名前で置いてください</translation>
     </message>
 </context>
 <context>

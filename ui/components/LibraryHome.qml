@@ -20,6 +20,8 @@ Item {
     // Each console's picture in the Store as chosen (Settings → Consoles, X): "auto" (Borne's: the
     // console in 3D where it is modelled), a number (one of ScreenScraper's) or "own".
     property var systemPics: ({})
+    // The player's own 3D models of consoles ({ url, bounds } by slug), shown in place of Borne's.
+    property var consoleModels: ({})
     property var indexByRom: ({})
     property string tab: "home"        // "home" | "store"
     property string zone: "row"        // "rail" | "row" | "shelf" | "wall"
@@ -960,7 +962,11 @@ Item {
             width: 560; height: 340
             opacity: Math.min(1, photo.enter)
             scale: 0.9 + 0.1 * photo.enter
-            onLoaded: item.slug = card.c.slug
+            onLoaded: {
+                const own = root.consoleModels[card.c.slug]
+                if (own && own.bounds) { item.userBounds = own.bounds; item.userSource = own.url }
+                item.slug = card.c.slug
+            }
             Binding { target: model3d.item; property: "running"; value: card.on && root.motion > 0.5 && (!root.theme || root.theme.live); when: model3d.item !== null }
             transform: Translate { y: photo.bob; x: photo.dx }
         }

@@ -1566,5 +1566,14 @@
  "Borne has no emulator for these games: add yours below": "Borne 没有适用于这些游戏的模拟器：请在下方添加你自己的",
  "with an emulator of your own": "使用你自己的模拟器",
  "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne 没有适用于此主机的模拟器。请先显示它，然后在 设置 › 主机 中它的页面上添加这台电脑上已安装的模拟器。",
- "The console in 3D": "3D 游戏机"
+ "The console in 3D": "3D 游戏机",
+ "Turn it over": "翻转",
+ "Your own 3D model": "你自己的 3D 模型",
+ "Shown on its card in the Store: %1": "显示在商店的卡片上:%1",
+ "A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb": "这台游戏机的 3D 模型(.glb、.gltf 或 .obj),来自 3D 模型网站,在商店卡片上代替 Borne 自带的显示。也可以放到 %1,命名为 %2.glb",
+ "Its model is on its card in the Store.": "它的模型已显示在商店卡片上。",
+ "Full path of the 3D model": "3D 模型的完整路径",
+ "a 3D model is a .glb, .gltf or .obj file": "3D 模型是 .glb、.gltf 或 .obj 文件",
+ "this model is too large (200 MB at most)": "此模型太大(最多 200 MB)",
+ "Replace": "替换"
 }

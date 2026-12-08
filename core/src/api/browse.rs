@@ -84,6 +84,22 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 Err(e) => err(req, 400, &e),
             }
         }
+        // A 3D model of the console of one's own ({path}: copied into the data folder's consoles/
+        // as <slug>.<ext>; {remove: true}: back to Borne's).
+        (Method::Post, ["api", "v1", "systems", "pick-model"]) => match crate::systemfiles::pick_file("Choose a 3D model of the console") {
+            Ok(path) => ok(req, json!({ "path": path })),
+            Err(e) => err(req, 400, &e),
+        },
+        (Method::Post, ["api", "v1", "systems", slug, "model"]) => {
+            let b = body_json(&mut req);
+            match super::set_console_model(app, slug, &b) {
+                Ok(()) => {
+                    app.emit(json!({ "type": "platforms" }));
+                    ok(req, json!({ "console_models": super::console_models(app) }))
+                }
+                Err(e) => err(req, 400, &e),
+            }
+        }
         (Method::Get, ["api", "v1", "systems", slug, "art", kind]) => {
             match app.db.media(&format!("system:{slug}"), kind).filter(|m| std::path::Path::new(&m.path).is_file()) {
                 Some(m) => serve_file(req, &m.path, roots),

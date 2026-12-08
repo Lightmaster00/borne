@@ -69,6 +69,12 @@ for d in "$PKG"/bin/*/; do
     mv "$d" "$PKG/plugins/"
   fi
 done
+# The player's own console models (Qt Quick 3D's RuntimeLoader) need the asset importer, should
+# windeployqt leave it out.
+if [ ! -d "$PKG/plugins/assetimporters" ] && [ -d "$QT/plugins/assetimporters" ]; then
+  mkdir -p "$PKG/plugins/assetimporters"
+  for f in "$QT"/plugins/assetimporters/*.dll; do case "$f" in *d.dll) ;; *) cp "$f" "$PKG/plugins/assetimporters/" ;; esac; done
+fi
 # Without its platform plugin Qt shows no window; the pages of a manual need qpdf.
 for f in platforms/qwindows.dll imageformats/qpdf.dll; do
   [ -f "$PKG/plugins/$f" ] || { echo "Missing from the package: plugins/$f"; exit 1; }

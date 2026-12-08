@@ -1599,5 +1599,14 @@
  "Borne has no emulator for these games: add yours below": "Borne no tiene emulador para estos juegos: añade el tuyo abajo",
  "with an emulator of your own": "con un emulador tuyo",
  "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne no tiene emulador para esta consola. Muéstrala y añade uno instalado en este ordenador desde su página en Ajustes › Consolas.",
- "The console in 3D": "La consola en 3D"
+ "The console in 3D": "La consola en 3D",
+ "Turn it over": "Darle la vuelta",
+ "Your own 3D model": "Tu propio modelo 3D",
+ "Shown on its card in the Store: %1": "Se muestra en su tarjeta de la Tienda: %1",
+ "A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb": "Un modelo 3D de esta consola (.glb, .gltf u .obj), de un sitio de modelos 3D, que se muestra en su tarjeta de la Tienda en lugar del de Borne. O ponlo en %1 con el nombre %2.glb",
+ "Its model is on its card in the Store.": "Su modelo está en su tarjeta de la Tienda.",
+ "Full path of the 3D model": "Ruta completa del modelo 3D",
+ "a 3D model is a .glb, .gltf or .obj file": "un modelo 3D es un archivo .glb, .gltf u .obj",
+ "this model is too large (200 MB at most)": "este modelo es demasiado grande (200 MB como máximo)",
+ "Replace": "Reemplazar"
 }

@@ -1585,6 +1585,14 @@
         <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
         <translation>Borne 没有适用于 %1 游戏的模拟器：请在 设置 › 主机 中添加你自己的</translation>
     </message>
+    <message>
+        <source>a 3D model is a .glb, .gltf or .obj file</source>
+        <translation>3D 模型是 .glb、.gltf 或 .obj 文件</translation>
+    </message>
+    <message>
+        <source>this model is too large (200 MB at most)</source>
+        <translation>此模型太大(最多 200 MB)</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3122,6 +3130,10 @@
     <message>
         <source>Compatibility</source>
         <translation>兼容性</translation>
+    </message>
+    <message>
+        <source>Turn it over</source>
+        <translation>翻转</translation>
     </message>
 </context>
 <context>
@@ -5054,6 +5066,14 @@
         <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
         <translation>RetroAchievements：下一次游戏时 RetroArch 将以 %1 登录。</translation>
     </message>
+    <message>
+        <source>Its model is on its card in the Store.</source>
+        <translation>它的模型已显示在商店卡片上。</translation>
+    </message>
+    <message>
+        <source>Full path of the 3D model</source>
+        <translation>3D 模型的完整路径</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -6596,6 +6616,22 @@
     <message>
         <source>Borne has no emulator for these games: add yours below</source>
         <translation>Borne 没有适用于这些游戏的模拟器：请在下方添加你自己的</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>替换</translation>
+    </message>
+    <message>
+        <source>Your own 3D model</source>
+        <translation>你自己的 3D 模型</translation>
+    </message>
+    <message>
+        <source>Shown on its card in the Store: %1</source>
+        <translation>显示在商店的卡片上:%1</translation>
+    </message>
+    <message>
+        <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
+        <translation>这台游戏机的 3D 模型(.glb、.gltf 或 .obj),来自 3D 模型网站,在商店卡片上代替 Borne 自带的显示。也可以放到 %1,命名为 %2.glb</translation>
     </message>
 </context>
 <context>

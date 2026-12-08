@@ -49,6 +49,11 @@ for d in "$QT_PREFIX/lib" /opt/homebrew/opt/qt*/lib /usr/local/opt/qt*/lib; do
   [ -d "$d" ] && LIBPATHS+=("-libpath=$d")
 done
 "$QT_PREFIX/bin/macdeployqt" "$APP" -qmldir="$UI" -qmlimport="$UI/imports" -always-overwrite "${LIBPATHS[@]}"
+# The player's own console models (Qt Quick 3D's RuntimeLoader) need the asset importer, should
+# macdeployqt leave it out.
+if [ ! -d "$APP/Contents/PlugIns/assetimporters" ] && [ -d "$QT_PREFIX/plugins/assetimporters" ]; then
+  cp -R "$QT_PREFIX/plugins/assetimporters" "$APP/Contents/PlugIns/"
+fi
 # Check: the required frameworks are bundled.
 for fw in QtCore QtGui QtQml QtQuick QtMultimedia QtWebSockets; do
   [ -d "$APP/Contents/Frameworks/$fw.framework" ] || { echo "Framework missing from the app: $fw"; exit 1; }

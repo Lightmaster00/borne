@@ -78,7 +78,11 @@ Item {
     readonly property real tLid: phase(openT, 0, 0.6)
     readonly property real tOut: phase(openT, 0.4, 1)
     // The case turns to face you as it opens.
-    readonly property real shownYaw: yaw * (1 - 0.75 * tLid)
+    // Turned over (LB / RB on the game's page): its back, the right way up.
+    property bool turned: false
+    property real flip: turned ? 180 : 0
+    Behavior on flip { NumberAnimation { duration: 900 * (box.theme ? box.theme.motion : 1); easing.type: Easing.InOutCubic } }
+    readonly property real shownYaw: yaw * (1 - 0.75 * tLid) + flip * (1 - tLid)
     readonly property real shownPitch: pitch + 4 * tLid
     // Something keeps turning once out: the disc, slowly.
     property real spin
@@ -189,8 +193,8 @@ Item {
             fill(half2, [b0, b1, b2, b3], RB.build(w, 1.2, d, 0.5, { ny: 2 }))
         } else {
             const hr = Math.min(r, d / 4 - 0.05)
-            fill(half1, [a0, a1, a2, a3], RB.build(w, h, d / 2, hr, { spineU: [0, 0.5] }))
-            fill(half2, [b0, b1, b2, b3], RB.build(w, h, d / 2, hr, { spineU: [0.5, 1] }))
+            fill(half1, [a0, a1, a2, a3], RB.build(w, h, d / 2, hr, { spineU: [0.5, 1] }))
+            fill(half2, [b0, b1, b2, b3], RB.build(w, h, d / 2, hr, { spineU: [0, 0.5] }))
         }
         if (isDisc) fill(content, [c0, c1, c2, c3], RB.disc(discD / 2, 7.5, 1.2))
         else fill(content, [c0, c1, c2, c3], RB.build(cartW, cartH, media.d, Math.min(2.5, media.d * 0.3), { nx: 12, ny: 12, nz: 2 }))
@@ -214,10 +218,10 @@ Item {
     ProceduralMesh { id: content; subsets: [ProceduralMeshSubset { id: c0 }, ProceduralMeshSubset { id: c1 }, ProceduralMeshSubset { id: c2 }, ProceduralMeshSubset { id: c3 }] }
 
     // ---------- textures and materials ----------
-    Texture { id: frontTex; sourceItem: box.frontPrint; generateMipmaps: true; mipFilter: Texture.Linear }
-    Texture { id: backTex; sourceItem: box.backPrint; generateMipmaps: true; mipFilter: Texture.Linear }
-    Texture { id: spineTex; sourceItem: box.spinePrint; generateMipmaps: true; mipFilter: Texture.Linear }
-    Texture { id: mediaTex; sourceItem: box.mediaPrint; generateMipmaps: true; mipFilter: Texture.Linear }
+    Texture { id: frontTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.frontPrint; generateMipmaps: true; mipFilter: Texture.Linear }
+    Texture { id: backTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.backPrint; generateMipmaps: true; mipFilter: Texture.Linear }
+    Texture { id: spineTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.spinePrint; generateMipmaps: true; mipFilter: Texture.Linear }
+    Texture { id: mediaTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.mediaPrint; generateMipmaps: true; mipFilter: Texture.Linear }
     component Tile: Texture {
         indexUV: 1
         tilingModeHorizontal: Texture.Repeat
@@ -231,22 +235,21 @@ Item {
 
     component Printed: PrincipledMaterial {
         metalness: 0
-        specularAmount: 0.5
-        // Plastic: the printed paper (a faint tooth) under the clear sleeve, a light gloss. Card:
-        // the board's fibres, barely, matte.
+        specularAmount: 0.1
+        // Plastic: the printed paper (a faint tooth) under the clear sleeve; card: the board's
+        // fibres, barely. Hardly any sheen: at the rounded edges a sheen lit up in a pale line.
         normalMap: box.cardboard ? fibre : paper
         normalStrength: box.cardboard ? 0.12 : 0.07
         roughness: box.cardboard ? 0.75 : 0.5
-        clearcoatAmount: box.cardboard ? 0 : 0.35
-        clearcoatRoughnessAmount: box.cardboard ? 0.45 : 0.05
             }
     // The shell: moulded plastic and its stippled matte skin; or the box's card.
+    // Matte, without a sheen: its rounded edges never light up in a pale line round the print.
     component Shell: PrincipledMaterial {
-        baseColor: box.cardboard ? box.capColor : box.plastic
+        baseColor: box.cardboard ? box.capColor : Qt.darker(box.plastic, 1.5)
         normalMap: box.cardboard ? fibre : stipple
-        normalStrength: box.cardboard ? 0.1 : 0.22
-        roughness: box.cardboard ? 0.8 : 0.55
-        specularAmount: 0.6
+        normalStrength: box.cardboard ? 0.1 : 0.08
+        roughness: box.cardboard ? 0.85 : 0.7
+        specularAmount: 0
     }
     // Inside: the case's moulded tray (a shade darker), or the box's raw grey board.
     component Inside: PrincipledMaterial {
@@ -262,18 +265,25 @@ Item {
     readonly property real tanHalf: Math.tan(fov * Math.PI / 360)
     // What is shown, in millimetres, and where its middle is: the closed case turned; open, a
     // plastic case as wide as two (its lid to the left), a box with its cartridge above it.
-    readonly property real yawRad: Math.abs(shownYaw) * Math.PI / 180
-    readonly property real closedW: mw * Math.cos(yawRad) + md * Math.sin(yawRad)
+    // The camera stays put while the case turns, floats or is turned over (no zoom): it fits the
+    // case at its widest turn (the stick's 30° more than at rest). Only opening it (the code)
+    // draws the camera back, to fit the open case.
+    readonly property real maxYaw: Math.min(80, Math.abs(yaw) + 30) * Math.PI / 180
+    readonly property real closedW: Math.max(mw * Math.cos(maxYaw) + md * Math.sin(maxYaw), mw + md * 0.2)
     readonly property real rise: cardboard && !isDisc ? (cartH * contentScale + 14) * tOut : 0
-    readonly property real spanW: cardboard ? closedW : closedW + mw * 1.05 * tLid
-    readonly property real spanH: (mh + rise) * 1.06 + Math.abs(lift) * 2
-    readonly property real centreX: cardboard ? 0 : -mw * 0.52 * tLid
+    readonly property real closedH: mh * 1.04 + 10
+    readonly property real openW: cardboard ? closedW : mw * 2.1 + md
+    readonly property real openH: cardboard ? closedH + cartH * contentScale + 14 : closedH
+    readonly property real centreX: cardboard ? 0 : mw * 0.52 * tLid
     readonly property real centreY: rise / 2
-    // The camera's distance: the whole thing fits, never taller than boxH nor wider than the view.
-    readonly property real camZ: {
+    function fit(w, h) {
         const H = Math.max(1, height), W = Math.max(1, width)
-        const tH = Math.min(boxH, H * 0.86), tW = W * 0.86
-        return Math.max(spanH / 2 * H / tH, spanW / 2 * H / tW) / tanHalf + md
+        const tH = Math.min(boxH, H * 0.92), tW = W * 0.94
+        return Math.max(h / 2 * H / tH, w / 2 * H / tW) / tanHalf + md
+    }
+    readonly property real camZ: {
+        const closed = fit(closedW, closedH)
+        return closed + (Math.max(closed, fit(openW, openH)) - closed) * Math.max(tLid, tOut)
     }
 
     View3D {
@@ -320,10 +330,10 @@ Item {
                 }
                 // The hinge: the spine's edge, halfway through the case.
                 Node {
-                    x: -box.mw / 2; z: 0
-                    eulerRotation.y: -165 * box.tLid
+                    x: box.mw / 2; z: 0
+                    eulerRotation.y: 165 * box.tLid
                     Model {
-                        x: box.mw / 2; z: box.md / 4
+                        x: -box.mw / 2; z: box.md / 4
                         geometry: half2
                         materials: [Printed { baseColorMap: frontTex }, Inside {}, Printed { baseColorMap: spineTex }, Shell {}]
                     }

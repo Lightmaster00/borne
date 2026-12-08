@@ -3,17 +3,37 @@ pragma ComponentBehavior: Bound
 // (scripts/brand/consoles.py → ui/consoles/<slug>/, ConsoleModels.js), each in its colour and
 // finish: moulded plastic matte or satin, lacquer, rubber, a screen's glass, a light that glows.
 // Lit as in a studio (brand/studio.ktx and two lights), turned three-quarters and swaying slowly.
+// userSource: the player's own model of it (a glTF or OBJ file in the data folder's consoles/,
+// the core's console_models, with its extent, userBounds), shown in its place with its own
+// materials, scaled to a console's size and centred.
 // available: false for a console not modelled (the card keeps its picture).
 import QtQuick
 import QtQuick3D
+import QtQuick3D.AssetUtils
 import "ConsoleModels.js" as Models
 
 Item {
     id: root
     property string slug
     property bool running: true
-    readonly property var model: Models.of(slug)
-    readonly property bool available: model !== null
+    property url userSource: ""
+    // Its extent ({ min, max }, the core's models3d: read from the file, whatever its units).
+    property var userBounds: null
+    readonly property bool own: userSource.toString() !== "" && userBounds !== null
+    readonly property var builtIn: own ? null : Models.of(slug)
+    // The player's model: its size once loaded (glTF is Y up), scaled to a console's (260 mm).
+    readonly property var ownBox: {
+        if (!own) return null
+        const mn = { x: userBounds.min[0], y: userBounds.min[1], z: userBounds.min[2] }
+        const mx = { x: userBounds.max[0], y: userBounds.max[1], z: userBounds.max[2] }
+        const ext = [mx.x - mn.x, mx.y - mn.y, mx.z - mn.z]
+        const big = Math.max(ext[0], ext[1], ext[2])
+        if (!(big > 0)) return null
+        const k = 260 / big
+        return { k: k, size: [ext[0] * k, ext[2] * k, ext[1] * k], centre: [(mn.x + mx.x) / 2, (mn.y + mx.y) / 2, (mn.z + mx.z) / 2] }
+    }
+    readonly property var model: own ? ownBox : builtIn
+    readonly property bool available: own ? ownLoader.status !== RuntimeLoader.Error : builtIn !== null
     // Turned three-quarters, looked at a little from above.
     property real yaw: -28
     property real sway
@@ -61,12 +81,23 @@ Item {
         // Z up to Y up (the model's front towards the camera), centred, turned.
         Node {
             eulerRotation.y: root.yaw + root.sway
+            // The player's model: Y up already, scaled and centred.
             Node {
+                visible: root.own && root.ownBox !== null
+                scale: root.ownBox ? Qt.vector3d(root.ownBox.k, root.ownBox.k, root.ownBox.k) : Qt.vector3d(1, 1, 1)
+                RuntimeLoader {
+                    id: ownLoader
+                    source: root.userSource
+                    position: root.ownBox ? Qt.vector3d(-root.ownBox.centre[0], -root.ownBox.centre[1], -root.ownBox.centre[2]) : Qt.vector3d(0, 0, 0)
+                }
+            }
+            Node {
+                visible: !root.own
                 eulerRotation.x: -90
                 Node {
-                    position: root.model ? Qt.vector3d(-root.model.centre[0], -root.model.centre[1], -root.model.centre[2]) : Qt.vector3d(0, 0, 0)
+                    position: root.builtIn ? Qt.vector3d(-root.builtIn.centre[0], -root.builtIn.centre[1], -root.builtIn.centre[2]) : Qt.vector3d(0, 0, 0)
                     Repeater3D {
-                        model: root.model ? root.model.parts : []
+                        model: root.builtIn ? root.builtIn.parts : []
                         delegate: Model {
                             id: part
                             required property var modelData

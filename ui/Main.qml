@@ -1312,7 +1312,7 @@ Window {
         const list = pics ? pics.choices : []
         // A console modelled in 3D: the model first (Borne's choice), then each picture, then the
         // model again.
-        const modelled = ConsoleModels.of(c.slug) !== null
+        const modelled = ConsoleModels.of(c.slug) !== null || !!(settings && settings.console_models && settings.console_models.models[c.slug])
         if (list.length < (modelled ? 1 : 2)) { toasts.show(qsTr("ScreenScraper has no other picture of this console."), "info"); return }
         const firstPhoto = Math.max(0, list.findIndex(p => p.type === "photo"))
         const numbered = /^[0-9]+$/.test(pics.chosen)
@@ -1521,6 +1521,9 @@ Window {
         }
         Keys.onPressed: (e) => {
             win.inputSeen = "keyboard"   // hints now show keyboard keys
+            // The game page's secret code, typed: the arrows, then the letters B and A.
+            if (win.overlay === "game" && !menu.visible && !nameEntry.visible && !e.isAutoRepeat && !(e.modifiers & Qt.ControlModifier)
+                && (e.key === Qt.Key_B || e.key === Qt.Key_A) && gamePage.codeKey(e.key === Qt.Key_B ? "b" : "a")) { e.accepted = true; return }
             if (win.overlay === "game" && !menu.visible && !nameEntry.visible && tiltKeys[e.key] && !(e.modifiers & Qt.ControlModifier)) {
                 e.accepted = true
                 if (!e.isAutoRepeat) { win.touch(); gamePage.tiltKey(tiltKeys[e.key], true) }
@@ -1587,6 +1590,12 @@ Window {
             look: ({ card: prefs.lookCard, key: prefs.lookKey, floor: prefs.lookFloor, shadow: prefs.lookShadow })
             motionLook: ({ speed: prefs.moveSpeed, bounce: prefs.moveBounce, delay: prefs.moveDelay })
             systemPics: settings && settings.system_pics ? settings.system_pics : ({})
+            consoleModels: {
+                const m = settings && settings.console_models ? settings.console_models.models : {}
+                const out = {}
+                for (const k in m) out[k] = { url: win.localUrl(m[k].path), bounds: m[k].bounds }
+                return out
+            }
             // Faded under the Downloads and the Settings, which stand where a folder does.
             opacity: win.attract ? 0 : (downloadsPanel.shown || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }

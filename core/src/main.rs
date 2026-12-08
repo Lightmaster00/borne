@@ -42,6 +42,7 @@ mod kids;
 mod library;
 mod logfile;
 mod media;
+mod models3d;
 mod nsz;
 mod pad;
 mod pairing;

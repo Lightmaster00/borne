@@ -1566,5 +1566,14 @@
  "Borne has no emulator for these games: add yours below": "Borne にはこれらのゲーム用エミュレーターがありません。下から追加してください",
  "with an emulator of your own": "自分のエミュレーターで",
  "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne にはこの機種のエミュレーターがありません。表示したうえで、設定 › ゲーム機 のページから、このコンピューターにインストール済みのものを追加してください。",
- "The console in 3D": "3Dのゲーム機"
+ "The console in 3D": "3Dのゲーム機",
+ "Turn it over": "裏返す",
+ "Your own 3D model": "自分の3Dモデル",
+ "Shown on its card in the Store: %1": "ストアのカードに表示: %1",
+ "A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb": "このゲーム機の3Dモデル(.glb、.gltf、.obj)を3Dモデルサイトから。Borneのものの代わりにストアのカードに表示されます。または %1 に %2.glb という名前で置いてください",
+ "Its model is on its card in the Store.": "モデルがストアのカードに表示されます。",
+ "Full path of the 3D model": "3Dモデルのフルパス",
+ "a 3D model is a .glb, .gltf or .obj file": "3Dモデルは .glb、.gltf、.obj ファイルです",
+ "this model is too large (200 MB at most)": "このモデルは大きすぎます(最大200 MB)",
+ "Replace": "置き換える"
 }

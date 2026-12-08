@@ -282,6 +282,8 @@ function entries() {
         ["ScreenScraper did not send the video: {}", qsTr("ScreenScraper did not send the video: %1")],
         ["this path is not a file", qsTr("this path is not a file")],
         ["this picture is too large (30 MB at most)", qsTr("this picture is too large (30 MB at most)")],
+        ["a 3D model is a .glb, .gltf or .obj file", qsTr("a 3D model is a .glb, .gltf or .obj file")],
+        ["this model is too large (200 MB at most)", qsTr("this model is too large (200 MB at most)")],
         ["no picture chosen", qsTr("no picture chosen")],
         ["this picture is not on ScreenScraper any more", qsTr("this picture is not on ScreenScraper any more")],
         ["no address for this picture", qsTr("no address for this picture")],
