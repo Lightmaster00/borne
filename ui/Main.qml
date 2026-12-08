@@ -8,10 +8,8 @@ import QtQuick.Window
 import QtCore
 import QtWebSockets
 import QtMultimedia
-import QtQuick.Effects
 import Borne.Theme
 import "components"
-import "components/Display.js" as Display
 import "components/Cases.js" as Cases
 import "components/Shelf.js" as Shelf
 import "components/ConsoleNeeds.js" as ConsoleNeeds
@@ -37,11 +35,11 @@ Window {
     property string qtVersion: ""
 
     // ---------- State ----------
-    property string screen: "boot"       // boot | welcome | server | profiles | pairing | library
+    property string view: "boot"       // boot | welcome | server | profiles | pairing | library
     // The first start, guided from the welcome to the consoles (StepBar): which step is under way.
     property bool onboarding: false
-    readonly property int onboardingStep: screen === "welcome" ? 0 : screen === "server" ? 1
-                                          : screen === "profiles" || screen === "pairing" ? 2
+    readonly property int onboardingStep: view === "welcome" ? 0 : view === "server" ? 1
+                                          : view === "profiles" || view === "pairing" ? 2
                                           : consolePicker.visible ? 4 : 3
     function finishOnboarding() {
         if (!onboarding) return
@@ -218,7 +216,7 @@ Window {
     readonly property bool trailers: prefs.pageVideo && !safeMode
     readonly property bool anyVideo: bgVideos || trailers
     readonly property var activeProfile: status ? status.active_profile : null
-    readonly property bool textEntry: screen === "server" || nameEntry.visible
+    readonly property bool textEntry: view === "server" || nameEntry.visible
     // The interface's language: chosen in Settings → Language, else the system's.
     readonly property string uiLang: prefs.language !== "auto" ? prefs.language : Qt.locale().name.substring(0, 2)
     // The games' language (Settings → Language): the version launched and the language set in the
@@ -325,7 +323,7 @@ Window {
     // previewed in Filter, else the selected game's, else the console filtered.
     readonly property string consoleSlug: {
         if (overlay === "game" && pageGame) return Shelf.tabOf(pageGame.platform_slug)
-        if (screen !== "library") return ""
+        if (view !== "library") return ""
         if (folder) return consoleFilter || (focusedGame ? Shelf.tabOf(focusedGame.platform_slug) : "")
         if (wallMode) return homeZone === "rail" ? "" : wall[wallIndex] ? wall[wallIndex].slug : ""
         if (homeZone === "shelf") { const c = collections[shelfIndex]; return c && c.slug ? c.slug : "" }
@@ -371,7 +369,7 @@ Window {
         const s = status && status.sync ? status.sync : null
         if (!s) return
         // Only a library truly empty (its list loaded, no game), not one still being read at start.
-        if (!importing && s.running && status.games === 0 && libModel.count === 0 && screen === "library") {
+        if (!importing && s.running && status.games === 0 && libModel.count === 0 && view === "library") {
             importing = true; importCovers = 0; importCap.restart()
         }
         if (importing) {
@@ -380,7 +378,7 @@ Window {
         }
     }
     onStatusChanged: checkImport()
-    onScreenChanged: checkImport()
+    onViewChanged: checkImport()
     Timer { id: importCap; interval: 120000; onTriggered: { win.importing = false; win.maybeAskConsoles() } }
     // On a game's page, the rail has the focus (reached with left from the first button).
     property bool pageRail: false
@@ -456,7 +454,7 @@ Window {
     property int startupStage: 0
     onFrameSwapped: {
         if (startupStage === 0 && apiBase) { startupStage = 1; api("POST", "/api/v1/ui/ready?stage=frame", null, function () {}) }
-        else if (startupStage === 1 && (screen === "library" ? ready : screen !== "boot")) { startupStage = 2; api("POST", "/api/v1/ui/ready?stage=library", null, function () {}) }
+        else if (startupStage === 1 && (view === "library" ? ready : view !== "boot")) { startupStage = 2; api("POST", "/api/v1/ui/ready?stage=library", null, function () {}) }
     }
     Timer { id: libReload; interval: 300; onTriggered: { win.loadPlatforms(); win.loadLibrary(false) } }
     // Images arriving while a game's page is open: the page refreshed once they settle.
@@ -562,7 +560,7 @@ Window {
     property string bgVideo: ""
     property int bgVideoFor: -1
     readonly property bool bgVideoWanted: win.bgVideos
-                                          && win.screen === "library" && win.overlay === ""
+                                          && win.view === "library" && win.overlay === ""
     Timer {
         id: bgVideoDelay
         interval: 900
@@ -604,7 +602,7 @@ Window {
     // and so does a minute of it (see videoRested).
     property double lastActivity: Date.now()
     property bool attract: false
-    readonly property bool attractAllowed: prefs.attractDelay > 0 && screen === "library" && (overlay === "" || (overlay === "game" && !gameSettingsPage.visible)) && ready && !gameMode
+    readonly property bool attractAllowed: prefs.attractDelay > 0 && view === "library" && (overlay === "" || (overlay === "game" && !gameSettingsPage.visible)) && ready && !gameMode
                                            && !menu.visible && !search.visible && !downloadsPanel.shown
                                            && !nameEntry.visible && !sortMenu.visible
                                            && libModel.count > 0 && ambience.videoShown && !videoRested
@@ -800,7 +798,7 @@ Window {
             // This console's games need what this computer lacks: said before its first game.
             if (r && r.needs) {
                 launchPhase = ""
-                needsAsk.game = g
+                needsAsk.gameToPlay = g
                 const forGame = r.needs.some(n => n.game)
                 needsAsk.title = qsTr("Before playing %1").arg(forGame ? r.game : r.console)
                 needsAsk.body = ConsoleNeeds.warnings(r.needs).join("\n\n")
@@ -1067,12 +1065,12 @@ Window {
     function showWelcome() {
         onboarding = true
         startScreens.welcome.open()
-        screen = "welcome"
+        view = "welcome"
         api("GET", "/api/v1/pads", null, function (p) { if (p && p.pads) startScreens.welcome.pads = p.pads })
     }
     function showServer() {
         startScreens.setup.reset(status && status.server_url ? status.server_url : "http://")
-        screen = "server"
+        view = "server"
     }
     function showProfiles() {
         refreshStatus(function (s) {
@@ -1080,7 +1078,7 @@ Window {
             startScreens.picker.profiles = s.profiles
             startScreens.picker.lastUsed = s.active_profile ? s.active_profile.id : ""
             startScreens.picker.focusLastUsed()
-            screen = "profiles"
+            view = "profiles"
         })
     }
     // The profile chosen on the profiles screen whose library is opening ("" otherwise).
@@ -1104,7 +1102,7 @@ Window {
             settingsActions.loadSettings()
             // A library already loaded shows at once; it is refreshed for this profile behind.
             if (ready) enteringProfile = ""
-            screen = "library"
+            view = "library"
             libTab = "home"; folder = null; homeZone = "row"; rowIndex = 0; shelfIndex = 0; focusRom = -1; wallIndex = 0
             loadPlatforms()
             loadLibrary(true)
@@ -1113,7 +1111,7 @@ Window {
     function startPairing(profile) {
         pairingProfile = profile
         pairing = null
-        screen = "pairing"
+        view = "pairing"
         api("POST", "/api/v1/profiles/" + profile.id + "/pair", {}, function (p, err) {
             if (err) pairing = { state: "error", error: err, user_code: "", verification_url: "", expires_at: 0 }
             else { pairing = p; qrRevision++ }
@@ -1219,7 +1217,7 @@ Window {
         lastInput = a + " via " + source
         // X never leaves the full-screen video: on a game's page it turns its sound on or off.
         if (attract && a === "x") { if (overlay === "game") prefs.videoMuted = !prefs.videoMuted; lastActivity = Date.now(); return }
-        if (touch() && screen === "library" && (overlay === "" || overlay === "game")) return
+        if (touch() && view === "library" && (overlay === "" || overlay === "game")) return
         // While a game runs the core handles the quit chord (Select and Start, core/src/pad.rs);
         // the question it raises is answered here.
         // Waiting for a pad button: only the keyboard's Escape (B) gives up.
@@ -1238,7 +1236,7 @@ Window {
         if (devTools.bench.running && a !== "start") return
         if (consolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return consolePicker.handle(a) }
         if (devConsolePicker.visible) { if (a !== "a" && a !== "start") sfx.play("move"); else sfx.play("accept"); return devConsolePicker.handle(a) }
-        if (importing && screen === "library" && overlay === "") { if (a === "a") { importing = false; maybeAskConsoles() } return }
+        if (importing && view === "library" && overlay === "") { if (a === "a") { importing = false; maybeAskConsoles() } return }
         if (manualViewer.shown) { if (a === "b") sfx.play("back"); else sfx.play("move"); return manualViewer.handle(a) }
         if (achievementsView.shown) { sfx.play(a === "b" ? "back" : "move"); return achievementsView.handle(a) }
         if (menu.visible) { if (a === "a") sfx.play("accept"); else if (a === "b") sfx.play("back"); else sfx.play("move"); return menu.handle(a) }
@@ -1278,11 +1276,11 @@ Window {
             return
         }
         if (overlay === "game") { if (a !== "a" && a !== "b") sfx.play("move"); return gamePage.handle(a) }
-        if (screen === "welcome") return startScreens.welcome.handle(a)
-        if (screen === "server") return startScreens.setup.handle(a)
-        if (screen === "profiles") return startScreens.picker.handle(a)
-        if (screen === "pairing") return startScreens.pairingScreen.handle(a)
-        if (screen !== "library") return
+        if (view === "welcome") return startScreens.welcome.handle(a)
+        if (view === "server") return startScreens.setup.handle(a)
+        if (view === "profiles") return startScreens.picker.handle(a)
+        if (view === "pairing") return startScreens.pairingScreen.handle(a)
+        if (view !== "library") return
         if (a === "a") primaryAction()
         else if (a === "y") openSort()
         else if (a === "select") openSearch("", false)
@@ -1398,7 +1396,7 @@ Window {
             else if (m.type === "pairing") {
                 win.pairing = m.pairing
                 win.qrRevision++
-                if (m.pairing && m.pairing.state === "approved" && win.screen === "pairing" && win.pairingProfile) {
+                if (m.pairing && m.pairing.state === "approved" && win.view === "pairing" && win.pairingProfile) {
                     toasts.show(qsTr("Profile “%1” paired with RomM.").arg(win.pairingProfile.name), "ok")
                     pairedTimer.restart()
                 }
@@ -1419,7 +1417,7 @@ Window {
     property bool consolesAsked: false
     // Once the library is in (and its first import over): the player chooses their consoles.
     function maybeAskConsoles() {
-        if (consolesAsked || importing || screen !== "library" || overlay !== "" || gameMode) return
+        if (consolesAsked || importing || view !== "library" || overlay !== "" || gameMode) return
         consolesAsked = true
         api("GET", "/api/v1/consoles", null, function (d) {
             if (d && !d.chosen && d.consoles.length > 0) consolePicker.open(d, true)
@@ -1476,14 +1474,14 @@ Window {
             id: ambience
             anchors.fill: parent
             theme: win.theme
-            visible: !win.gameMode && (win.screen === "library" || win.overlay !== "")
+            visible: !win.gameMode && (win.view === "library" || win.overlay !== "")
             game: win.overlay === "game" && win.pageGame ? win.pageGame : win.ambientGame
             artShown: prefs.background === "art"
             lightX: win.overlay === "game" ? width * 0.72 : home.lightX * stage.s
             glowSource: win.overlay === "game" ? "" : home.glowSource
             look: ({ glow: prefs.lookGlow, soft: prefs.lookSoft, vignette: prefs.lookVignette, grain: prefs.lookGrain })
             // The library's video (off by default), and on a game's page its trailer.
-            trailers: win.overlay === "game" ? win.trailers : win.bgVideos && win.screen === "library" && win.overlay === ""
+            trailers: win.overlay === "game" ? win.trailers : win.bgVideos && win.view === "library" && win.overlay === ""
             videoUrl: win.overlay === "game" ? win.pageTrailer : win.bgVideo
             // A game's video in full screen plays with its sound.
             sound: win.overlay === "game" && win.attract && !prefs.videoMuted
@@ -1540,7 +1538,7 @@ Window {
                 if (e.accepted) return
             }
             // In the library, Ctrl+F or / open the search (typing elsewhere does nothing).
-            if (screen === "library" && overlay === "" && !menu.visible && !nameEntry.visible && !downloadsPanel.shown) {
+            if (view === "library" && overlay === "" && !menu.visible && !nameEntry.visible && !downloadsPanel.shown) {
                 const f = e.key === Qt.Key_Slash || (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier))
                 if (f) { e.accepted = true; openSearch("", true); return }
             }
@@ -1575,7 +1573,7 @@ Window {
             // Faded under the Downloads and the Settings, which stand where a folder does.
             opacity: win.attract ? 0 : (downloadsPanel.shown || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }
-            visible: win.screen === "library" && win.ready && !win.gameMode && win.overlay !== "game" && win.overlay !== "settings"
+            visible: win.view === "library" && win.ready && !win.gameMode && win.overlay !== "game" && win.overlay !== "settings"
             theme: win.theme
             rows: win.rows
             indexByRom: win.indexByRom
@@ -1615,7 +1613,7 @@ Window {
             opacity: win.attract ? 0 : ((win.folder && win.overlay === "") || win.overlay === "settings" || win.overlay === "diag"
                                        || downloadsPanel.shown || gameSettingsPage.visible) ? 0.28 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 400) * graphite.motion; easing.type: Easing.InOutQuad } }
-            visible: win.screen === "library" && win.ready && !win.gameMode
+            visible: win.view === "library" && win.ready && !win.gameMode
             theme: win.theme
             items: win.railItems
             index: win.railIndex
@@ -1650,7 +1648,7 @@ Window {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             opacity: win.attract ? 0 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }
-            visible: win.screen === "library" && win.ready && !win.gameMode && !designTuner.visible
+            visible: win.view === "library" && win.ready && !win.gameMode && !designTuner.visible
                      && (win.overlay === "" || win.overlay === "game" || win.overlay === "settings")
             theme: win.theme
             where: {
@@ -1889,10 +1887,10 @@ Window {
         z: 59
         theme: win.theme
         motion: graphite.motion
-        shown: win.screen === "boot" || (win.screen === "library" && !win.ready && win.enteringProfile === "")
-        toTop: win.screen === "profiles"
+        shown: win.view === "boot" || (win.view === "library" && !win.ready && win.enteringProfile === "")
+        toTop: win.view === "profiles"
         failed: !!win.fatal || !win.apiBase
-        message: win.fatal || (win.apiBase ? (win.screen === "library" ? qsTr("Opening your library…") : qsTr("Starting…"))
+        message: win.fatal || (win.apiBase ? (win.view === "library" ? qsTr("Opening your library…") : qsTr("Starting…"))
                                            : qsTr("Start through borne (BORNE_API / BORNE_WS variables missing)."))
     }
 
@@ -1902,7 +1900,7 @@ Window {
         z: 70
         theme: win.theme
         step: win.onboardingStep
-        visible: win.onboarding && win.overlay === "" && (win.screen !== "library" || win.importing || consolePicker.visible)
+        visible: win.onboarding && win.overlay === "" && (win.view !== "library" || win.importing || consolePicker.visible)
     }
 
     ImportScreen { win: win }
@@ -1911,7 +1909,7 @@ Window {
 
     // Status banners
     Rectangle {
-        visible: !win.coreOnline && win.screen !== "boot"
+        visible: !win.coreOnline && win.view !== "boot"
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 12 }
         width: rc.implicitWidth + 36; height: 40; radius: 20; color: win.theme.bad
         z: 50
@@ -2011,7 +2009,7 @@ Window {
     ParentCode { id: parentCode; anchors.fill: parent; theme: win.theme; win: win; z: 90 }
     QuitConfirm {
         id: needsAsk
-        property var game: null
+        property var gameToPlay: null
         anchors.fill: parent
         z: 33
         theme: win.theme
@@ -2020,7 +2018,7 @@ Window {
         onAnswered: function (go) {
             shown = false
             sfx.play(go ? "accept" : "back")
-            if (go && game) win.play(game, true, win.launchState)
+            if (go && gameToPlay) win.play(gameToPlay, true, win.launchState)
         }
     }
     // Quitting a game: asked when the core paused it on the quit chord or on Escape.
