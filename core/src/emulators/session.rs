@@ -124,8 +124,8 @@ pub fn playing() -> bool {
     SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_some()
 }
 
-/// Whether the game is paused by the quit question (read by the Linux Escape grab, `quitkey.rs`).
-#[cfg(target_os = "linux")]
+/// Whether the game is paused by the quit question (read by the Escape catcher, `quitkey.rs`, on Linux and Windows).
+#[cfg(any(target_os = "linux", windows))]
 pub fn paused() -> bool {
     SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.paused).unwrap_or(false)
 }
