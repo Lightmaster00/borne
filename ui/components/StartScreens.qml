@@ -24,7 +24,7 @@ Item {
     Welcome {
         id: welcomeScreen
         anchors.fill: parent
-        visible: start.win.screen === "welcome"
+        visible: start.win.view === "welcome"
         theme: start.win.theme
         languages: [["auto", qsTr("As the system")]].concat(start.settingsPage.uiLanguages)
         current: start.prefs.language
@@ -34,7 +34,7 @@ Item {
     ServerSetup {
         id: setup
         anchors.fill: parent
-        visible: start.win.screen === "server" && start.win.overlay !== "settings"
+        visible: start.win.view === "server" && start.win.overlay !== "settings"
         theme: start.win.theme
         brandShown: !start.win.onboarding
         function connect(url) {
@@ -72,7 +72,7 @@ Item {
         anchors.fill: parent
         // Stays while the chosen profile's library opens (its avatar ringed by a loading ring),
         // then fades onto it.
-        readonly property bool shown: (start.win.screen === "profiles" || (start.win.screen === "library" && !start.win.ready && start.win.enteringProfile !== ""))
+        readonly property bool shown: (start.win.view === "profiles" || (start.win.view === "library" && !start.win.ready && start.win.enteringProfile !== ""))
                                       && start.win.overlay !== "settings"
         opacity: shown ? 1 : 0
         visible: opacity > 0
@@ -90,7 +90,7 @@ Item {
     PairingScreen {
         id: pairingScreen
         anchors.fill: parent
-        visible: start.win.screen === "pairing" && start.win.overlay !== "settings"
+        visible: start.win.view === "pairing" && start.win.overlay !== "settings"
         theme: start.win.theme
         brandShown: !start.win.onboarding
         serverUrl: start.win.status && start.win.status.server_url ? start.win.status.server_url : ""

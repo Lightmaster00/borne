@@ -8,7 +8,7 @@ Rectangle {
     required property var win
     readonly property var theme: importScreen.win.theme
 
-    visible: importScreen.win.importing && importScreen.win.screen === "library" && importScreen.win.overlay === ""
+    visible: importScreen.win.importing && importScreen.win.view === "library" && importScreen.win.overlay === ""
     anchors.fill: parent
     color: importScreen.theme.bg
     z: 60
