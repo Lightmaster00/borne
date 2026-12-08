@@ -90,12 +90,15 @@ function build(w, h, d, r, opts) {
     return { positions: positions, normals: normals, uv0s: uv0s, uv1s: uv1s, indexes: indexes, groups: groups }
 }
 
-// A flat disc (a CD, DVD or Blu-ray): radius R, its centre hole radius hole, thickness t; the top
-// (+z) in group 0 with uv0 across the label's square, the bottom (−z) group 1, the rims group 3.
-function disc(R, hole, t) {
+// A flat disc (a CD, DVD or Blu-ray): radius R, its centre hole radius hole, thickness t, its
+// clear hub out to radius clear. Groups: 0 the label side (+z) from the hub out, uv0 across the
+// label's square; 1 the data side (−z), uv0 likewise (its rainbow sheen); 2 the clear hub, both
+// sides; 3 the rims.
+function disc(R, hole, t, clear) {
+    clear = clear || R * 0.36
     const P = [], N = [], T = [], I = [[], [], [], []]
-    const n = 96, rings = [hole, hole + 1.5, R * 0.36, R * 0.6, R - 1, R]
-    function ringFace(g, z, nz) {
+    const n = 128
+    function ringFace(g, z, nz, rings) {
         const base = P.length
         for (const rr of rings) for (let i = 0; i <= n; i++) {
             const a = i / n * Math.PI * 2, x = Math.cos(a) * rr, y = Math.sin(a) * rr
@@ -119,8 +122,12 @@ function disc(R, hole, t) {
             else I[3].push(a, b, c, b, e, c)
         }
     }
-    ringFace(0, t / 2, 1)
-    ringFace(1, -t / 2, -1)
+    const outer = [clear, (clear + R) / 2, R - 1, R]
+    const hub = [hole, hole + 1.5, (hole + clear) / 2, clear]
+    ringFace(0, t / 2, 1, outer)
+    ringFace(1, -t / 2, -1, outer)
+    ringFace(2, t / 2, 1, hub)
+    ringFace(2, -t / 2, -1, hub)
     rim(R, 1)
     rim(hole, -1)
     const positions = [], normals = [], uv0s = [], uv1s = [], indexes = [], groups = []

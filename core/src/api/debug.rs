@@ -83,7 +83,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 Some(a) if OK.contains(&a.as_str()) => {
                     // &place=N: as pressed on the pad at that place (debug/pads declares them).
                     let place = query(q, "place").and_then(|p| p.parse::<usize>().ok());
-                    app.emit(json!({ "type": "pad", "action": a, "pad": "test", "place": place, "repeat": false }));
+                    // &repeat=1: as a held button repeats.
+                    let repeat = query(q, "repeat").as_deref() == Some("1");
+                    app.emit(json!({ "type": "pad", "action": a, "pad": "test", "place": place, "repeat": repeat }));
                     ok(req, json!({ "ok": true }))
                 }
                 // A pad button pressed while the controls wait for one ("capture:x").

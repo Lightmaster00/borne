@@ -1207,6 +1207,9 @@ Window {
 
     onFocusIndexChanged: lastActivity = Date.now()
 
+    // Whether the press being handled is a held button repeating (pad or keyboard): a toggle
+    // listens to the press itself, not to its repeats.
+    property bool inputRepeat: false
     function dispatch(a, source) {
         if (parentCode.shown) return parentCode.handle(a)
         if (whoPlays.shown) return whoPlays.handle(a, -1)
@@ -1385,7 +1388,7 @@ Window {
             else if (m.type === "pad") {
                 // "Who's playing?" hears which pad pressed (its place), each press once.
                 if (whoPlays.shown) { if (!m.repeat) whoPlays.handle(m.action, m.place === undefined || m.place === null ? -1 : m.place) }
-                else win.dispatch(m.action, "pad")
+                else { win.inputRepeat = !!m.repeat; win.dispatch(m.action, "pad"); win.inputRepeat = false }
             }
             else if (m.type === "stick") {
                 // Only a deliberate push counts as activity: a stick drifting a little neither
@@ -1598,7 +1601,7 @@ Window {
             map[Qt.Key_PageUp] = "lb"; map[Qt.Key_Q] = "lb"; map[Qt.Key_PageDown] = "rb"; map[Qt.Key_E] = "rb"
             map[Qt.Key_R] = "lt"; map[Qt.Key_C] = "rt"; map[Qt.Key_Tab] = "r3"; map[Qt.Key_I] = "l3"; map[Qt.Key_Home] = "lt"; map[Qt.Key_End] = "rt"
             const a = map[e.key]
-            if (a) { e.accepted = true; dispatch(a, "keyboard") }
+            if (a) { e.accepted = true; win.inputRepeat = e.isAutoRepeat; dispatch(a, "keyboard"); win.inputRepeat = false }
         }
     }
 
@@ -1761,6 +1764,7 @@ Window {
 
         GamePage {
             id: gamePage
+            repeating: win.inputRepeat
             anchors.fill: parent
             kid: !!(win.status && win.status.active_profile && win.status.active_profile.kid)
             railFocused: win.pageRail

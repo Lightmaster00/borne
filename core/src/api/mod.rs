@@ -109,7 +109,7 @@
 //!   GET    /api/v1/device-check                  the last guided device check (null: never done)
 //!   POST   /api/v1/device-check                  {steps: [{id, result: ok|problem|skipped, note}]}
 //!   POST   /api/v1/ui/ready?stage=frame|library  the interface's first frame / library shown (startup time)
-//!   POST   /api/v1/debug/pad?action=…[&place=N]  automated tests (BORNE_DEBUG_INPUT=1)
+//!   POST   /api/v1/debug/pad?action=…[&place=N][&repeat=1]  automated tests (BORNE_DEBUG_INPUT=1)
 //!   POST   /api/v1/debug/pads?names=A,B,C         automated tests: pads as connected
 //!   POST   /api/v1/debug/shot?name=…             automated tests: a picture of the window (reports/shots/)
 //!   POST   /api/v1/debug/stick?x=…&y=…           automated tests: the right stick

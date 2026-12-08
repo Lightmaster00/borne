@@ -84,21 +84,34 @@ function of(slug) {
 }
 
 // What each console's case holds (the case opened on a game's page, Case3D.qml): a disc
-// (diameter in millimetres, its underside's tint) or a cartridge / card (width × height ×
-// thickness in millimetres, its plastic's colour; the label the game's cover, unless the core has a
-// picture of the cartridge itself, the "physical" scan).
+// (diameter in millimetres, its data side's tint) or a cartridge / card (width × height ×
+// thickness in millimetres, its plastic's colour; its label's place on the front, as fractions of
+// the front from its top left [x, y, width, height]; grip ridges at the "bottom", the "sides" or
+// none; its contacts showing at the bottom, "edge"). The label is the game's cover, unless the core
+// has a picture of the cartridge itself (the "physical" scan), then laid over the whole front.
 const DISC = (d, under) => ({ kind: "disc", d: d, under: under || "#c9ccd2" })
-const CART = (w, h, d, color) => ({ kind: "cart", w: w, h: h, d: d, color: color })
+const CART = (w, h, d, color, label, ridges, edge) => ({ kind: "cart", w: w, h: h, d: d, color: color,
+                                                        label: label || [0.1, 0.08, 0.8, 0.6], ridges: ridges || "", edge: !!edge })
 const MEDIA = {
-    nes: CART(120, 133, 20, "#8d8e92"), famicom: CART(107, 70, 17, "#c9b47a"),
-    snes: CART(120, 104, 20, "#8d8e92"), sfam: CART(135, 92, 20, "#8d8e92"),
-    n64: CART(116, 75, 18, "#7e8084"), gb: CART(57, 65, 8, "#9a9a9e"), gbc: CART(57, 65, 8, "#26262a"),
-    gba: CART(57, 35, 8, "#8d8e92"), atari2600: CART(80, 105, 23, "#1e1e22"),
-    genesis: CART(109, 124, 18, "#141416"), sms: CART(122, 85, 16, "#141416"), gamegear: CART(68, 55, 9, "#141416"),
-    neogeo: CART(180, 125, 26, "#141416"), neogeoaes: CART(180, 125, 26, "#141416"),
-    nds: CART(35, 33, 4, "#3a3b40"), "3ds": CART(35, 33, 4, "#4a4b50"),
-    switch: CART(21, 31, 3.3, "#1a1a1d"), "switch-2": CART(21, 31, 3.3, "#c41e2a"),
-    psp: CART(64, 65, 4.2, "#2a2b30"),
+    nes: CART(120, 133, 20, "#8d8e92", [0.1, 0.06, 0.8, 0.5], "bottom", true),
+    famicom: CART(107, 70, 17, "#c9b47a", [0.12, 0.1, 0.76, 0.6], "sides"),
+    snes: CART(120, 104, 20, "#8d8e92", [0.14, 0.08, 0.72, 0.62], "sides"),
+    sfam: CART(135, 92, 20, "#8d8e92", [0.14, 0.1, 0.72, 0.6], "sides"),
+    n64: CART(116, 75, 18, "#7e8084", [0.12, 0.12, 0.76, 0.58], "bottom"),
+    gb: CART(57, 65, 8, "#9a9a9e", [0.12, 0.2, 0.76, 0.6], "bottom", true),
+    gbc: CART(57, 65, 8, "#26262a", [0.12, 0.2, 0.76, 0.6], "bottom", true),
+    gba: CART(57, 35, 8, "#8d8e92", [0.08, 0.12, 0.84, 0.66], "sides"),
+    atari2600: CART(80, 105, 23, "#1e1e22", [0.1, 0.06, 0.8, 0.5], "bottom"),
+    genesis: CART(109, 124, 18, "#141416", [0.12, 0.08, 0.76, 0.56], "bottom"),
+    sms: CART(122, 85, 16, "#141416", [0.1, 0.1, 0.8, 0.62], "sides"),
+    gamegear: CART(68, 55, 9, "#141416", [0.1, 0.14, 0.8, 0.62], "bottom"),
+    neogeo: CART(180, 125, 26, "#141416", [0.1, 0.1, 0.8, 0.62], "sides"),
+    neogeoaes: CART(180, 125, 26, "#141416", [0.1, 0.1, 0.8, 0.62], "sides"),
+    nds: CART(35, 33, 4, "#3a3b40", [0.08, 0.2, 0.84, 0.7]),
+    "3ds": CART(35, 33, 4, "#4a4b50", [0.08, 0.2, 0.84, 0.7]),
+    switch: CART(21, 31, 3.3, "#1a1a1d", [0.08, 0.16, 0.84, 0.78]),
+    "switch-2": CART(21, 31, 3.3, "#c41e2a", [0.08, 0.16, 0.84, 0.78]),
+    psp: CART(64, 65, 4.2, "#2a2b30", [0.12, 0.12, 0.76, 0.56]),
     ngc: DISC(80, "#b7aee0"), psx: DISC(120, "#2a2a2e"), ps: DISC(120, "#2a2a2e")
 }
 // A console's games' contents: its own, else a 120 mm disc (CD, DVD, Blu-ray).

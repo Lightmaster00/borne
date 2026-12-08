@@ -368,6 +368,8 @@ Item {
         }
     }
     onCaseOpenChanged: { showYaw = 0; showPitch = 0 }
+    // Set by the window while a held button repeats.
+    property bool repeating: false
     function handle(a) {
         if (codeStep(a)) return
         if (caseOpen && a === "b") { caseOpen = false; return }
@@ -379,7 +381,8 @@ Item {
             else if (a === "a") { showYaw = 0; showPitch = 0 }
             return
         }
-        if ((a === "lb" || a === "rb") && !caseOpen) { turned = !turned; return }
+        // Held down, it turns the case over once, not back and forth with each repeat.
+        if ((a === "lb" || a === "rb") && !caseOpen) { if (!repeating) turned = !turned; return }
         if (shotOpen) {
             if (a === "b" || a === "a") shotOpen = false
             else if (a === "left" && galleryIndex > 0) galleryIndex--

@@ -70,16 +70,27 @@ Item {
     readonly property real contentScale: isDisc ? 1 : Math.min(Math.max(1, 0.45 * mh / Math.max(1, cartH)), (mw - 10) / Math.max(1, cartW), (cardboard ? 1.6 * mh : mh - 10) / Math.max(1, cartH))
 
     // ---------- the opening ----------
-    // 0 closed, 1 open: the lid or flap (0 to 0.6), then the contents (0.4 to 1).
+    // 0 closed, 1 open, in steps: the case comes round to face you (tFace), its lid swings open
+    // past its stop and settles back on it (tLid), what it holds rises from the tray, a little
+    // jump as it leaves its hub (tOut), then comes up close (tShow). Closing plays it backwards.
     property real openT: 0
-    Behavior on openT { NumberAnimation { duration: 2600 * (box.theme ? box.theme.motion : 1); easing.type: Easing.InOutCubic } }
+    property bool animate: true
+    Behavior on openT { enabled: box.animate; NumberAnimation { duration: 3200 * (box.theme ? box.theme.motion : 1); easing.type: Easing.Linear } }
     onOpenChanged: openT = open ? 1 : 0
     function phase(t, a, b) { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
-    readonly property real tLid: phase(openT, 0, 0.4)
-    readonly property real tOut: phase(openT, 0.3, 0.65)
+    // Out past 1, then back: a lid that swings open against its stop.
+    function settle(t, a, b) {
+        const x = Math.max(0, Math.min(1, (t - a) / (b - a))), c = 1.4
+        return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2)
+    }
+    readonly property real tFace: phase(openT, 0, 0.18)
+    readonly property real tLid: Math.min(1.08, settle(openT, 0.12, 0.48))
+    readonly property real tOut: phase(openT, 0.42, 0.68)
+    // Its little jump off the hub (a disc) or out of its slot (a cartridge).
+    readonly property real pop: Math.sin(phase(openT, 0.42, 0.52) * Math.PI) * 3
     // Then what it holds comes up close, large, and the player turns it every way (showYaw,
     // showPitch: the stick, W A S D or the arrows on the game's page); the case sinks away.
-    readonly property real tShow: phase(openT, 0.6, 1)
+    readonly property real tShow: phase(openT, 0.66, 1)
     property real showYaw: 0
     property real showPitch: 0
     // The case turns to face you as it opens.
@@ -87,8 +98,8 @@ Item {
     property bool turned: false
     property real flip: turned ? 180 : 0
     Behavior on flip { NumberAnimation { duration: 900 * (box.theme ? box.theme.motion : 1); easing.type: Easing.InOutCubic } }
-    readonly property real shownYaw: yaw * (1 - 0.75 * tLid) + flip * (1 - tLid)
-    readonly property real shownPitch: pitch + 4 * tLid
+    readonly property real shownYaw: yaw * (1 - 0.8 * tFace) + flip * (1 - tFace)
+    readonly property real shownPitch: pitch + 6 * tFace
     // Something keeps turning once out: the disc, slowly.
     property real spin
     NumberAnimation on spin { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: box.open && box.isDisc && box.visible }
@@ -160,7 +171,7 @@ Item {
         height: box.isDisc ? 1024 : Math.round(1024 * box.cartH / Math.max(1, box.cartW))
         color: box.isDisc ? "#e9e9ec" : box.media.color || "#555"
         // A disc: its picture, else the cover printed on it (the round disc keeps the circle of
-        // it), a silver ring round the centre (the clear hub of a real disc).
+        // it; the mesh leaves its centre clear).
         Item {
             visible: box.isDisc && physImg.status !== Image.Ready
             anchors.fill: parent
@@ -168,21 +179,34 @@ Item {
                 id: discArt
                 anchors.fill: parent
                 source: box.isDisc ? box.frontUrl : ""
+                // Its top, where the title is, a little down from the disc's edge.
                 fillMode: Image.PreserveAspectCrop
+                verticalAlignment: Image.AlignTop
                 asynchronous: true
                 sourceSize.width: 1024
             }
-            Rectangle { anchors.centerIn: parent; width: parent.width * 0.36; height: width; radius: width / 2; color: "#a9acb3"; border { width: 14; color: "#8e9199" } }
-        }
-        // A cartridge: the plastic, its label the cover.
-        Rectangle {
-            visible: !box.isDisc && physImg.status !== Image.Ready
-            x: parent.width * 0.1; width: parent.width * 0.8
-            y: parent.height * 0.08; height: parent.height * 0.62
-            radius: 8; clip: true; color: "#ffffff"
-            Image { anchors.fill: parent; anchors.margins: 6; source: !box.isDisc ? box.frontUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 1024 }
         }
         Image { id: physImg; anchors.fill: parent; source: box.physicalUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.width: 1024 }
+    }
+
+    // A cartridge without its picture: its label, the cover, framed in white like a printed sticker.
+    readonly property bool hasPhysical: physImg.status === Image.Ready
+    readonly property var labelBox: media.label || [0.1, 0.08, 0.8, 0.6]
+    readonly property real labelW: cartW * labelBox[2]
+    readonly property real labelH: cartH * labelBox[3]
+    property Item labelPrint: Rectangle {
+        width: 1024
+        height: Math.round(1024 * box.labelH / Math.max(1, box.labelW))
+        color: "#f4f2ee"
+        Image {
+            anchors { fill: parent; margins: parent.width * 0.035 }
+            source: !box.isDisc ? box.frontUrl : ""
+            // A cover is taller than a label: keep its top, where the title is.
+            fillMode: Image.PreserveAspectCrop
+            verticalAlignment: Image.AlignTop
+            asynchronous: true
+            sourceSize.width: 1024
+        }
     }
 
     // ---------- meshes ----------
@@ -201,8 +225,15 @@ Item {
             fill(half1, [a0, a1, a2, a3], RB.build(w, h, d / 2, hr, { spineU: [0.5, 1] }))
             fill(half2, [b0, b1, b2, b3], RB.build(w, h, d / 2, hr, { spineU: [0, 0.5] }))
         }
-        if (isDisc) fill(content, [c0, c1, c2, c3], RB.disc(discD / 2, 7.5, 1.2))
-        else fill(content, [c0, c1, c2, c3], RB.build(cartW, cartH, media.d, Math.min(2.5, media.d * 0.3), { nx: 12, ny: 12, nz: 2 }))
+        if (isDisc) {
+            fill(content, [c0, c1, c2, c3], RB.disc(discD / 2, 7.5, 1.2, discD * 0.14))
+            // The tray's hub: a ring of teeth that holds the disc; round it, the disc's seat.
+            fill(hubMesh, [h0, h1, h2, h3], RB.disc(8.6, 6.4, 4, 6.5))
+            fill(seatMesh, [s0, s1, s2, s3], RB.disc(discD / 2 + 2.5, discD / 2 + 1.2, 1.6, discD / 2 + 1.25))
+        } else {
+            fill(content, [c0, c1, c2, c3], RB.build(cartW, cartH, media.d, Math.min(2.5, media.d * 0.3), { nx: 12, ny: 12, nz: 2 }))
+            fill(labelMesh, [l0, l1, l2, l3], RB.build(labelW, labelH, 0.5, Math.min(1.5, labelW * 0.04), { nx: 6, ny: 6, nz: 1 }))
+        }
     }
     Timer { id: rebuild; interval: 0; onTriggered: box.build() }
     onMwChanged: rebuild.restart()
@@ -213,6 +244,8 @@ Item {
     onCartHChanged: rebuild.restart()
     onIsDiscChanged: rebuild.restart()
     onCardboardChanged: rebuild.restart()
+    onLabelWChanged: rebuild.restart()
+    onLabelHChanged: rebuild.restart()
     Component.onCompleted: build()
 
     // The closed case in one piece; open, its two halves (a plastic case's tray and lid, a box's
@@ -221,12 +254,17 @@ Item {
     ProceduralMesh { id: half1; subsets: [ProceduralMeshSubset { id: a0 }, ProceduralMeshSubset { id: a1 }, ProceduralMeshSubset { id: a2 }, ProceduralMeshSubset { id: a3 }] }
     ProceduralMesh { id: half2; subsets: [ProceduralMeshSubset { id: b0 }, ProceduralMeshSubset { id: b1 }, ProceduralMeshSubset { id: b2 }, ProceduralMeshSubset { id: b3 }] }
     ProceduralMesh { id: content; subsets: [ProceduralMeshSubset { id: c0 }, ProceduralMeshSubset { id: c1 }, ProceduralMeshSubset { id: c2 }, ProceduralMeshSubset { id: c3 }] }
+    ProceduralMesh { id: labelMesh; subsets: [ProceduralMeshSubset { id: l0 }, ProceduralMeshSubset { id: l1 }, ProceduralMeshSubset { id: l2 }, ProceduralMeshSubset { id: l3 }] }
+    ProceduralMesh { id: hubMesh; subsets: [ProceduralMeshSubset { id: h0 }, ProceduralMeshSubset { id: h1 }, ProceduralMeshSubset { id: h2 }, ProceduralMeshSubset { id: h3 }] }
+    ProceduralMesh { id: seatMesh; subsets: [ProceduralMeshSubset { id: s0 }, ProceduralMeshSubset { id: s1 }, ProceduralMeshSubset { id: s2 }, ProceduralMeshSubset { id: s3 }] }
 
     // ---------- textures and materials ----------
     Texture { id: frontTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.frontPrint; generateMipmaps: true; mipFilter: Texture.Linear }
     Texture { id: backTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.backPrint; generateMipmaps: true; mipFilter: Texture.Linear }
     Texture { id: spineTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.spinePrint; generateMipmaps: true; mipFilter: Texture.Linear }
     Texture { id: mediaTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.mediaPrint; generateMipmaps: true; mipFilter: Texture.Linear }
+    Texture { id: labelTex; tilingModeHorizontal: Texture.ClampToEdge; tilingModeVertical: Texture.ClampToEdge; sourceItem: box.labelPrint; generateMipmaps: true; mipFilter: Texture.Linear }
+    Texture { id: dataTex; source: "../brand/disc-data.png"; generateMipmaps: true; mipFilter: Texture.Linear }
     component Tile: Texture {
         indexUV: 1
         tilingModeHorizontal: Texture.Repeat
@@ -279,7 +317,7 @@ Item {
     readonly property real closedH: mh * 1.04 + 10
     readonly property real openW: cardboard ? closedW : mw * 2.1 + md
     readonly property real openH: cardboard ? closedH + cartH * contentScale + 14 : closedH
-    readonly property real centreX: cardboard ? 0 : mw * 0.52 * tLid
+    readonly property real centreX: cardboard ? 0 : mw * 0.52 * Math.min(1, tLid)
     readonly property real centreY: rise / 2
     function fit(w, h) {
         const H = Math.max(1, height), W = Math.max(1, width)
@@ -288,7 +326,7 @@ Item {
     }
     readonly property real camZ: {
         const closed = fit(closedW, closedH)
-        return closed + (Math.max(closed, fit(openW, openH)) - closed) * Math.max(tLid, tOut)
+        return closed + (Math.max(closed, fit(openW, openH)) - closed) * Math.max(Math.min(1, tLid), tOut)
     }
 
     View3D {
@@ -315,7 +353,8 @@ Item {
 
         Node {
             id: rig
-            y: box.lift - box.mh * 1.8 * box.tShow
+            y: box.lift - box.mh * 2.6 * box.tShow
+            visible: box.tShow < 0.999
             z: -box.mh * 1.5 * box.tShow
             eulerRotation: Qt.vector3d(box.shownPitch, box.shownYaw, 0)
 
@@ -343,15 +382,43 @@ Item {
                         geometry: half2
                         materials: [Printed { baseColorMap: frontTex }, Inside {}, Printed { baseColorMap: spineTex }, Shell {}]
                     }
+                    // Inside the lid: the cover's insert seen from behind (its paper), held by two
+                    // clips by the hinge.
+                    Model {
+                        x: -box.mw / 2; z: -0.3
+                        source: "#Rectangle"
+                        eulerRotation.y: 180
+                        scale: Qt.vector3d((box.mw - 9) / 100, (box.mh - 9) / 100, 1)
+                        materials: PrincipledMaterial { baseColor: "#d8d4cc"; roughness: 0.9; specularAmount: 0.05; normalMap: paper; normalStrength: 0.06 }
+                    }
+                    Repeater3D {
+                        model: 2
+                        delegate: Model {
+                            required property int index
+                            source: "#Cube"
+                            x: -9; y: (index ? 1 : -1) * box.mh * 0.3; z: -1
+                            scale: Qt.vector3d(0.05, 0.14, 0.02)
+                            materials: trayDetail
+                        }
+                    }
                 }
-                // The hub the disc sits on, moulded in the tray.
+                // Moulded in the tray: the hub's ring of teeth and the disc's seat round it; or a
+                // cartridge's slot, a raised frame.
+                Model { visible: box.isDisc; z: 2; geometry: hubMesh; materials: [trayDetail, trayDetail, trayDetail, trayDetail] }
+                Model { visible: box.isDisc; z: 0.8; geometry: seatMesh; materials: [trayDetail, trayDetail, trayDetail, trayDetail] }
+                Repeater3D {
+                    model: box.isDisc ? 12 : 0
+                    delegate: Node {
+                        required property int index
+                        eulerRotation.z: index * 30
+                        Model { source: "#Cube"; y: 6.9; z: 2.6; scale: Qt.vector3d(0.016, 0.025, 0.05); materials: trayDetail }
+                    }
+                }
                 Model {
-                    visible: box.isDisc
-                    source: "#Cylinder"
-                    z: 0.6
-                    eulerRotation.x: 90
-                    scale: Qt.vector3d(0.3, 0.012, 0.3)
-                    materials: PrincipledMaterial { baseColor: Qt.lighter(box.plastic, 1.5); roughness: 0.45 }
+                    visible: !box.isDisc
+                    source: "#Cube"; z: 0.4
+                    scale: Qt.vector3d((box.cartW * box.contentScale + 5) / 100, (box.cartH * box.contentScale + 5) / 100, 0.012)
+                    materials: trayDetail
                 }
             }
 
@@ -381,39 +448,82 @@ Item {
             }
 
             // ----- what it holds -----
-            Node {
+            Contents {
                 visible: box.openT > 0 && box.tShow < 0.5
-                // A plastic case: lifted from the tray towards you; a box: out of its top.
+                // A plastic case: off its hub (a little jump) and towards you; a box: out of its top.
                 y: box.cardboard ? (-box.mh / 2 + box.cartH * box.contentScale / 2 + 2) * (1 - box.tOut) + (box.mh / 2 + box.cartH * box.contentScale / 2 + 10) * box.tOut
-                                 : 6 * box.tOut
-                z: box.cardboard ? 0 : 1.4 + (box.isDisc ? 0.6 : box.media.d / 2) + 26 * box.tOut
-                eulerRotation: Qt.vector3d(box.cardboard ? 0 : -8 * box.tOut, box.cardboard ? 22 * box.tOut : 0, box.isDisc ? box.spin : 0)
-                scale: Qt.vector3d(box.contentScale, box.contentScale, box.contentScale)
-                Model {
-                    geometry: content
-                    materials: box.isDisc ? [discTop, discUnder, discUnder, discUnder] : [cartFace, cartShell, cartShell, cartShell]
-                }
+                                 : box.mh * 0.14 * box.tOut
+                z: box.cardboard ? 0 : 3 + (box.isDisc ? 0.6 : box.media.d / 2) + box.pop + 45 * box.tOut
+                eulerRotation: Qt.vector3d(box.cardboard ? 0 : -18 * box.tOut, box.cardboard ? 22 * box.tOut : 0, box.isDisc ? box.spin * box.tOut : 0)
             }
         }
         // What it holds, close and large, turned by the player: in front of the camera.
         Node {
-            visible: box.tShow >= 0.5
+            visible: box.tShow >= 0.5 && box.openT > 0
             readonly property real big: box.isDisc ? box.discD : Math.max(box.cartW, box.cartH) * box.contentScale
             // Its largest side 70 % of the view's height.
             readonly property real dist: big / 2 / box.tanHalf / 0.7
             position: Qt.vector3d(box.centreX, box.centreY, box.camZ - dist * (0.6 + 0.4 * box.tShow) - 200 * (1 - box.tShow))
-            eulerRotation: Qt.vector3d(box.showPitch, box.showYaw + (box.isDisc ? 0 : 0), box.isDisc ? box.spin * 0.2 : 0)
-            scale: Qt.vector3d(box.contentScale, box.contentScale, box.contentScale)
-            Model {
-                geometry: content
-                materials: box.isDisc ? [discTop, discUnder, discUnder, discUnder] : [cartFace, cartShell, cartShell, cartShell]
+            Contents { eulerRotation: Qt.vector3d(box.showPitch, box.showYaw, 0) }
+        }
+    }
+    // ---------- what it holds ----------
+    component Contents: Node {
+        scale: Qt.vector3d(box.contentScale, box.contentScale, box.contentScale)
+        // A disc: its label, its data side, its clear hub.
+        Model {
+            visible: box.isDisc
+            geometry: content
+            materials: [discTop, discData, discClear, discData]
+        }
+        // A cartridge: its moulded body (the core's picture of it over its front), else its
+        // sticker, its grip ridges and its contacts.
+        Model {
+            visible: !box.isDisc
+            geometry: content
+            materials: box.hasPhysical ? [cartFace, cartShell, cartShell, cartShell] : [cartShell, cartShell, cartShell, cartShell]
+        }
+        Model {
+            visible: !box.isDisc && !box.hasPhysical
+            geometry: labelMesh
+            x: (box.labelBox[0] + box.labelBox[2] / 2 - 0.5) * box.cartW
+            y: (0.5 - box.labelBox[1] - box.labelBox[3] / 2) * box.cartH
+            z: box.media.d / 2 + 0.15
+            materials: [cartLabel, cartShell, cartShell, cartShell]
+        }
+        Repeater3D {
+            model: !box.isDisc && !box.hasPhysical && box.media.ridges === "bottom" ? 6 : 0
+            delegate: Model {
+                required property int index
+                source: "#Cube"
+                y: -box.cartH / 2 + box.cartH * (0.07 + index * 0.04)
+                z: box.media.d / 2 + 0.2
+                scale: Qt.vector3d(box.cartW * 0.7 / 100, box.cartH * 0.012 / 100, 0.006)
+                materials: cartRidge
+            }
+        }
+        Repeater3D {
+            model: !box.isDisc && !box.hasPhysical && box.media.ridges === "sides" ? 10 : 0
+            delegate: Model {
+                required property int index
+                source: "#Cube"
+                x: (index < 5 ? -1 : 1) * box.cartW * 0.46
+                y: box.cartH * (0.2 - (index % 5) * 0.08)
+                z: box.media.d / 2 + 0.2
+                scale: Qt.vector3d(box.cartW * 0.035 / 100, box.cartH * 0.02 / 100, 0.006)
+                materials: cartRidge
             }
         }
     }
-    // A disc: its printed label; its underside a mirror of rainbow-tinted silver.
-    PrincipledMaterial { id: discTop; baseColorMap: mediaTex; roughness: 0.4; metalness: 0; specularAmount: 0.4 }
-    PrincipledMaterial { id: discUnder; baseColor: box.media.under || "#c9ccd2"; metalness: 1; roughness: 0.12 }
-    // A cartridge: its face (picture or label), its moulded plastic.
+    // A disc: its printed label; its data side, silver with a soft rainbow; its clear hub.
+    PrincipledMaterial { id: discTop; baseColorMap: mediaTex; roughness: 0.45; metalness: 0; specularAmount: 0.25 }
+    PrincipledMaterial { id: discData; baseColorMap: dataTex; metalness: 0.8; roughness: 0.2 }
+    PrincipledMaterial { id: discClear; baseColor: "#e8ecf2"; opacity: 0.16; alphaMode: PrincipledMaterial.Blend; roughness: 0.1; specularAmount: 0.6; cullMode: Material.NoCulling }
+    // A cartridge: its face (the picture of it), its moulded plastic, its sticker, its ridges.
     PrincipledMaterial { id: cartFace; baseColorMap: mediaTex; roughness: 0.5; normalMap: stipple; normalStrength: 0.08 }
-    PrincipledMaterial { id: cartShell; baseColor: box.media.color || "#555"; normalMap: stipple; normalStrength: 0.2; roughness: 0.55 }
+    PrincipledMaterial { id: cartShell; baseColor: box.media.color || "#555"; normalMap: stipple; normalStrength: 0.1; roughness: 0.6; specularAmount: 0.2 }
+    PrincipledMaterial { id: cartLabel; baseColorMap: labelTex; roughness: 0.55; specularAmount: 0.2; normalMap: paper; normalStrength: 0.15 }
+    PrincipledMaterial { id: cartRidge; baseColor: Qt.darker(box.media.color || "#555", 1.15); roughness: 0.6; specularAmount: 0.15 }
+    // The tray's moulded details, a shade lighter than its plastic.
+    PrincipledMaterial { id: trayDetail; baseColor: Qt.lighter(box.plastic, 1.35); roughness: 0.55; specularAmount: 0.15 }
 }

@@ -1,4 +1,4 @@
-# Tileable surface textures for the cases (normal maps), drawn from noise.
+# Surface textures for the cases (tileable normal maps, drawn from noise) and a disc's data side.
 import sys, numpy as np
 from PIL import Image
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -27,3 +27,15 @@ h = norm(norm(h) + 0.45 * norm(filt(noise(), gauss(36))))
 normal_map(h, 9.0, "case-fibre.png")
 # The print under a case's clear sleeve: a faint paper tooth.
 normal_map(norm(filt(noise(), gauss(2.8))), 4.0, "case-paper.png")
+
+# A disc's data side: silver, with the faint rainbow its tracks split the light into, turning with
+# the angle round the centre, and fainter towards the rim.
+S = 512
+yy, xx = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1
+ang, rad = np.arctan2(yy, xx), np.hypot(xx, yy)
+hue = (ang / (2 * np.pi) * 2 + rad * 0.6) % 1.0
+rainbow = np.stack([0.5 + 0.5 * np.cos(2 * np.pi * (hue - o)) for o in (0, 1 / 3, 2 / 3)], -1)
+silver = np.array([0.80, 0.82, 0.85])
+mix = 0.22 * (1 - 0.4 * np.clip(rad, 0, 1))[..., None]
+data = silver * (1 - mix) + rainbow * mix
+Image.fromarray((np.clip(data, 0, 1) * 255).astype(np.uint8)).save(f"{OUT}/disc-data.png")
