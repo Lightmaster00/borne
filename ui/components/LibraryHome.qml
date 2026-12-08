@@ -17,13 +17,6 @@ Item {
     id: root
     property Theme theme
     property var rows: []
-    // Each console's picture in the Store as chosen (Settings → Consoles, X): "auto" (Borne's: the
-    // console in 3D where it is modelled), a number (one of ScreenScraper's) or "own".
-    property var systemPics: ({})
-    // The player's own 3D models of consoles ({ url, bounds } by slug), shown in place of Borne's.
-    property var consoleModels: ({})
-    // The consoles in 3D on the Store's cards: the secret code there (Main.storeCodeStep).
-    property bool consoles3d: false
     property var indexByRom: ({})
     property string tab: "home"        // "home" | "store"
     property string zone: "row"        // "rail" | "row" | "shelf" | "wall"
@@ -781,7 +774,7 @@ Item {
         property bool near: true
         readonly property color tint: Cases.tint(c.slug)
         readonly property real k: 0.158      // tan(9°)
-        readonly property bool hasPhoto: photo.status === Image.Ready || modelled
+        readonly property bool hasPhoto: photo.status === Image.Ready
         width: on ? 640 : 150
         height: 520
         y: on ? -14 : 0
@@ -933,11 +926,11 @@ Item {
         // shade flattened into an ellipse).
         Shape {
             id: standShade
-            readonly property real w: card.modelled ? 380 : Math.max(120, photo.paintedWidth * 0.95)
+            readonly property real w: Math.max(120, photo.paintedWidth * 0.95)
             anchors.horizontalCenter: parent.horizontalCenter
-            y: card.modelled ? model3d.y + model3d.height * 0.8 - w / 2 : photo.y + photo.height / 2 + photo.paintedHeight / 2 - 4 - w / 2
+            y: photo.y + photo.height / 2 + photo.paintedHeight / 2 - 4 - w / 2
             width: w; height: w
-            opacity: (card.modelled ? model3d.opacity : photo.opacity) * (0.8 + 0.3 * (photo.bob / 10)) * root.look.shadow / 60
+            opacity: photo.opacity * (0.8 + 0.3 * (photo.bob / 10)) * root.look.shadow / 60
             visible: opacity > 0.01
             preferredRendererType: Shape.CurveRenderer
             transform: Scale { origin.x: standShade.w / 2; origin.y: standShade.w / 2; yScale: 40 / Math.max(1, standShade.w) }
@@ -953,25 +946,6 @@ Item {
                 PathRectangle { x: 0; y: 0; width: standShade.w; height: standShade.w }
             }
         }
-        // The console modelled in 3D (Console3D), on the selected card, where Qt Quick 3D and a
-        // model of it exist: arriving and floating like the picture, which it replaces.
-        readonly property bool modelled: model3d.status === Loader.Ready && !!model3d.item && model3d.item.available
-        Loader {
-            id: model3d
-            active: root.consoles3d && card.on && card.near && (!root.systemPics[card.c.slug] || root.systemPics[card.c.slug].chosen === "auto")
-            source: "Console3D.qml"
-            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 20 }
-            width: 560; height: 340
-            opacity: Math.min(1, photo.enter)
-            scale: 0.9 + 0.1 * photo.enter
-            onLoaded: {
-                const own = root.consoleModels[card.c.slug]
-                if (own && own.bounds) { item.userBounds = own.bounds; item.userSource = own.url }
-                item.slug = card.c.slug
-            }
-            Binding { target: model3d.item; property: "running"; value: card.on && root.motion > 0.5 && (!root.theme || root.theme.live); when: model3d.item !== null }
-            transform: Translate { y: photo.bob; x: photo.dx }
-        }
         // The console itself, upright, arriving from the side you come from.
         Image {
             id: photo
@@ -983,7 +957,7 @@ Item {
             asynchronous: true
             property real enter: 0
             property real dx: 0
-            opacity: status === Image.Ready && !card.modelled ? Math.min(1, enter) : 0
+            opacity: status === Image.Ready ? Math.min(1, enter) : 0
             visible: opacity > 0.01
             scale: 0.9 + 0.1 * enter
             layer.enabled: visible

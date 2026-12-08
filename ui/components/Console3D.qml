@@ -36,10 +36,14 @@ Item {
     readonly property bool available: own ? ownLoader.status !== RuntimeLoader.Error : builtIn !== null
     // Turned three-quarters, looked at a little from above.
     property real yaw: -28
+    // Free (the Store's secret): turned every way by the player (yaw, pitch), seen straight on,
+    // large, no sway; the camera fits the console whatever its turn (its bounding sphere).
+    property bool free: false
+    property real pitch: 0
     property real sway
     SequentialAnimation on sway {
         loops: Animation.Infinite
-        running: root.running && root.available
+        running: root.running && root.available && !root.free
         NumberAnimation { from: -6; to: 6; duration: 5200; easing.type: Easing.InOutSine }
         NumberAnimation { from: 6; to: -6; duration: 5200; easing.type: Easing.InOutSine }
     }
@@ -48,6 +52,10 @@ Item {
     // The camera's distance: the console's largest extent, turned, fits the view with a margin.
     readonly property real camZ: {
         if (!model) return 1000
+        if (free) {
+            const s0 = model.size, r = Math.hypot(s0[0], s0[1], s0[2]) / 2
+            return r / Math.tan(fov * Math.PI / 360) / 0.92 * Math.max(1, height / Math.max(1, width), 1)
+        }
         const s = model.size
         const wide = Math.hypot(s[0], s[1])
         const fitW = wide / 2 / Math.tan(fov * Math.PI / 360) * height / Math.max(1, width) / 0.92
@@ -69,8 +77,8 @@ Item {
             specularAAEnabled: true
         }
         PerspectiveCamera {
-            position: Qt.vector3d(0, root.camZ * 0.32, root.camZ)
-            eulerRotation.x: -17
+            position: Qt.vector3d(0, root.free ? 0 : root.camZ * 0.32, root.camZ)
+            eulerRotation.x: root.free ? 0 : -17
             fieldOfView: root.fov
             clipNear: 10
             clipFar: root.camZ * 4
@@ -80,7 +88,8 @@ Item {
 
         // Z up to Y up (the model's front towards the camera), centred, turned.
         Node {
-            eulerRotation.y: root.yaw + root.sway
+            eulerRotation.y: root.yaw + (root.free ? 0 : root.sway)
+            eulerRotation.x: root.free ? root.pitch : 0
             // The player's model: Y up already, scaled and centred.
             Node {
                 visible: root.own && root.ownBox !== null

@@ -1599,7 +1599,6 @@
  "Borne has no emulator for these games: add yours below": "Borne hat keinen Emulator für diese Spiele: Füge unten deinen hinzu",
  "with an emulator of your own": "mit einem eigenen Emulator",
  "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne hat keinen Emulator für diese Konsole. Zeige sie an und füge dann auf ihrer Seite unter Einstellungen › Konsolen einen auf diesem Computer installierten hinzu.",
- "The console in 3D": "Die Konsole in 3D",
  "Turn it over": "Umdrehen",
  "Your own 3D model": "Dein eigenes 3D-Modell",
  "Shown on its card in the Store: %1": "Auf seiner Karte im Store angezeigt: %1",
@@ -1610,6 +1609,8 @@
  "this model is too large (200 MB at most)": "dieses Modell ist zu groß (höchstens 200 MB)",
  "Replace": "Ersetzen",
  "no console": "keine Konsole",
- "The consoles in 3D": "Die Konsolen in 3D",
- "The consoles' pictures": "Die Bilder der Konsolen"
+ "Turn it": "Drehen",
+ "A quarter turn": "Eine Vierteldrehung",
+ "As it came": "Wie zu Beginn",
+ "No 3D model of this console yet": "Noch kein 3D-Modell dieser Konsole"
 }

@@ -12,7 +12,6 @@ import Borne.Theme
 import "components"
 import "components/Cases.js" as Cases
 import "components/Shelf.js" as Shelf
-import "components/ConsoleModels.js" as ConsoleModels
 import "components/ConsoleNeeds.js" as ConsoleNeeds
 import "components/CoreText.js" as CoreText
 
@@ -1282,6 +1281,7 @@ Window {
         if (view === "profiles") return startScreens.picker.handle(a)
         if (view === "pairing") return startScreens.pairingScreen.handle(a)
         if (view !== "library") return
+        if (consoleShow.shown) return consoleShow.handle(a)
         if (storeCodeStep(a)) return
         if (a === "a") primaryAction()
         else if (a === "y") openSort()
@@ -1311,24 +1311,9 @@ Window {
         if (!c || picBusy) return
         const pics = settings && settings.system_pics ? settings.system_pics[c.slug] : null
         const list = pics ? pics.choices : []
-        // A console modelled in 3D: the model first (Borne's choice), then each picture, then the
-        // model again.
-        const modelled = prefs.consoles3d && (ConsoleModels.of(c.slug) !== null || !!(settings && settings.console_models && settings.console_models.models[c.slug]))
-        if (list.length < (modelled ? 1 : 2)) { toasts.show(qsTr("ScreenScraper has no other picture of this console."), "info"); return }
+        if (list.length < 2) { toasts.show(qsTr("ScreenScraper has no other picture of this console."), "info"); return }
         const firstPhoto = Math.max(0, list.findIndex(p => p.type === "photo"))
-        const numbered = /^[0-9]+$/.test(pics.chosen)
-        if (modelled && numbered && Number(pics.chosen) === list.length - 1) {
-            picBusy = true
-            sfx.play("move")
-            api("POST", "/api/v1/systems/" + c.slug + "/picture", { auto: true }, function (r, err) {
-                picBusy = false
-                if (err) { toasts.show(CoreText.tr(err), "error"); return }
-                toasts.show(qsTr("The console in 3D"), "info")
-                settingsActions.loadSettings(); loadPlatforms()
-            })
-            return
-        }
-        const cur = numbered ? Number(pics.chosen) : (modelled ? -1 : firstPhoto)
+        const cur = /^[0-9]+$/.test(pics.chosen) ? Number(pics.chosen) : firstPhoto
         const n = (cur + 1) % list.length
         const kinds = { photo: qsTr("Photo"), illustration: qsTr("Illustration"), BoitierConsole3D: qsTr("Its box"), controller: qsTr("Controller") }
         const p = list[n]
@@ -1343,9 +1328,9 @@ Window {
     }
 
     // The Store's secret: the Konami code (up up down down left right left right B A) on the
-    // consoles shows them in 3D instead of their pictures, the code again puts the pictures back
-    // (kept between sessions). Once up up down down is in, the presses that go on with the code do
-    // nothing else (no move, no Back, no opening).
+    // consoles shows the selected one in 3D, large, turned every way (ConsoleShow). Once up up down
+    // down is in, the presses that go on with the code do nothing else (no move, no Back, no
+    // opening).
     property var storeKeys: []
     readonly property var konami: ["up", "up", "down", "down", "left", "right", "left", "right", "b", "a"]
     function codeAt(seq) {
@@ -1360,9 +1345,7 @@ Window {
         const k = codeAt(seq)
         if (k === konami.length) {
             storeKeys = []
-            prefs.consoles3d = !prefs.consoles3d
-            sfx.play("accept")
-            toasts.show(prefs.consoles3d ? qsTr("The consoles in 3D") : qsTr("The consoles' pictures"), "info")
+            if (wall.length && homeZone === "wall") { sfx.play("accept"); consoleShow.open(wall[wallIndex]) }
             return true
         }
         return k > 4
@@ -1408,6 +1391,7 @@ Window {
                 // Only a deliberate push counts as activity: a stick drifting a little neither
                 // ends the full-screen video nor keeps it from starting.
                 if (win.overlay === "game") { if (Math.hypot(m.x, m.y) > 0.35) win.touch(); gamePage.stick(m.x, m.y) }
+                else if (consoleShow.shown) consoleShow.stick(m.x, m.y)
             }
             else if (m.type === "download") win.onDownloadEvent(m)
             else if (m.type === "library") libReload.restart()
@@ -1551,10 +1535,18 @@ Window {
         readonly property var tiltKeys: ({ [Qt.Key_W]: "w", [Qt.Key_A]: "a", [Qt.Key_S]: "s", [Qt.Key_D]: "d" })
         Keys.onReleased: (e) => {
             const k = tiltKeys[e.key]
-            if (k && !e.isAutoRepeat && win.overlay === "game") { e.accepted = true; gamePage.tiltKey(k, false) }
+            if (k && !e.isAutoRepeat && consoleShow.shown) { e.accepted = true; consoleShow.tiltKey(k, false) }
+            else if (k && !e.isAutoRepeat && win.overlay === "game") { e.accepted = true; gamePage.tiltKey(k, false) }
         }
         Keys.onPressed: (e) => {
             win.inputSeen = "keyboard"   // hints now show keyboard keys
+            // The Store's console in 3D: W A S D turn it, the letter B closes it.
+            if (consoleShow.shown && !menu.visible && (tiltKeys[e.key] || e.key === Qt.Key_B) && !(e.modifiers & Qt.ControlModifier)) {
+                e.accepted = true
+                if (e.key === Qt.Key_B) consoleShow.close()
+                else if (!e.isAutoRepeat) consoleShow.tiltKey(tiltKeys[e.key], true)
+                return
+            }
             // The Store's secret code, typed (the arrows, then the letters B and A).
             if (view === "library" && !menu.visible && !nameEntry.visible && !search.visible && !e.isAutoRepeat && !(e.modifiers & Qt.ControlModifier)
                 && (e.key === Qt.Key_B || e.key === Qt.Key_A) && storeCodeKey(e.key === Qt.Key_B ? "b" : "a")) { e.accepted = true; return }
@@ -1626,14 +1618,6 @@ Window {
             anchors.fill: parent
             look: ({ card: prefs.lookCard, key: prefs.lookKey, floor: prefs.lookFloor, shadow: prefs.lookShadow })
             motionLook: ({ speed: prefs.moveSpeed, bounce: prefs.moveBounce, delay: prefs.moveDelay })
-            systemPics: settings && settings.system_pics ? settings.system_pics : ({})
-            consoles3d: prefs.consoles3d
-            consoleModels: {
-                const m = settings && settings.console_models ? settings.console_models.models : {}
-                const out = {}
-                for (const k in m) out[k] = { url: win.localUrl(m[k].path), bounds: m[k].bounds }
-                return out
-            }
             // Faded under the Downloads and the Settings, which stand where a folder does.
             opacity: win.attract ? 0 : (downloadsPanel.shown || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }
@@ -1726,6 +1710,7 @@ Window {
                 return trail.join("  ›  ")
             }
             hints: {
+                if (consoleShow.shown) return [["RS", qsTr("Turn it"), "", "W A S D"], ["◀ ▶", qsTr("A quarter turn"), "right"], ["A", qsTr("As it came"), "a"], ["B", qsTr("Close"), "b"]]
                 if (win.overlay === "settings") return settingsPage.hints
                 if (downloadsPanel.shown) return downloadsPanel.hints
                 if (gameSettingsPage.visible) return gameSettingsPage.hints
@@ -1759,6 +1744,19 @@ Window {
             z: 40
             anchors { right: parent.right; rightMargin: 120; top: parent.top; topMargin: 186 }
             theme: win.theme
+        }
+
+        ConsoleShow {
+            id: consoleShow
+            z: 45
+            theme: win.theme
+            // The player's own models ({ url, bounds } by slug), shown in place of Borne's.
+            models: {
+                const m = settings && settings.console_models ? settings.console_models.models : {}
+                const out = {}
+                for (const k in m) out[k] = { url: win.localUrl(m[k].path), bounds: m[k].bounds }
+                return out
+            }
         }
 
         GamePage {
@@ -2192,7 +2190,6 @@ Window {
         id: prefs
         category: "ui"
         property bool sounds: true
-        property bool consoles3d: false        // the Store's consoles in 3D (the secret code there)
         property bool trailers: true          // older builds: one switch for every video (copied once to the two below)
         property bool videosSplit: false
         property bool bgVideo: false          // the selected game's video behind the library

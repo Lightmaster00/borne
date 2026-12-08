@@ -321,6 +321,13 @@
     </message>
 </context>
 <context>
+    <name>ConsoleShow</name>
+    <message>
+        <source>No 3D model of this console yet</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>Controls</name>
     <message>
         <source>C (Nunchuk)</source>
@@ -3139,6 +3146,18 @@
         <source>Turn it over</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Turn it</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A quarter turn</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>As it came</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4274,15 +4293,15 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>The console in 3D</source>
+        <source>Turn it</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <source>The consoles in 3D</source>
+        <source>A quarter turn</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <source>The consoles' pictures</source>
+        <source>As it came</source>
         <translation type="unfinished" />
     </message>
 </context>

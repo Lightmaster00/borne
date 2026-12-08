@@ -1566,7 +1566,6 @@
  "Borne has no emulator for these games: add yours below": "Borne にはこれらのゲーム用エミュレーターがありません。下から追加してください",
  "with an emulator of your own": "自分のエミュレーターで",
  "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne にはこの機種のエミュレーターがありません。表示したうえで、設定 › ゲーム機 のページから、このコンピューターにインストール済みのものを追加してください。",
- "The console in 3D": "3Dのゲーム機",
  "Turn it over": "裏返す",
  "Your own 3D model": "自分の3Dモデル",
  "Shown on its card in the Store: %1": "ストアのカードに表示: %1",
@@ -1577,6 +1576,8 @@
  "this model is too large (200 MB at most)": "このモデルは大きすぎます(最大200 MB)",
  "Replace": "置き換える",
  "no console": "ゲーム機がありません",
- "The consoles in 3D": "3Dのゲーム機",
- "The consoles' pictures": "ゲーム機の画像"
+ "Turn it": "回す",
+ "A quarter turn": "4分の1回転",
+ "As it came": "元の向きに",
+ "No 3D model of this console yet": "このゲーム機の3Dモデルはまだありません"
 }

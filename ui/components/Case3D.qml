@@ -72,11 +72,16 @@ Item {
     // ---------- the opening ----------
     // 0 closed, 1 open: the lid or flap (0 to 0.6), then the contents (0.4 to 1).
     property real openT: 0
-    Behavior on openT { NumberAnimation { duration: 1700 * (box.theme ? box.theme.motion : 1); easing.type: Easing.InOutCubic } }
+    Behavior on openT { NumberAnimation { duration: 2600 * (box.theme ? box.theme.motion : 1); easing.type: Easing.InOutCubic } }
     onOpenChanged: openT = open ? 1 : 0
     function phase(t, a, b) { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
-    readonly property real tLid: phase(openT, 0, 0.6)
-    readonly property real tOut: phase(openT, 0.4, 1)
+    readonly property real tLid: phase(openT, 0, 0.4)
+    readonly property real tOut: phase(openT, 0.3, 0.65)
+    // Then what it holds comes up close, large, and the player turns it every way (showYaw,
+    // showPitch: the stick, W A S D or the arrows on the game's page); the case sinks away.
+    readonly property real tShow: phase(openT, 0.6, 1)
+    property real showYaw: 0
+    property real showPitch: 0
     // The case turns to face you as it opens.
     // Turned over (LB / RB on the game's page): its back, the right way up.
     property bool turned: false
@@ -310,7 +315,8 @@ Item {
 
         Node {
             id: rig
-            y: box.lift
+            y: box.lift - box.mh * 1.8 * box.tShow
+            z: -box.mh * 1.5 * box.tShow
             eulerRotation: Qt.vector3d(box.shownPitch, box.shownYaw, 0)
 
             // Closed: one piece.
@@ -376,7 +382,7 @@ Item {
 
             // ----- what it holds -----
             Node {
-                visible: box.openT > 0
+                visible: box.openT > 0 && box.tShow < 0.5
                 // A plastic case: lifted from the tray towards you; a box: out of its top.
                 y: box.cardboard ? (-box.mh / 2 + box.cartH * box.contentScale / 2 + 2) * (1 - box.tOut) + (box.mh / 2 + box.cartH * box.contentScale / 2 + 10) * box.tOut
                                  : 6 * box.tOut
@@ -387,6 +393,20 @@ Item {
                     geometry: content
                     materials: box.isDisc ? [discTop, discUnder, discUnder, discUnder] : [cartFace, cartShell, cartShell, cartShell]
                 }
+            }
+        }
+        // What it holds, close and large, turned by the player: in front of the camera.
+        Node {
+            visible: box.tShow >= 0.5
+            readonly property real big: box.isDisc ? box.discD : Math.max(box.cartW, box.cartH) * box.contentScale
+            // Its largest side 70 % of the view's height.
+            readonly property real dist: big / 2 / box.tanHalf / 0.7
+            position: Qt.vector3d(box.centreX, box.centreY, box.camZ - dist * (0.6 + 0.4 * box.tShow) - 200 * (1 - box.tShow))
+            eulerRotation: Qt.vector3d(box.showPitch, box.showYaw + (box.isDisc ? 0 : 0), box.isDisc ? box.spin * 0.2 : 0)
+            scale: Qt.vector3d(box.contentScale, box.contentScale, box.contentScale)
+            Model {
+                geometry: content
+                materials: box.isDisc ? [discTop, discUnder, discUnder, discUnder] : [cartFace, cartShell, cartShell, cartShell]
             }
         }
     }

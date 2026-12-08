@@ -321,6 +321,13 @@
     </message>
 </context>
 <context>
+    <name>ConsoleShow</name>
+    <message>
+        <source>No 3D model of this console yet</source>
+        <translation>このゲーム機の3Dモデルはまだありません</translation>
+    </message>
+</context>
+<context>
     <name>Controls</name>
     <message>
         <source>C (Nunchuk)</source>
@@ -3139,6 +3146,18 @@
         <source>Turn it over</source>
         <translation>裏返す</translation>
     </message>
+    <message>
+        <source>Turn it</source>
+        <translation>回す</translation>
+    </message>
+    <message>
+        <source>A quarter turn</source>
+        <translation>4分の1回転</translation>
+    </message>
+    <message>
+        <source>As it came</source>
+        <translation>元の向きに</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4274,16 +4293,16 @@
         <translation>%1 を追加しました。これらのゲームを起動できます</translation>
     </message>
     <message>
-        <source>The console in 3D</source>
-        <translation>3Dのゲーム機</translation>
+        <source>Turn it</source>
+        <translation>回す</translation>
     </message>
     <message>
-        <source>The consoles in 3D</source>
-        <translation>3Dのゲーム機</translation>
+        <source>A quarter turn</source>
+        <translation>4分の1回転</translation>
     </message>
     <message>
-        <source>The consoles' pictures</source>
-        <translation>ゲーム機の画像</translation>
+        <source>As it came</source>
+        <translation>元の向きに</translation>
     </message>
 </context>
 <context>

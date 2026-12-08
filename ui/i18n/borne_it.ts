@@ -321,6 +321,13 @@
     </message>
 </context>
 <context>
+    <name>ConsoleShow</name>
+    <message>
+        <source>No 3D model of this console yet</source>
+        <translation>Nessun modello 3D di questa console per ora</translation>
+    </message>
+</context>
+<context>
     <name>Controls</name>
     <message>
         <source>C (Nunchuk)</source>
@@ -3139,6 +3146,18 @@
         <source>Turn it over</source>
         <translation>Girala</translation>
     </message>
+    <message>
+        <source>Turn it</source>
+        <translation>Girala</translation>
+    </message>
+    <message>
+        <source>A quarter turn</source>
+        <translation>Un quarto di giro</translation>
+    </message>
+    <message>
+        <source>As it came</source>
+        <translation>Come all'inizio</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4274,16 +4293,16 @@
         <translation>%1 aggiunto: ora avvia questi giochi</translation>
     </message>
     <message>
-        <source>The console in 3D</source>
-        <translation>La console in 3D</translation>
+        <source>Turn it</source>
+        <translation>Girala</translation>
     </message>
     <message>
-        <source>The consoles in 3D</source>
-        <translation>Le console in 3D</translation>
+        <source>A quarter turn</source>
+        <translation>Un quarto di giro</translation>
     </message>
     <message>
-        <source>The consoles' pictures</source>
-        <translation>Le immagini delle console</translation>
+        <source>As it came</source>
+        <translation>Come all'inizio</translation>
     </message>
 </context>
 <context>

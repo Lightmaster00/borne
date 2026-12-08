@@ -279,6 +279,8 @@ Item {
     function shotOf(k) { return k }
     // The footer's buttons (Main's footer shows them).
     readonly property var hints: {
+        if (caseOpen && modelledCase)
+            return [["RS", qsTr("Turn it"), "", "W A S D"], ["◀ ▶", qsTr("A quarter turn"), "right"], ["A", qsTr("As it came"), "a"], ["B", qsTr("Close"), "b"]]
         if (shotOpen) return [["◀ ▶", qsTr("Screenshots"), "right"], ["B", qsTr("Close"), "b"]]
         const h = []
         if (zone === "buttons") {
@@ -352,9 +354,31 @@ Item {
     // The case turned over (LB / RB): its back.
     property bool turned: false
     readonly property bool modelledCase: box3d.modelled
+    // Open: what it holds, large, turned every way: the stick or W A S D held (150° a second),
+    // the arrows a quarter at a time; A puts it back as it came.
+    property real showYaw: 0
+    property real showPitch: 0
+    Behavior on showYaw { enabled: page.tiltX === 0; NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
+    Behavior on showPitch { enabled: page.tiltY === 0; NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
+    FrameAnimation {
+        running: page.caseOpen && (page.tiltX !== 0 || page.tiltY !== 0)
+        onTriggered: {
+            page.showYaw += page.tiltX * 150 * frameTime
+            page.showPitch = Math.max(-89, Math.min(89, page.showPitch + page.tiltY * 150 * frameTime))
+        }
+    }
+    onCaseOpenChanged: { showYaw = 0; showPitch = 0 }
     function handle(a) {
         if (codeStep(a)) return
         if (caseOpen && a === "b") { caseOpen = false; return }
+        if (caseOpen) {
+            if (a === "left") showYaw -= 45
+            else if (a === "right") showYaw += 45
+            else if (a === "up") showPitch = Math.max(-89, showPitch - 45)
+            else if (a === "down") showPitch = Math.min(89, showPitch + 45)
+            else if (a === "a") { showYaw = 0; showPitch = 0 }
+            return
+        }
         if ((a === "lb" || a === "rb") && !caseOpen) { turned = !turned; return }
         if (shotOpen) {
             if (a === "b" || a === "a") shotOpen = false
@@ -672,13 +696,29 @@ Item {
             }
         }
 
+        // Under the case opened over the page: the page dimmed.
+        Rectangle {
+            anchors.fill: parent
+            z: 19
+            color: "#000000"
+            opacity: caseArea.wide ? 0.85 : 0
+            visible: opacity > 0.01
+            Behavior on opacity { NumberAnimation { duration: 600 * page.theme.motion } }
+        }
         // ---------- the case, in 3D ----------
         Item {
             id: caseArea
-            x: body.leftX + body.textW + 40
-            y: 120
-            width: body.width - x - 100
-            height: (page.galleryCount > 0 ? 760 : 940) - y
+            // Open (the secret code): over the whole page, the page dimmed under it.
+            readonly property bool wide: page.caseOpen && box3d.modelled
+            x: wide ? 0 : body.leftX + body.textW + 40
+            y: wide ? 0 : 120
+            width: wide ? body.width : body.width - (body.leftX + body.textW + 40) - 100
+            height: wide ? body.height - 90 : (page.galleryCount > 0 ? 760 : 940) - 120
+            z: wide ? 20 : 0
+            Behavior on x { NumberAnimation { duration: 700 * page.theme.motion; easing.type: Easing.InOutCubic } }
+            Behavior on y { NumberAnimation { duration: 700 * page.theme.motion; easing.type: Easing.InOutCubic } }
+            Behavior on width { NumberAnimation { duration: 700 * page.theme.motion; easing.type: Easing.InOutCubic } }
+            Behavior on height { NumberAnimation { duration: 700 * page.theme.motion; easing.type: Easing.InOutCubic } }
             // Floating a little.
             property real bob
             SequentialAnimation on bob {
@@ -708,6 +748,8 @@ Item {
             Binding { target: box3d.item; property: "lift"; value: -caseArea.bob * 0.5; when: box3d.item !== null && box3d.modelled }
             Binding { target: box3d.item; property: "open"; value: page.caseOpen; when: box3d.item !== null && box3d.modelled }
             Binding { target: box3d.item; property: "turned"; value: page.turned; when: box3d.item !== null && box3d.modelled }
+            Binding { target: box3d.item; property: "showYaw"; value: page.showYaw; when: box3d.item !== null && box3d.modelled }
+            Binding { target: box3d.item; property: "showPitch"; value: page.showPitch; when: box3d.item !== null && box3d.modelled }
             // A spring towards the stick's angle, every frame: smooth however often the stick
             // reports, and still once it is reached.
             FrameAnimation {

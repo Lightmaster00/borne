@@ -321,6 +321,13 @@
     </message>
 </context>
 <context>
+    <name>ConsoleShow</name>
+    <message>
+        <source>No 3D model of this console yet</source>
+        <translation>这台游戏机还没有 3D 模型</translation>
+    </message>
+</context>
+<context>
     <name>Controls</name>
     <message>
         <source>C (Nunchuk)</source>
@@ -3139,6 +3146,18 @@
         <source>Turn it over</source>
         <translation>翻转</translation>
     </message>
+    <message>
+        <source>Turn it</source>
+        <translation>旋转</translation>
+    </message>
+    <message>
+        <source>A quarter turn</source>
+        <translation>转四分之一圈</translation>
+    </message>
+    <message>
+        <source>As it came</source>
+        <translation>恢复原样</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -4274,16 +4293,16 @@
         <translation>已添加 %1：现在可用它运行这些游戏</translation>
     </message>
     <message>
-        <source>The console in 3D</source>
-        <translation>3D 游戏机</translation>
+        <source>Turn it</source>
+        <translation>旋转</translation>
     </message>
     <message>
-        <source>The consoles in 3D</source>
-        <translation>3D 游戏机</translation>
+        <source>A quarter turn</source>
+        <translation>转四分之一圈</translation>
     </message>
     <message>
-        <source>The consoles' pictures</source>
-        <translation>游戏机图片</translation>
+        <source>As it came</source>
+        <translation>恢复原样</translation>
     </message>
 </context>
 <context>
