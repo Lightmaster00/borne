@@ -337,7 +337,10 @@ Item {
             if (seq.slice(-n).every((x, i) => x === konami[i])) return n
         return 0
     }
+    // Whether the secret code opens the case (off for now).
+    property bool secrets: false
     function codeStep(a) {
+        if (!secrets) return false
         const seq = codeKeys.concat([a]).slice(-konami.length)
         codeKeys = seq
         const k = codeAt(seq)
@@ -347,6 +350,7 @@ Item {
     // On a keyboard, the code's own letters too: the arrows, then B and A (A, which also turns the
     // case, counts only as the code's last press).
     function codeKey(k) {
+        if (!secrets) return false
         if (k === "b") { codeStep("b"); return true }
         if (k === "a" && codeAt(codeKeys) === konami.length - 1) { codeStep("a"); return true }
         return false

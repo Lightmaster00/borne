@@ -1341,7 +1341,10 @@ Window {
             if (seq.slice(-n).every((x, i) => x === konami[i])) return n
         return 0
     }
+    // The secret codes (the Konami code on the Store and on a game's page) are switched off for now.
+    readonly property bool secrets: false
     function storeCodeStep(a) {
+        if (!secrets) return false
         if (libTab !== "store" || folder || overlay !== "") { storeKeys = []; return false }
         const seq = storeKeys.concat([a]).slice(-konami.length)
         storeKeys = seq
@@ -1355,6 +1358,7 @@ Window {
     }
     // Typed: the arrows, then the letters B and A.
     function storeCodeKey(k) {
+        if (!secrets) return false
         if (libTab !== "store" || folder || overlay !== "") return false
         if (k === "b") { storeCodeStep("b"); return true }
         if (k === "a" && codeAt(storeKeys) === konami.length - 1) { storeCodeStep("a"); return true }
@@ -1765,6 +1769,7 @@ Window {
         GamePage {
             id: gamePage
             repeating: win.inputRepeat
+            secrets: win.secrets
             anchors.fill: parent
             kid: !!(win.status && win.status.active_profile && win.status.active_profile.kid)
             railFocused: win.pageRail
@@ -1919,6 +1924,7 @@ Window {
             id: settingsPage
             x: glassPanel.x; y: glassPanel.y; width: glassPanel.width; height: glassPanel.height
             apiBase: win.apiBase
+            secrets: win.secrets
             clip: true
             z: 25
             visible: win.overlay === "settings"

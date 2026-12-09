@@ -103,17 +103,12 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   default).
 - **Game page**: its video playing behind (X, or a few seconds without a press, for full screen
   with its sound; X again to mute it); its case in 3D, turned with the right stick or W A S D and
-  turned over with LB / RB (Q / E) to see its back (and a secret code opens it); Play
+  turned over with LB / RB (Q / E) to see its back; Play
   (or Install), the heart for your favourites, the game's own settings (Y) and its fact sheet
   (players' rating, your play time, studios, series, release, modes, age rating, languages, file,
   emulator, controller); its screenshots from RomM and ScreenScraper; its manual, when RomM has one
   (PDF, Markdown or text), read on screen with the controller: LB / RB turn the pages, the triggers
   zoom.
-- **Consoles in 3D** (a secret in the Store: find the code, then turn the console every way): Borne's own models of twelve consoles, or yours: a 3D model of a
-  console (`.glb`, `.gltf` or `.obj`, from a 3D models site whose licence lets you use it), chosen
-  in Settings → Consoles → the console → Your own 3D model, or put in Borne's data folder under
-  `consoles/<console>.glb` (`ngc.glb`, `ps2.glb`…). Borne scales and centres it; a glTF model's
-  front faces +Z. Only add models you trust: they are read as they are.
 - **Your consoles, your choice**: after the first sync Borne asks which consoles of the RomM library it
   shows (Settings → Consoles → Choose to change it later); the others stay on RomM, and Borne installs
   no emulator for them. Borne looks at the machine it runs on (touch screen, mouse, motion-sensor pad,

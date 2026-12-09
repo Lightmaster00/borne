@@ -18,6 +18,7 @@ Item {
     property Theme theme
     property var settings: null          // GET /api/v1/settings
     property var status: null            // GET /api/v1/status
+    property bool secrets: false         // the secret codes are on (the window's switch)
     property bool parentCodeSet: false   // GET /api/v1/parent-code
     property var raAccount: null         // GET /api/v1/retroachievements: {user, hardcore}
     // The active profile's limits when it is a child's (kids.rs).
@@ -293,8 +294,9 @@ Item {
             rows.push({ id: "spic-own:" + c.slug, kind: "buttons", title: qsTr("Your own picture"), desc: qsTr("A picture file on this computer (PNG with a transparent background looks best)"),
                         items: [{ id: "spic-own:" + c.slug, label: qsTr("Choose a file") }] })
         }
-        // A 3D model of it of one's own (from a 3D models site), shown on its card in the Store.
-        const models = settings && settings.console_models ? settings.console_models : null
+        // A 3D model of it of one's own (from a 3D models site), shown by the Store's secret: hidden
+        // while the secrets are off.
+        const models = secrets && settings && settings.console_models ? settings.console_models : null
         if (models) {
             const has = !!models.models[c.slug]
             const items = [{ id: "cmodel-own:" + c.slug, label: has ? qsTr("Replace") : qsTr("Choose a file") }]
