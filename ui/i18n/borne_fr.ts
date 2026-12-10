@@ -3966,6 +3966,18 @@
         <translation>RomM : %1</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Reprendre</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Ignorer</translation>
+    </message>
+    <message>
         <source>Game mode (test) — Esc to go back</source>
         <translation>Mode jeu (test) — Échap pour revenir</translation>
     </message>

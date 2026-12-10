@@ -22,6 +22,10 @@ Item {
     property string zone: "row"        // "rail" | "row" | "shelf" | "wall"
     // Home: the recent games (rom ids), then a "See all" tile; the collections.
     property var recents: []
+    // The resume card on the first game: a save state's picture in place of its cover, and the
+    // offer's badge ("Resume", or "Continue" when there is no state). Empty: nothing special.
+    property string resumePicture: ""
+    property string resumeBadge: ""
     property int rowIndex: 0
     property var collections: []
     property int shelfIndex: 0
@@ -154,6 +158,8 @@ Item {
                             readonly property var r: rowView.geom[index] || { x: 0, y: 0, w: 0, h: 0 }
                             g: index < root.rowGames.length ? root.rowGames[index] : null
                             all: index === root.allIndex
+                            picture: index === 0 ? root.resumePicture : ""
+                            badge: index === 0 ? root.resumeBadge : ""
                             x: r.x; y: r.y; width: r.w; height: r.h
                             radius: 14
                             ring: rowView.lit && index === root.rowIndex
@@ -519,6 +525,8 @@ Item {
         property bool ring: false
         property real radius: 22
         property string badge: ""
+        // A save state's screenshot, in place of the cover (the resume card on the home).
+        property string picture: ""
         // The light it casts, its ring.
         FocusGlow {
             z: -1
@@ -556,7 +564,7 @@ Item {
                 id: covImg
                 anchors.fill: parent
                 visible: !cov.all
-                source: cov.g ? cov.g.cover : ""
+                source: cov.g ? (cov.picture !== "" ? cov.picture : cov.g.cover) : ""
                 sourceSize.height: root.theme ? root.theme.px(460, 2400) : 640
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true

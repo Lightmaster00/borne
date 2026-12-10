@@ -4049,6 +4049,14 @@
         <source>Profile “%1” paired with RomM.</source>
         <translation>プロフィール「%1」を RomM とペアリングしました。</translation>
     </message>
+    <message>
+        <source>Resume</source>
+        <translation>再開</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>つづきから</translation>
+    </message>
     <message numerus="yes">
         <source>%n game(s) of your server to discover</source>
         <translation><numerusform>サーバーの未発見のゲーム %n 本</numerusform></translation>
@@ -4140,6 +4148,10 @@
     <message>
         <source>Collections</source>
         <translation>コレクション</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>無視</translation>
     </message>
     <message>
         <source>Sound off</source>

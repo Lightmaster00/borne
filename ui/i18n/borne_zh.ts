@@ -4049,6 +4049,14 @@
         <source>Profile “%1” paired with RomM.</source>
         <translation>档案“%1”已与 RomM 配对。</translation>
     </message>
+    <message>
+        <source>Resume</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>继续</translation>
+    </message>
     <message numerus="yes">
         <source>%n game(s) of your server to discover</source>
         <translation><numerusform>服务器上有 %n 款游戏待发现</numerusform></translation>
@@ -4140,6 +4148,10 @@
     <message>
         <source>Collections</source>
         <translation>收藏集</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>忽略</translation>
     </message>
     <message>
         <source>Sound off</source>

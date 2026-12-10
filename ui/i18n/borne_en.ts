@@ -3966,6 +3966,18 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Resume</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Game mode (test) — Esc to go back</source>
         <translation type="unfinished" />
     </message>
