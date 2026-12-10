@@ -709,6 +709,10 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>the download stopped on an internal error (%1)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>this is not a keys file (text expected)</source>
         <translation type="unfinished" />
     </message>

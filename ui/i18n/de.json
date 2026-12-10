@@ -1255,6 +1255,7 @@
  "the game's license (work.bin) is there: Vita3K can play it": "die Lizenz des Spiels (work.bin) ist da: Vita3K kann es spielen",
  "the game's title id is not in its file name ([0100…])": "die Title-ID des Spiels steht nicht im Dateinamen ([0100…])",
  "the installation stopped on an internal error (%1)": "die Installation hielt mit einem internen Fehler an (%1)",
+ "the download stopped on an internal error (%1)": "der Download hielt mit einem internen Fehler an (%1)",
  "the link answered %1": "der Link antwortete %1",
  "the link cannot be reached: %1": "der Link ist nicht erreichbar: %1",
  "the link must start with http:// or https://": "der Link muss mit http:// oder https:// beginnen",

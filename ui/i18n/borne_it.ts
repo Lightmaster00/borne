@@ -1013,6 +1013,10 @@
         <translation>l'installazione si è fermata per un errore interno (%1)</translation>
     </message>
     <message>
+        <source>the download stopped on an internal error (%1)</source>
+        <translation>il download si è fermato per un errore interno (%1)</translation>
+    </message>
+    <message>
         <source>the PS Vita game could not be extracted: %1</source>
         <translation>impossibile estrarre il gioco PS Vita: %1</translation>
     </message>

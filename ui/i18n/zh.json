@@ -1227,6 +1227,7 @@
  "the game's license (work.bin) is there: Vita3K can play it": "游戏许可证（work.bin）已存在：Vita3K 可运行",
  "the game's title id is not in its file name ([0100…])": "游戏的 title id 不在其文件名中（[0100…]）",
  "the installation stopped on an internal error (%1)": "安装因内部错误停止（%1）",
+ "the download stopped on an internal error (%1)": "下载因内部错误停止（%1）",
  "the link answered %1": "链接返回 %1",
  "the link cannot be reached: %1": "无法访问链接：%1",
  "the link must start with http:// or https://": "链接必须以 http:// 或 https:// 开头",
