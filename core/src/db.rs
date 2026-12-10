@@ -915,16 +915,15 @@ impl Db {
     }
 
     // ---------- downloads ----------
+    const ACTIVE_DOWNLOAD: &'static str =
+        "SELECT id FROM downloads WHERE rom_id = ?1 AND state IN ('queued','downloading','verifying','extracting','paused')";
+    /// The game's download still to finish (queued, running or paused), if any.
+    pub fn active_download(&self, rom_id: i64) -> Option<i64> {
+        self.r().query_row(Self::ACTIVE_DOWNLOAD, [rom_id], |r| r.get(0)).optional().ok().flatten()
+    }
     pub fn enqueue_download(&self, rom_id: i64) -> Result<i64, String> {
         let c = self.c();
-        let active: Option<i64> = c
-            .query_row(
-                "SELECT id FROM downloads WHERE rom_id = ?1 AND state IN ('queued','downloading','verifying','extracting','paused')",
-                [rom_id],
-                |r| r.get(0),
-            )
-            .optional()
-            .unwrap();
+        let active: Option<i64> = c.query_row(Self::ACTIVE_DOWNLOAD, [rom_id], |r| r.get(0)).optional().map_err(|e| e.to_string())?;
         if let Some(id) = active {
             // Downloading a paused game again resumes it.
             let _ = c.execute("UPDATE downloads SET state = 'queued' WHERE id = ?1 AND state = 'paused'", [id]);

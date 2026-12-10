@@ -1227,6 +1227,7 @@
  "the game's license (work.bin) is there: Vita3K can play it": "ゲームのライセンス（work.bin）があります：Vita3K でプレイできます",
  "the game's title id is not in its file name ([0100…])": "ゲームのタイトル ID がファイル名にありません（[0100…]）",
  "the installation stopped on an internal error (%1)": "内部エラーでインストールが停止しました（%1）",
+ "the download stopped on an internal error (%1)": "内部エラーでダウンロードが停止しました（%1）",
  "the link answered %1": "リンクの応答：%1",
  "the link cannot be reached: %1": "リンクにアクセスできません：%1",
  "the link must start with http:// or https://": "リンクは http:// または https:// で始まる必要があります",

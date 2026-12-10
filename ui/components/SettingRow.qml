@@ -25,7 +25,7 @@ Rectangle {
     readonly property color ink: lit ? "#121216" : theme.fg
     readonly property color soft: lit ? Qt.rgba(0.07, 0.07, 0.09, 0.62) : theme.fgMuted
 
-    implicitHeight: Math.max(90, Math.max(texts.height, right.height) + 32)
+    implicitHeight: Math.max(90, Math.max(texts.height, valueArea.height) + 32)
     radius: 18
     color: lit ? theme.fg : current ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(1, 1, 1, 0.045)
     border { width: current && kind === "buttons" ? 2 : 0; color: Qt.rgba(1, 1, 1, 0.45) }
@@ -35,7 +35,7 @@ Rectangle {
         id: texts
         x: 28
         anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - 56 - right.width - 28
+        width: parent.width - 56 - valueArea.width - 28
         spacing: 4
         Text {
             width: parent.width
@@ -58,7 +58,7 @@ Rectangle {
     }
 
     Item {
-        id: right
+        id: valueArea
         anchors { right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter }
         width: row.kind === "chips" ? cycler.width : row.kind === "link" ? linkRow.width : buttons.width
         height: row.kind === "chips" ? cycler.height : row.kind === "link" ? linkRow.height : buttons.height

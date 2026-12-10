@@ -117,12 +117,19 @@ pub fn spawn_worker(app: Shared) {
         .name("borne-downloads".into())
         .spawn(move || loop {
             match app.db.next_queued_download() {
-                Some((id, rom_id)) => run(&app, id, rom_id),
+                Some((id, rom_id)) => {
+                    // A panic in one download (an unexpected archive, a damaged file…) must not end
+                    // this thread: every later download would wait forever, the row "downloading".
+                    if let Err(p) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&app, id, rom_id))) {
+                        let what = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()));
+                        failed_on_panic(&app, id, rom_id, &what.unwrap_or_default());
+                    }
+                }
                 None => {
                     let (lock, cv) = &app.dl_wake;
                     let mut woken = lock.lock().unwrap_or_else(|e| e.into_inner());
                     while !*woken {
-                        woken = cv.wait_timeout(woken, Duration::from_secs(30)).unwrap().0;
+                        woken = cv.wait_timeout(woken, Duration::from_secs(30)).unwrap_or_else(|e| e.into_inner()).0;
                         if app.db.next_queued_download().is_some() {
                             break;
                         }
@@ -134,6 +141,18 @@ pub fn spawn_worker(app: Shared) {
         .expect("download thread");
 }
 
+/// A download whose run panicked: marked failed (its partial files stay, a retry resumes them).
+fn failed_on_panic(app: &Shared, id: i64, rom_id: i64, what: &str) {
+    app.dl_cancel.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
+    app.dl_pause.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
+    let e = format!("the download stopped on an internal error ({what})");
+    let (received, total) = app.db.download_progress(id);
+    app.db.update_download(id, "failed", received, total, Some(&e));
+    emit(app, id, rom_id, "failed", received, total, Some(&e), 0.0);
+    app.db.log("download", &format!("game {rom_id}: {e}"));
+    app.emit(serde_json::json!({ "type": "library" }));
+}
+
 pub fn enqueue(app: &Shared, rom_id: i64) -> Result<i64, String> {
     // Asked for itself: a kept copy, not a temporary one (the network route marks it after).
     crate::stream::clear_temporary(app, rom_id);
@@ -142,6 +161,28 @@ pub fn enqueue(app: &Shared, rom_id: i64) -> Result<i64, String> {
         return Err("game already installed".into());
     }
     let id = app.db.enqueue_download(rom_id)?;
+    emit(app, id, rom_id, "queued", 0, game.fs_size, None, 0.0);
+    app.wake_downloads();
+    Ok(id)
+}
+
+/// Plays a game from the network where there is no virtual mount (macOS, Windows): a temporary
+/// copy is downloaded. It is marked before the worker can finish it (so the cache limit applies to
+/// it at once), and a download already asked for as a kept copy stays kept.
+pub fn enqueue_temporary(app: &Shared, rom_id: i64) -> Result<i64, String> {
+    let game = app.db.game(rom_id).ok_or("unknown game")?;
+    if game.local_state == "local" {
+        return Err("game already installed".into());
+    }
+    let kept = app.db.active_download(rom_id).is_some() && !crate::stream::is_temporary(app, rom_id);
+    if !kept {
+        crate::stream::mark_temporary(app, rom_id);
+    }
+    let id = app.db.enqueue_download(rom_id).inspect_err(|_| {
+        if !kept {
+            crate::stream::clear_temporary(app, rom_id);
+        }
+    })?;
     emit(app, id, rom_id, "queued", 0, game.fs_size, None, 0.0);
     app.wake_downloads();
     Ok(id)
@@ -790,6 +831,34 @@ mod tests {
         assert_eq!(switch_kind(&w("d.nsp", &["only.nca"])), None);
         std::fs::write(dir.path().join("e.xci"), b"HEAD....").unwrap();
         assert_eq!(switch_kind(&dir.path().join("e.xci")), None);
+    }
+
+    #[test]
+    fn a_temporary_copy_never_takes_the_place_of_a_kept_download() {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        let game = |id: i64| crate::db::GameUpsert {
+            rom_id: id,
+            platform_id: 1,
+            platform_slug: "nes".into(),
+            platform_name: "NES".into(),
+            name: format!("Game {id}"),
+            sort_key: format!("game {id}"),
+            fs_name: format!("game{id}.nes"),
+            fs_size: 10,
+            ..Default::default()
+        };
+        app.db.upsert_games(&[game(1), game(2)], 1);
+        // Played from the network: marked temporary as soon as it is queued.
+        let a = enqueue_temporary(&app, 1).unwrap();
+        assert!(crate::stream::is_temporary(&app, 1));
+        // Asked for as a kept copy first: playing it from the network leaves it kept.
+        let b = enqueue(&app, 2).unwrap();
+        assert_eq!(enqueue_temporary(&app, 2).unwrap(), b);
+        assert!(!crate::stream::is_temporary(&app, 2));
+        // And asking to keep a temporary one makes it kept.
+        assert_eq!(enqueue(&app, 1).unwrap(), a);
+        assert!(!crate::stream::is_temporary(&app, 1));
     }
 
     #[test]

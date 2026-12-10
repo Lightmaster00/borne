@@ -709,6 +709,10 @@
         <translation>ce fichier fait %1 octets, %2 attendus : est-ce le bon fichier ?</translation>
     </message>
     <message>
+        <source>the download stopped on an internal error (%1)</source>
+        <translation>le téléchargement s’est arrêté sur une erreur interne (%1)</translation>
+    </message>
+    <message>
         <source>this is not a keys file (text expected)</source>
         <translation>ce n’est pas un fichier de clés (texte attendu)</translation>
     </message>
