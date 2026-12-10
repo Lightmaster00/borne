@@ -3886,6 +3886,14 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Save sent to RomM.</source>
         <translation type="unfinished" />
     </message>

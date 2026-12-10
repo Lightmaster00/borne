@@ -3830,6 +3830,14 @@
         <translation>%1 · 切换档案</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 即将没电（%2 %）</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 电量不足（%2 %）</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>档案</translation>
     </message>

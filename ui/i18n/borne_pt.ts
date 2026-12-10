@@ -3830,6 +3830,14 @@
         <translation>%1 · mudar de perfil</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 está quase sem bateria (%2 %)</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 está com a bateria fraca (%2 %)</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>Perfis</translation>
     </message>

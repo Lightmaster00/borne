@@ -3830,6 +3830,14 @@
         <translation>%1 · プロフィールを切り替え</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 のバッテリーが残りわずかです（%2 %）</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 のバッテリー残量が少なくなっています（%2 %）</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>プロフィール</translation>
     </message>

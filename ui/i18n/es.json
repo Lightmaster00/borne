@@ -1598,5 +1598,7 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne no tiene emulador para los juegos de %1: añade el tuyo en Ajustes › Consolas",
  "Borne has no emulator for these games: add yours below": "Borne no tiene emulador para estos juegos: añade el tuyo abajo",
  "with an emulator of your own": "con un emulador tuyo",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne no tiene emulador para esta consola. Muéstrala y añade uno instalado en este ordenador desde su página en Ajustes › Consolas."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne no tiene emulador para esta consola. Muéstrala y añade uno instalado en este ordenador desde su página en Ajustes › Consolas.",
+ "%1 is low on battery (%2 %)": "%1 tiene la batería baja (%2 %)",
+ "%1 is almost out of battery (%2 %)": "%1 está casi sin batería (%2 %)"
 }
