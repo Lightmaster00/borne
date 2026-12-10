@@ -63,12 +63,36 @@ Item {
         if (d.state === "done") return 1
         return d.total > 0 ? Math.min(1, d.received / d.total) : 0
     }
+    // Why a download failed, in plain words: one text per cause the core classifies (error_kind),
+    // and the translated error itself for anything else.
+    function causeText(d) {
+        const causes = {
+            disk_space: qsTr("The disk is full: free some space, or remove installed games you no longer play."),
+            server_unreachable: qsTr("The RomM server does not answer. Check the network and the server, then try again."),
+            bad_file: qsTr("The file received is damaged or differs from the one on RomM. Download it again from zero."),
+            server_file_bad: qsTr("The file on RomM itself is damaged: upload this game to RomM again."),
+            interrupted: qsTr("The connection stopped in the middle of the download. Resume where it stopped."),
+            internal: qsTr("An unexpected error in Borne. Try again; if it goes on, copy the report.")
+        }
+        return causes[d.error_kind] || CoreText.tr(d.error || "")
+    }
     function buttonsOf(d) {
         if (!d) return []
         if (["queued", "downloading", "verifying", "extracting"].indexOf(d.state) >= 0)
             return [{ id: "pause", label: qsTr("Pause") }, { id: "cancel", label: qsTr("Cancel") }]
         if (d.state === "paused") return [{ id: "resume", label: qsTr("Resume") }, { id: "cancel", label: qsTr("Cancel") }]
-        if (d.state === "failed") return [{ id: "retry", label: qsTr("Retry") }, { id: "cancel", label: qsTr("Cancel") }]
+        // A failure offers the action that fits its cause, beside cancel.
+        if (d.state === "failed") {
+            const cancel = { id: "cancel", label: qsTr("Cancel") }
+            switch (d.error_kind) {
+            case "disk_space": return [{ id: "manage", label: qsTr("Manage installed games") }, cancel]
+            case "server_unreachable": return [{ id: "retry", label: qsTr("Retry") }, { id: "test", label: qsTr("Test connection") }, cancel]
+            case "bad_file": return [{ id: "restart", label: qsTr("Retry from scratch") }, cancel]
+            case "server_file_bad": return [{ id: "report", label: qsTr("Copy report") }, cancel]
+            case "interrupted": return [{ id: "resume", label: qsTr("Resume") }, cancel]
+            default: return [{ id: "retry", label: qsTr("Retry") }, { id: "report", label: qsTr("Copy report") }, cancel]
+            }
+        }
         return []
     }
     readonly property var hints: {
@@ -285,7 +309,7 @@ Item {
                                     text: {
                                         const d = rowItem.modelData, g = rowItem.game, bits = []
                                         if (g && g.platform_short) bits.push(g.platform_short)
-                                        if (d.state === "failed") bits.push(CoreText.tr(d.error || ""))
+                                        if (d.state === "failed") bits.push(panel.causeText(d))
                                         else if (d.total > 0 && (d.state === "downloading" || d.state === "paused" || d.state === "queued")) bits.push(panel.fmt(d.received) + " / " + panel.fmt(d.total))
                                         else if (d.total > 0) bits.push(panel.fmt(d.total))
                                         if (d.state === "downloading" && panel.speeds[d.id] > 0) {

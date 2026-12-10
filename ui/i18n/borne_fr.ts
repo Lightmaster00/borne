@@ -2407,6 +2407,46 @@
         <translation>%1/s</translation>
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation>Le disque est plein : libère de l’espace, ou retire les jeux installés que tu ne joues plus.</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation>Le serveur RomM ne répond pas. Vérifie le réseau et le serveur, puis réessaie.</translation>
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation>Le fichier reçu est abîmé ou diffère de celui de RomM. Télécharge-le à nouveau depuis le début.</translation>
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation>Le fichier sur RomM lui-même est abîmé : téléverse à nouveau ce jeu sur RomM.</translation>
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation>La connexion a coupé en plein milieu du téléchargement. Reprends là où ça s’est arrêté.</translation>
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation>Erreur imprévue de Borne. Réessaie ; si cela continue, copie le rapport.</translation>
+    </message>
+    <message>
+        <source>Manage installed games</source>
+        <translation>Gérer les jeux installés</translation>
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation>Tester la connexion</translation>
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation>Réessayer depuis zéro</translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation>Copier le rapport</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Retour</translation>
     </message>
@@ -3964,6 +4004,18 @@
     <message>
         <source>RomM: %1</source>
         <translation>RomM : %1</translation>
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation>RomM répond : version %1.</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation>Le serveur RomM ne répond pas encore.</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>Rapport copié.</translation>
     </message>
     <message>
         <source>Game mode (test) — Esc to go back</source>

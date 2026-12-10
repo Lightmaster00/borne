@@ -27,6 +27,7 @@ invalid picture
 no such picture
 unknown or finished download
 this download cannot do that now
+unknown download
 no pairing in progress
 unexpected media address
 unexpected program path

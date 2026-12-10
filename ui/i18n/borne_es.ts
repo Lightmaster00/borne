@@ -2379,6 +2379,30 @@
         <translation>Cancelado</translation>
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation>El disco está lleno: libera espacio o elimina los juegos instalados que ya no juegas.</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation>El servidor RomM no responde. Comprueba la red y el servidor, luego inténtalo de nuevo.</translation>
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation>El archivo recibido está dañado o difiere del de RomM. Descárgalo de nuevo desde cero.</translation>
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation>El archivo en RomM está dañado: vuelve a subir este juego a RomM.</translation>
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation>La conexión se cortó a mitad de la descarga. Reanuda donde se detuvo.</translation>
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation>Error inesperado de Borne. Inténtalo de nuevo; si continúa, copia el informe.</translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation>Pausa</translation>
     </message>
@@ -2391,8 +2415,24 @@
         <translation>Reanudar</translation>
     </message>
     <message>
+        <source>Manage installed games</source>
+        <translation>Gestionar los juegos instalados</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>Reintentar</translation>
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation>Probar la conexión</translation>
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation>Reintentar desde cero</translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation>Copiar el informe</translation>
     </message>
     <message>
         <source>Choose</source>
@@ -4148,6 +4188,18 @@
     <message>
         <source>Sound on</source>
         <translation>Sonido activado</translation>
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation>RomM responde: versión %1.</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation>El servidor RomM aún no responde.</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>Informe copiado.</translation>
     </message>
     <message>
         <source>Opening your library…</source>

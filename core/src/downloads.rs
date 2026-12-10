@@ -107,6 +107,27 @@ pub fn extract_external(archive: &Path, out: &Path, none: &str) -> Result<(), St
     Err(last)
 }
 
+/// The cause of a failed download, one value per row of the diagnostics' table: the interface
+/// explains it and proposes the action that fits, without reading the error's text.
+pub fn error_kind(msg: &str) -> &'static str {
+    if msg.starts_with("not enough disk space") {
+        "disk_space"
+    } else if msg.starts_with("RomM server unreachable") {
+        "server_unreachable"
+    } else if msg.contains("wrong size for") || msg.contains("(SHA-1 mismatch twice)") || msg.starts_with("corrupted file in the archive:")
+    {
+        // The file received is damaged or differs from the one RomM lists.
+        "bad_file"
+    } else if msg.contains("the zip on RomM is incomplete") || msg.contains("is not a zip archive") {
+        // The file on RomM itself is damaged: only re-uploading it there helps.
+        "server_file_bad"
+    } else if msg.starts_with("transfer interrupted") {
+        "interrupted"
+    } else {
+        "internal"
+    }
+}
+
 enum Outcome {
     Done,
     Cancelled,
@@ -201,8 +222,65 @@ pub fn resume(app: &Shared, id: i64) -> bool {
 fn emit(app: &Shared, id: i64, rom_id: i64, state: &str, received: i64, total: i64, error: Option<&str>, speed: f64) {
     app.emit(serde_json::json!({
         "type": "download", "id": id, "rom_id": rom_id, "state": state,
-        "received": received, "total": total, "error": error, "speed": speed.round(),
+        "received": received, "total": total, "error": error, "error_kind": error.map(error_kind), "speed": speed.round(),
     }));
+}
+
+/// Starts a failed download over from zero: its partial files go, so a file that came out wrong
+/// is fetched again whole (the diagnostics' "retry from scratch", for a damaged file).
+pub fn restart(app: &Shared, id: i64) -> bool {
+    if app.db.download_state(id).as_deref() != Some("failed") {
+        return false;
+    }
+    if let Some(rom_id) = app.db.download_rom(id) {
+        let _ = std::fs::remove_dir_all(app.paths.library().join(".staging").join(rom_id.to_string()));
+    }
+    app.db.update_download(id, "queued", 0, 0, None);
+    app.emit(serde_json::json!({ "type": "download", "id": id, "state": "queued" }));
+    app.wake_downloads();
+    true
+}
+
+/// A shareable text about a download: the game, its size, the cause, Borne's version and the
+/// last log lines of this game. No token, no personal path (the data folder is folded away).
+pub fn report(app: &Shared, id: i64) -> Result<String, String> {
+    use std::fmt::Write as _;
+    let d = app.db.downloads().into_iter().find(|d| d.id == id).ok_or("unknown download")?;
+    let mut r = String::new();
+    let _ = writeln!(r, "Borne download report");
+    let _ = writeln!(r, "borne: {}", crate::update::VERSION);
+    let _ = writeln!(r, "game: {} (rom {})", d.name, d.rom_id);
+    let _ = writeln!(r, "size: {}/{} bytes", d.received, d.total);
+    let _ = writeln!(r, "state: {}", d.state);
+    if let Some(e) = &d.error {
+        let _ = writeln!(r, "cause: {} ({e})", d.error_kind.clone().unwrap_or_else(|| error_kind(e).into()));
+    }
+    // The last lines of the log about this game, with Borne's own folders folded away.
+    let fold = |s: String| -> String {
+        let mut s = s;
+        for root in [app.paths.root.to_string_lossy().into_owned(), app.paths.library().to_string_lossy().into_owned()] {
+            if !root.is_empty() {
+                s = s.replace(&root, "<borne>");
+            }
+        }
+        s
+    };
+    let lines: Vec<String> = app
+        .db
+        .logs_of_kind("download", 40)
+        .into_iter()
+        .map(|(_, m)| m)
+        .filter(|m| m.contains(&format!("game {}", d.rom_id)) || m.contains(&d.name))
+        .take(12)
+        .map(fold)
+        .collect();
+    if !lines.is_empty() {
+        let _ = writeln!(r, "log:");
+        for l in &lines {
+            let _ = writeln!(r, "  {l}");
+        }
+    }
+    Ok(r)
 }
 
 fn run(app: &Shared, id: i64, rom_id: i64) {
@@ -702,6 +780,22 @@ pub fn verify_local(app: &Shared) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_failure_message_has_its_kind() {
+        // One kind per row of the download-failure diagnostics' table.
+        assert_eq!(error_kind("not enough disk space: 2048 MB needed, 100 MB free"), "disk_space");
+        assert_eq!(error_kind("RomM server unreachable"), "server_unreachable");
+        assert_eq!(error_kind("wrong size for Game.nes (10 instead of 40)"), "bad_file");
+        assert_eq!(error_kind("corrupted file: Game.nes (SHA-1 mismatch twice)"), "bad_file");
+        assert_eq!(error_kind("corrupted file in the archive: disc.bin"), "bad_file");
+        assert_eq!(error_kind("the zip on RomM is incomplete (its end is missing): upload it to RomM again"), "server_file_bad");
+        assert_eq!(error_kind("the file on RomM is named .zip but is not a zip archive"), "server_file_bad");
+        assert_eq!(error_kind("transfer interrupted: connection reset"), "interrupted");
+        // Anything else is an unexpected error of Borne.
+        assert_eq!(error_kind("no game file found after install"), "internal");
+        assert_eq!(error_kind("cannot write: no space left on device"), "internal");
+    }
 
     #[test]
     fn switch_base_game_before_update_and_dlc() {

@@ -1598,5 +1598,18 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne n’a pas d’émulateur pour les jeux %1 : ajoute le tien dans Paramètres → Consoles",
  "Borne has no emulator for these games: add yours below": "Borne n’a pas d’émulateur pour ces jeux : ajoute le tien ci-dessous",
  "with an emulator of your own": "avec un émulateur à toi",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne n’a pas d’émulateur pour cette console. Affiche-la, puis ajoute un émulateur installé sur cet ordinateur depuis sa page dans Paramètres → Consoles."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne n’a pas d’émulateur pour cette console. Affiche-la, puis ajoute un émulateur installé sur cet ordinateur depuis sa page dans Paramètres → Consoles.",
+ "An unexpected error in Borne. Try again; if it goes on, copy the report.": "Erreur imprévue de Borne. Réessaie ; si cela continue, copie le rapport.",
+ "Copy report": "Copier le rapport",
+ "Manage installed games": "Gérer les jeux installés",
+ "Report copied.": "Rapport copié.",
+ "Retry from scratch": "Réessayer depuis zéro",
+ "RomM answers: version %1.": "RomM répond : version %1.",
+ "Test connection": "Tester la connexion",
+ "The RomM server does not answer yet.": "Le serveur RomM ne répond pas encore.",
+ "The RomM server does not answer. Check the network and the server, then try again.": "Le serveur RomM ne répond pas. Vérifie le réseau et le serveur, puis réessaie.",
+ "The connection stopped in the middle of the download. Resume where it stopped.": "La connexion a coupé en plein milieu du téléchargement. Reprends là où ça s’est arrêté.",
+ "The disk is full: free some space, or remove installed games you no longer play.": "Le disque est plein : libère de l’espace, ou retire les jeux installés que tu ne joues plus.",
+ "The file on RomM itself is damaged: upload this game to RomM again.": "Le fichier sur RomM lui-même est abîmé : téléverse à nouveau ce jeu sur RomM.",
+ "The file received is damaged or differs from the one on RomM. Download it again from zero.": "Le fichier reçu est abîmé ou diffère de celui de RomM. Télécharge-le à nouveau depuis le début."
 }

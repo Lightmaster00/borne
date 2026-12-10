@@ -1598,5 +1598,18 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne no tiene emulador para los juegos de %1: añade el tuyo en Ajustes › Consolas",
  "Borne has no emulator for these games: add yours below": "Borne no tiene emulador para estos juegos: añade el tuyo abajo",
  "with an emulator of your own": "con un emulador tuyo",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne no tiene emulador para esta consola. Muéstrala y añade uno instalado en este ordenador desde su página en Ajustes › Consolas."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne no tiene emulador para esta consola. Muéstrala y añade uno instalado en este ordenador desde su página en Ajustes › Consolas.",
+ "An unexpected error in Borne. Try again; if it goes on, copy the report.": "Error inesperado de Borne. Inténtalo de nuevo; si continúa, copia el informe.",
+ "Copy report": "Copiar el informe",
+ "Manage installed games": "Gestionar los juegos instalados",
+ "Report copied.": "Informe copiado.",
+ "Retry from scratch": "Reintentar desde cero",
+ "RomM answers: version %1.": "RomM responde: versión %1.",
+ "Test connection": "Probar la conexión",
+ "The RomM server does not answer yet.": "El servidor RomM aún no responde.",
+ "The RomM server does not answer. Check the network and the server, then try again.": "El servidor RomM no responde. Comprueba la red y el servidor, luego inténtalo de nuevo.",
+ "The connection stopped in the middle of the download. Resume where it stopped.": "La conexión se cortó a mitad de la descarga. Reanuda donde se detuvo.",
+ "The disk is full: free some space, or remove installed games you no longer play.": "El disco está lleno: libera espacio o elimina los juegos instalados que ya no juegas.",
+ "The file on RomM itself is damaged: upload this game to RomM again.": "El archivo en RomM está dañado: vuelve a subir este juego a RomM.",
+ "The file received is damaged or differs from the one on RomM. Download it again from zero.": "El archivo recibido está dañado o difiere del de RomM. Descárgalo de nuevo desde cero."
 }

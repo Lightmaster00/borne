@@ -23,6 +23,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Steam Deck: full screen on its desktop too, and back from sleep Borne reconnects, resumes the downloads the sleep cut and sends what was waiting
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
+- Download failures explained: each one says its cause in plain words (disk full, server not answering, damaged file, interrupted transfer…) and offers the action that fits — retry, resume where it stopped, test the connection, or copy a shareable report
 
 ## 0.2.0 (2026-11-24)
 
