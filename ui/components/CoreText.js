@@ -294,6 +294,13 @@ function entries() {
         ["the downloaded file is larger than announced: refused", qsTr("the downloaded file is larger than announced: refused")],
         ["the update does not contain Borne", qsTr("the update does not contain Borne")],
         ["the {} part does not match after the update", qsTr("the %1 part does not match after the update")],
+        // Friends (netplay)
+        ["invalid friend code", qsTr("invalid friend code")],
+        ["that is your own code", qsTr("that is your own code")],
+        ["this friend is already added", qsTr("this friend is already added")],
+        ["no such friend request", qsTr("no such friend request")],
+        ["no such friend", qsTr("no such friend")],
+        ["the profile's netplay key is damaged", qsTr("the profile's netplay key is damaged")],
         // Last: the general form after the particular ones ("update server answered…").
         ["{} answered {}", qsTr("%1 answered %2")]
     ]

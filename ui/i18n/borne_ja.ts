@@ -1242,6 +1242,30 @@
         <translation>セーブを RomM に送信しました</translation>
     </message>
     <message>
+        <source>invalid friend code</source>
+        <translation>無効なフレンドコードです</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>これは自分のコードです</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>このフレンドは既に追加されています</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>そのフレンド申請は見つかりません</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>そのフレンドは見つかりません</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>プロファイルのネットプレイキーが破損しています</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 の応答: %2</translation>
     </message>

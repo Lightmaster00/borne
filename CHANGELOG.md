@@ -23,6 +23,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Steam Deck: full screen on its desktop too, and back from sleep Borne reconnects, resumes the downloads the sleep cut and sends what was waiting
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
+- Friends' identities for playing together: each profile's Ed25519 key (private seed never leaves the machine), its link and short code to compare, and a reciprocal friend list — the connection comes with the netplay lot
 
 ## 0.2.0 (2026-11-24)
 

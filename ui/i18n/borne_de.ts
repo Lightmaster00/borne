@@ -1242,6 +1242,30 @@
         <translation>Spielstand an RomM gesendet</translation>
     </message>
     <message>
+        <source>invalid friend code</source>
+        <translation>ungültiger Freundescode</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>das ist dein eigener Code</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>dieser Freund ist bereits hinzugefügt</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>keine solche Freundesanfrage</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>diesen Freund gibt es nicht</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>der Netzplayschlüssel des Profils ist beschädigt</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 antwortete %2</translation>
     </message>

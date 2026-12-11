@@ -1242,6 +1242,30 @@
         <translation>salvataggio inviato a RomM</translation>
     </message>
     <message>
+        <source>invalid friend code</source>
+        <translation>codice amico non valido</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>è il tuo codice personale</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>questo amico è già aggiunto</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>nessuna richiesta di amicizia di questo tipo</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>questo amico non esiste</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>la chiave netplay del profilo è danneggiata</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 ha risposto %2</translation>
     </message>

@@ -1598,5 +1598,11 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne non ha un emulatore per i giochi %1: aggiungi il tuo in Impostazioni › Console",
  "Borne has no emulator for these games: add yours below": "Borne non ha un emulatore per questi giochi: aggiungi il tuo qui sotto",
  "with an emulator of your own": "con un tuo emulatore",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne non ha un emulatore per questa console. Mostrala, poi aggiungine uno installato su questo computer dalla sua pagina in Impostazioni › Console."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne non ha un emulatore per questa console. Mostrala, poi aggiungine uno installato su questo computer dalla sua pagina in Impostazioni › Console.",
+ "invalid friend code": "codice amico non valido",
+ "that is your own code": "è il tuo codice personale",
+ "this friend is already added": "questo amico è già aggiunto",
+ "no such friend request": "nessuna richiesta di amicizia di questo tipo",
+ "no such friend": "questo amico non esiste",
+ "the profile's netplay key is damaged": "la chiave netplay del profilo è danneggiata"
 }

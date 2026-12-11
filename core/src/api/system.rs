@@ -141,6 +141,42 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             Ok(paths) => ok(req, json!({ "paths": paths })),
             Err(e) => err(req, 500, &e),
         },
+        // Friends for playing together (friends.rs): the profile's identity — its public key as a
+        // link and a short code to compare — and its list. The connection comes with netplay.
+        (Method::Get, ["api", "v1", "friends"]) => match app.active_profile() {
+            None => err(req, 400, "no paired profile"),
+            Some(p) => match crate::friends::identity(app, &p.id).and_then(|me| crate::friends::link(app, &p.id).map(|link| (me, link))) {
+                Ok((me, link)) => ok(
+                    req,
+                    json!({
+                        "me": me,
+                        "code": crate::friends::verify_code(&me),
+                        "link": link,
+                        "friends": crate::friends::list(app, &p.id).into_iter().map(|(peer, state)| json!({ "peer": peer, "state": state })).collect::<Vec<_>>(),
+                    }),
+                ),
+                Err(e) => err(req, 500, &e),
+            },
+        },
+        (Method::Post, ["api", "v1", "friends", action @ ("add" | "accept" | "remove" | "block")]) => {
+            let body = body_json(&mut req);
+            let code = body["code"].as_str().unwrap_or("");
+            match app.active_profile() {
+                None => err(req, 400, "no paired profile"),
+                Some(p) => {
+                    let r = match *action {
+                        "add" => crate::friends::add(app, &p.id, code),
+                        "accept" => crate::friends::accept(app, &p.id, code),
+                        "remove" => crate::friends::remove(app, &p.id, code),
+                        _ => crate::friends::block(app, &p.id, code),
+                    };
+                    match r {
+                        Ok(()) => ok(req, json!({ "ok": true, "action": action, "friends": crate::friends::list(app, &p.id) })),
+                        Err(e) => err(req, 400, &e),
+                    }
+                }
+            }
+        }
         (Method::Post, ["api", "v1", "report"]) => {
             let mut body = String::new();
             let _ = req.as_reader().take(4 * 1024 * 1024).read_to_string(&mut body);

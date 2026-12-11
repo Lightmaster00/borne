@@ -35,6 +35,7 @@ mod emuinstall;
 mod emulators;
 mod equipment;
 mod events;
+mod friends;
 mod gamesettings;
 mod hardware;
 mod hygiene;

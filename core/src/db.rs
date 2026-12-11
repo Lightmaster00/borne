@@ -118,6 +118,14 @@ CREATE TABLE IF NOT EXISTS ss_records (
     group_key TEXT PRIMARY KEY,
     json TEXT NOT NULL
 );
+-- Friends for playing together (friends.rs): the peer's public key and where the adding stands.
+CREATE TABLE IF NOT EXISTS friends (
+    profile_id TEXT NOT NULL,
+    peer TEXT NOT NULL,
+    state TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, peer)
+);
 CREATE TABLE IF NOT EXISTS oplog (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ts INTEGER NOT NULL,
@@ -413,6 +421,37 @@ impl Db {
     }
     pub fn delete_setting(&self, key: &str) {
         let _ = self.c().execute("DELETE FROM settings WHERE key = ?1", [key]);
+    }
+
+    // ---------- friends (friends.rs) ----------
+    /// The friends of a profile: [{peer, state}], most recent first.
+    pub fn friends_of(&self, profile_id: &str) -> Vec<(String, String)> {
+        let c = self.r();
+        let out: Vec<(String, String)> = c
+            .prepare("SELECT peer, state FROM friends WHERE profile_id = ?1 ORDER BY created_at DESC")
+            .unwrap()
+            .query_map([profile_id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        out
+    }
+    pub fn friend_state(&self, profile_id: &str, peer: &str) -> Option<String> {
+        self.r()
+            .query_row("SELECT state FROM friends WHERE profile_id = ?1 AND peer = ?2", [profile_id, peer], |r| r.get(0))
+            .optional()
+            .ok()
+            .flatten()
+    }
+    pub fn set_friend(&self, profile_id: &str, peer: &str, state: &str) {
+        let _ = self.c().execute(
+            "INSERT INTO friends(profile_id, peer, state, created_at) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(profile_id, peer) DO UPDATE SET state = excluded.state",
+            params![profile_id, peer, state, now()],
+        );
+    }
+    pub fn delete_friend(&self, profile_id: &str, peer: &str) {
+        let _ = self.c().execute("DELETE FROM friends WHERE profile_id = ?1 AND peer = ?2", [profile_id, peer]);
     }
 
     pub fn log(&self, kind: &str, message: &str) {

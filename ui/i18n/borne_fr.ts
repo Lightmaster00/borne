@@ -1018,6 +1018,30 @@
         <translation>le téléchargement a répondu %1</translation>
     </message>
     <message>
+        <source>invalid friend code</source>
+        <translation>code ami invalide</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>c'est votre propre code</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>cet ami est déjà ajouté</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>aucune demande d'ami de ce type</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>cet ami n'existe pas</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>la clé de jeu à distance du profil est abîmée</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 a répondu %2</translation>
     </message>

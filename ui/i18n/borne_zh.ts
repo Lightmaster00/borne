@@ -1242,6 +1242,30 @@
         <translation>存档已上传到 RomM</translation>
     </message>
     <message>
+        <source>invalid friend code</source>
+        <translation>无效的好友代码</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>这是你自己的代码</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>该好友已添加</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>没有此类好友请求</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>没有该好友</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>配置文件的联机密钥已损坏</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 返回 %2</translation>
     </message>

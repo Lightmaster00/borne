@@ -1242,6 +1242,30 @@
         <translation>partida guardada enviada a RomM</translation>
     </message>
     <message>
+        <source>invalid friend code</source>
+        <translation>código de amigo no válido</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>ese es tu propio código</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>este amigo ya está añadido</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>no hay tal solicitud de amistad</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>ese amigo no existe</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>la clave de juego en red del perfil está dañada</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 respondió %2</translation>
     </message>

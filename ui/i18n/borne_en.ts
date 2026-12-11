@@ -1018,6 +1018,30 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>invalid friend code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation type="unfinished" />
     </message>
