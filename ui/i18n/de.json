@@ -1598,5 +1598,7 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne hat keinen Emulator für %1-Spiele: Füge deinen unter Einstellungen › Konsolen hinzu",
  "Borne has no emulator for these games: add yours below": "Borne hat keinen Emulator für diese Spiele: Füge unten deinen hinzu",
  "with an emulator of your own": "mit einem eigenen Emulator",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne hat keinen Emulator für diese Konsole. Zeige sie an und füge dann auf ihrer Seite unter Einstellungen › Konsolen einen auf diesem Computer installierten hinzu."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne hat keinen Emulator für diese Konsole. Zeige sie an und füge dann auf ihrer Seite unter Einstellungen › Konsolen einen auf diesem Computer installierten hinzu.",
+ "Console frame": "Konsolenrahmen",
+ "RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.": "RetroArch-Spiele auf einem breiten Bildschirm: ein dekorativer Rahmen ums Bild. Automatisch aus auf einem 4:3-Bildschirm, unter einem-CRT-Shader oder gestrecktem Bild."
 }

@@ -47,7 +47,7 @@ modules:
       - install -Dm755 core/target/release/borne /app/lib/borne/bin/borne
       - install -Dm755 build/borne-ui /app/lib/borne/bin/borne-ui
       - mkdir -p /app/lib/borne/ui/i18n /app/lib/borne/resources
-      - cp -a ui/Main.qml ui/components ui/imports ui/fonts ui/sounds ui/brand /app/lib/borne/ui/
+      - cp -a ui/Main.qml ui/components ui/imports ui/fonts ui/sounds ui/brand ui/consoles /app/lib/borne/ui/
       - cp -a resources/. /app/lib/borne/resources/
       - |
         lrelease=$(command -v lrelease || command -v lrelease6 || ls /usr/lib/qt6/bin/lrelease /usr/lib/*/qt6/bin/lrelease 2>/dev/null | head -1)

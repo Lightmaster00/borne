@@ -1339,6 +1339,12 @@ Window {
         return d.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
     }
     Timer { interval: 15000; repeat: true; running: true; onTriggered: win.clock = Date.now() }
+    // The screen's shape to the core (the console frames need it): once at the start, and after a
+    // resize settles.
+    Timer { id: screenReport; interval: 800; onTriggered: win.api("POST", "/api/v1/display", { width: win.width, height: win.height }, function () {}) }
+    Component.onCompleted: screenReport.restart()
+    onWidthChanged: screenReport.restart()
+    onHeightChanged: screenReport.restart()
 
     // Core events. Reconnects automatically if the core restarts.
     WebSocket {

@@ -99,6 +99,7 @@
 //!   GET    /api/v1/downloads  ·  DELETE /api/v1/downloads/<id> (cancel)  ·  DELETE /api/v1/downloads (clear finished)
 //!   POST   /api/v1/downloads/<id>/pause  ·  POST /api/v1/downloads/<id>/resume
 //! Misc
+//!   POST   /api/v1/display {width,height}       the screen's shape, for the console frames
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
 //!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]

@@ -2284,6 +2284,10 @@
         <translation>Bildrate auf dem Bildschirm</translation>
     </message>
     <message>
+        <source>Console frame</source>
+        <translation>Konsolenrahmen</translation>
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation>Das eigene Format des Spiels oder erzwungen</translation>
     </message>
@@ -2302,6 +2306,10 @@
     <message>
         <source>Shows the frame rate while playing</source>
         <translation>Zeigt beim Spielen die Bildrate</translation>
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
+        <translation>RetroArch-Spiele auf einem breiten Bildschirm: ein dekorativer Rahmen ums Bild. Automatisch aus auf einem 4:3-Bildschirm, unter einem-CRT-Shader oder gestrecktem Bild.</translation>
     </message>
     <message>
         <source>Game's own</source>

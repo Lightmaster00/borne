@@ -7,6 +7,7 @@
 //! - smooth: sharp pixels, smoothed, or an old CRT television look (2D consoles, RetroArch)
 //! - integer: whole-number scaling, no uneven pixels (RetroArch)
 //! - fps: show the frame rate
+//! - bezel: a decorative console frame around 4:3 games on a wide screen (RetroArch only)
 //!
 //! A game's own value replaces its console's, which replaces the one for all games; "default"
 //! removes a game's or a console's own value.
@@ -29,12 +30,13 @@ pub use options::*;
 pub use pads::*;
 use player::*;
 
-pub const KEYS: [(&str, &[&str], &str); 5] = [
+pub const KEYS: [(&str, &[&str], &str); 6] = [
     ("aspect", &["auto", "4:3", "16:9", "stretch"], "auto"),
     ("upscale", &["1", "2", "3", "4"], "2"),
     ("smooth", &["sharp", "smooth", "crt"], "sharp"),
     ("integer", &["off", "on"], "off"),
     ("fps", &["off", "on"], "off"),
+    ("bezel", &["off", "on"], "off"),
 ];
 
 fn default_of(key: &str) -> Option<&'static str> {

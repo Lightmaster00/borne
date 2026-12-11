@@ -92,7 +92,7 @@ if [ -f "$QT/plugins/platforms/qoffscreen.dll" ]; then
 fi
 
 mkdir -p "$PKG/ui/i18n"
-cp -R "$HERE/ui/Main.qml" "$HERE/ui/components" "$HERE/ui/imports" "$HERE/ui/fonts" "$HERE/ui/sounds" "$HERE/ui/brand" "$PKG/ui/"
+cp -R "$HERE/ui/Main.qml" "$HERE/ui/components" "$HERE/ui/imports" "$HERE/ui/fonts" "$HERE/ui/sounds" "$HERE/ui/brand" "$HERE/ui/consoles" "$PKG/ui/"
 for ts in "$HERE"/ui/i18n/*.ts; do "$LRELEASE" -silent "$ts" -qm "$PKG/ui/i18n/$(basename "${ts%.ts}").qm"; done
 cp -R "$HERE/resources/." "$PKG/resources/"
 cp "$HERE/README.md" "$HERE/LICENSE" "$PKG/"
