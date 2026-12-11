@@ -23,6 +23,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Steam Deck: full screen on its desktop too, and back from sleep Borne reconnects, resumes the downloads the sleep cut and sends what was waiting
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
+- A configuration backup: one file with every setting, the controllers' bindings and the profiles (to pair again) — never a token; export to a USB stick or Borne's folder, import back, and a weekly copy kept on its own
 
 ## 0.2.0 (2026-11-24)
 

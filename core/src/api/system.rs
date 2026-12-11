@@ -141,6 +141,30 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             Ok(paths) => ok(req, json!({ "paths": paths })),
             Err(e) => err(req, 500, &e),
         },
+        // The configuration backup: one zip with every setting, the profiles (to pair again) and
+        // each game's choices — never a token. Export writes where asked, else in the data folder.
+        (Method::Post, ["api", "v1", "backup", "export"]) => {
+            let body = body_json(&mut req);
+            let dest = match body["path"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
+                Some(p) => std::path::PathBuf::from(p),
+                None => app.paths.root.join(crate::backup::file_name(crate::db::now())),
+            };
+            match crate::backup::export_to(&app.db, &dest) {
+                Ok(path) => ok(req, json!({ "path": path.to_string_lossy() })),
+                Err(e) => err(req, 500, &e),
+            }
+        }
+        (Method::Post, ["api", "v1", "backup", "import"]) => {
+            let body = body_json(&mut req);
+            let path = std::path::PathBuf::from(body["path"].as_str().unwrap_or(""));
+            match std::fs::read(&path) {
+                Err(_) => err(req, 400, "this file cannot be found"),
+                Ok(bytes) => match crate::backup::import_bytes(&app.db, &bytes) {
+                    Ok(()) => ok(req, json!({ "ok": true })),
+                    Err(e) => err(req, 400, &e),
+                },
+            }
+        }
         (Method::Post, ["api", "v1", "report"]) => {
             let mut body = String::new();
             let _ = req.as_reader().take(4 * 1024 * 1024).read_to_string(&mut body);

@@ -1598,5 +1598,21 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne hat keinen Emulator für %1-Spiele: Füge deinen unter Einstellungen › Konsolen hinzu",
  "Borne has no emulator for these games: add yours below": "Borne hat keinen Emulator für diese Spiele: Füge unten deinen hinzu",
  "with an emulator of your own": "mit einem eigenen Emulator",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne hat keinen Emulator für diese Konsole. Zeige sie an und füge dann auf ihrer Seite unter Einstellungen › Konsolen einen auf diesem Computer installierten hinzu."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne hat keinen Emulator für diese Konsole. Zeige sie an und füge dann auf ihrer Seite unter Einstellungen › Konsolen einen auf diesem Computer installierten hinzu.",
+ "Keep your settings": "Deine Einstellungen sichern",
+ "Your settings, in one file": "Deine Einstellungen in einer Datei",
+ "One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.": "Eine Datei mit allem, was du in Borne einstellst: die Einstellungen, die Steuerung der Controller, die Profile (neu zu koppeln), die Version und Sprache jedes Spiels. Spiele, Spielstände, BIOS und Token bleiben auf dieser Maschine.",
+ "Export": "Exportieren",
+ "Restore from a backup": "Aus einer Sicherung wiederherstellen",
+ "Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.": "Setzt die Einstellungen einer Sicherung zurück. Eine Sicherung eines neueren Borne wird abgelehnt; eine ältere wird migriert.",
+ "Import": "Importieren",
+ "Where to save the backup": "Wo die Sicherung gespeichert werden soll",
+ "Path of the configuration backup": "Pfad der Konfigurationssicherung",
+ "Backup saved: %1": "Sicherung gespeichert: %1",
+ "Settings restored.": "Einstellungen wiederhergestellt.",
+ "this backup was made by a newer Borne: update Borne first": "diese Sicherung stammt von einem neueren Borne: aktualisiere Borne zuerst",
+ "no configuration in this file": "keine Konfiguration in dieser Datei",
+ "this file is not a Borne backup": "diese Datei ist keine Borne-Sicherung",
+ "this backup is damaged": "diese Sicherung ist beschädigt",
+ "this backup is too old for this Borne": "diese Sicherung ist zu alt für diesen Borne"
 }

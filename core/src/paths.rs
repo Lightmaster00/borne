@@ -71,6 +71,10 @@ impl Paths {
     pub fn reports(&self) -> PathBuf {
         self.root.join("reports")
     }
+    /// The weekly configuration backups (the four last ones, `backup.rs`).
+    pub fn backups(&self) -> PathBuf {
+        self.root.join("backups")
+    }
 
     pub fn ensure(&self) -> std::io::Result<()> {
         for d in [
@@ -83,6 +87,7 @@ impl Paths {
             self.manuals(),
             self.profiles(),
             self.reports(),
+            self.backups(),
             self.stream_cache(),
         ] {
             std::fs::create_dir_all(d)?;

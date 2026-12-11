@@ -350,6 +350,29 @@ QtObject {
                 actions.toasts.show(qsTr("Report saved: %1").arg(r.paths[r.paths.length - 1]), "ok")
             })
         }
+        // The configuration backup: exported where asked (a USB stick's path, typed), else in
+        // Borne's data folder; imported from a path. No token ever leaves the machine.
+        else if (id === "backup-export") {
+            const dir = actions.win.status && actions.win.status.data_dir ? actions.win.status.data_dir : "."
+            const day = new Date().toISOString().slice(0, 10)
+            actions.nameEntry.open(qsTr("Where to save the backup"), dir + "/borne-config-" + day + ".zip", function (p) {
+                actions.win.api("POST", "/api/v1/backup/export", { path: p }, function (r, err) {
+                    if (err) { actions.toasts.show(err, "error"); return }
+                    actions.toasts.show(qsTr("Backup saved: %1").arg(r.path), "ok")
+                })
+            }, qsTr("Path"), false, 600)
+        }
+        else if (id === "backup-import") {
+            actions.nameEntry.open(qsTr("Path of the configuration backup"), "", function (p) {
+                actions.win.api("POST", "/api/v1/backup/import", { path: p }, function (r, err) {
+                    if (err) { actions.toasts.show(err, "error"); return }
+                    actions.toasts.show(qsTr("Settings restored."), "ok")
+                    // The settings and the profiles changed under Borne's feet.
+                    actions.loadSettings()
+                    actions.win.refreshStatus()
+                })
+            }, qsTr("Path"), false, 600)
+        }
         else if (id === "update-check") actions.win.api("POST", "/api/v1/update/check", {}, function () { actions.loadSettings() })
         else if (id === "update-to-dev") actions.win.api("POST", "/api/v1/settings", { update_channel: "dev" }, function (r, err) {
             if (err) { actions.toasts.show(err, "error"); return }

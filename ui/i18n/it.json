@@ -1598,5 +1598,21 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne non ha un emulatore per i giochi %1: aggiungi il tuo in Impostazioni › Console",
  "Borne has no emulator for these games: add yours below": "Borne non ha un emulatore per questi giochi: aggiungi il tuo qui sotto",
  "with an emulator of your own": "con un tuo emulatore",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne non ha un emulatore per questa console. Mostrala, poi aggiungine uno installato su questo computer dalla sua pagina in Impostazioni › Console."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne non ha un emulatore per questa console. Mostrala, poi aggiungine uno installato su questo computer dalla sua pagina in Impostazioni › Console.",
+ "Keep your settings": "Conserva le tue impostazioni",
+ "Your settings, in one file": "Le tue impostazioni, in un solo file",
+ "One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.": "Un solo file con tutto ciò che imposti in Borne: le impostazioni, i comandi dei controller, i profili (da riassociare), la versione e la lingua di ogni gioco. Giochi, salvataggi, BIOS e token restano su questa macchina.",
+ "Export": "Esporta",
+ "Restore from a backup": "Ripristina da un backup",
+ "Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.": "Rimette le impostazioni di un backup. Un backup di un Borne più recente viene rifiutato; uno più vecchio viene migrato.",
+ "Import": "Importa",
+ "Where to save the backup": "Dove salvare il backup",
+ "Path of the configuration backup": "Percorso del backup della configurazione",
+ "Backup saved: %1": "Backup salvato: %1",
+ "Settings restored.": "Impostazioni ripristinate.",
+ "this backup was made by a newer Borne: update Borne first": "questo backup proviene da un Borne più recente: aggiorna prima Borne",
+ "no configuration in this file": "nessuna configurazione in questo file",
+ "this file is not a Borne backup": "questo file non è un backup di Borne",
+ "this backup is damaged": "questo backup è danneggiato",
+ "this backup is too old for this Borne": "questo backup è troppo vecchio per questo Borne"
 }

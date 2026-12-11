@@ -20,6 +20,7 @@
 
 mod achievements;
 mod api;
+mod backup;
 mod catalog;
 mod cheats;
 mod compat;
@@ -229,6 +230,11 @@ fn main() {
         app.db.log("download", &format!("{requeued} interrupted download(s) resumed"));
     }
     downloads::spawn_worker(app.clone());
+    // The weekly configuration copy (the four last ones), never blocking the start.
+    {
+        let app = app.clone();
+        std::thread::spawn(move || backup::weekly(&app));
+    }
     stream::start(&app);
     update::start(&app);
     wake::watch(&app);

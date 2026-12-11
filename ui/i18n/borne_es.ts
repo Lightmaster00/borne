@@ -1242,6 +1242,26 @@
         <translation>partida guardada enviada a RomM</translation>
     </message>
     <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation>esta copia es de un Borne más reciente: actualiza Borne primero</translation>
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation>no hay configuración en este archivo</translation>
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation>este archivo no es una copia de Borne</translation>
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation>esta copia está dañada</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>esta copia es demasiado antigua para este Borne</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 respondió %2</translation>
     </message>
@@ -4895,6 +4915,22 @@
         <translation>Informe guardado: %1</translation>
     </message>
     <message>
+        <source>Where to save the backup</source>
+        <translation>Dónde guardar la copia</translation>
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation>Copia guardada: %1</translation>
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation>Ruta de la copia de configuración</translation>
+    </message>
+    <message>
+        <source>Settings restored.</source>
+        <translation>Ajustes restaurados.</translation>
+    </message>
+    <message>
         <source>Installing the update: Borne restarts…</source>
         <translation>Instalando la actualización: Borne se reinicia…</translation>
     </message>
@@ -6280,6 +6316,34 @@
     <message>
         <source>Graphics, memory and disk speed of this device, to understand a slow game</source>
         <translation>Gráficos, memoria y velocidad del disco de este dispositivo, para entender un juego lento</translation>
+    </message>
+    <message>
+        <source>Keep your settings</source>
+        <translation>Guarda tus ajustes</translation>
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation>Tus ajustes, en un solo archivo</translation>
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation>Un solo archivo con todo lo que ajustas en Borne: los ajustes, los controles de los mandos, los perfiles (volver a emparejar), la versión y el idioma de cada juego. Los juegos, las guardadas, las BIOS y los tokens se quedan en esta máquina.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportar</translation>
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation>Restaurar desde una copia</translation>
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation>Devuelve los ajustes de una copia. Una copia de un Borne más reciente se rechaza; una más antigua se migra.</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
     </message>
     <message>
         <source>Quit Borne</source>

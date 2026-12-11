@@ -101,6 +101,8 @@
 //! Misc
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
+//!   POST   /api/v1/backup/export {path?}         the configuration backup (no token), written where asked
+//!   POST   /api/v1/backup/import {path}          puts its settings back; profiles pair again
 //!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]
 //!   GET    /api/v1/games/{id}/manual             its manual (fetched once): {kind: pdf, path} | {kind: markdown|text, text}
 //!   GET    /api/v1/games/{id}/states             its save states here: [{name, slot, modified, picture}]

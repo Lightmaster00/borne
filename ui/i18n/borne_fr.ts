@@ -1018,6 +1018,26 @@
         <translation>le téléchargement a répondu %1</translation>
     </message>
     <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation>cette sauvegarde vient d'un Borne plus récent : mets Borne à jour d'abord</translation>
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation>aucune configuration dans ce fichier</translation>
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation>ce fichier n'est pas une sauvegarde de Borne</translation>
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation>cette sauvegarde est abîmée</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>cette sauvegarde est trop ancienne pour ce Borne</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 a répondu %2</translation>
     </message>
@@ -4895,6 +4915,22 @@
         <translation>Rapport enregistré : %1</translation>
     </message>
     <message>
+        <source>Where to save the backup</source>
+        <translation>Où enregistrer la sauvegarde</translation>
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation>Sauvegarde enregistrée : %1</translation>
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation>Chemin de la sauvegarde de configuration</translation>
+    </message>
+    <message>
+        <source>Settings restored.</source>
+        <translation>Réglages restaurés.</translation>
+    </message>
+    <message>
         <source>Installing the update: Borne restarts…</source>
         <translation>Installation de la mise à jour : Borne redémarre…</translation>
     </message>
@@ -5420,6 +5456,34 @@
     <message>
         <source>Last sync failed: %1</source>
         <translation>Échec de la dernière synchro : %1</translation>
+    </message>
+    <message>
+        <source>Keep your settings</source>
+        <translation>Garde tes réglages</translation>
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation>Tes réglages, dans un seul fichier</translation>
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation>Un seul fichier avec tout ce que tu règles dans Borne : les réglages, les commandes des manettes, les profils (à réappairer), la version et la langue de chaque jeu. Les jeux, les sauvegardes, les BIOS et les jetons restent sur cette machine.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exporter</translation>
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation>Restaurer depuis une sauvegarde</translation>
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation>Remet les réglages d'une sauvegarde. Une sauvegarde d'un Borne plus récent est refusée ; une plus ancienne est migrée.</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importer</translation>
     </message>
     <message>
         <source>Synced at %1</source>

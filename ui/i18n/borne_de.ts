@@ -1242,6 +1242,26 @@
         <translation>Spielstand an RomM gesendet</translation>
     </message>
     <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation>diese Sicherung stammt von einem neueren Borne: aktualisiere Borne zuerst</translation>
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation>keine Konfiguration in dieser Datei</translation>
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation>diese Datei ist keine Borne-Sicherung</translation>
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation>diese Sicherung ist beschädigt</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>diese Sicherung ist zu alt für diesen Borne</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 antwortete %2</translation>
     </message>
@@ -4895,6 +4915,22 @@
         <translation>Bericht gespeichert: %1</translation>
     </message>
     <message>
+        <source>Where to save the backup</source>
+        <translation>Wo die Sicherung gespeichert werden soll</translation>
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation>Sicherung gespeichert: %1</translation>
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation>Pfad der Konfigurationssicherung</translation>
+    </message>
+    <message>
+        <source>Settings restored.</source>
+        <translation>Einstellungen wiederhergestellt.</translation>
+    </message>
+    <message>
         <source>Installing the update: Borne restarts…</source>
         <translation>Update wird installiert: Borne startet neu…</translation>
     </message>
@@ -6280,6 +6316,34 @@
     <message>
         <source>Graphics, memory and disk speed of this device, to understand a slow game</source>
         <translation>Grafik, Speicher und Laufwerksgeschwindigkeit dieses Geräts, um ein langsames Spiel zu verstehen</translation>
+    </message>
+    <message>
+        <source>Keep your settings</source>
+        <translation>Deine Einstellungen sichern</translation>
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation>Deine Einstellungen in einer Datei</translation>
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation>Eine Datei mit allem, was du in Borne einstellst: die Einstellungen, die Steuerung der Controller, die Profile (neu zu koppeln), die Version und Sprache jedes Spiels. Spiele, Spielstände, BIOS und Token bleiben auf dieser Maschine.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation>Aus einer Sicherung wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation>Setzt die Einstellungen einer Sicherung zurück. Eine Sicherung eines neueren Borne wird abgelehnt; eine ältere wird migriert.</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importieren</translation>
     </message>
     <message>
         <source>Quit Borne</source>

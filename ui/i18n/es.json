@@ -1598,5 +1598,21 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne no tiene emulador para los juegos de %1: añade el tuyo en Ajustes › Consolas",
  "Borne has no emulator for these games: add yours below": "Borne no tiene emulador para estos juegos: añade el tuyo abajo",
  "with an emulator of your own": "con un emulador tuyo",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne no tiene emulador para esta consola. Muéstrala y añade uno instalado en este ordenador desde su página en Ajustes › Consolas."
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne no tiene emulador para esta consola. Muéstrala y añade uno instalado en este ordenador desde su página en Ajustes › Consolas.",
+ "Keep your settings": "Guarda tus ajustes",
+ "Your settings, in one file": "Tus ajustes, en un solo archivo",
+ "One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.": "Un solo archivo con todo lo que ajustas en Borne: los ajustes, los controles de los mandos, los perfiles (volver a emparejar), la versión y el idioma de cada juego. Los juegos, las guardadas, las BIOS y los tokens se quedan en esta máquina.",
+ "Export": "Exportar",
+ "Restore from a backup": "Restaurar desde una copia",
+ "Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.": "Devuelve los ajustes de una copia. Una copia de un Borne más reciente se rechaza; una más antigua se migra.",
+ "Import": "Importar",
+ "Where to save the backup": "Dónde guardar la copia",
+ "Path of the configuration backup": "Ruta de la copia de configuración",
+ "Backup saved: %1": "Copia guardada: %1",
+ "Settings restored.": "Ajustes restaurados.",
+ "this backup was made by a newer Borne: update Borne first": "esta copia es de un Borne más reciente: actualiza Borne primero",
+ "no configuration in this file": "no hay configuración en este archivo",
+ "this file is not a Borne backup": "este archivo no es una copia de Borne",
+ "this backup is damaged": "esta copia está dañada",
+ "this backup is too old for this Borne": "esta copia es demasiado antigua para este Borne"
 }

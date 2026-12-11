@@ -1565,5 +1565,21 @@
  "Borne has no emulator for %1 games: add yours in Settings › Consoles": "Borne には %1 のゲーム用エミュレーターがありません。設定 › ゲーム機 から追加してください",
  "Borne has no emulator for these games: add yours below": "Borne にはこれらのゲーム用エミュレーターがありません。下から追加してください",
  "with an emulator of your own": "自分のエミュレーターで",
- "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne にはこの機種のエミュレーターがありません。表示したうえで、設定 › ゲーム機 のページから、このコンピューターにインストール済みのものを追加してください。"
+ "Borne has no emulator for this console. Show it, then add one installed on this computer from its page in Settings › Consoles.": "Borne にはこの機種のエミュレーターがありません。表示したうえで、設定 › ゲーム機 のページから、このコンピューターにインストール済みのものを追加してください。",
+ "Keep your settings": "設定をバックアップ",
+ "Your settings, in one file": "すべての設定を 1 つのファイルに",
+ "One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.": "Borne ですべて設定したものを 1 つのファイルにまとめます：設定、コントローラーの割り当て、プロファイル（再ペアリングが必要）、各ゲームのバージョンと言語。ゲーム、セーブデータ、BIOS、トークンはこのマシンに残ります。",
+ "Export": "エクスポート",
+ "Restore from a backup": "バックアップから復元",
+ "Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.": "バックアップの設定を戻します。新しい Borne のバックアップは拒否され、古いものは移行されます。",
+ "Import": "インポート",
+ "Where to save the backup": "バックアップの保存先",
+ "Path of the configuration backup": "設定バックアップのパス",
+ "Backup saved: %1": "バックアップを保存しました：%1",
+ "Settings restored.": "設定を復元しました。",
+ "this backup was made by a newer Borne: update Borne first": "このバックアップは新しい Borne によるものです：先に Borne を更新してください",
+ "no configuration in this file": "このファイルに設定はありません",
+ "this file is not a Borne backup": "このファイルは Borne のバックアップではありません",
+ "this backup is damaged": "このバックアップは破損しています",
+ "this backup is too old for this Borne": "このバックアップはこの Borne には古すぎます"
 }
