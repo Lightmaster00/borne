@@ -1571,5 +1571,10 @@
  "this friend is already added": "このフレンドは既に追加されています",
  "no such friend request": "そのフレンド申請は見つかりません",
  "no such friend": "そのフレンドは見つかりません",
- "the profile's netplay key is damaged": "プロファイルのネットプレイキーが破損しています"
+ "the profile's netplay key is damaged": "プロファイルのネットプレイキーが破損しています",
+ "this friend is not accepted yet": "このフレンドはまだ承認されていません",
+ "no such game": "そのゲームは見つかりません",
+ "no netplay key for this profile": "このプロファイルのネットプレイキーがありません",
+ "the friend sent something Borne does not speak": "フレンドがBorneが理解できないものを送信しました",
+ "no answer": "応答なし"
 }

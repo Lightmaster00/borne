@@ -1571,5 +1571,10 @@
  "this friend is already added": "该好友已添加",
  "no such friend request": "没有此类好友请求",
  "no such friend": "没有该好友",
- "the profile's netplay key is damaged": "配置文件的联机密钥已损坏"
+ "the profile's netplay key is damaged": "配置文件的联机密钥已损坏",
+ "this friend is not accepted yet": "这位好友还没有被接受",
+ "no such game": "没有该游戏",
+ "no netplay key for this profile": "此配置文件的联机密钥不存在",
+ "the friend sent something Borne does not speak": "你的朋友发送了 Borne 无法理解的内容",
+ "no answer": "没有回应"
 }

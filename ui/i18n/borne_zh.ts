@@ -1266,6 +1266,26 @@
         <translation>配置文件的联机密钥已损坏</translation>
     </message>
     <message>
+        <source>this friend is not accepted yet</source>
+        <translation>这位好友还没有被接受</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>没有该游戏</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>此配置文件的联机密钥不存在</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>你的朋友发送了 Borne 无法理解的内容</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>没有回应</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 返回 %2</translation>
     </message>

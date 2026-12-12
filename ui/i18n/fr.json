@@ -1604,5 +1604,10 @@
  "this friend is already added": "cet ami est déjà ajouté",
  "no such friend request": "aucune demande d'ami de ce type",
  "no such friend": "cet ami n'existe pas",
- "the profile's netplay key is damaged": "la clé de jeu à distance du profil est abîmée"
+ "the profile's netplay key is damaged": "la clé de jeu à distance du profil est abîmée",
+ "this friend is not accepted yet": "cet ami n'a pas encore été accepté",
+ "no such game": "ce jeu n'existe pas",
+ "no netplay key for this profile": "ce profil n'a pas de clé de jeu à distance",
+ "the friend sent something Borne does not speak": "ton ami a envoyé quelque chose que Borne ne comprend pas",
+ "no answer": "pas de réponse"
 }

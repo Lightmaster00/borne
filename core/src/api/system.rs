@@ -145,19 +145,59 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         // link and a short code to compare — and its list. The connection comes with netplay.
         (Method::Get, ["api", "v1", "friends"]) => match app.active_profile() {
             None => err(req, 400, "no paired profile"),
-            Some(p) => match crate::friends::identity(app, &p.id).and_then(|me| crate::friends::link(app, &p.id).map(|link| (me, link))) {
-                Ok((me, link)) => ok(
-                    req,
-                    json!({
-                        "me": me,
-                        "code": crate::friends::verify_code(&me),
-                        "link": link,
-                        "friends": crate::friends::list(app, &p.id).into_iter().map(|(peer, state)| json!({ "peer": peer, "state": state })).collect::<Vec<_>>(),
-                    }),
-                ),
-                Err(e) => err(req, 500, &e),
-            },
+            Some(p) => {
+                // Opening the friends page starts listening for invitations: a friend may ask to
+                // play at any time. A machine without network simply does not listen.
+                let _ = crate::netplay::serve(app, &p.id);
+                match crate::friends::identity(app, &p.id).and_then(|me| crate::friends::link(app, &p.id).map(|link| (me, link))) {
+                    Ok((me, link)) => ok(
+                        req,
+                        json!({
+                            "me": me,
+                            "code": crate::friends::verify_code(&me),
+                            "link": link,
+                            "friends": crate::friends::list(app, &p.id).into_iter().map(|(peer, state)| json!({ "peer": peer, "state": state })).collect::<Vec<_>>(),
+                        }),
+                    ),
+                    Err(e) => err(req, 500, &e),
+                }
+            }
         },
+        // Playing together (netplay.rs): an invitation to a friend — their Borne shows it over its
+        // interface and answers by event (`netplay` / `answer`) — and the answer to one they sent us.
+        // The session itself (emulators, tunnel) follows the acceptance.
+        (Method::Post, ["api", "v1", "netplay", "invite"]) => {
+            let body = body_json(&mut req);
+            let code = body["friend"].as_str().unwrap_or("");
+            let game_id = body["game"].as_i64().unwrap_or(0);
+            match app.active_profile() {
+                None => err(req, 400, "no paired profile"),
+                Some(p) => match crate::friends::parse(code) {
+                    None => err(req, 400, "invalid friend code"),
+                    Some(peer) => {
+                        if app.db.friend_state(&p.id, &peer).as_deref() != Some("friend") {
+                            return err(req, 403, "this friend is not accepted yet");
+                        }
+                        let game = match app.db.game(game_id) {
+                            Some(g) => g,
+                            None => return err(req, 404, "no such game"),
+                        };
+                        // The emulator's version travels with the session start; for now the
+                        // invitation carries the game and its file.
+                        match crate::netplay::invite(app, &p.id, &peer, game_id, game.name.clone(), game.sha1.clone(), String::new()) {
+                            Ok(()) => ok(req, json!({ "sent": true, "game": game_id })),
+                            Err(e) => err(req, 502, &e),
+                        }
+                    }
+                },
+            }
+        }
+        (Method::Post, ["api", "v1", "netplay", "respond"]) => {
+            let body = body_json(&mut req);
+            let game = body["game"].as_i64().unwrap_or(0);
+            let accept = body["accept"].as_bool().unwrap_or(false);
+            ok(req, json!({ "answered": crate::netplay::respond(game, accept) }))
+        }
         (Method::Post, ["api", "v1", "friends", action @ ("add" | "accept" | "remove" | "block")]) => {
             let body = body_json(&mut req);
             let code = body["code"].as_str().unwrap_or("");

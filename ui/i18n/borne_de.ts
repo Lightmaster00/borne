@@ -1266,6 +1266,26 @@
         <translation>der Netzplayschlüssel des Profils ist beschädigt</translation>
     </message>
     <message>
+        <source>this friend is not accepted yet</source>
+        <translation>dieser Freund ist noch nicht akzeptiert</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>dieses Spiel gibt es nicht</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>für dieses Profil gibt es keinen Netzplayschlüssel</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>der Freund hat etwas gesendet, das Borne nicht versteht</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>keine Antwort</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 antwortete %2</translation>
     </message>

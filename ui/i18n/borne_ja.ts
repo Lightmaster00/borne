@@ -1266,6 +1266,26 @@
         <translation>プロファイルのネットプレイキーが破損しています</translation>
     </message>
     <message>
+        <source>this friend is not accepted yet</source>
+        <translation>このフレンドはまだ承認されていません</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>そのゲームは見つかりません</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>このプロファイルのネットプレイキーがありません</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>フレンドがBorneが理解できないものを送信しました</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>応答なし</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 の応答: %2</translation>
     </message>

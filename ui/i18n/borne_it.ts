@@ -1266,6 +1266,26 @@
         <translation>la chiave netplay del profilo è danneggiata</translation>
     </message>
     <message>
+        <source>this friend is not accepted yet</source>
+        <translation>questo amico non è ancora stato accettato</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>questo gioco non esiste</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>questo profilo non ha una chiave netplay</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>il tuo amico ha inviato qualcosa che Borne non capisce</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>nessuna risposta</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 ha risposto %2</translation>
     </message>

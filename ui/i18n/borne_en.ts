@@ -1042,6 +1042,26 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>this friend is not accepted yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation type="unfinished" />
     </message>

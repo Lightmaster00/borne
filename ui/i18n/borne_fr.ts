@@ -1042,6 +1042,26 @@
         <translation>la clé de jeu à distance du profil est abîmée</translation>
     </message>
     <message>
+        <source>this friend is not accepted yet</source>
+        <translation>cet ami n'a pas encore été accepté</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>ce jeu n'existe pas</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>ce profil n'a pas de clé de jeu à distance</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>ton ami a envoyé quelque chose que Borne ne comprend pas</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>pas de réponse</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 a répondu %2</translation>
     </message>

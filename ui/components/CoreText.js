@@ -301,6 +301,11 @@ function entries() {
         ["no such friend request", qsTr("no such friend request")],
         ["no such friend", qsTr("no such friend")],
         ["the profile's netplay key is damaged", qsTr("the profile's netplay key is damaged")],
+        ["this friend is not accepted yet", qsTr("this friend is not accepted yet")],
+        ["no such game", qsTr("no such game")],
+        ["no netplay key for this profile", qsTr("no netplay key for this profile")],
+        ["the friend sent something Borne does not speak", qsTr("the friend sent something Borne does not speak")],
+        ["no answer", qsTr("no answer")],
         // Last: the general form after the particular ones ("update server answered…").
         ["{} answered {}", qsTr("%1 answered %2")]
     ]

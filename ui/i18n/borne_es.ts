@@ -1266,6 +1266,26 @@
         <translation>la clave de juego en red del perfil está dañada</translation>
     </message>
     <message>
+        <source>this friend is not accepted yet</source>
+        <translation>este amigo aún no ha sido aceptado</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>ese juego no existe</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>este perfil no tiene clave de juego en red</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>tu amigo ha enviado algo que Borne no entiende</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>sin respuesta</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 respondió %2</translation>
     </message>

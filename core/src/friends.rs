@@ -33,6 +33,12 @@ pub fn identity(app: &Shared, profile: &str) -> Result<String, String> {
     Ok(base32(&signing.verifying_key().to_bytes()))
 }
 
+/// The profile's private seed — its netplay key. Only the transport layer (`netplay.rs`) reads it,
+/// on this machine; nothing else ever does.
+pub fn secret_seed(app: &Shared, profile: &str) -> Option<[u8; 32]> {
+    crate::secrets::load_as(&app.paths, profile, KEY_FILE).and_then(|raw| raw.try_into().ok())
+}
+
 /// The link to send (SMS, Discord): `borne://ami/<the public key>`.
 pub fn link(app: &Shared, profile: &str) -> Result<String, String> {
     Ok(format!("borne://ami/{}", identity(app, profile)?))

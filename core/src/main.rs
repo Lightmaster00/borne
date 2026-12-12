@@ -43,6 +43,7 @@ mod kids;
 mod library;
 mod logfile;
 mod media;
+mod netplay;
 mod nsz;
 mod pad;
 mod pairing;

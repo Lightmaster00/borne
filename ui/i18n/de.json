@@ -1604,5 +1604,10 @@
  "this friend is already added": "dieser Freund ist bereits hinzugefügt",
  "no such friend request": "keine solche Freundesanfrage",
  "no such friend": "diesen Freund gibt es nicht",
- "the profile's netplay key is damaged": "der Netzplayschlüssel des Profils ist beschädigt"
+ "the profile's netplay key is damaged": "der Netzplayschlüssel des Profils ist beschädigt",
+ "this friend is not accepted yet": "dieser Freund ist noch nicht akzeptiert",
+ "no such game": "dieses Spiel gibt es nicht",
+ "no netplay key for this profile": "für dieses Profil gibt es keinen Netzplayschlüssel",
+ "the friend sent something Borne does not speak": "der Freund hat etwas gesendet, das Borne nicht versteht",
+ "no answer": "keine Antwort"
 }
