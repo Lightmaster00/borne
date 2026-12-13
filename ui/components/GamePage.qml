@@ -95,8 +95,10 @@ Item {
         if (g.local_state === "local" || g.linked) {
             // Where the player left off first, when there is one; every save state from a menu.
             const more = saveStates.length > (resumeState ? 1 : 0) ? [{ id: "states", label: qsTr("Save states") }] : []
+            // Playing together: ask a friend, the session starts once the invitation is accepted.
+            const friend = { id: "friend", label: qsTr("Play with a friend") }
             return (resumeState ? [{ id: "continue", label: qsTr("Continue"), primary: true }, { id: "play", label: qsTr("Play") }]
-                                : [{ id: "play", label: qsTr("Play"), primary: true }]).concat(more, [fav, set].filter(x => x))
+                                : [{ id: "play", label: qsTr("Play"), primary: true }]).concat(more, [friend, fav, set].filter(x => x))
         }
         if (g.local_state === "missing") return [{ id: "download", label: qsTr("Download again"), primary: true }, fav, set].filter(x => x)
         const dl = { id: "download", label: qsTr("Download · %1").arg(fmtSize(g.fs_size)) }
@@ -247,7 +249,7 @@ Item {
                                                      tip: settingsLine ? qsTr("Game settings · %1").arg(settingsLine) : qsTr("Game settings") })
             else if (a.id === "states") out.push({ id: "states", icon: "save", label: a.label,
                                                    tip: qsTr("%n save state(s) on this device", "", saveStates.length) })
-            else out.push({ id: a.id, icon: a.id === "play" || a.id === "continue" ? "play" : a.id === "download" ? "download" : a.id === "link" ? "link" : a.id === "cancel" ? "close" : "",
+            else out.push({ id: a.id, icon: a.id === "play" || a.id === "continue" ? "play" : a.id === "download" ? "download" : a.id === "link" ? "link" : a.id === "cancel" ? "close" : a.id === "friend" ? "people" : "",
                             filled: a.id === "play" || a.id === "continue", label: a.label, text: a.label, primary: !!a.primary, disabled: !!a.disabled, tip: tipOf(a) })
         }
         // The game's manual, when RomM has one (read on screen, see ManualViewer).

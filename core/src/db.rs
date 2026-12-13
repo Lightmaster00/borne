@@ -693,6 +693,13 @@ impl Db {
         c.query_row(&format!("{GAME_SELECT} WHERE g.rom_id = ?1"), [rom_id], game_from_row).optional().ok().flatten()
     }
 
+    /// A game by its file's SHA-1: a friend's netplay invitation carries it, and the two players'
+    /// libraries do not share their identifiers. The first match.
+    pub fn game_by_sha1(&self, sha1: &str) -> Option<GameRow> {
+        let c = self.r();
+        c.query_row(&format!("{GAME_SELECT} WHERE g.sha1 = ?1 LIMIT 1"), [sha1], game_from_row).optional().ok().flatten()
+    }
+
     // ---------- local games ----------
     pub fn set_local(&self, rom_id: i64, dir: &str, main_file: &str, size: i64) {
         let _ = self.c().execute(

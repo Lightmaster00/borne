@@ -25,6 +25,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
 - Friends' identities for playing together: each profile's Ed25519 key (private seed never leaves the machine), its link and short code to compare, and a reciprocal friend list — the connection comes with the netplay lot
 - Playing together over the network: each Borne is an iroh node under its friend identity — an invitation travels over QUIC (found on the DHT, direct when possible, relayed when not), and a tunnel carries the emulators' connection between the two machines so no port is ever opened; launching the games behind the tunnel comes with the netplay lot's prototype
+- Netplay sessions start by themselves once an invitation is accepted: a game's page offers « Play with a friend », an invitation arrives over whatever is on screen (« X invites you to Y »), both sides check the game's file and the emulator's version, RetroArch hosts or joins through the tunnel, a game still downloading starts when it is ready, and quitting from the Guide menu closes the session on both sides — child profiles play together only with their parent's word
 
 ## 0.2.0 (2026-11-24)
 

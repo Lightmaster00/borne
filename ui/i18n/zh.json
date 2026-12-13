@@ -1576,5 +1576,20 @@
  "no such game": "没有该游戏",
  "no netplay key for this profile": "此配置文件的联机密钥不存在",
  "the friend sent something Borne does not speak": "你的朋友发送了 Borne 无法理解的内容",
- "no answer": "没有回应"
+ "no answer": "没有回应",
+ "your friend does not have the same version of this game": "你的朋友没有这个游戏的相同版本",
+ "your friend's game is not in your library": "你朋友的游戏不在你的库中",
+ "remote play is off for this profile": "此配置文件已关闭远程游玩",
+ "the host did not say it was ready": "房主没有表示已准备好",
+ "the session could not start": "会话无法启动",
+ "answer the saves question first": "请先回答存档问题",
+ "the game did not start": "游戏没有启动",
+ "the session did not start": "会话没有启动",
+ "declined": "已拒绝",
+ "%1 invites you to %2": "%1 邀请你玩 %2",
+ "A friend": "一位好友",
+ "Decline": "拒绝",
+ "Play with a friend": "和好友一起玩",
+ "No friend yet": "还没有好友",
+ "Invitation sent.": "邀请已发送。"
 }

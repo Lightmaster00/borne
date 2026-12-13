@@ -1062,6 +1062,42 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>declined</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation type="unfinished" />
     </message>
@@ -2713,6 +2749,18 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>No friend yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Save states</source>
         <translation type="unfinished" />
     </message>
@@ -2761,6 +2809,10 @@
     </message>
     <message>
         <source>Give up</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with a friend</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3927,6 +3979,22 @@
     </message>
     <message>
         <source>Installing %1… the game starts as soon as it is ready.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Decline</source>
         <translation type="unfinished" />
     </message>
     <message>

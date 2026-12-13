@@ -1609,5 +1609,20 @@
  "no such game": "ese juego no existe",
  "no netplay key for this profile": "este perfil no tiene clave de juego en red",
  "the friend sent something Borne does not speak": "tu amigo ha enviado algo que Borne no entiende",
- "no answer": "sin respuesta"
+ "no answer": "sin respuesta",
+ "your friend does not have the same version of this game": "tu amigo no tiene la misma versión de este juego",
+ "your friend's game is not in your library": "el juego de tu amigo no está en tu biblioteca",
+ "remote play is off for this profile": "el juego en red está desactivado para este perfil",
+ "the host did not say it was ready": "el anfitrión no dijo que estaba listo",
+ "the session could not start": "la sesión no pudo empezar",
+ "answer the saves question first": "responde primero la pregunta de las partidas guardadas",
+ "the game did not start": "el juego no ha empezado",
+ "the session did not start": "la sesión no ha empezado",
+ "declined": "rechazado",
+ "%1 invites you to %2": "%1 te invita a %2",
+ "A friend": "Un amigo",
+ "Decline": "Rechazar",
+ "Play with a friend": "Jugar con un amigo",
+ "No friend yet": "Aún no hay amigos",
+ "Invitation sent.": "Invitación enviada."
 }

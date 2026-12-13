@@ -274,6 +274,9 @@ pub(super) fn command(
     // player's own arguments for the emulator, and RetroArch's settings of their own.
     let mut extra = crate::gamesettings::emu_args(&p.id, &options);
     if p.id == "retroarch" {
+        // A netplay session: RetroArch hosts on its port (the inviter's side) or joins the tunnel
+        // at a local one (the acceptor's), armed by netplay.rs before the start.
+        extra.extend(crate::netplay::take_launch(rom_id));
         if let Some(user) = crate::devmode::retroarch_append(app) {
             extra.extend(["--appendconfig".to_string(), user.to_string_lossy().into_owned()]);
         }

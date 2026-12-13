@@ -1062,6 +1062,42 @@
         <translation>pas de réponse</translation>
     </message>
     <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>ton ami n'a pas la même version de ce jeu</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>le jeu de ton ami n'est pas dans ta bibliothèque</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>le jeu à distance est désactivé pour ce profil</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>l'hôte n'a pas dit qu'il était prêt</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>la session n'a pas pu démarrer</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>réponds d'abord à la question sur les sauvegardes</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>le jeu n'a pas démarré</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>la session n'a pas démarré</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>refusé</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 a répondu %2</translation>
     </message>
@@ -2713,6 +2749,18 @@
         <translation>La vidéo se charge encore.</translation>
     </message>
     <message>
+        <source>No friend yet</source>
+        <translation>Pas encore d'ami</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Jouer avec un ami</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>Invitation envoyée.</translation>
+    </message>
+    <message>
         <source>Save states</source>
         <translation>Sauvegardes d’état</translation>
     </message>
@@ -2762,6 +2810,10 @@
     <message>
         <source>Give up</source>
         <translation>Abandonner</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Jouer avec un ami</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3928,6 +3980,22 @@
     <message>
         <source>Installing %1… the game starts as soon as it is ready.</source>
         <translation>Installation de %1… le jeu se lance dès que c'est prêt.</translation>
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation>%1 t'invite à %2</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>Un ami</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Rejoindre</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Refuser</translation>
     </message>
     <message>
         <source>Save sent to RomM.</source>

@@ -156,7 +156,10 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                             "me": me,
                             "code": crate::friends::verify_code(&me),
                             "link": link,
-                            "friends": crate::friends::list(app, &p.id).into_iter().map(|(peer, state)| json!({ "peer": peer, "state": state })).collect::<Vec<_>>(),
+                            "friends": crate::friends::list(app, &p.id)
+                                .into_iter()
+                                .map(|(peer, state)| json!({ "peer": peer, "state": state, "code": crate::friends::verify_code(&peer) }))
+                                .collect::<Vec<_>>(),
                         }),
                     ),
                     Err(e) => err(req, 500, &e),
@@ -164,8 +167,8 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             }
         },
         // Playing together (netplay.rs): an invitation to a friend — their Borne shows it over its
-        // interface and answers by event (`netplay` / `answer`) — and the answer to one they sent us.
-        // The session itself (emulators, tunnel) follows the acceptance.
+        // interface and answers by event (`netplay` / `answer`) — the answer to one they sent us,
+        // and remote play for this profile. Accepted, both sides start the game behind the tunnel.
         (Method::Post, ["api", "v1", "netplay", "invite"]) => {
             let body = body_json(&mut req);
             let code = body["friend"].as_str().unwrap_or("");
@@ -178,13 +181,25 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                         if app.db.friend_state(&p.id, &peer).as_deref() != Some("friend") {
                             return err(req, 403, "this friend is not accepted yet");
                         }
+                        // A child's profile plays together only once its parent allows it.
+                        if !crate::netplay::remote_play(app, &p.id) {
+                            return err(req, 403, "remote play is off for this profile");
+                        }
                         let game = match app.db.game(game_id) {
                             Some(g) => g,
                             None => return err(req, 404, "no such game"),
                         };
-                        // The emulator's version travels with the session start; for now the
-                        // invitation carries the game and its file.
-                        match crate::netplay::invite(app, &p.id, &peer, game_id, game.name.clone(), game.sha1.clone(), String::new()) {
+                        // The invitation carries the game's file (its SHA-1) and the emulator's
+                        // version: both sides check them before anything starts.
+                        match crate::netplay::invite(
+                            app,
+                            &p.id,
+                            &peer,
+                            game_id,
+                            game.name.clone(),
+                            game.sha1.clone(),
+                            crate::netplay::retroarch_version(app),
+                        ) {
                             Ok(()) => ok(req, json!({ "sent": true, "game": game_id })),
                             Err(e) => err(req, 502, &e),
                         }
@@ -197,6 +212,20 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             let game = body["game"].as_i64().unwrap_or(0);
             let accept = body["accept"].as_bool().unwrap_or(false);
             ok(req, json!({ "answered": crate::netplay::respond(game, accept) }))
+        }
+        // Remote play for the active profile: always on outside a child profile; a child's parent
+        // turns it on or off with the parent code ({on, code}).
+        (Method::Post, ["api", "v1", "netplay", "allow"]) => {
+            let body = body_json(&mut req);
+            let on = body["on"].as_bool().unwrap_or(false);
+            let code = body["code"].as_str();
+            match app.active_profile() {
+                None => err(req, 400, "no paired profile"),
+                Some(p) => match crate::netplay::set_remote_play(app, &p.id, on, code) {
+                    Ok(()) => ok(req, json!({ "remote_play": crate::netplay::remote_play(app, &p.id) })),
+                    Err(e) => err(req, 403, &e),
+                },
+            }
         }
         (Method::Post, ["api", "v1", "friends", action @ ("add" | "accept" | "remove" | "block")]) => {
             let body = body_json(&mut req);

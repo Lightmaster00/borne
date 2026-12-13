@@ -378,6 +378,8 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                 *g = None;
                 drop(g);
                 app.db.log("play", &format!("{name}: session ended after {played} s ({status})"));
+                // A netplay session goes with the game: the friend is told, both sides close.
+                crate::netplay::session_ended(rom_id);
                 // Recently played and time played, for the library's "Recent" tab and sorting.
                 if error.is_none() {
                     if let (Some(p), Some(g)) = (app.active_profile(), app.db.game(rom_id)) {
@@ -407,8 +409,12 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                 return;
             }
             Err(e) => {
+                let ended = g.as_ref().map(|s| s.rom_id);
                 *g = None;
                 drop(g);
+                if let Some(rom_id) = ended {
+                    crate::netplay::session_ended(rom_id);
+                }
                 app.emit(json!({ "type": "session", "session": { "running": false, "error": e.to_string() } }));
                 return;
             }

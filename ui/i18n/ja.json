@@ -1576,5 +1576,20 @@
  "no such game": "そのゲームは見つかりません",
  "no netplay key for this profile": "このプロファイルのネットプレイキーがありません",
  "the friend sent something Borne does not speak": "フレンドがBorneが理解できないものを送信しました",
- "no answer": "応答なし"
+ "no answer": "応答なし",
+ "your friend does not have the same version of this game": "フレンドはこのゲームの同じバージョンを持っていません",
+ "your friend's game is not in your library": "フレンドのゲームがライブラリにありません",
+ "remote play is off for this profile": "このプロファイルではリモートプレイは無効です",
+ "the host did not say it was ready": "ホストの準備完了が届きませんでした",
+ "the session could not start": "セッションを開始できませんでした",
+ "answer the saves question first": "先にセーブの質問に答えてください",
+ "the game did not start": "ゲームが起動しませんでした",
+ "the session did not start": "セッションが開始されませんでした",
+ "declined": "拒否されました",
+ "%1 invites you to %2": "%1が%2に招待しています",
+ "A friend": "フレンド",
+ "Decline": "拒否",
+ "Play with a friend": "フレンドと遊ぶ",
+ "No friend yet": "フレンドがまだいません",
+ "Invitation sent.": "招待を送りました。"
 }

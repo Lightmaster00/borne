@@ -1286,6 +1286,42 @@
         <translation>応答なし</translation>
     </message>
     <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>フレンドはこのゲームの同じバージョンを持っていません</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>フレンドのゲームがライブラリにありません</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>このプロファイルではリモートプレイは無効です</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>ホストの準備完了が届きませんでした</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>セッションを開始できませんでした</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>先にセーブの質問に答えてください</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>ゲームが起動しませんでした</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>セッションが開始されませんでした</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>拒否されました</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 の応答: %2</translation>
     </message>
@@ -2713,6 +2749,18 @@
         <translation>動画はまだ読み込み中です。</translation>
     </message>
     <message>
+        <source>No friend yet</source>
+        <translation>フレンドがまだいません</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>フレンドと遊ぶ</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>招待を送りました。</translation>
+    </message>
+    <message>
         <source>Save states</source>
         <translation>ステートセーブ</translation>
     </message>
@@ -2778,6 +2826,10 @@
     <message>
         <source>Game settings</source>
         <translation>ゲーム設定</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>フレンドと遊ぶ</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3872,6 +3924,22 @@
     <message>
         <source>%1 · change profile</source>
         <translation>%1 · プロフィールを切り替え</translation>
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation>%1が%2に招待しています</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>参加</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒否</translation>
     </message>
     <message>
         <source>Profiles</source>

@@ -1286,6 +1286,42 @@
         <translation>keine Antwort</translation>
     </message>
     <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>dein Freund hat nicht dieselbe Version dieses Spiels</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>das Spiel deines Freundes ist nicht in deiner Bibliothek</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>Online-Spiel ist für dieses Profil deaktiviert</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>der Host hat nicht gesagt, dass er bereit ist</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>die Sitzung konnte nicht starten</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>beantworte zuerst die Speicherfrage</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>das Spiel ist nicht gestartet</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>die Sitzung ist nicht gestartet</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>abgelehnt</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 antwortete %2</translation>
     </message>
@@ -2713,6 +2749,18 @@
         <translation>Das Video wird noch geladen.</translation>
     </message>
     <message>
+        <source>No friend yet</source>
+        <translation>Noch keine Freunde</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Mit einem Freund spielen</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>Einladung gesendet.</translation>
+    </message>
+    <message>
         <source>Save states</source>
         <translation>Speicherstände</translation>
     </message>
@@ -2778,6 +2826,10 @@
     <message>
         <source>Game settings</source>
         <translation>Spieleinstellungen</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Mit einem Freund spielen</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3872,6 +3924,22 @@
     <message>
         <source>%1 · change profile</source>
         <translation>%1 · Profil wechseln</translation>
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation>%1 lädt dich zu %2 ein</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>Ein Freund</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Beitreten</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Ablehnen</translation>
     </message>
     <message>
         <source>Profiles</source>

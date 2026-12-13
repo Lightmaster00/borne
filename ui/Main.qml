@@ -837,6 +837,17 @@ Window {
     // The game to start again once it has ended (Guide menu: the controllers changed).
     property var restartGame: null
     Timer { id: restartLater; interval: 1500; onTriggered: { const g = win.restartGame; win.restartGame = null; if (g) win.play(g) } }
+    // An invitation from a friend: asked over whatever is shown — A joins, B declines; the answer
+    // and a session that could not start arrive as toasts.
+    function onNetplay(m) {
+        if (m.event === "invite") {
+            menu.open(qsTr("%1 invites you to %2").arg(m.from || qsTr("A friend")).arg(m.name), "",
+                [{ id: "join", label: qsTr("Join") }, { id: "decline", label: qsTr("Decline") }],
+                function (c) { win.api("POST", "/api/v1/netplay/respond", { game: m.game, accept: c === "join" }, function () {}) })
+        } else if (m.event === "answer" && !m.accepted) toasts.show(CoreText.tr(m.error || "declined"), "error")
+        else if (m.event === "start_failed") toasts.show(CoreText.tr(m.error), "error")
+    }
+
     function onSession(s) {
         // The end of another game than the one running is not this one's end.
         if (s && !s.running && session && session.running && s.rom_id !== undefined && s.rom_id !== session.rom_id) return
@@ -1374,6 +1385,9 @@ Window {
             }
             // A game that waited for its file or its emulator could not start: told, nothing else.
             else if (m.type === "play_failed") { if (!win.gameMode) toasts.show(CoreText.tr(m.error), "error") }
+            // Playing together: an invitation shown over whatever is on screen, and the word when
+            // a session could not start.
+            else if (m.type === "netplay") win.onNetplay(m)
             // The save of the game just ended, sent after it (another game can start meanwhile).
             else if (m.type === "saves") win.onSaves(m)
             else if (m.type === "emulators" || m.type === "systemfiles") { if (win.overlay === "settings" || settingsActions.emuAsked !== "") settingsActions.loadSettings() }

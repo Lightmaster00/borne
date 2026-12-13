@@ -3,10 +3,17 @@
 //! public key alone (the DHT and the relays find the way, direct when possible). iroh runs on tokio
 //! while the core is synchronous: everything here lives on its own runtime thread.
 //!
-//! Two Borne talk over QUIC streams with small JSON messages (`Msg`): an invitation for a game, the
-//! answer, and — once both emulators are up — a tunnel: the guest's emulator connects to
+//! Two Borne talk over QUIC streams with small JSON messages (`Msg`): an invitation for a game,
+//! the answer, and — once both emulators are up — a tunnel: the guest's emulator connects to
 //! 127.0.0.1 where its own Borne listens, and Borne carries that connection over iroh to the host's
 //! Borne, which joins it to the port its emulator hosts on. No port is ever opened on either box.
+//!
+//! A session: the inviter hosts — RetroArch starts with `--host` on its netplay port, and every
+//! tunnel request joins it; the acceptor joins — it waits for that port (`Ready`), opens the
+//! tunnel, and starts its own copy of the game behind it (`--connect 127.0.0.1`). The two sides
+//! agree on the game's file (its SHA-1) and the emulator's version before anything starts; when a
+//! game ends however it ended — quit from the Guide menu, crash — the friend is told (`Bye`) and
+//! the session closes on both sides.
 
 use crate::state::Shared;
 use iroh::{endpoint::presets, Endpoint, SecretKey};
@@ -20,38 +27,22 @@ pub const ALPN: &[u8] = b"borne/netplay/1";
 #[derive(serde::Serialize, serde::Deserialize, Debug, PartialEq, Clone)]
 #[serde(tag = "t", rename_all = "lowercase")]
 pub enum Msg {
-    /// A asks B to play this game (its file's SHA-1 and the emulator's version, checked by both).
-    Invite {
-        game: i64,
-        name: String,
-        sha1: Option<String>,
-        emu: String,
-    },
+    /// A asks B to play this game (its file's SHA-1 and the emulator's version, checked by both),
+    /// from the profile that invites (`from`, shown over B's interface).
+    Invite { game: i64, name: String, sha1: Option<String>, emu: String, from: String },
     /// B answers.
-    Accept {
-        game: i64,
-    },
-    Decline {
-        game: i64,
-    },
+    Accept { game: i64 },
+    /// B refuses, with the reason in Borne's words when there is one (a different file or
+    /// emulator, remote play off for a child's profile…).
+    Decline { game: i64, reason: Option<String> },
     /// The invitation is dropped before an answer (A quit the page).
-    Cancel {
-        game: i64,
-    },
+    Cancel { game: i64 },
     /// Both emulators are up: each side's netplay port, for the tunnel.
-    Ready {
-        game: i64,
-        port: u16,
-    },
+    Ready { game: i64, port: u16 },
     /// The guest asks the host to join its emulator's port and carry it over this stream.
-    Pipe {
-        game: i64,
-        port: u16,
-    },
+    Pipe { game: i64, port: u16 },
     /// A session ends on both sides (quitting from the Guide menu).
-    Bye {
-        game: i64,
-    },
+    Bye { game: i64 },
 }
 
 fn runtime() -> &'static tokio::runtime::Runtime {
@@ -166,9 +157,7 @@ async fn pipe(mut sock: tokio::net::TcpStream, mut send: iroh::endpoint::SendStr
 }
 
 /// The guest side of the tunnel: a local TCP port; each connection is carried over `conn` to
-/// `host_port`, where the host's Borne joins it to its emulator. Returns the local port. It wakes
-/// with the session start — when Borne launches the emulator behind the tunnel (launch.rs).
-#[allow(dead_code)]
+/// `host_port`, where the host's Borne joins it to its emulator. Returns the local port.
 async fn listen_tunnel(conn: iroh::endpoint::Connection, host_port: u16) -> std::io::Result<u16> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
     let port = listener.local_addr()?.port();
@@ -196,10 +185,260 @@ async fn listen_tunnel(conn: iroh::endpoint::Connection, host_port: u16) -> std:
     Ok(port)
 }
 
+/// The port RetroArch hosts its netplay session on (its own default): the inviter's side.
+pub const HOST_PORT: u16 = 55435;
+
+/// What a session needs at its launch, armed before the game starts and taken once by the
+/// emulator's command (`launch.rs`): RetroArch hosts on its netplay port — the inviter's side — or
+/// joins the tunnel at a local port — the acceptor's. Keyed by the game so that no other start can
+/// take it; a game still downloading keeps it until it starts by itself.
+#[derive(Clone, Copy)]
+struct Launch {
+    host_port: Option<u16>,
+    connect_port: Option<u16>,
+}
+
+static LAUNCH: Mutex<Option<(i64, Launch)>> = Mutex::new(None);
+
+fn arm_launch(game: i64, launch: Launch) {
+    *LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) = Some((game, launch));
+}
+
+fn drop_launch(game: i64) {
+    let mut slot = LAUNCH.lock().unwrap_or_else(|e| e.into_inner());
+    if slot.as_ref().is_some_and(|(g, _)| *g == game) {
+        *slot = None;
+    }
+}
+
+/// The netplay flags for `game`'s emulator command, taken once (RetroArch only: its `--host` or
+/// `--connect`, per the session this machine is in).
+pub fn take_launch(game: i64) -> Vec<String> {
+    let mut slot = LAUNCH.lock().unwrap_or_else(|e| e.into_inner());
+    if !slot.as_ref().is_some_and(|(g, _)| *g == game) {
+        return vec![];
+    }
+    let (_, launch) = slot.take().expect("just checked");
+    match (launch.host_port, launch.connect_port) {
+        (Some(port), _) => vec!["--host".into(), "--port".into(), port.to_string()],
+        (None, Some(port)) => vec!["--connect".into(), "127.0.0.1".into(), "--port".into(), port.to_string()],
+        (None, None) => vec![],
+    }
+}
+
+/// The word Borne gives when the two sides do not agree — the same for the file and the version,
+/// per the spec: one clear message rather than a technical diff.
+pub const MISMATCH: &str = "your friend does not have the same version of this game";
+
+/// Whether the two sides must refuse to play: different files (SHA-1), or different emulator
+/// versions. An unknown side (no SHA-1, no version — a program of one's own) is not compared.
+pub fn mismatch(own_sha1: Option<&str>, their_sha1: Option<&str>, own_emu: &str, their_emu: &str) -> bool {
+    if let (Some(a), Some(b)) = (own_sha1, their_sha1) {
+        if a != b {
+            return true;
+        }
+    }
+    !own_emu.is_empty() && !their_emu.is_empty() && own_emu != their_emu
+}
+
+/// The installed RetroArch's version, when Borne installed it (a program of one's own has none to
+/// compare, and an unknown version is not compared).
+pub fn retroarch_version(app: &Shared) -> String {
+    crate::emuinstall::installed(app, "retroarch").and_then(|v| v["version"].as_str().map(String::from)).unwrap_or_default()
+}
+
+/// Remote play for a profile: always for the others; for a child's, off until its parent turns it
+/// on with the parent code (`netplay.<profile id>` = "on").
+pub fn remote_play(app: &Shared, profile: &str) -> bool {
+    if crate::kids::limits(app, profile).is_none() {
+        return true;
+    }
+    app.db.setting(&format!("netplay.{profile}")).as_deref() == Some("on")
+}
+
+/// A child's parent turns remote play on or off: turning it ON for a child asks the parent code
+/// (turning it off is always allowed — nothing is gained by forcing it).
+pub fn set_remote_play(app: &Shared, profile: &str, on: bool, code: Option<&str>) -> Result<(), String> {
+    if on && crate::kids::limits(app, profile).is_some() && !crate::kids::unlocked(app, code) {
+        return Err("parent code needed".into());
+    }
+    let key = format!("netplay.{profile}");
+    if on {
+        app.db.set_setting(&key, "on");
+    } else {
+        app.db.delete_setting(&key);
+    }
+    Ok(())
+}
+
+/// The connection of the session being played, so its end can be told to the friend: set when the
+/// game runs, gone when it ends however it ended.
+static ACTIVE: Mutex<Option<(i64, iroh::endpoint::Connection)>> = Mutex::new(None);
+
+fn set_active(game: i64, conn: iroh::endpoint::Connection) {
+    *ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = Some((game, conn));
+}
+
+/// A game ended (however it ended — quit from the Guide menu, crash): a netplay session goes with
+/// it. The friend is told (`Bye`) and the connection closes, its tunnel ending on both sides; the
+/// armed launch of that game is dropped too, so nothing carries over to the next start.
+pub fn session_ended(game: i64) {
+    drop_launch(game);
+    let mut slot = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
+    if !slot.as_ref().is_some_and(|(g, _)| *g == game) {
+        return;
+    }
+    let (_, conn) = slot.take().expect("just checked");
+    drop(slot);
+    runtime().spawn(async move {
+        if let Ok((mut send, _)) = conn.open_bi().await {
+            let _ = send_msg(&mut send, &Msg::Bye { game }).await;
+        }
+        conn.close(0u8.into(), b"the session ended");
+    });
+}
+
+/// Waits for the game to actually run: it may still be downloading, installing or preparing, and
+/// then starts by itself (the waiting paths of `play_from`). A save question stops the session:
+/// the player answers it on the game's page, and invites again.
+async fn wait_running(app: &Shared, game: i64, started: Result<Result<serde_json::Value, String>, tokio::task::JoinError>) -> bool {
+    use serde_json::json;
+    let fail = |error: String| app.emit(json!({ "type": "netplay", "event": "start_failed", "game": game, "error": error }));
+    let s = match started {
+        Ok(Ok(s)) => s,
+        Ok(Err(e)) => {
+            fail(e);
+            return false;
+        }
+        Err(_) => {
+            fail("the session could not start".into());
+            return false;
+        }
+    };
+    if s["running"] == true {
+        return true;
+    }
+    if s["conflicts"].as_array().is_some_and(|a| !a.is_empty()) {
+        fail("answer the saves question first".into());
+        return false;
+    }
+    // Downloading, installing or preparing: it starts by itself once ready — up to half an hour.
+    let start = std::time::Instant::now();
+    loop {
+        tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        if crate::emulators::session()["running"] == true {
+            return true;
+        }
+        if start.elapsed() > std::time::Duration::from_secs(1800) {
+            fail("the game did not start".into());
+            return false;
+        }
+    }
+}
+
+/// Carries every tunnel request of one connection until it ends or the friend says goodbye: each
+/// request joins its port — the host's emulator — and is carried both ways, on the stream after
+/// the request. Requests are taken in arrival order; an emulator opening several connections at
+/// once would interleave their streams — to check against real emulators with the prototype.
+async fn serve_pipes(conn: iroh::endpoint::Connection) {
+    loop {
+        // The request comes in on its own stream; the tunnel's bytes on the one right after it.
+        // Both are taken here, in order — a second acceptor running beside this loop could take
+        // the wrong stream — then only the carrying is spawned.
+        let Ok((_ask_send, mut ask_recv)) = conn.accept_bi().await else { break };
+        match recv_msg(&mut ask_recv).await {
+            Ok(Msg::Pipe { port, .. }) => {
+                let Ok((send, recv)) = conn.accept_bi().await else { break };
+                tokio::spawn(async move {
+                    if let Ok(sock) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
+                        pipe(sock, send, recv).await;
+                    }
+                });
+            }
+            Ok(Msg::Bye { .. }) => break,
+            _ => {}
+        }
+    }
+}
+
+/// The inviter's half of an accepted session: it hosts. Its emulator starts on the netplay port
+/// (the game may still be downloading — it starts by itself once ready), the friend is told the
+/// port (`Ready`), and every tunnel request then joins that port until the session ends.
+async fn host_session(app: Shared, conn: iroh::endpoint::Connection, game: i64) {
+    arm_launch(game, Launch { host_port: Some(HOST_PORT), connect_port: None });
+    // The emulator starts on its own thread: `play` is the interface's one, saves and all.
+    let app2 = app.clone();
+    let started = tokio::task::spawn_blocking(move || crate::emulators::play(&app2, game)).await;
+    if !wait_running(&app, game, started).await {
+        drop_launch(game);
+        return;
+    }
+    // The friend's Borne waits for the port on a stream of its own.
+    match conn.open_bi().await {
+        Ok((mut send, _recv)) => {
+            if send_msg(&mut send, &Msg::Ready { game, port: HOST_PORT }).await.is_err() {
+                return;
+            }
+        }
+        Err(_) => return,
+    }
+    set_active(game, conn.clone());
+    serve_pipes(conn.clone()).await;
+    // The friend left, or the connection ended: a session still up goes with it.
+    if crate::emulators::playing_rom() == Some(game) {
+        crate::emulators::stop();
+    }
+}
+
+/// The acceptor's half of a session: it joins. The host's port arrives on a stream of its own once
+/// its emulator is up (`Ready`); with it Borne opens the tunnel and starts its own copy of the game
+/// behind it. When the connection ends — the friend quit, or this machine did — the game goes too.
+async fn join_session(app: Shared, conn: iroh::endpoint::Connection, rom_id: i64) {
+    let ready = tokio::time::timeout(std::time::Duration::from_secs(1800), async {
+        let (_ask_send, mut ask_recv) = conn.accept_bi().await.map_err(|e| e.to_string())?;
+        match recv_msg(&mut ask_recv).await? {
+            Msg::Ready { port, .. } => Ok(port),
+            _ => Err("the host did not say it was ready".to_string()),
+        }
+    })
+    .await;
+    let host_port = match ready {
+        Ok(Ok(port)) => port,
+        _ => {
+            app.emit(
+                serde_json::json!({ "type": "netplay", "event": "start_failed", "game": rom_id, "error": "the session did not start" }),
+            );
+            return;
+        }
+    };
+    let local = match listen_tunnel(conn.clone(), host_port).await {
+        Ok(port) => port,
+        Err(e) => {
+            app.emit(serde_json::json!({ "type": "netplay", "event": "start_failed", "game": rom_id, "error": e.to_string() }));
+            return;
+        }
+    };
+    arm_launch(rom_id, Launch { host_port: None, connect_port: Some(local) });
+    let app2 = app.clone();
+    let started = tokio::task::spawn_blocking(move || crate::emulators::play(&app2, rom_id)).await;
+    if !wait_running(&app, rom_id, started).await {
+        drop_launch(rom_id);
+        return;
+    }
+    set_active(rom_id, conn.clone());
+    // The connection ends when the session does — on either side: the game goes with it.
+    conn.closed().await;
+    if crate::emulators::playing_rom() == Some(rom_id) {
+        crate::emulators::stop();
+    }
+}
+
 /// Asking a friend to play: the invitation goes over, their Borne shows it to its player and
-/// answers — the answer arrives as an event (`netplay` / `answer`, carrying the game). Listening
-/// starts too: a friend may invite us at any time.
+/// answers — the answer arrives as an event (`netplay` / `answer`, carrying the game). Accepted,
+/// the inviter hosts the session. Listening starts too: a friend may invite us at any time.
 pub fn invite(app: &Shared, profile: &str, peer: &str, game: i64, name: String, sha1: Option<String>, emu: String) -> Result<(), String> {
+    // The inviter's name travels with the invitation: B's interface says who is asking.
+    let from = app.db.profile(profile).map(|p| p.name).unwrap_or_default();
     serve(app, profile)?;
     let ep = endpoint(app, profile)?;
     let target = parse_peer(peer)?;
@@ -209,20 +448,23 @@ pub fn invite(app: &Shared, profile: &str, peer: &str, game: i64, name: String, 
         let answer = tokio::time::timeout(std::time::Duration::from_secs(120), async {
             let conn = ep.connect(target, ALPN).await.map_err(|e| e.to_string())?;
             let (mut send, mut recv) = conn.open_bi().await.map_err(|e| e.to_string())?;
-            send_msg(&mut send, &Msg::Invite { game, name: name.clone(), sha1, emu }).await?;
+            send_msg(&mut send, &Msg::Invite { game, name: name.clone(), sha1, emu, from: from.clone() }).await?;
             match recv_msg(&mut recv).await {
-                Ok(Msg::Accept { .. }) => Ok(true),
-                Ok(_) => Ok(false),
+                Ok(Msg::Accept { .. }) => Ok(conn),
+                Ok(Msg::Decline { reason, .. }) => Err(reason.unwrap_or_else(|| "declined".into())),
+                Ok(_) => Err("the friend sent something Borne does not speak".to_string()),
                 Err(e) => Err(e),
             }
         })
         .await;
-        let (accepted, error) = match answer {
-            Ok(Ok(a)) => (a, None),
-            Ok(Err(e)) => (false, Some(e)),
-            Err(_) => (false, Some("no answer".to_string())),
-        };
-        app2.emit(serde_json::json!({ "type": "netplay", "event": "answer", "game": game, "accepted": accepted, "error": error }));
+        match answer {
+            Ok(Ok(conn)) => host_session(app2, conn, game).await,
+            Ok(Err(reason)) => {
+                app2.emit(serde_json::json!({ "type": "netplay", "event": "answer", "game": game, "accepted": false, "error": reason }))
+            }
+            Err(_) => app2
+                .emit(serde_json::json!({ "type": "netplay", "event": "answer", "game": game, "accepted": false, "error": "no answer" })),
+        }
     });
     Ok(())
 }
@@ -255,14 +497,15 @@ pub fn serve(app: &Shared, profile: &str) -> Result<(), String> {
     drop(served);
     let ep = endpoint(app, profile)?;
     let app = app.clone();
+    let profile = profile.to_string();
     runtime().spawn(async move {
         loop {
             // None once the endpoint is closed: the session ends with Borne.
             let Some(incoming) = ep.accept().await else { break };
-            let app = app.clone();
+            let (app, profile) = (app.clone(), profile.clone());
             tokio::spawn(async move {
                 if let Ok(conn) = incoming.await {
-                    handle(app, conn).await;
+                    handle(app, profile, conn).await;
                 }
             });
         }
@@ -271,7 +514,7 @@ pub fn serve(app: &Shared, profile: &str) -> Result<(), String> {
 }
 
 /// One connection from a friend: an invitation (shown to the player), or a tunnel request.
-async fn handle(app: Shared, conn: iroh::endpoint::Connection) {
+async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) {
     let (mut send, mut recv) = match conn.accept_bi().await {
         Ok(s) => s,
         Err(_) => return,
@@ -281,16 +524,39 @@ async fn handle(app: Shared, conn: iroh::endpoint::Connection) {
         Err(_) => return,
     };
     match msg {
-        Msg::Invite { game, name, .. } => {
-            app.emit(serde_json::json!({ "type": "netplay", "event": "invite", "game": game, "name": name }));
+        Msg::Invite { game, name, sha1, emu, from } => {
+            // A child's profile plays together only once its parent allows it.
+            if !remote_play(&app, &profile) {
+                let _ = send_msg(&mut send, &Msg::Decline { game, reason: Some("remote play is off for this profile".into()) }).await;
+                conn.closed().await;
+                return;
+            }
+            // The same game and the same emulator on both sides, or one clear word: each plays
+            // the file of its own RomM, found here by the invitation's SHA-1 — the two libraries
+            // do not share their identifiers.
+            let mine = sha1.as_deref().and_then(|s| app.db.game_by_sha1(s));
+            let problem = match &mine {
+                None => Some("your friend's game is not in your library".to_string()),
+                Some(g) => mismatch(g.sha1.as_deref(), sha1.as_deref(), &retroarch_version(&app), &emu).then(|| MISMATCH.to_string()),
+            };
+            if let Some(reason) = problem {
+                let _ = send_msg(&mut send, &Msg::Decline { game, reason: Some(reason) }).await;
+                conn.closed().await;
+                return;
+            }
+            app.emit(serde_json::json!({ "type": "netplay", "event": "invite", "game": game, "name": name, "from": from }));
             let (tx, rx) = tokio::sync::oneshot::channel();
             pending().lock().unwrap_or_else(|e| e.into_inner()).insert(game, tx);
             // The answer comes from the interface; meanwhile the stream waits.
             if matches!(tokio::time::timeout(std::time::Duration::from_secs(120), rx).await, Ok(Ok(true))) {
                 let _ = send_msg(&mut send, &Msg::Accept { game }).await;
+                // Accepted: this side joins — the host's port, then its own copy of the game.
+                if let Some(g) = mine {
+                    join_session(app, conn.clone(), g.rom_id).await;
+                }
             } else {
                 pending().lock().unwrap_or_else(|e| e.into_inner()).remove(&game);
-                let _ = send_msg(&mut send, &Msg::Decline { game }).await;
+                let _ = send_msg(&mut send, &Msg::Decline { game, reason: None }).await;
             }
             // The connection stays until the friend closes it: what was written reaches him.
             conn.closed().await;
@@ -316,9 +582,16 @@ mod tests {
     #[test]
     fn messages_round_trip() {
         for msg in [
-            Msg::Invite { game: 7, name: "Super Mario Bros. 3".into(), sha1: Some("ab".into()), emu: "retroarch 1.20".into() },
+            Msg::Invite {
+                game: 7,
+                name: "Super Mario Bros. 3".into(),
+                sha1: Some("ab".into()),
+                emu: "retroarch 1.20".into(),
+                from: "Light".into(),
+            },
             Msg::Accept { game: 7 },
-            Msg::Decline { game: 7 },
+            Msg::Decline { game: 7, reason: None },
+            Msg::Decline { game: 7, reason: Some(MISMATCH.into()) },
             Msg::Cancel { game: 7 },
             Msg::Ready { game: 7, port: 51840 },
             Msg::Pipe { game: 7, port: 51840 },
@@ -349,11 +622,12 @@ mod tests {
         let app_b = crate::state::test_app(&dir.path().join("b"), crate::pad::PadState::default());
         app_a.paths.ensure().unwrap();
         app_b.paths.ensure().unwrap();
-        crate::friends::identity(&app_a, "p1").unwrap();
-        crate::friends::identity(&app_b, "p2").unwrap();
-
-        let ep_a = endpoint_with(&app_a, "p1", presets::Minimal).expect("endpoint a");
-        let ep_b = endpoint_with(&app_b, "p2", presets::Minimal).expect("endpoint b");
+        // Profiles named for this test: the endpoint cache is keyed by profile, and two tests
+        // sharing a name would share (and steal from) the same endpoint.
+        crate::friends::identity(&app_a, "invite-a").unwrap();
+        crate::friends::identity(&app_b, "invite-b").unwrap();
+        let ep_a = endpoint_with(&app_a, "invite-a", presets::Minimal).expect("endpoint a");
+        let ep_b = endpoint_with(&app_b, "invite-b", presets::Minimal).expect("endpoint b");
         let addr_b = ep_b.addr();
         runtime().block_on(async move {
             // B listens for an invitation and accepts it.
@@ -372,9 +646,12 @@ mod tests {
                 // Direct over the loopback: no discovery needed between two Borne of one machine.
                 let conn = ep_a.connect(addr_b, ALPN).await.expect("connected");
                 let (mut send, mut recv) = conn.open_bi().await.expect("a stream");
-                send_msg(&mut send, &Msg::Invite { game: 7, name: "Super Mario Bros. 3".into(), sha1: None, emu: "retroarch".into() })
-                    .await
-                    .unwrap();
+                send_msg(
+                    &mut send,
+                    &Msg::Invite { game: 7, name: "Super Mario Bros. 3".into(), sha1: None, emu: "retroarch".into(), from: String::new() },
+                )
+                .await
+                .unwrap();
                 recv_msg(&mut recv).await.expect("the answer")
             }
             .await;
@@ -391,37 +668,34 @@ mod tests {
         let app_b = crate::state::test_app(&dir.path().join("b"), crate::pad::PadState::default());
         app_a.paths.ensure().unwrap();
         app_b.paths.ensure().unwrap();
-        crate::friends::identity(&app_a, "p1").unwrap();
-        crate::friends::identity(&app_b, "p2").unwrap();
+        crate::friends::identity(&app_a, "tunnel-a").unwrap();
+        crate::friends::identity(&app_b, "tunnel-b").unwrap();
 
-        let ep_host = endpoint_with(&app_a, "p1", presets::Minimal).expect("host endpoint");
-        let ep_guest = endpoint_with(&app_b, "p2", presets::Minimal).expect("guest endpoint");
+        let ep_host = endpoint_with(&app_a, "tunnel-a", presets::Minimal).expect("host endpoint");
+        let ep_guest = endpoint_with(&app_b, "tunnel-b", presets::Minimal).expect("guest endpoint");
         let addr_host = ep_host.addr();
         runtime().block_on(async move {
             // The host's emulator: a TCP server on its port, echoing what it receives.
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let host_port = listener.local_addr().unwrap().port();
             let echo = tokio::spawn(async move {
-                eprintln!("[t] echo: waiting on the port");
                 let (mut sock, _) = listener.accept().await.expect("the tunnel");
-                eprintln!("[t] echo: accepted");
                 use tokio::io::{AsyncReadExt, AsyncWriteExt};
                 let mut buf = [0u8; 64];
                 let n = sock.read(&mut buf).await.unwrap();
                 sock.write_all(&buf[..n]).await.unwrap();
             });
 
-            // The host's Borne: a tunnel request joins that port and carries it.
+            // The host's Borne: every tunnel request joins that port and is carried.
             let host_side = tokio::spawn(async move {
                 let incoming = ep_host.accept().await.expect("an incoming connection");
                 let conn = incoming.await.expect("accepted");
-                handle_raw(conn).await;
+                serve_pipes(conn).await;
             });
 
             // The guest: a local port whose connections Borne carries to the host's port.
             let conn = ep_guest.connect(addr_host, ALPN).await.unwrap();
             let local = listen_tunnel(conn, host_port).await.unwrap();
-            eprintln!("[t] guest: listening on {local}");
 
             // The guest's emulator connects to 127.0.0.1, as it would for a local netplay session.
             use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -435,19 +709,128 @@ mod tests {
         });
     }
 
-    /// The host side of one connection: a `Pipe` request joins its port, anything else is ignored.
-    async fn handle_raw(conn: iroh::endpoint::Connection) {
-        let (_ask, mut recv) = match conn.accept_bi().await {
-            Ok(s) => s,
-            Err(_) => return,
-        };
-        if let Ok(Msg::Pipe { port, .. }) = recv_msg(&mut recv).await {
-            // The request is read; the tunnel's bytes come on the stream after it.
-            if let Ok(sock) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
-                if let Ok((send, recv)) = conn.accept_bi().await {
-                    pipe(sock, send, recv).await;
+    /// The whole session choreography over loopback: invitation, answer, the host's port on its
+    /// own stream, and the tunnel carrying the emulators' bytes — then goodbye ends it.
+    #[test]
+    fn the_session_protocol_over_loopback() {
+        let dir = tempfile::tempdir().unwrap();
+        let app_a = crate::state::test_app(&dir.path().join("a"), crate::pad::PadState::default());
+        let app_b = crate::state::test_app(&dir.path().join("b"), crate::pad::PadState::default());
+        app_a.paths.ensure().unwrap();
+        app_b.paths.ensure().unwrap();
+        crate::friends::identity(&app_a, "session-a").unwrap();
+        crate::friends::identity(&app_b, "session-b").unwrap();
+
+        let ep_host = endpoint_with(&app_a, "session-a", presets::Minimal).expect("host endpoint");
+        let ep_guest = endpoint_with(&app_b, "session-b", presets::Minimal).expect("guest endpoint");
+        let addr_host = ep_host.addr();
+        runtime().block_on(async move {
+            // The host's emulator: a TCP server echoing what it receives, on its netplay port.
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let host_port = listener.local_addr().unwrap().port();
+            let echo = tokio::spawn(async move {
+                let (mut sock, _) = listener.accept().await.expect("the tunnel");
+                use tokio::io::{AsyncReadExt, AsyncWriteExt};
+                let mut buf = [0u8; 64];
+                let n = sock.read(&mut buf).await.unwrap();
+                sock.write_all(&buf[..n]).await.unwrap();
+            });
+
+            // The host's Borne: it answers, tells its port on a stream of its own, carries every
+            // tunnel until the goodbye.
+            let host_side = tokio::spawn(async move {
+                let incoming = ep_host.accept().await.expect("an incoming connection");
+                let conn = incoming.await.expect("accepted");
+                let (mut send, mut recv) = conn.accept_bi().await.expect("the first stream");
+                match recv_msg(&mut recv).await.expect("the invitation") {
+                    Msg::Invite { game, .. } => send_msg(&mut send, &Msg::Accept { game }).await.expect("the answer"),
+                    other => panic!("not an invitation: {other:?}"),
                 }
+                let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+                send_msg(&mut send, &Msg::Ready { game: 7, port: host_port }).await.expect("the port");
+                serve_pipes(conn).await;
+            });
+
+            // The guest's Borne: the invitation, the answer, the port — then its tunnel.
+            let conn = ep_guest.connect(addr_host, ALPN).await.unwrap();
+            let (mut send, mut recv) = conn.open_bi().await.unwrap();
+            send_msg(
+                &mut send,
+                &Msg::Invite {
+                    game: 7,
+                    name: "Mario Kart 8 Deluxe".into(),
+                    sha1: Some("ab".into()),
+                    emu: "1.20".into(),
+                    from: "Light".into(),
+                },
+            )
+            .await
+            .unwrap();
+            assert_eq!(recv_msg(&mut recv).await.unwrap(), Msg::Accept { game: 7 });
+            let (_ask, mut ready) = conn.accept_bi().await.expect("the host's stream");
+            match recv_msg(&mut ready).await.unwrap() {
+                Msg::Ready { port, .. } => assert_eq!(port, host_port),
+                other => panic!("not the port: {other:?}"),
             }
-        }
+            let local = listen_tunnel(conn.clone(), host_port).await.unwrap();
+
+            // The guest's emulator connects to 127.0.0.1, as it would behind a real tunnel.
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let mut sock = tokio::net::TcpStream::connect(("127.0.0.1", local)).await.expect("the local port");
+            sock.write_all(b"mario kart").await.unwrap();
+            let mut buf = [0u8; 64];
+            let n = sock.read(&mut buf).await.unwrap();
+            assert_eq!(&buf[..n], b"mario kart");
+
+            // Goodbye: the host stops carrying, and the session is over on both sides.
+            let (mut send, _recv) = conn.open_bi().await.unwrap();
+            send_msg(&mut send, &Msg::Bye { game: 7 }).await.unwrap();
+            echo.await.unwrap();
+            tokio::time::timeout(std::time::Duration::from_secs(5), host_side).await.expect("the session ended").unwrap();
+        });
+    }
+
+    /// The two sides must agree on the game's file and the emulator's version; an unknown side is
+    /// not compared.
+    #[test]
+    fn the_two_sides_must_agree() {
+        assert!(!mismatch(Some("ab"), Some("ab"), "1.20", "1.20"));
+        assert!(mismatch(Some("ab"), Some("cd"), "1.20", "1.20"));
+        assert!(mismatch(None, None, "1.20", "1.21"));
+        assert!(!mismatch(None, Some("ab"), "", "1.20"));
+        assert!(!mismatch(Some("ab"), None, "1.20", ""));
+    }
+
+    /// A child's profile plays together only once its parent allows it — with the parent code.
+    #[test]
+    fn a_child_plays_together_only_when_allowed() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(dir.path(), crate::pad::PadState::default());
+        app.paths.ensure().unwrap();
+        // Outside a child profile: always.
+        assert!(remote_play(&app, "p1"));
+        // A child's: off until its parent turns it on, the code asked when one is set.
+        crate::kids::set(&app, "kid", Some(crate::kids::Limits { max_age: 7, unrated: true }));
+        assert!(!remote_play(&app, "kid"));
+        crate::kids::set_code(&app, "up,up,a,x").unwrap();
+        assert_eq!(set_remote_play(&app, "kid", true, None), Err("parent code needed".to_string()));
+        set_remote_play(&app, "kid", true, Some("nope")).unwrap_err();
+        set_remote_play(&app, "kid", true, Some("up,up,a,x")).unwrap();
+        assert!(remote_play(&app, "kid"));
+        // And off again, freely.
+        set_remote_play(&app, "kid", false, None).unwrap();
+        assert!(!remote_play(&app, "kid"));
+    }
+
+    /// The session arms the emulator's command once: `--host` for the inviter, `--connect` for the
+    /// acceptor; no other game's start takes it.
+    #[test]
+    fn the_session_arms_the_emulator_once() {
+        arm_launch(7, Launch { host_port: Some(HOST_PORT), connect_port: None });
+        assert!(take_launch(8).is_empty());
+        assert_eq!(take_launch(7), vec!["--host".to_string(), "--port".into(), HOST_PORT.to_string()]);
+        assert!(take_launch(7).is_empty());
+        arm_launch(9, Launch { host_port: None, connect_port: Some(40000) });
+        assert_eq!(take_launch(9), vec!["--connect".to_string(), "127.0.0.1".into(), "--port".into(), "40000".to_string()]);
     }
 }
