@@ -2707,6 +2707,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>添加好友</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>好友</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>想加你为好友</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>等待对方回应</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>已屏蔽</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>好友代码或链接</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>好友请求已发送。</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>接受</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>取消请求</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>屏蔽</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>一起游玩</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>你的代码</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>好友扫描此码或输入你的链接来添加你。请当面核对短代码——仅凭它无法找到任何人。</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>好友</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>好友可以从任意游戏页面一起游玩。邀请会显示在当前屏幕上方。</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -4875,6 +4950,18 @@
         <translation>已安装 %1。</translation>
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation>现在可以一起游玩了。</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>一起游玩已关闭。</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>允许远程游玩需要家长代码。</translation>
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation>此处无法通过网络游玩：%1</translation>
     </message>
@@ -6392,6 +6479,22 @@
     <message>
         <source>Graphics, memory and disk speed of this device, to understand a slow game</source>
         <translation>此设备的图形、内存和磁盘速度，用于了解游戏卡顿原因</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>一起游玩</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>你的好友代码和二维码、好友列表——以及通过网络一起游玩</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>和好友一起玩</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>通过网络一起游玩，默认关闭需家长允许：开启需要家长代码。</translation>
     </message>
     <message>
         <source>Quit Borne</source>

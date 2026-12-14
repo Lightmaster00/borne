@@ -147,8 +147,10 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             None => err(req, 400, "no paired profile"),
             Some(p) => {
                 // Opening the friends page starts listening for invitations: a friend may ask to
-                // play at any time. A machine without network simply does not listen.
+                // play at any time. A machine without network simply does not listen. Requests
+                // still waiting are sent again — their Borne may have been off when we asked.
                 let _ = crate::netplay::serve(app, &p.id);
+                crate::netplay::resend_requests(app, &p.id);
                 match crate::friends::identity(app, &p.id).and_then(|me| crate::friends::link(app, &p.id).map(|link| (me, link))) {
                     Ok((me, link)) => ok(
                         req,
@@ -166,6 +168,21 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                 }
             }
         },
+        // The profile's friend link as a QR code, drawn like the pairing's one: shown over the
+        // interface so a friend can be added by scanning it.
+        (Method::Get, ["api", "v1", "friends", "qr.svg"]) => {
+            let link = query(q, "link").unwrap_or_default();
+            match crate::pairing::qr_svg(&link).filter(|_| !link.is_empty() && link.len() <= 200) {
+                Some(svg) => {
+                    let r = Response::from_string(svg)
+                        .with_header(header("Content-Type", "image/svg+xml"))
+                        .with_header(header("Cache-Control", "no-store"));
+                    let _ = req.respond(r);
+                    None
+                }
+                None => err(req, 404, "no link"),
+            }
+        }
         // Playing together (netplay.rs): an invitation to a friend — their Borne shows it over its
         // interface and answers by event (`netplay` / `answer`) — the answer to one they sent us,
         // and remote play for this profile. Accepted, both sides start the game behind the tunnel.
@@ -240,7 +257,18 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                         _ => crate::friends::block(app, &p.id, code),
                     };
                     match r {
-                        Ok(()) => ok(req, json!({ "ok": true, "action": action, "friends": crate::friends::list(app, &p.id) })),
+                        Ok(()) => {
+                            // The word to the friend's own Borne: "I added you" or "they accepted"
+                            // — adding is reciprocal without any server.
+                            if let Some(peer) = crate::friends::parse(code) {
+                                match *action {
+                                    "add" => crate::netplay::friend_added(app, &p.id, &peer),
+                                    "accept" => crate::netplay::friend_accepted(app, &p.id, &peer),
+                                    _ => {}
+                                }
+                            }
+                            ok(req, json!({ "ok": true, "action": action, "friends": crate::friends::list(app, &p.id) }))
+                        }
                         Err(e) => err(req, 400, &e),
                     }
                 }

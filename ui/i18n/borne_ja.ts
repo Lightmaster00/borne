@@ -2707,6 +2707,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>フレンドを追加</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>フレンドになりたい</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>返事を待っています</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>ブロック済み</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>フレンドコードまたはリンク</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>フレンド申請を送りました。</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>承認</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>申請を取り消す</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>ブロック</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>いっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>あなたのコード</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>フレンドはこれをスキャンするかリンクを入力して追加します。短いコードは直接確認してください——コードだけでは個人を特定できません。</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>フレンドはどのゲームのページからでもいっしょに遊べます。招待は画面の上に表示されます。</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -4875,6 +4950,18 @@
         <translation>%1 をインストールしました。</translation>
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation>いっしょに遊べるようになりました。</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>いっしょに遊ぶ機能はオフです。</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>リモートプレイの許可には親コードが必要です。</translation>
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation>ここではネットワークからプレイできません：%1</translation>
     </message>
@@ -6392,6 +6479,22 @@
     <message>
         <source>Graphics, memory and disk speed of this device, to understand a slow game</source>
         <translation>このデバイスのグラフィック・メモリ・ディスク速度（動作が遅い原因の確認に）</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>いっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>フレンドコードとQR、フレンド一覧——ネットワークでいっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>フレンドと遊ぶ</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>ネットワークでいっしょに遊ぶ機能。保護者が許可するまでオフ：オンにするには親コードが必要。</translation>
     </message>
     <message>
         <source>Quit Borne</source>

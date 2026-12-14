@@ -43,6 +43,10 @@ pub enum Msg {
     Pipe { game: i64, port: u16 },
     /// A session ends on both sides (quitting from the Guide menu).
     Bye { game: i64 },
+    /// "I added you" — the asker's key, so the asked one can accept from its list.
+    Friend { peer: String },
+    /// "They accepted" — the acceptor's key, completing the friendship on the asker's side.
+    FriendOk { peer: String },
 }
 
 fn runtime() -> &'static tokio::runtime::Runtime {
@@ -469,6 +473,40 @@ pub fn invite(app: &Shared, profile: &str, peer: &str, game: i64, name: String, 
     Ok(())
 }
 
+/// The two words making adding reciprocal without any server: "I added you" (the asker to the
+/// asked) and "they accepted" (back). Best effort — a friend whose Borne is off hears it when
+/// this one asks again (opening its friends page, or listening).
+async fn friend_word(app: Shared, profile: String, peer: String, accepted: bool) {
+    let Ok(ep) = endpoint(&app, &profile) else { return };
+    let Ok(target) = parse_peer(&peer) else { return };
+    let Ok(me) = crate::friends::identity(&app, &profile) else { return };
+    if let Ok(conn) = ep.connect(target, ALPN).await {
+        if let Ok((mut send, _)) = conn.open_bi().await {
+            let msg = if accepted { Msg::FriendOk { peer: me } } else { Msg::Friend { peer: me } };
+            let _ = send_msg(&mut send, &msg).await;
+        }
+    }
+}
+
+/// "I added you", sent once the request is on our side (the API's add route).
+pub fn friend_added(app: &Shared, profile: &str, peer: &str) {
+    runtime().spawn(friend_word(app.clone(), profile.to_string(), peer.to_string(), false));
+}
+
+/// "They accepted", sent once the request is answered on our side (the API's accept route).
+pub fn friend_accepted(app: &Shared, profile: &str, peer: &str) {
+    runtime().spawn(friend_word(app.clone(), profile.to_string(), peer.to_string(), true));
+}
+
+/// The requests still waiting are sent again: their Borne may have been off when we asked.
+pub fn resend_requests(app: &Shared, profile: &str) {
+    for (peer, state) in app.db.friends_of(profile) {
+        if state == "out" {
+            friend_added(app, profile, &peer);
+        }
+    }
+}
+
 /// The invitations waiting for an answer, by game: the interface's "accept" resolves them.
 fn pending() -> &'static Mutex<HashMap<i64, tokio::sync::oneshot::Sender<bool>>> {
     static PENDING: OnceLock<Mutex<HashMap<i64, tokio::sync::oneshot::Sender<bool>>>> = OnceLock::new();
@@ -499,6 +537,8 @@ pub fn serve(app: &Shared, profile: &str) -> Result<(), String> {
     let app = app.clone();
     let profile = profile.to_string();
     runtime().spawn(async move {
+        // Requests still waiting are sent again: their Borne may have been off when we asked.
+        resend_requests(&app, &profile);
         loop {
             // None once the endpoint is closed: the session ends with Borne.
             let Some(incoming) = ep.accept().await else { break };
@@ -568,6 +608,22 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
                 if let Ok((send, recv)) = conn.accept_bi().await {
                     pipe(sock, send, recv).await;
                 }
+            }
+        }
+        Msg::Friend { peer } => {
+            // "I added you": shown as a request in their list, once. Blocked stays blocked —
+            // they cannot come back unasked; one who asked first is answered by it.
+            let known = app.db.friend_state(&profile, &peer);
+            if parse_peer(&peer).is_ok() && (known.is_none() || known.as_deref() == Some("out")) {
+                app.db.set_friend(&profile, &peer, "in");
+                app.emit(serde_json::json!({ "type": "friends" }));
+            }
+        }
+        Msg::FriendOk { peer } => {
+            // "They accepted": the request on our side becomes a friendship.
+            if parse_peer(&peer).is_ok() && app.db.friend_state(&profile, &peer).as_deref() == Some("out") {
+                app.db.set_friend(&profile, &peer, "friend");
+                app.emit(serde_json::json!({ "type": "friends" }));
             }
         }
         Msg::Bye { .. } => {}
@@ -820,6 +876,86 @@ mod tests {
         // And off again, freely.
         set_remote_play(&app, "kid", false, None).unwrap();
         assert!(!remote_play(&app, "kid"));
+    }
+
+    /// Adding is reciprocal without a server: "I added you" lands as a request on the asked side,
+    /// "they accepted" completes it on the asker's, and blocked stays blocked. The words are
+    /// carried like any friend's message; here they go over a direct loopback connection.
+    #[test]
+    fn the_friend_words_make_adding_reciprocal() {
+        let dir = tempfile::tempdir().unwrap();
+        let app_a = crate::state::test_app(&dir.path().join("a"), crate::pad::PadState::default());
+        let app_b = crate::state::test_app(&dir.path().join("b"), crate::pad::PadState::default());
+        app_a.paths.ensure().unwrap();
+        app_b.paths.ensure().unwrap();
+        let a_key = crate::friends::identity(&app_a, "words-a").unwrap();
+        let b_key = crate::friends::identity(&app_b, "words-b").unwrap();
+        let ep_a = endpoint_with(&app_a, "words-a", presets::Minimal).expect("endpoint a");
+        let ep_b = endpoint_with(&app_b, "words-b", presets::Minimal).expect("endpoint b");
+        let addr_a = ep_a.addr();
+        let addr_b = ep_b.addr();
+        runtime().block_on(async move {
+            // Both listen: every connection is handled as any friend's would be.
+            let ep_al = ep_a.clone();
+            let app_la = app_a.clone();
+            let listening_a = tokio::spawn(async move {
+                loop {
+                    let Some(incoming) = ep_al.accept().await else { break };
+                    let app = app_la.clone();
+                    tokio::spawn(async move {
+                        if let Ok(conn) = incoming.await {
+                            handle(app, "words-a".into(), conn).await;
+                        }
+                    });
+                }
+            });
+            let ep_bl = ep_b.clone();
+            let app_lb = app_b.clone();
+            let listening = tokio::spawn(async move {
+                loop {
+                    let Some(incoming) = ep_bl.accept().await else { break };
+                    let app = app_lb.clone();
+                    tokio::spawn(async move {
+                        if let Ok(conn) = incoming.await {
+                            handle(app, "words-b".into(), conn).await;
+                        }
+                    });
+                }
+            });
+            // A adds B: "I added you" goes over and lands as a request on B's side.
+            app_a.db.set_friend("words-a", &b_key, "out");
+            let conn = ep_a.connect(addr_b.clone(), ALPN).await.expect("connected");
+            let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+            send_msg(&mut send, &Msg::Friend { peer: a_key.clone() }).await.unwrap();
+            let mut waited = 0;
+            while app_b.db.friend_state("words-b", &a_key).is_none() && waited < 200 {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                waited += 1;
+            }
+            assert_eq!(app_b.db.friend_state("words-b", &a_key).as_deref(), Some("in"));
+
+            // B accepts: "they accepted" goes back and completes the friendship on A's side.
+            app_b.db.set_friend("words-b", &a_key, "friend");
+            let conn = ep_b.connect(addr_a.clone(), ALPN).await.expect("connected");
+            let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+            send_msg(&mut send, &Msg::FriendOk { peer: b_key.clone() }).await.unwrap();
+            let mut waited = 0;
+            while app_a.db.friend_state("words-a", &b_key).as_deref() != Some("friend") && waited < 200 {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                waited += 1;
+            }
+            assert_eq!(app_a.db.friend_state("words-a", &b_key).as_deref(), Some("friend"));
+
+            // Blocked stays blocked: the word comes back, and nothing changes.
+            app_b.db.set_friend("words-b", &a_key, "blocked");
+            let conn = ep_a.connect(addr_b.clone(), ALPN).await.expect("connected");
+            let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+            send_msg(&mut send, &Msg::Friend { peer: a_key.clone() }).await.unwrap();
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            assert_eq!(app_b.db.friend_state("words-b", &a_key).as_deref(), Some("blocked"));
+            listening.abort();
+            listening_a.abort();
+        });
     }
 
     /// The session arms the emulator's command once: `--host` for the inviter, `--connect` for the

@@ -2707,6 +2707,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Block</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -4875,6 +4950,18 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation type="unfinished" />
     </message>
@@ -5531,6 +5618,22 @@
     </message>
     <message>
         <source>Last sync failed: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
         <translation type="unfinished" />
     </message>
     <message>

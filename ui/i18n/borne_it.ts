@@ -2707,6 +2707,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>Aggiungi un amico</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>Amico</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>Vuole essere tuo amico</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>In attesa di risposta</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>Bloccato</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>Codice amico o link</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>Richiesta di amicizia inviata.</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Accetta</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>Annullare la richiesta</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Rimuovi</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Blocca</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>Giocare insieme</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>IL TUO CODICE</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>Un amico ti aggiunge scansionando questo o digitando il tuo link. Confronta il codice breve di persona — da solo non identifica nessuno.</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>AMICI</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>Gli amici giocano insieme dalla pagina di qualsiasi gioco. Un invito arriva sopra ciò che hai a schermo.</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -4875,6 +4950,18 @@
         <translation>%1 installato.</translation>
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation>Giocare insieme è ora concesso.</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>Giocare insieme è disattivato.</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>Consentire il gioco in rete chiede il codice genitoriale.</translation>
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation>Giocare dalla rete non è disponibile qui: %1</translation>
     </message>
@@ -6392,6 +6479,22 @@
     <message>
         <source>Graphics, memory and disk speed of this device, to understand a slow game</source>
         <translation>Grafica, memoria e velocità del disco di questo dispositivo, per capire un gioco lento</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>Giocare insieme</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>Il tuo codice e QR amico, i tuoi amici — e giocare insieme in rete</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>Gioca con gli amici</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>Giocare insieme in rete, disattivato finché non concesso: attivarlo chiede il codice genitoriale.</translation>
     </message>
     <message>
         <source>Quit Borne</source>

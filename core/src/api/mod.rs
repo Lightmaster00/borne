@@ -294,6 +294,8 @@ fn install_mode(app: &Shared) -> String {
 
 fn settings(app: &Shared) -> Value {
     json!({ "install_mode": install_mode(app), "stream": stream::status(app), "update": update::status(app),
+            // Remote play for the active profile (a child's: off until its parent allows it).
+            "remote_play": app.active_profile().map(|p| crate::netplay::remote_play(app, &p.id)).unwrap_or(true),
             "media": crate::media::report(app), "screenscraper": crate::screenscraper::status(app),
             "emulators": crate::emulators::list(app),
             "system_files": crate::systemfiles::status(app),
