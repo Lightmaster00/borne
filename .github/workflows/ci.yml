@@ -42,6 +42,14 @@ jobs:
       - uses: ./.github/actions/qt-linux
       - name: QML syntax
         run: scripts/check-qml.sh qt-ess/PySide6
+      # qmllint does not build a component: one that cannot load (a handler set twice…) passes it
+      # and the interface refuses to start. Each file compiled by Qt's own engine, no window.
+      - name: QML components load
+        run: |
+          pip download -q --no-deps -d "$RUNNER_TEMP/sb" "shiboken6==6.8.3"
+          python3 -m zipfile -e "$RUNNER_TEMP"/sb/shiboken6-*.whl "$RUNNER_TEMP/sb"
+          QT_QPA_PLATFORM=offscreen PYTHONPATH="$PWD/qt-ess:$RUNNER_TEMP/sb" LD_LIBRARY_PATH="$PWD/qt/lib" \
+            python3 scripts/ci/qml_compile.py . qt/qml
       - name: Library shelf layout
         run: node tests/shelf_test.js
       - name: Pads' battery helpers

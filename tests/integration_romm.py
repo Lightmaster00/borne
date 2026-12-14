@@ -162,10 +162,15 @@ try:
     picked = [g for g in lib if g["version_count"] >= 1][:2]
     coll = romm_form("POST", "/api/collections", {"name": "Borne test collection"})
     romm_form("PUT", f"/api/collections/{coll['id']}", {"rom_ids": json.dumps([g["rom_id"] for g in picked])})
-    before = call(api, "GET", "/api/v1/status")[1]["sync"]["last_sync"]
-    call(api, "POST", "/api/v1/sync", {})
-    wait(lambda: (lambda st: not st["running"] and st["last_sync"] != before)(call(api, "GET", "/api/v1/status")[1]["sync"]), 60, "sync")
-    mine = [c for c in call(api, "GET", "/api/v1/collections")[1] if c["name"] == "Borne test collection"]
+    # The core drops a sync asked within 3 s of the last one, and a sync can end in the second the
+    # last one did (last_sync is in seconds): ask again until the collection is there.
+    def collection_synced():
+        call(api, "POST", "/api/v1/sync", {})
+        time.sleep(4)
+        st = call(api, "GET", "/api/v1/status")[1]["sync"]
+        found = [c for c in call(api, "GET", "/api/v1/collections")[1] if c["name"] == "Borne test collection"]
+        return found if not st["running"] and found else None
+    mine = wait(collection_synced, 90, "sync")
     check(len(mine) == 1 and sorted(mine[0]["groups"]) == sorted(g["group_key"] for g in picked),
           "a RomM collection shown with its games (groups)")
     romm("DELETE", f"/api/collections/{coll['id']}")
