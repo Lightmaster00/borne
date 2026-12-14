@@ -31,6 +31,12 @@ const ALIASES: &[(&str, &str)] = &[
     ("msx2", "msx"),
 ];
 
+/// Whether a console's slug is one a file name can carry: it comes from the RomM server, and only
+/// lower-case letters, digits and dashes ever name a console — nothing like `../`.
+fn plain_slug(slug: &str) -> bool {
+    !slug.is_empty() && slug.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
 /// The console whose frame a slug gets.
 pub fn family(slug: &str) -> &str {
     ALIASES.iter().find(|(a, _)| *a == slug).map(|(_, f)| *f).unwrap_or(slug)
@@ -66,6 +72,9 @@ pub fn enabled(display: &Map<String, Value>, screen: Option<(u32, u32)>, crt: bo
 
 /// The console's frame picture — the 4K one on a screen that asks for it — when Borne ships one.
 pub fn image(app: &Shared, slug: &str, screen: Option<(u32, u32)>) -> Option<PathBuf> {
+    if !plain_slug(slug) {
+        return None;
+    }
     let dir = app.ui.join("consoles").join(family(slug));
     let big = matches!(screen, Some((_, h)) if h >= 2160);
     for name in [if big { "bezel-4k.png" } else { "bezel.png" }, "bezel.png", "bezel-4k.png"] {
@@ -79,6 +88,9 @@ pub fn image(app: &Shared, slug: &str, screen: Option<(u32, u32)>) -> Option<Pat
 
 /// The RetroArch overlay file pointing at the picture, written in the profile's folder.
 pub fn write_overlay(app: &Shared, profile: &str, slug: &str, image: &Path) -> Result<PathBuf, String> {
+    if !plain_slug(slug) {
+        return Err("no frame for this console".into());
+    }
     let dir = app.paths.profiles().join(profile).join("overlays");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!("{}.cfg", family(slug)));
@@ -89,7 +101,8 @@ pub fn write_overlay(app: &Shared, profile: &str, slug: &str, image: &Path) -> R
 /// The overlay file's contents: one full-screen overlay over the picture.
 fn overlay_cfg(image: &Path) -> String {
     let q = image.to_string_lossy().replace('"', "");
-    format!("overlays = 1\noverlay0_overlay = {q}\noverlay0_full_screen = true\noverlay0_descs = 0\n")
+    // Quoted, as RetroArch writes its own: a path with a space stays whole.
+    format!("overlays = 1\noverlay0_overlay = \"{q}\"\noverlay0_full_screen = true\noverlay0_descs = 0\n")
 }
 
 #[cfg(test)]
@@ -132,11 +145,23 @@ mod tests {
     }
 
     #[test]
+    fn a_slug_never_leaves_the_frames_folder() {
+        assert!(plain_slug("nes") && plain_slug("pc-engine") && plain_slug("turbografx16--1"));
+        assert!(!plain_slug("../../etc") && !plain_slug("nes/x") && !plain_slug("") && !plain_slug("NES"));
+        let dir = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(dir.path(), crate::pad::PadState::default());
+        assert!(image(&app, "../..", None).is_none());
+        assert!(write_overlay(&app, "p1", "../../x", Path::new("/a b/bezel.png")).is_err());
+        // A path with a space is written whole.
+        assert!(overlay_cfg(Path::new("/a b/bezel.png")).contains("overlay0_overlay = \"/a b/bezel.png\""));
+    }
+
+    #[test]
     fn the_overlay_file_points_at_the_picture() {
         let cfg = overlay_cfg(Path::new("/tmp/borne/ui/consoles/nes/bezel.png"));
         assert_eq!(
             cfg,
-            "overlays = 1\noverlay0_overlay = /tmp/borne/ui/consoles/nes/bezel.png\noverlay0_full_screen = true\noverlay0_descs = 0\n"
+            "overlays = 1\noverlay0_overlay = \"/tmp/borne/ui/consoles/nes/bezel.png\"\noverlay0_full_screen = true\noverlay0_descs = 0\n"
         );
     }
 
