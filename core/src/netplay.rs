@@ -103,8 +103,43 @@ async fn send_msg(send: &mut iroh::endpoint::SendStream, msg: &Msg) -> Result<()
 
 /// Reads one message from a stream (its sender finished it).
 async fn recv_msg(recv: &mut iroh::endpoint::RecvStream) -> Result<Msg, String> {
-    let bytes = recv.read_to_end(1 << 16).await.map_err(|e| e.to_string())?;
+    let bytes = recv.read_to_end(MAX_MSG).await.map_err(|e| e.to_string())?;
     decode(&bytes).ok_or_else(|| "the friend sent something Borne does not speak".to_string())
+}
+
+/// The longest message a friend may send: anything larger is not Borne speaking.
+const MAX_MSG: usize = 1 << 16;
+
+/// Writes one message at the head of a stream that goes on carrying bytes (a tunnel): its length,
+/// then its JSON. The stream is not finished: the tunnel's bytes follow on it.
+async fn send_frame(send: &mut iroh::endpoint::SendStream, msg: &Msg) -> Result<(), String> {
+    let bytes = encode(msg);
+    send.write_all(&(bytes.len() as u32).to_be_bytes()).await.map_err(|e| e.to_string())?;
+    send.write_all(&bytes).await.map_err(|e| e.to_string())
+}
+
+/// Reads the message at the head of a stream (`send_frame`); what follows stays in the stream.
+async fn recv_frame(recv: &mut iroh::endpoint::RecvStream) -> Result<Msg, String> {
+    let mut len = [0u8; 4];
+    recv.read_exact(&mut len).await.map_err(|e| e.to_string())?;
+    let len = u32::from_be_bytes(len) as usize;
+    if len > MAX_MSG {
+        return Err("the friend sent something Borne does not speak".into());
+    }
+    let mut bytes = vec![0u8; len];
+    recv.read_exact(&mut bytes).await.map_err(|e| e.to_string())?;
+    decode(&bytes).ok_or_else(|| "the friend sent something Borne does not speak".to_string())
+}
+
+/// Who is at the other end: the key its connection proved in the handshake, as a friend code
+/// carries it. A message's own words about who sent it are never believed.
+fn remote_key(conn: &iroh::endpoint::Connection) -> String {
+    crate::friends::key_text(conn.remote_id().as_bytes())
+}
+
+/// What an inviter calls itself, shown over the interface: a short name of plain characters.
+fn shown_name(from: &str) -> String {
+    from.chars().filter(|c| !c.is_control()).take(32).collect::<String>().trim().to_string()
 }
 
 /// The peer's public key (base32, as a friend code carries it) as an iroh id.
@@ -170,18 +205,15 @@ async fn listen_tunnel(conn: iroh::endpoint::Connection, host_port: u16) -> std:
             let Ok((sock, _)) = listener.accept().await else { break };
             let conn = conn.clone();
             tokio::spawn(async move {
-                // The request on its own stream; the tunnel's bytes on a second one.
-                let (mut ask, _) = match conn.open_bi().await {
+                // One stream per connection: the request at its head, the tunnel's bytes after it
+                // — two connections at once can never take each other's stream.
+                let (mut send, recv) = match conn.open_bi().await {
                     Ok(s) => s,
                     Err(_) => return,
                 };
-                if send_msg(&mut ask, &Msg::Pipe { game: 0, port: host_port }).await.is_err() {
+                if send_frame(&mut send, &Msg::Pipe { game: 0, port: host_port }).await.is_err() {
                     return;
                 }
-                let (send, recv) = match conn.open_bi().await {
-                    Ok(s) => s,
-                    Err(_) => return,
-                };
                 pipe(sock, send, recv).await;
             });
         }
@@ -296,7 +328,9 @@ pub fn session_ended(game: i64) {
     drop(slot);
     runtime().spawn(async move {
         if let Ok((mut send, _)) = conn.open_bi().await {
-            let _ = send_msg(&mut send, &Msg::Bye { game }).await;
+            if send_frame(&mut send, &Msg::Bye { game }).await.is_ok() {
+                let _ = send.finish();
+            }
         }
         conn.close(0u8.into(), b"the session ended");
     });
@@ -340,19 +374,15 @@ async fn wait_running(app: &Shared, game: i64, started: Result<Result<serde_json
     }
 }
 
-/// Carries every tunnel request of one connection until it ends or the friend says goodbye: each
-/// request joins its port — the host's emulator — and is carried both ways, on the stream after
-/// the request. Requests are taken in arrival order; an emulator opening several connections at
-/// once would interleave their streams — to check against real emulators with the prototype.
-async fn serve_pipes(conn: iroh::endpoint::Connection) {
+/// Carries every tunnel of one session until the connection ends or the friend says goodbye:
+/// each stream opens with its request and carries its bytes after it, joined to `port` — the
+/// host's emulator, the only port a friend's tunnel ever reaches (the port a request names is not
+/// believed: any other would open this machine's own services to the friend).
+async fn serve_pipes(conn: iroh::endpoint::Connection, port: u16) {
     loop {
-        // The request comes in on its own stream; the tunnel's bytes on the one right after it.
-        // Both are taken here, in order — a second acceptor running beside this loop could take
-        // the wrong stream — then only the carrying is spawned.
-        let Ok((_ask_send, mut ask_recv)) = conn.accept_bi().await else { break };
-        match recv_msg(&mut ask_recv).await {
-            Ok(Msg::Pipe { port, .. }) => {
-                let Ok((send, recv)) = conn.accept_bi().await else { break };
+        let Ok((send, mut recv)) = conn.accept_bi().await else { break };
+        match recv_frame(&mut recv).await {
+            Ok(Msg::Pipe { .. }) => {
                 tokio::spawn(async move {
                     if let Ok(sock) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
                         pipe(sock, send, recv).await;
@@ -387,7 +417,7 @@ async fn host_session(app: Shared, conn: iroh::endpoint::Connection, game: i64) 
         Err(_) => return,
     }
     set_active(game, conn.clone());
-    serve_pipes(conn.clone()).await;
+    serve_pipes(conn.clone(), HOST_PORT).await;
     // The friend left, or the connection ended: a session still up goes with it.
     if crate::emulators::playing_rom() == Some(game) {
         crate::emulators::stop();
@@ -553,8 +583,16 @@ pub fn serve(app: &Shared, profile: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// One connection from a friend: an invitation (shown to the player), or a tunnel request.
+/// One connection from a peer: an invitation (shown to the player) or a friend's word. Who it is
+/// comes from its connection's key, never from what it says; a blocked peer is closed at once, and
+/// only a friend may invite. A tunnel exists only inside a session (`serve_pipes`), never here.
 async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) {
+    let peer = remote_key(&conn);
+    let state = app.db.friend_state(&profile, &peer);
+    if state.as_deref() == Some("blocked") {
+        conn.close(0u8.into(), b"blocked");
+        return;
+    }
     let (mut send, mut recv) = match conn.accept_bi().await {
         Ok(s) => s,
         Err(_) => return,
@@ -565,6 +603,13 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
     };
     match msg {
         Msg::Invite { game, name, sha1, emu, from } => {
+            // Only a friend invites: anyone else who knows this code is not shown to the player.
+            if state.as_deref() != Some("friend") {
+                let _ = send_msg(&mut send, &Msg::Decline { game, reason: Some("you are not friends".into()) }).await;
+                conn.closed().await;
+                return;
+            }
+            let from = shown_name(&from);
             // A child's profile plays together only once its parent allows it.
             if !remote_play(&app, &profile) {
                 let _ = send_msg(&mut send, &Msg::Decline { game, reason: Some("remote play is off for this profile".into()) }).await;
@@ -601,27 +646,17 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
             // The connection stays until the friend closes it: what was written reaches him.
             conn.closed().await;
         }
-        Msg::Pipe { port, .. } => {
-            // The guest's emulator wants the host's: join it and carry both ways, on the stream
-            // after the request.
-            if let Ok(sock) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
-                if let Ok((send, recv)) = conn.accept_bi().await {
-                    pipe(sock, send, recv).await;
-                }
-            }
-        }
-        Msg::Friend { peer } => {
-            // "I added you": shown as a request in their list, once. Blocked stays blocked —
-            // they cannot come back unasked; one who asked first is answered by it.
-            let known = app.db.friend_state(&profile, &peer);
-            if parse_peer(&peer).is_ok() && (known.is_none() || known.as_deref() == Some("out")) {
+        Msg::Friend { .. } => {
+            // "I added you", from the key the connection proved: shown as a request in the list,
+            // once. Blocked stays blocked (closed above); one who asked first is answered by it.
+            if state.is_none() || state.as_deref() == Some("out") {
                 app.db.set_friend(&profile, &peer, "in");
                 app.emit(serde_json::json!({ "type": "friends" }));
             }
         }
-        Msg::FriendOk { peer } => {
-            // "They accepted": the request on our side becomes a friendship.
-            if parse_peer(&peer).is_ok() && app.db.friend_state(&profile, &peer).as_deref() == Some("out") {
+        Msg::FriendOk { .. } => {
+            // "They accepted": only the one we asked can complete our request — its key proves it.
+            if state.as_deref() == Some("out") {
                 app.db.set_friend(&profile, &peer, "friend");
                 app.emit(serde_json::json!({ "type": "friends" }));
             }
@@ -746,7 +781,7 @@ mod tests {
             let host_side = tokio::spawn(async move {
                 let incoming = ep_host.accept().await.expect("an incoming connection");
                 let conn = incoming.await.expect("accepted");
-                serve_pipes(conn).await;
+                serve_pipes(conn, host_port).await;
             });
 
             // The guest: a local port whose connections Borne carries to the host's port.
@@ -804,7 +839,7 @@ mod tests {
                 }
                 let (mut send, _recv) = conn.open_bi().await.expect("a stream");
                 send_msg(&mut send, &Msg::Ready { game: 7, port: host_port }).await.expect("the port");
-                serve_pipes(conn).await;
+                serve_pipes(conn, host_port).await;
             });
 
             // The guest's Borne: the invitation, the answer, the port — then its tunnel.
@@ -840,7 +875,8 @@ mod tests {
 
             // Goodbye: the host stops carrying, and the session is over on both sides.
             let (mut send, _recv) = conn.open_bi().await.unwrap();
-            send_msg(&mut send, &Msg::Bye { game: 7 }).await.unwrap();
+            send_frame(&mut send, &Msg::Bye { game: 7 }).await.unwrap();
+            send.finish().unwrap();
             echo.await.unwrap();
             tokio::time::timeout(std::time::Duration::from_secs(5), host_side).await.expect("the session ended").unwrap();
         });
@@ -948,14 +984,126 @@ mod tests {
 
             // Blocked stays blocked: the word comes back, and nothing changes.
             app_b.db.set_friend("words-b", &a_key, "blocked");
-            let conn = ep_a.connect(addr_b.clone(), ALPN).await.expect("connected");
-            let (mut send, _recv) = conn.open_bi().await.expect("a stream");
-            send_msg(&mut send, &Msg::Friend { peer: a_key.clone() }).await.unwrap();
+            // Its connection is closed at once: the word may not even get through.
+            if let Ok(conn) = ep_a.connect(addr_b.clone(), ALPN).await {
+                if let Ok((mut send, _recv)) = conn.open_bi().await {
+                    let _ = send_msg(&mut send, &Msg::Friend { peer: a_key.clone() }).await;
+                }
+            }
             tokio::time::sleep(std::time::Duration::from_millis(300)).await;
             assert_eq!(app_b.db.friend_state("words-b", &a_key).as_deref(), Some("blocked"));
             listening.abort();
             listening_a.abort();
         });
+    }
+
+    /// What a peer says about who it is is never believed, and only a friend invites: a stranger
+    /// who knows the code cannot complete a request it was not asked, nor pose as someone else, nor
+    /// reach the player with an invitation; and no tunnel opens outside a session.
+    #[test]
+    fn a_stranger_cannot_pose_invite_nor_tunnel() {
+        let dir = tempfile::tempdir().unwrap();
+        let app_a = crate::state::test_app(&dir.path().join("a"), crate::pad::PadState::default());
+        let app_c = crate::state::test_app(&dir.path().join("c"), crate::pad::PadState::default());
+        app_a.paths.ensure().unwrap();
+        app_c.paths.ensure().unwrap();
+        crate::friends::identity(&app_a, "stranger-a").unwrap();
+        let c_key = crate::friends::identity(&app_c, "stranger-c").unwrap();
+        // A asked B (a key that is not C's) and waits for its answer.
+        let b_key = crate::friends::key_text(SecretKey::from_bytes(&[7u8; 32]).public().as_bytes());
+        app_a.db.set_friend("stranger-a", &b_key, "out");
+        let ep_a = endpoint_with(&app_a, "stranger-a", presets::Minimal).expect("endpoint a");
+        let ep_c = endpoint_with(&app_c, "stranger-c", presets::Minimal).expect("endpoint c");
+        let addr_a = ep_a.addr();
+        runtime().block_on(async move {
+            let app_la = app_a.clone();
+            let listening = tokio::spawn(async move {
+                loop {
+                    let Some(incoming) = ep_a.accept().await else { break };
+                    let app = app_la.clone();
+                    tokio::spawn(async move {
+                        if let Ok(conn) = incoming.await {
+                            handle(app, "stranger-a".into(), conn).await;
+                        }
+                    });
+                }
+            });
+            // C says "they accepted" in B's name: A's request stays a request.
+            let conn = ep_c.connect(addr_a.clone(), ALPN).await.expect("connected");
+            let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+            send_msg(&mut send, &Msg::FriendOk { peer: b_key.clone() }).await.unwrap();
+            // C says "I added you" in B's name: the request that lands is C's, not B's.
+            let conn = ep_c.connect(addr_a.clone(), ALPN).await.expect("connected");
+            let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+            send_msg(&mut send, &Msg::Friend { peer: b_key.clone() }).await.unwrap();
+            let mut waited = 0;
+            while app_a.db.friend_state("stranger-a", &c_key).is_none() && waited < 200 {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                waited += 1;
+            }
+            assert_eq!(app_a.db.friend_state("stranger-a", &b_key).as_deref(), Some("out"));
+            assert_eq!(app_a.db.friend_state("stranger-a", &c_key).as_deref(), Some("in"));
+
+            // C, not a friend, invites: declined before the player sees anything.
+            let conn = ep_c.connect(addr_a.clone(), ALPN).await.expect("connected");
+            let (mut send, mut recv) = conn.open_bi().await.expect("a stream");
+            let invite = Msg::Invite { game: 7, name: "x".into(), sha1: None, emu: String::new(), from: "B".into() };
+            send_msg(&mut send, &invite).await.unwrap();
+            assert!(matches!(recv_msg(&mut recv).await.unwrap(), Msg::Decline { .. }));
+            assert!(pending().lock().unwrap().get(&7).is_none());
+
+            // C asks for a tunnel to one of A's own ports outside any session: nothing is joined.
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let port = listener.local_addr().unwrap().port();
+            let conn = ep_c.connect(addr_a.clone(), ALPN).await.expect("connected");
+            let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+            send_msg(&mut send, &Msg::Pipe { game: 0, port }).await.unwrap();
+            let joined = tokio::time::timeout(std::time::Duration::from_millis(500), listener.accept()).await;
+            assert!(joined.is_err(), "a tunnel reached a local port outside a session");
+            listening.abort();
+        });
+    }
+
+    /// Inside a session, a tunnel only ever reaches the session's port, whatever port it names.
+    #[test]
+    fn a_tunnel_reaches_only_the_sessions_port() {
+        let dir = tempfile::tempdir().unwrap();
+        let app_a = crate::state::test_app(&dir.path().join("a"), crate::pad::PadState::default());
+        let app_b = crate::state::test_app(&dir.path().join("b"), crate::pad::PadState::default());
+        app_a.paths.ensure().unwrap();
+        app_b.paths.ensure().unwrap();
+        crate::friends::identity(&app_a, "port-a").unwrap();
+        crate::friends::identity(&app_b, "port-b").unwrap();
+        let ep_host = endpoint_with(&app_a, "port-a", presets::Minimal).expect("host endpoint");
+        let ep_guest = endpoint_with(&app_b, "port-b", presets::Minimal).expect("guest endpoint");
+        let addr_host = ep_host.addr();
+        runtime().block_on(async move {
+            // The session's emulator, and another service of the host's that must stay out of reach.
+            let session = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let session_port = session.local_addr().unwrap().port();
+            let other = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let other_port = other.local_addr().unwrap().port();
+            let host_side = tokio::spawn(async move {
+                let conn = ep_host.accept().await.expect("incoming").await.expect("accepted");
+                serve_pipes(conn, session_port).await;
+            });
+            let conn = ep_guest.connect(addr_host, ALPN).await.unwrap();
+            // The guest names the other service's port.
+            let local = listen_tunnel(conn, other_port).await.unwrap();
+            let _sock = tokio::net::TcpStream::connect(("127.0.0.1", local)).await.unwrap();
+            let reached = tokio::time::timeout(std::time::Duration::from_secs(5), session.accept()).await;
+            assert!(reached.is_ok(), "the tunnel did not reach the session's port");
+            let leaked = tokio::time::timeout(std::time::Duration::from_millis(300), other.accept()).await;
+            assert!(leaked.is_err(), "the tunnel reached another port");
+            host_side.abort();
+        });
+    }
+
+    #[test]
+    fn an_inviters_name_is_short_and_plain() {
+        assert_eq!(shown_name("Light"), "Light");
+        assert_eq!(shown_name("A\nB\u{7}C"), "ABC");
+        assert_eq!(shown_name(&"x".repeat(100)).chars().count(), 32);
     }
 
     /// The session arms the emulator's command once: `--host` for the inviter, `--connect` for the

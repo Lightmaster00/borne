@@ -63,6 +63,12 @@ pub fn parse(code: &str) -> Option<String> {
     Some(base32(&raw))
 }
 
+/// A public key as a friend code carries it (base32): how a connection's proven key is compared
+/// with the list.
+pub fn key_text(raw: &[u8; 32]) -> String {
+    base32(raw)
+}
+
 fn base32(bytes: &[u8]) -> String {
     // Five bits at a time, no padding.
     let mut out = String::new();

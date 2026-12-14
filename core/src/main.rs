@@ -262,6 +262,19 @@ fn main() {
     eprintln!("[borne] events {ws_url}");
     logfile::write("start", &format!("API on port {http_port}, events on port {ws_port}"));
 
+    // A profile with friends listens from the start: a friend may invite at any time, and requests
+    // still waiting are sent again. A profile without friends opens nothing on the network.
+    {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            if let Some(p) = app.active_profile() {
+                if !app.db.friends_of(&p.id).is_empty() {
+                    let _ = netplay::serve(&app, &p.id);
+                }
+            }
+        });
+    }
+
     if no_ui {
         loop {
             std::thread::sleep(Duration::from_millis(500));
