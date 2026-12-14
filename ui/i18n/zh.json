@@ -1595,5 +1595,6 @@
  "The file on RomM itself is damaged: upload this game to RomM again.": "RomM 上的文件本身已损坏：请重新将这个游戏上传到 RomM。",
  "The file received is damaged or differs from the one on RomM. Download it again from zero.": "收到的文件已损坏或与 RomM 上的不同。请从头重新下载。",
  "%1 is low on battery (%2 %)": "%1 电量不足（%2 %）",
- "%1 is almost out of battery (%2 %)": "%1 即将没电（%2 %）"
+ "%1 is almost out of battery (%2 %)": "%1 即将没电（%2 %）",
+ "Ignore": "忽略"
 }

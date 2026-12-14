@@ -1628,5 +1628,6 @@
  "The file on RomM itself is damaged: upload this game to RomM again.": "Die Datei auf RomM selbst ist beschädigt: Lade dieses Spiel erneut auf RomM hoch.",
  "The file received is damaged or differs from the one on RomM. Download it again from zero.": "Die erhaltene Datei ist beschädigt oder weicht von der auf RomM ab. Lade sie komplett neu herunter.",
  "%1 is low on battery (%2 %)": "%1 hat einen niedrigen Akkustand (%2 %)",
- "%1 is almost out of battery (%2 %)": "%1 ist fast leer (%2 %)"
+ "%1 is almost out of battery (%2 %)": "%1 ist fast leer (%2 %)",
+ "Ignore": "Übergehen"
 }

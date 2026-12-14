@@ -185,10 +185,47 @@ Window {
         set("collections", Shelf.collections(rows, homeConsoles, rommCollections, hourClock))
         set("wall", Shelf.storeCards(rows, storeConsoles))
     }
+
+    // ---------- Resume from the home ----------
+    // The last game played within 30 days, and where it left off: its newest save state when there
+    // is one ("Resume" — A relaunches the game at that spot), else "Continue" (the game starts
+    // normally). B hides the offer until the next game.
+    property var resumeCard: null        // { rom_id, state: string|null, modified, picture }
+    property bool resumeDismissed: false
+    function loadResumeCard() {
+        const prevRom = resumeCard ? resumeCard.rom_id : -1
+        resumeCard = null
+        const first = recents.length ? rows[indexByRom[recents[0]]] : null
+        if (!first || !first.last_played) return
+        const now = Math.floor(Date.now() / 1000)
+        if (now - first.last_played > 30 * 86400) return
+        const rom = first.rom_id
+        api("GET", "/api/v1/games/" + rom + "/states", null, function (list) {
+            // The answer may come after the row moved on: only for the game still first.
+            if (!recents.length || recents[0] !== rom) return
+            const offer = Shelf.resumeOffer(first, list, now)
+            if (!offer) return
+            if (prevRom !== rom) resumeDismissed = false
+            resumeCard = {
+                rom_id: offer.rom_id,
+                state: offer.state,
+                modified: offer.modified,
+                picture: offer.picture ? apiBase + "/api/v1/games/" + rom + "/states/" + encodeURIComponent(offer.state) + "/picture?v=" + offer.modified : ""
+            }
+        })
+    }
+    // The offer is on the home's first card, not dismissed.
+    function resumeActive() {
+        return libTab === "home" && !folder && homeZone === "row" && rowIndex === 0
+            && resumeCard !== null && !resumeDismissed && recents.length > 0 && recents[0] === resumeCard.rom_id
+    }
     readonly property bool wallMode: libTab === "store" && !folder
     property int wallIndex: 0
     onWallChanged: if (wallIndex >= wall.length) wallIndex = Math.max(0, wall.length - 1)
-    onRecentsChanged: if (rowIndex > recents.length) rowIndex = recents.length
+    onRecentsChanged: {
+        if (rowIndex > recents.length) rowIndex = recents.length
+        loadResumeCard()
+    }
     onCollectionsChanged: if (shelfIndex >= collections.length) shelfIndex = Math.max(0, collections.length - 1)
     function openFolder(f) {
         if (!f) return
@@ -895,6 +932,8 @@ Window {
                 launchGame = pageGame && pageGame.rom_id === s.rom_id ? pageGame : i !== undefined && rows[i] ? rows[i] : { rom_id: s.rom_id, name: s.name }
             }
             gameMode = true
+            // A new game: the resume offer may come back, for this one or another.
+            resumeDismissed = false
             launchPhase = "starting"; launchStarted.restart()
         } else {
             launchPlayers = null
@@ -1067,8 +1106,11 @@ Window {
         if (homeZone === "rail") { const r = railItems[railIndex]; if (r) railAction(r.id); return }
         if (libTab === "store") { if (wall[wallIndex]) enterConsole(wall[wallIndex].slug); return }
         if (homeZone === "shelf") { openCollection(collections[shelfIndex]); return }
-        if (rowGame) openGame(rowGame.rom_id)
-        else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: qsTr("All my games") })
+        if (rowGame) {
+            // The resume card: A relaunches the game where it left off, not its page.
+            if (resumeActive()) { play(rowGame, false, resumeCard.state || ""); return }
+            openGame(rowGame.rom_id)
+        } else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: qsTr("All my games") })
     }
     // The arrows outside a folder.
     function moveHome(a) {
@@ -1342,8 +1384,10 @@ Window {
             closeFolder()
             if (f.kind === "store") wallIndex = Math.max(0, wall.findIndex(c => c.slug === f.slug))
         }
-        // Back: to the menu on the left (and from it, to the games).
+        // Back: to the menu on the left (and from it, to the games). On the resume card, B hides
+        // its offer until the next game instead.
         else if (a === "b" && homeZone === "rail") { sfx.play("move"); homeZone = libTab === "store" ? "wall" : "row" }
+        else if (a === "b" && resumeActive()) { sfx.play("back"); resumeDismissed = true }
         else if (a === "b") { sfx.play("back"); railIndex = Math.max(0, railItems.findIndex(r => r.id === libTab)); homeZone = "rail" }
         else if (a === "lb") setTab("home")
         else if (a === "rb") setTab("store")
@@ -1685,6 +1729,9 @@ Window {
             tab: win.libTab
             zone: win.homeZone
             recents: win.recents
+            // The resume card on the home's first game: its save state's picture, and the offer.
+            resumePicture: win.resumeActive() && win.resumeCard ? win.resumeCard.picture : ""
+            resumeBadge: win.resumeActive() ? (win.resumeCard.state ? qsTr("Resume") : qsTr("Continue")) : ""
             rowIndex: win.rowIndex
             collections: win.collections
             shelfIndex: win.shelfIndex
@@ -1792,6 +1839,7 @@ Window {
                     return h
                 }
                 if (win.homeZone === "shelf") return [["A", qsTr("Open"), "a"], ["▲", qsTr("Recently played"), "up"], ["Y", qsTr("Order"), "y"], ["B", qsTr("Menu"), "b"]]
+                if (win.resumeActive()) return [["A", win.resumeCard.state ? qsTr("Resume") : qsTr("Continue"), "a"], ["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Ignore"), "b"]]
                 return [["A", qsTr("Open"), "a"], ["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Menu"), "b"]]
             }
         }

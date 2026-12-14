@@ -4063,6 +4063,16 @@
     <message>
         <source>Report copied.</source>
         <translation>Rapport copié.</translation>
+        <source>Resume</source>
+        <translation>Reprendre</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Ignorer</translation>
     </message>
     <message>
         <source>Game mode (test) — Esc to go back</source>

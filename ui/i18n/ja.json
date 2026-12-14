@@ -1595,5 +1595,6 @@
  "The file on RomM itself is damaged: upload this game to RomM again.": "RomM 上のファイル自体が破損しています：このゲームを再度 RomM にアップロードしてください。",
  "The file received is damaged or differs from the one on RomM. Download it again from zero.": "受信したファイルが破損しているか、RomM のものと異なります。最初から再ダウンロードしてください。",
  "%1 is low on battery (%2 %)": "%1 のバッテリー残量が少なくなっています（%2 %）",
- "%1 is almost out of battery (%2 %)": "%1 のバッテリーが残りわずかです（%2 %）"
+ "%1 is almost out of battery (%2 %)": "%1 のバッテリーが残りわずかです（%2 %）",
+ "Ignore": "無視"
 }

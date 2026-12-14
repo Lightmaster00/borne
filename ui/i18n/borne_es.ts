@@ -4136,6 +4136,14 @@
         <source>Profile “%1” paired with RomM.</source>
         <translation>Perfil «%1» vinculado con RomM.</translation>
     </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reanudar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
     <message numerus="yes">
         <source>%n game(s) of your server to discover</source>
         <translation><numerusform>%n juego de tu servidor por descubrir</numerusform><numerusform>%n juegos de tu servidor por descubrir</numerusform></translation>
@@ -4227,6 +4235,10 @@
     <message>
         <source>Collections</source>
         <translation>Colecciones</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Omitir</translation>
     </message>
     <message>
         <source>Sound off</source>

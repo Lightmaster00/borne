@@ -25,6 +25,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - A game's case turned over with LB / RB to see its back
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
+- "Resume" from the home: the last game played within 30 days comes first with its save state's picture; A relaunches it where you left off (B hides the offer until the next game)
 - Controllers' batteries: the level of each pad in the foot bar and on "Who's playing?", with a quiet warning under 15 % (and again under 5 %), never during a game
 - Download failures explained: each one says its cause in plain words (disk full, server not answering, damaged file, interrupted transfer…) and offers the action that fits — retry, resume where it stopped, test the connection, or copy a shareable report
 
