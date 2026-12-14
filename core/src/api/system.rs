@@ -48,6 +48,17 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         // RomM servers on the local network (first start: no address to type).
         (Method::Get, ["api", "v1", "server", "discover"]) => ok(req, crate::discover::scan()),
+        // The server asked again from where a download failed: does it answer now?
+        (Method::Post, ["api", "v1", "romm", "test"]) => match app.client() {
+            None => err(req, 400, "no paired profile"),
+            Some(client) => match client.heartbeat() {
+                Ok(version) => {
+                    app.set_online(true);
+                    ok(req, json!({ "ok": true, "version": version }))
+                }
+                Err(e) => ok(req, json!({ "ok": false, "error": e.to_string() })),
+            },
+        },
         // Borne in Steam (steam.rs).
         (Method::Get, ["api", "v1", "steam"]) => ok(req, crate::steam::status()),
         (Method::Post, ["api", "v1", "steam"]) => match crate::steam::add(&app.resources) {

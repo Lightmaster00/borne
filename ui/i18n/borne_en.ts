@@ -2430,6 +2430,46 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Manage installed games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Back</source>
         <translation type="unfinished" />
     </message>
@@ -4002,6 +4042,18 @@
     </message>
     <message>
         <source>RomM: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Report copied.</source>
         <translation type="unfinished" />
     </message>
     <message>

@@ -1852,6 +1852,19 @@ Window {
                 const done = function (r, err) { if (err) toasts.show(CoreText.tr(err), "error"); win.refreshDownloads() }
                 if (what === "cancel") win.api("DELETE", "/api/v1/downloads/" + d.id, null, done)
                 else if (what === "retry") win.api("POST", "/api/v1/games/" + d.rom_id + "/download", {}, done)
+                // The diagnostics' actions: the library of installed games, the server asked again,
+                // and a shareable report on the clipboard.
+                else if (what === "manage") { downloadsPanel.close(); win.setTab("home") }
+                else if (what === "test") win.api("POST", "/api/v1/romm/test", {}, function (r, err) {
+                    if (err) toasts.show(CoreText.tr(err), "error")
+                    else if (r && r.ok) toasts.show(qsTr("RomM answers: version %1.").arg(r.version), "ok")
+                    else toasts.show(qsTr("The RomM server does not answer yet."), "error")
+                })
+                else if (what === "report") win.api("GET", "/api/v1/downloads/" + d.id + "/report", null, function (r, err) {
+                    if (err || !r) { toasts.show(CoreText.tr(err || ""), "error"); return }
+                    clip.copy(r.text)
+                    toasts.show(qsTr("Report copied."), "ok")
+                })
                 else win.api("POST", "/api/v1/downloads/" + d.id + "/" + what, {}, done)
             }
             onClear: {

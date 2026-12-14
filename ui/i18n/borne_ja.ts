@@ -2402,6 +2402,30 @@
         <translation>キャンセル済み</translation>
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation>ディスクがいっぱいです。空き容量を確保するか、もう遊ばないインストール済みゲームを削除してください。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation>RomM サーバーが応答しません。ネットワークとサーバーを確認してもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation>受信したファイルが破損しているか、RomM のものと異なります。最初から再ダウンロードしてください。</translation>
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation>RomM 上のファイル自体が破損しています：このゲームを再度 RomM にアップロードしてください。</translation>
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation>ダウンロード中に接続が切断されました。中断した箇所から再開してください。</translation>
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation>Borne で予期しないエラーが発生しました。もう一度お試しください。続く場合はレポートをコピーしてください。</translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation>一時停止</translation>
     </message>
@@ -2414,8 +2438,24 @@
         <translation>再開</translation>
     </message>
     <message>
+        <source>Manage installed games</source>
+        <translation>インストール済みゲームを管理</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>再試行</translation>
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation>接続をテスト</translation>
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation>最初から再試行</translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation>レポートをコピー</translation>
     </message>
     <message>
         <source>Choose</source>
@@ -4187,6 +4227,18 @@
     <message>
         <source>Sound on</source>
         <translation>サウンドオン</translation>
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation>RomM が応答しました：バージョン %1。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation>RomM サーバーはまだ応答しません。</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>レポートをコピーしました。</translation>
     </message>
     <message>
         <source>Opening your library…</source>

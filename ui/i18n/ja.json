@@ -1580,5 +1580,18 @@
  "Turn it": "回す",
  "A quarter turn": "4分の1回転",
  "As it came": "元の向きに",
- "No 3D model of this console yet": "このゲーム機の3Dモデルはまだありません"
+ "No 3D model of this console yet": "このゲーム機の3Dモデルはまだありません",
+ "An unexpected error in Borne. Try again; if it goes on, copy the report.": "Borne で予期しないエラーが発生しました。もう一度お試しください。続く場合はレポートをコピーしてください。",
+ "Copy report": "レポートをコピー",
+ "Manage installed games": "インストール済みゲームを管理",
+ "Report copied.": "レポートをコピーしました。",
+ "Retry from scratch": "最初から再試行",
+ "RomM answers: version %1.": "RomM が応答しました：バージョン %1。",
+ "Test connection": "接続をテスト",
+ "The RomM server does not answer yet.": "RomM サーバーはまだ応答しません。",
+ "The RomM server does not answer. Check the network and the server, then try again.": "RomM サーバーが応答しません。ネットワークとサーバーを確認してもう一度お試しください。",
+ "The connection stopped in the middle of the download. Resume where it stopped.": "ダウンロード中に接続が切断されました。中断した箇所から再開してください。",
+ "The disk is full: free some space, or remove installed games you no longer play.": "ディスクがいっぱいです。空き容量を確保するか、もう遊ばないインストール済みゲームを削除してください。",
+ "The file on RomM itself is damaged: upload this game to RomM again.": "RomM 上のファイル自体が破損しています：このゲームを再度 RomM にアップロードしてください。",
+ "The file received is damaged or differs from the one on RomM. Download it again from zero.": "受信したファイルが破損しているか、RomM のものと異なります。最初から再ダウンロードしてください。"
 }

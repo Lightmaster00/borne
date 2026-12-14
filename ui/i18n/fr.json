@@ -1613,5 +1613,18 @@
  "Turn it": "La tourner",
  "A quarter turn": "Un quart de tour",
  "As it came": "Comme au début",
- "No 3D model of this console yet": "Pas encore de modèle 3D de cette console"
+ "No 3D model of this console yet": "Pas encore de modèle 3D de cette console",
+ "An unexpected error in Borne. Try again; if it goes on, copy the report.": "Erreur imprévue de Borne. Réessaie ; si cela continue, copie le rapport.",
+ "Copy report": "Copier le rapport",
+ "Manage installed games": "Gérer les jeux installés",
+ "Report copied.": "Rapport copié.",
+ "Retry from scratch": "Réessayer depuis zéro",
+ "RomM answers: version %1.": "RomM répond : version %1.",
+ "Test connection": "Tester la connexion",
+ "The RomM server does not answer yet.": "Le serveur RomM ne répond pas encore.",
+ "The RomM server does not answer. Check the network and the server, then try again.": "Le serveur RomM ne répond pas. Vérifie le réseau et le serveur, puis réessaie.",
+ "The connection stopped in the middle of the download. Resume where it stopped.": "La connexion a coupé en plein milieu du téléchargement. Reprends là où ça s’est arrêté.",
+ "The disk is full: free some space, or remove installed games you no longer play.": "Le disque est plein : libère de l’espace, ou retire les jeux installés que tu ne joues plus.",
+ "The file on RomM itself is damaged: upload this game to RomM again.": "Le fichier sur RomM lui-même est abîmé : téléverse à nouveau ce jeu sur RomM.",
+ "The file received is damaged or differs from the one on RomM. Download it again from zero.": "Le fichier reçu est abîmé ou diffère de celui de RomM. Télécharge-le à nouveau depuis le début."
 }

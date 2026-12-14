@@ -1580,5 +1580,18 @@
  "Turn it": "旋转",
  "A quarter turn": "转四分之一圈",
  "As it came": "恢复原样",
- "No 3D model of this console yet": "这台游戏机还没有 3D 模型"
+ "No 3D model of this console yet": "这台游戏机还没有 3D 模型",
+ "An unexpected error in Borne. Try again; if it goes on, copy the report.": "Borne 出现意外错误。请重试；如果仍然失败，请复制报告。",
+ "Copy report": "复制报告",
+ "Manage installed games": "管理已安装的游戏",
+ "Report copied.": "报告已复制。",
+ "Retry from scratch": "从头重试",
+ "RomM answers: version %1.": "RomM 响应：版本 %1。",
+ "Test connection": "测试连接",
+ "The RomM server does not answer yet.": "RomM 服务器尚未响应。",
+ "The RomM server does not answer. Check the network and the server, then try again.": "RomM 服务器没有响应。请检查网络和服务器，然后重试。",
+ "The connection stopped in the middle of the download. Resume where it stopped.": "下载过程中连接中断。请从停止的地方继续。",
+ "The disk is full: free some space, or remove installed games you no longer play.": "磁盘已满：请释放一些空间，或删除不再玩的已安装游戏。",
+ "The file on RomM itself is damaged: upload this game to RomM again.": "RomM 上的文件本身已损坏：请重新将这个游戏上传到 RomM。",
+ "The file received is damaged or differs from the one on RomM. Download it again from zero.": "收到的文件已损坏或与 RomM 上的不同。请从头重新下载。"
 }

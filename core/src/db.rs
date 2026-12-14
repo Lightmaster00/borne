@@ -70,6 +70,9 @@ CREATE TABLE IF NOT EXISTS downloads (
     received INTEGER NOT NULL DEFAULT 0,
     total INTEGER NOT NULL DEFAULT 0,
     error TEXT,
+    -- The cause of a failure, classified once by the core (downloads::error_kind): the
+    -- interface explains it and proposes an action without reading the error's text.
+    error_kind TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
 );
@@ -135,6 +138,12 @@ fn migrate(conn: &Connection) -> rusqlite::Result<()> {
         if !cols.iter().any(|c| c == col) {
             conn.execute_batch(&format!("ALTER TABLE games ADD COLUMN {col} {def}"))?;
         }
+    }
+    // The downloads' cause, classified by the core since the download diagnostics.
+    let mut st = conn.prepare("SELECT name FROM pragma_table_info('downloads')")?;
+    let dcols: Vec<String> = st.query_map([], |r| r.get(0))?.filter_map(Result::ok).collect();
+    if !dcols.iter().any(|c| c == "error_kind") {
+        conn.execute_batch("ALTER TABLE downloads ADD COLUMN error_kind TEXT")?;
     }
     conn.execute_batch("CREATE INDEX IF NOT EXISTS games_group ON games(group_key)")?;
     // Sources removed in later versions: LaunchBox (index and images), Wikidata / Wikipedia facts.
@@ -273,6 +282,8 @@ pub struct Download {
     pub received: i64,
     pub total: i64,
     pub error: Option<String>,
+    /// The cause of a failure (downloads::error_kind), set when the download failed.
+    pub error_kind: Option<String>,
 }
 
 const GAME_SELECT: &str = "SELECT g.rom_id, g.platform_slug, g.platform_name, g.name, g.fs_name, g.fs_size, g.multi_file,
@@ -940,10 +951,25 @@ impl Db {
             .ok()
             .flatten()
     }
+    /// The last log lines of a kind, newest first (for a shareable report).
+    pub fn logs_of_kind(&self, kind: &str, limit: usize) -> Vec<(i64, String)> {
+        let c = self.r();
+        let out: Vec<(i64, String)> = c
+            .prepare("SELECT ts, message FROM oplog WHERE kind = ?1 ORDER BY rowid DESC LIMIT ?2")
+            .unwrap()
+            .query_map(rusqlite::params![kind, limit as i64], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        out
+    }
+
     pub fn update_download(&self, id: i64, state: &str, received: i64, total: i64, error: Option<&str>) {
+        // The cause is classified once here, so the interface never reads the error's text.
+        let kind = error.map(crate::downloads::error_kind);
         let _ = self.c().execute(
-            "UPDATE downloads SET state = ?2, received = ?3, total = ?4, error = ?5, updated_at = ?6 WHERE id = ?1",
-            params![id, state, received, total, error, now()],
+            "UPDATE downloads SET state = ?2, received = ?3, total = ?4, error = ?5, error_kind = ?7, updated_at = ?6 WHERE id = ?1",
+            params![id, state, received, total, error, now(), kind],
         );
     }
     pub fn download_state(&self, id: i64) -> Option<String> {
@@ -967,7 +993,7 @@ impl Db {
         let c = self.r();
         let mut st = c
             .prepare(
-                "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error
+                "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error, d.error_kind
                  FROM downloads d LEFT JOIN games g ON g.rom_id = d.rom_id
                  WHERE d.state NOT IN ('done','cancelled') OR d.updated_at > ?1 ORDER BY d.id DESC LIMIT 50",
             )
@@ -981,6 +1007,7 @@ impl Db {
                 received: r.get(4)?,
                 total: r.get(5)?,
                 error: r.get(6)?,
+                error_kind: r.get(7)?,
             })
         })
         .unwrap()

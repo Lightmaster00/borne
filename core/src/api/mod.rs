@@ -98,6 +98,8 @@
 //!   POST   /api/v1/update/apply                  installs it; Borne restarts when the UI quits
 //!   GET    /api/v1/downloads  ·  DELETE /api/v1/downloads/<id> (cancel)  ·  DELETE /api/v1/downloads (clear finished)
 //!   POST   /api/v1/downloads/<id>/pause  ·  POST /api/v1/downloads/<id>/resume
+//!   POST   /api/v1/downloads/<id>/restart (from zero)  ·  GET /api/v1/downloads/<id>/report
+//!   POST   /api/v1/romm/test                   asks the RomM server again (connection test)
 //! Misc
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)

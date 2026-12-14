@@ -2402,6 +2402,30 @@
         <translation>已取消</translation>
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation>磁盘已满：请释放一些空间，或删除不再玩的已安装游戏。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation>RomM 服务器没有响应。请检查网络和服务器，然后重试。</translation>
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation>收到的文件已损坏或与 RomM 上的不同。请从头重新下载。</translation>
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation>RomM 上的文件本身已损坏：请重新将这个游戏上传到 RomM。</translation>
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation>下载过程中连接中断。请从停止的地方继续。</translation>
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation>Borne 出现意外错误。请重试；如果仍然失败，请复制报告。</translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
@@ -2414,8 +2438,24 @@
         <translation>继续</translation>
     </message>
     <message>
+        <source>Manage installed games</source>
+        <translation>管理已安装的游戏</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>重试</translation>
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation>测试连接</translation>
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation>从头重试</translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation>复制报告</translation>
     </message>
     <message>
         <source>Choose</source>
@@ -4187,6 +4227,18 @@
     <message>
         <source>Sound on</source>
         <translation>声音开启</translation>
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation>RomM 响应：版本 %1。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation>RomM 服务器尚未响应。</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>报告已复制。</translation>
     </message>
     <message>
         <source>Opening your library…</source>
