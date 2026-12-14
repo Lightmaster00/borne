@@ -1626,5 +1626,7 @@
  "The connection stopped in the middle of the download. Resume where it stopped.": "La connessione si è interrotta a metà del download. Riprendi da dove si era interrotto.",
  "The disk is full: free some space, or remove installed games you no longer play.": "Il disco è pieno: libera spazio oppure rimuovi i giochi installati che non giochi più.",
  "The file on RomM itself is damaged: upload this game to RomM again.": "Il file su RomM è danneggiato: ricarica questo gioco su RomM.",
- "The file received is damaged or differs from the one on RomM. Download it again from zero.": "Il file ricevuto è danneggiato o diverso da quello su RomM. Scaricalo di nuovo da zero."
+ "The file received is damaged or differs from the one on RomM. Download it again from zero.": "Il file ricevuto è danneggiato o diverso da quello su RomM. Scaricalo di nuovo da zero.",
+ "%1 is low on battery (%2 %)": "%1 ha la batteria scarica (%2 %)",
+ "%1 is almost out of battery (%2 %)": "%1 è quasi a zero di batteria (%2 %)"
 }

@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 // plays. Only the pads that joined are players, in that order (core: controls::choose_players).
 import QtQuick
 import Borne.Theme
+import "PadBattery.js" as PadBattery
 
 Item {
     id: who
@@ -14,6 +15,7 @@ Item {
     // The players: [{place, name}], player 1 first.
     property var slots: []
     property var names: []            // every pad's name, by place (GET /api/v1/pads)
+    property var power: []            // each pad's battery, by place (same answer); nothing shown for an unknown state
     property var done: null           // function (places)
 
     function open(gameName, most, padNames, first, cb) {
@@ -98,6 +100,35 @@ Item {
                             text: seat.taken ? seat.taken.name : qsTr("Press A to join")
                             color: seat.taken ? who.theme.fgSoft : who.theme.fgFaint
                             font { family: who.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
+                        }
+                        // The pad's battery, when it tells one.
+                        Row {
+                            id: seatBattery
+                            readonly property var pw: seat.taken ? (who.power[seat.taken.place] || null) : null
+                            visible: PadBattery.shows(seatBattery.pw)
+                            spacing: 7
+                            height: 14
+                            Item {
+                                width: 30; height: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                Rectangle {
+                                    x: 0; y: 1; width: 26; height: 12; radius: 3
+                                    color: "transparent"
+                                    border { width: 1.5; color: Qt.rgba(1, 1, 1, 0.45) }
+                                    Rectangle {
+                                        x: 2; y: 3; height: 6; radius: 1.5
+                                        width: Math.max(2, 22 * (seatBattery.pw ? seatBattery.pw.percent : 0) / 100)
+                                        color: seatBattery.pw && seatBattery.pw.percent < 15 ? who.theme.bad : Qt.rgba(1, 1, 1, 0.85)
+                                    }
+                                }
+                                Rectangle { x: 27; y: 4.5; width: 3; height: 5; radius: 1; color: Qt.rgba(1, 1, 1, 0.45) }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: PadBattery.label(seatBattery.pw)
+                                color: seatBattery.pw && seatBattery.pw.percent < 15 ? who.theme.bad : who.theme.fgSoft
+                                font { family: who.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                            }
                         }
                     }
                 }

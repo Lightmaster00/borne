@@ -21,11 +21,40 @@ struct PadEvent {
     repeat: bool,
 }
 
+#[derive(Clone, Serialize, PartialEq, Debug)]
+pub struct PadPower {
+    /// "wired" | "charging" | "discharging" | "charged" | "unknown": the interface shows no icon
+    /// for "unknown" (some pads — 8BitDo adapters in X-input, Joy-Con through some drivers — do
+    /// not report their level).
+    pub kind: &'static str,
+    /// The battery's percent, when the pad tells one.
+    pub percent: Option<u8>,
+}
+
+impl Default for PadPower {
+    fn default() -> Self {
+        Self { kind: "unknown", percent: None }
+    }
+}
+
+/// gilrs's power state as Borne shows it. Pure, so it is tested without a pad.
+pub fn power_view(info: &gilrs::PowerInfo) -> PadPower {
+    match *info {
+        gilrs::PowerInfo::Wired => PadPower { kind: "wired", percent: None },
+        gilrs::PowerInfo::Charging(p) => PadPower { kind: "charging", percent: Some(p) },
+        gilrs::PowerInfo::Discharging(p) => PadPower { kind: "discharging", percent: Some(p) },
+        gilrs::PowerInfo::Charged => PadPower { kind: "charged", percent: None },
+        gilrs::PowerInfo::Unknown => PadPower::default(),
+    }
+}
+
 #[derive(Default, Clone, Serialize)]
 pub struct PadState {
     pub available: bool,
     pub error: Option<String>,
     pub pads: Vec<String>,
+    /// The battery of each pad (same order as `pads`), read again while Borne runs.
+    pub power: Vec<PadPower>,
     /// SDL-style GUID of each pad (same order), for emulators that bind a device by it.
     pub guids: Vec<String>,
     /// USB vendor and product of each pad (same order; 0 when unknown).
@@ -327,6 +356,17 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                         _ => {}
                     }
                 }
+                // A pad's battery changes without any event: it is read again at every pass (the
+                // loop wakes at most twice a second) and the interface told when one moved.
+                {
+                    let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
+                    let power: Vec<PadPower> = gilrs.gamepads().map(|(_, g)| power_view(&g.power_info())).collect();
+                    if power != s.power {
+                        s.power = power;
+                        drop(s);
+                        emit_json(serde_json::json!({ "type": "pads" }).to_string());
+                    }
+                }
                 let now = Instant::now();
                 for (action, (next, pad)) in held.iter_mut() {
                     if now >= *next {
@@ -337,4 +377,19 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
             }
         })
         .expect("gamepad thread");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn power_info_becomes_what_the_interface_shows() {
+        // Every state gilrs knows; unknown is what some pads give (no icon then).
+        assert_eq!(power_view(&gilrs::PowerInfo::Wired), PadPower { kind: "wired", percent: None });
+        assert_eq!(power_view(&gilrs::PowerInfo::Charging(80)), PadPower { kind: "charging", percent: Some(80) });
+        assert_eq!(power_view(&gilrs::PowerInfo::Discharging(42)), PadPower { kind: "discharging", percent: Some(42) });
+        assert_eq!(power_view(&gilrs::PowerInfo::Charged), PadPower { kind: "charged", percent: None });
+        assert_eq!(power_view(&gilrs::PowerInfo::Unknown), PadPower { kind: "unknown", percent: None });
+    }
 }

@@ -1593,5 +1593,7 @@
  "The connection stopped in the middle of the download. Resume where it stopped.": "下载过程中连接中断。请从停止的地方继续。",
  "The disk is full: free some space, or remove installed games you no longer play.": "磁盘已满：请释放一些空间，或删除不再玩的已安装游戏。",
  "The file on RomM itself is damaged: upload this game to RomM again.": "RomM 上的文件本身已损坏：请重新将这个游戏上传到 RomM。",
- "The file received is damaged or differs from the one on RomM. Download it again from zero.": "收到的文件已损坏或与 RomM 上的不同。请从头重新下载。"
+ "The file received is damaged or differs from the one on RomM. Download it again from zero.": "收到的文件已损坏或与 RomM 上的不同。请从头重新下载。",
+ "%1 is low on battery (%2 %)": "%1 电量不足（%2 %）",
+ "%1 is almost out of battery (%2 %)": "%1 即将没电（%2 %）"
 }

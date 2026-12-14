@@ -14,6 +14,7 @@ import "components/Cases.js" as Cases
 import "components/Shelf.js" as Shelf
 import "components/ConsoleNeeds.js" as ConsoleNeeds
 import "components/CoreText.js" as CoreText
+import "components/PadBattery.js" as PadBattery
 
 Window {
     id: win
@@ -59,6 +60,50 @@ Window {
     property string lastInput: "—"
     property var inputCounts: ({ keyboard: 0, pad: 0 })
     property bool gameMode: false        // game running: UI unloaded, GPU freed
+    // The pads' batteries (GET /api/v1/pads), by place; the alerts already made for each pad, and
+    // those held back during a game to be shown on the return to Borne.
+    property var padPower: []
+    property var padNames: []
+    property var batteryAlerted: ({})    // place -> "low" | "critical" already toasted
+    property var pendingBattery: []      // {place, level, percent}, shown when the game ends
+    // The alerts held back during a game are shown on the return to Borne.
+    onGameModeChanged: if (!gameMode) flushBatteryAlerts()
+
+    // ---------- Pads' batteries ----------
+    function loadPads() {
+        api("GET", "/api/v1/pads", null, function (p) {
+            if (!p) return
+            padPower = p.power || []
+            padNames = p.pads || []
+            checkPadBatteries()
+        })
+    }
+    function batteryText(place, level, percent) {
+        const name = padNames[place] || qsTr("Controller")
+        return level === "critical"
+            ? qsTr("%1 is almost out of battery (%2 %)").arg(name).arg(percent)
+            : qsTr("%1 is low on battery (%2 %)").arg(name).arg(percent)
+    }
+    // One toast per pad and per passage under 15 % (a second one under 5 %); never during a game:
+    // it waits for the return to Borne. A pad that tells no level is never alerted.
+    function checkPadBatteries() {
+        const alerted = Object.assign({}, batteryAlerted)
+        for (let i = 0; i < padPower.length; i++) {
+            const pw = padPower[i]
+            if (!pw || pw.percent === null || pw.percent === undefined) continue
+            const dec = PadBattery.nextAlert(pw.percent, alerted[i] || null)
+            alerted[i] = dec.alerted
+            if (!dec.toast) continue
+            if (gameMode) pendingBattery.push({ place: i, level: dec.toast, percent: pw.percent })
+            else toasts.show(batteryText(i, dec.toast, pw.percent), dec.toast === "critical" ? "error" : "info")
+        }
+        batteryAlerted = alerted
+    }
+    function flushBatteryAlerts() {
+        if (!pendingBattery.length) return
+        for (const a of pendingBattery) toasts.show(batteryText(a.place, a.level, a.percent), a.level === "critical" ? "error" : "info")
+        pendingBattery = []
+    }
     property int libRevision: 0
     property var pairing: null
     property var pairingProfile: null
@@ -768,6 +813,7 @@ Window {
             const names = p && p.pads ? p.pads : []
             if (names.length < 2) { startPlay(g, anyway, state); return }
             sfx.play("accept")
+            whoPlays.power = p && p.power ? p.power : []
             whoPlays.open(g.name, most, names, p.last === undefined || p.last === null ? 0 : p.last, function (places) {
                 launchPlayers = places
                 launchGame = g
@@ -1379,6 +1425,8 @@ Window {
         return d.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
     }
     Timer { interval: 15000; repeat: true; running: true; onTriggered: win.clock = Date.now() }
+    // The pads' batteries are read again now and then, as well as when the core says one moved.
+    Timer { interval: 20000; repeat: true; running: win.coreOnline; onTriggered: win.loadPads() }
 
     // Core events. Reconnects automatically if the core restarts.
     WebSocket {
@@ -1388,7 +1436,9 @@ Window {
         onTextMessageReceived: (msg) => {
             let m
             try { m = JSON.parse(msg) } catch (e) { return }
-            if (m.type === "hello") win.coreOnline = true
+            if (m.type === "hello") { win.coreOnline = true; win.loadPads() }
+            // A pad's battery moved: read them all again.
+            else if (m.type === "pads") win.loadPads()
             else if (m.type === "pad") {
                 // "Who's playing?" hears which pad pressed (its place), each press once.
                 if (whoPlays.shown) { if (!m.repeat) whoPlays.handle(m.action, m.place === undefined || m.place === null ? -1 : m.place) }
@@ -1700,6 +1750,7 @@ Window {
         Footer {
             id: footer
             z: 22
+            pads: win.padPower
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             opacity: win.attract ? 0 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }

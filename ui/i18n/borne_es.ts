@@ -3909,6 +3909,14 @@
         <translation>%1 · cambiar de perfil</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 está casi sin batería (%2 %)</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 tiene la batería baja (%2 %)</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>Perfiles</translation>
     </message>

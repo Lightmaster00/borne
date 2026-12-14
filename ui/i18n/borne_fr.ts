@@ -3965,6 +3965,14 @@
         <translation>Installation de %1… le jeu se lance dès que c'est prêt.</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 est bientôt à plat (%2 %)</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 a une batterie faible (%2 %)</translation>
+    </message>
+    <message>
         <source>Save sent to RomM.</source>
         <translation>Sauvegarde envoyée sur RomM.</translation>
     </message>
