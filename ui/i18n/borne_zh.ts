@@ -1253,6 +1253,26 @@
         <translation>存档已上传到 RomM</translation>
     </message>
     <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation>此备份来自更新版本的 Borne：请先更新 Borne</translation>
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation>此文件中没有配置</translation>
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation>此文件不是 Borne 备份</translation>
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation>此备份已损坏</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>此备份对此版本的 Borne 来说太旧了</translation>
+    </message>
+    <message>
         <source>%1 answered %2</source>
         <translation>%1 返回 %2</translation>
     </message>
@@ -5018,6 +5038,22 @@
         <translation>报告已保存：%1</translation>
     </message>
     <message>
+        <source>Where to save the backup</source>
+        <translation>备份保存位置</translation>
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation>备份已保存：%1</translation>
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation>配置备份的路径</translation>
+    </message>
+    <message>
+        <source>Settings restored.</source>
+        <translation>设置已恢复。</translation>
+    </message>
+    <message>
         <source>Installing the update: Borne restarts…</source>
         <translation>正在安装更新：Borne 将重启…</translation>
     </message>
@@ -6411,6 +6447,34 @@
     <message>
         <source>Graphics, memory and disk speed of this device, to understand a slow game</source>
         <translation>此设备的图形、内存和磁盘速度，用于了解游戏卡顿原因</translation>
+    </message>
+    <message>
+        <source>Keep your settings</source>
+        <translation>保留你的设置</translation>
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation>所有设置，保存在一个文件中</translation>
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation>一个文件包含你在 Borne 中设置的一切：各项设置、手柄按键绑定、配置文件（需重新配对）、每个游戏的版本和语言。游戏、存档、BIOS 和令牌都留在这台机器上。</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation>从备份恢复</translation>
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation>恢复备份中的设置。较新 Borne 的备份会被拒绝；较旧的会被迁移。</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>导入</translation>
     </message>
     <message>
         <source>Quit Borne</source>

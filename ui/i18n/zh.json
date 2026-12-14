@@ -1596,5 +1596,21 @@
  "The file received is damaged or differs from the one on RomM. Download it again from zero.": "收到的文件已损坏或与 RomM 上的不同。请从头重新下载。",
  "%1 is low on battery (%2 %)": "%1 电量不足（%2 %）",
  "%1 is almost out of battery (%2 %)": "%1 即将没电（%2 %）",
- "Ignore": "忽略"
+ "Ignore": "忽略",
+ "Keep your settings": "保留你的设置",
+ "Your settings, in one file": "所有设置，保存在一个文件中",
+ "One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.": "一个文件包含你在 Borne 中设置的一切：各项设置、手柄按键绑定、配置文件（需重新配对）、每个游戏的版本和语言。游戏、存档、BIOS 和令牌都留在这台机器上。",
+ "Export": "导出",
+ "Restore from a backup": "从备份恢复",
+ "Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.": "恢复备份中的设置。较新 Borne 的备份会被拒绝；较旧的会被迁移。",
+ "Import": "导入",
+ "Where to save the backup": "备份保存位置",
+ "Path of the configuration backup": "配置备份的路径",
+ "Backup saved: %1": "备份已保存：%1",
+ "Settings restored.": "设置已恢复。",
+ "this backup was made by a newer Borne: update Borne first": "此备份来自更新版本的 Borne：请先更新 Borne",
+ "no configuration in this file": "此文件中没有配置",
+ "this file is not a Borne backup": "此文件不是 Borne 备份",
+ "this backup is damaged": "此备份已损坏",
+ "this backup is too old for this Borne": "此备份对此版本的 Borne 来说太旧了"
 }

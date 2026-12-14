@@ -298,6 +298,12 @@ function entries() {
         ["the downloaded file is larger than announced: refused", qsTr("the downloaded file is larger than announced: refused")],
         ["the update does not contain Borne", qsTr("the update does not contain Borne")],
         ["the {} part does not match after the update", qsTr("the %1 part does not match after the update")],
+        // Configuration backup
+        ["this backup was made by a newer Borne: update Borne first", qsTr("this backup was made by a newer Borne: update Borne first")],
+        ["no configuration in this file", qsTr("no configuration in this file")],
+        ["this file is not a Borne backup", qsTr("this file is not a Borne backup")],
+        ["this backup is damaged", qsTr("this backup is damaged")],
+        ["this backup is too old for this Borne", qsTr("this backup is too old for this Borne")],
         // Last: the general form after the particular ones ("update server answered…").
         ["{} answered {}", qsTr("%1 answered %2")]
     ]

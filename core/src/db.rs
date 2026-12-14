@@ -474,6 +474,18 @@ impl Db {
     pub fn delete_profile(&self, id: &str) -> bool {
         self.c().execute("DELETE FROM profiles WHERE id = ?1", [id]).unwrap_or(0) > 0
     }
+    /// A profile brought back by a configuration backup (`backup.rs`): known, but to pair again —
+    /// its token never left its machine.
+    pub fn restore_profile(&self, id: &str, name: &str, romm_user: Option<&str>) -> rusqlite::Result<()> {
+        self.c().execute(
+            "INSERT INTO profiles(id, name, romm_user, paired, created_at) VALUES (?1, ?2, ?3, 0, ?4)
+             ON CONFLICT(id) DO UPDATE SET name = excluded.name, romm_user = COALESCE(excluded.romm_user, profiles.romm_user),
+               paired = 0, device_id = NULL",
+            params![id, name, romm_user, now()],
+        )?;
+        Ok(())
+    }
+
     pub fn set_paired(&self, id: &str, user: &str, user_id: i64, device_id: &str) {
         let _ = self.c().execute(
             "UPDATE profiles SET paired = 1, romm_user = ?2, romm_user_id = ?3, device_id = ?4 WHERE id = ?1",
@@ -849,6 +861,19 @@ impl Db {
         st.query_map(params![profile], |r| Ok((r.get::<_, String>(0)?, (r.get(1)?, r.get(2)?, r.get::<_, i64>(3)? != 0))))
             .map(|rows| rows.flatten().collect())
             .unwrap_or_default()
+    }
+
+    /// Every profile's version and language choices, for a configuration backup.
+    pub fn all_game_prefs(&self) -> Vec<(String, String, Option<i64>, Option<String>)> {
+        let c = self.r();
+        let out: Vec<(String, String, Option<i64>, Option<String>)> = c
+            .prepare("SELECT profile_id, group_key, rom_id, emu_language FROM game_prefs")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        out
     }
 
     pub fn game_prefs(&self, profile_id: &str) -> std::collections::HashMap<String, (Option<i64>, Option<String>)> {

@@ -1596,5 +1596,21 @@
  "The file received is damaged or differs from the one on RomM. Download it again from zero.": "受信したファイルが破損しているか、RomM のものと異なります。最初から再ダウンロードしてください。",
  "%1 is low on battery (%2 %)": "%1 のバッテリー残量が少なくなっています（%2 %）",
  "%1 is almost out of battery (%2 %)": "%1 のバッテリーが残りわずかです（%2 %）",
- "Ignore": "無視"
+ "Ignore": "無視",
+ "Keep your settings": "設定をバックアップ",
+ "Your settings, in one file": "すべての設定を 1 つのファイルに",
+ "One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.": "Borne ですべて設定したものを 1 つのファイルにまとめます：設定、コントローラーの割り当て、プロファイル（再ペアリングが必要）、各ゲームのバージョンと言語。ゲーム、セーブデータ、BIOS、トークンはこのマシンに残ります。",
+ "Export": "エクスポート",
+ "Restore from a backup": "バックアップから復元",
+ "Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.": "バックアップの設定を戻します。新しい Borne のバックアップは拒否され、古いものは移行されます。",
+ "Import": "インポート",
+ "Where to save the backup": "バックアップの保存先",
+ "Path of the configuration backup": "設定バックアップのパス",
+ "Backup saved: %1": "バックアップを保存しました：%1",
+ "Settings restored.": "設定を復元しました。",
+ "this backup was made by a newer Borne: update Borne first": "このバックアップは新しい Borne によるものです：先に Borne を更新してください",
+ "no configuration in this file": "このファイルに設定はありません",
+ "this file is not a Borne backup": "このファイルは Borne のバックアップではありません",
+ "this backup is damaged": "このバックアップは破損しています",
+ "this backup is too old for this Borne": "このバックアップはこの Borne には古すぎます"
 }

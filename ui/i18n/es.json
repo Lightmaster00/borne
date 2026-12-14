@@ -1629,5 +1629,21 @@
  "The file received is damaged or differs from the one on RomM. Download it again from zero.": "El archivo recibido está dañado o difiere del de RomM. Descárgalo de nuevo desde cero.",
  "%1 is low on battery (%2 %)": "%1 tiene la batería baja (%2 %)",
  "%1 is almost out of battery (%2 %)": "%1 está casi sin batería (%2 %)",
- "Ignore": "Omitir"
+ "Ignore": "Omitir",
+ "Keep your settings": "Guarda tus ajustes",
+ "Your settings, in one file": "Tus ajustes, en un solo archivo",
+ "One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.": "Un solo archivo con todo lo que ajustas en Borne: los ajustes, los controles de los mandos, los perfiles (volver a emparejar), la versión y el idioma de cada juego. Los juegos, las guardadas, las BIOS y los tokens se quedan en esta máquina.",
+ "Export": "Exportar",
+ "Restore from a backup": "Restaurar desde una copia",
+ "Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.": "Devuelve los ajustes de una copia. Una copia de un Borne más reciente se rechaza; una más antigua se migra.",
+ "Import": "Importar",
+ "Where to save the backup": "Dónde guardar la copia",
+ "Path of the configuration backup": "Ruta de la copia de configuración",
+ "Backup saved: %1": "Copia guardada: %1",
+ "Settings restored.": "Ajustes restaurados.",
+ "this backup was made by a newer Borne: update Borne first": "esta copia es de un Borne más reciente: actualiza Borne primero",
+ "no configuration in this file": "no hay configuración en este archivo",
+ "this file is not a Borne backup": "este archivo no es una copia de Borne",
+ "this backup is damaged": "esta copia está dañada",
+ "this backup is too old for this Borne": "esta copia es demasiado antigua para este Borne"
 }
