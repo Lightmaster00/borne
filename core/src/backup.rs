@@ -28,6 +28,30 @@ fn secret_key(key: &str) -> bool {
     ["token", "password", "secret", "parent_code"].iter().any(|w| k.contains(w))
 }
 
+/// A setting that belongs to this machine alone (when its weekly copy was made, its screen's
+/// shape): another machine's value would be wrong here.
+fn machine_key(key: &str) -> bool {
+    key == "backup_at" || key.starts_with("screen.")
+}
+
+/// A setting a backup may only make stricter: a child's limits come back where the profile has
+/// none (a new machine), never over the limits its parent set here; a child's remote play
+/// (`netplay.<profile>`) never comes back at all — its parent turns it on again with the code.
+/// A backup is a file anyone can edit: restoring one must never loosen what a parent decided.
+fn import_allowed(db: &Db, key: &str) -> bool {
+    if secret_key(key) || machine_key(key) || key.starts_with("netplay.") {
+        return false;
+    }
+    if key.starts_with("kid.") {
+        return db.setting(key).is_none();
+    }
+    true
+}
+
+/// The largest entry read from a backup: real ones weigh a few kilobytes, so anything bigger is
+/// not one (and a compressed bomb never fills the memory).
+const MAX_ENTRY: u64 = 8 << 20;
+
 /// The archive's files, in order: the manifest, then one JSON per domain.
 fn domains(db: &Db) -> Vec<(String, Vec<u8>)> {
     let settings: Map<String, Value> =
@@ -83,9 +107,12 @@ pub fn file_name(day: i64) -> String {
 }
 
 fn read_entry(archive: &mut zip::ZipArchive<std::io::Cursor<&[u8]>>, name: &str) -> Option<Vec<u8>> {
-    let mut f = archive.by_name(name).ok()?;
+    let f = archive.by_name(name).ok()?;
     let mut buf = Vec::new();
-    f.read_to_end(&mut buf).ok()?;
+    f.take(MAX_ENTRY + 1).read_to_end(&mut buf).ok()?;
+    if buf.len() as u64 > MAX_ENTRY {
+        return None;
+    }
     Some(buf)
 }
 
@@ -120,10 +147,11 @@ pub fn import_bytes(db: &Db, data: &[u8]) -> Result<(), String> {
     }
     let domains = migrate(format, domains)?;
 
-    // Settings: every key but a secret's (a backup made by a careless version could carry one).
+    // Settings: every key but a secret's (a backup made by a careless version could carry one),
+    // this machine's own, and those that would loosen a child's limits (`import_allowed`).
     if let Some(Value::Object(settings)) = domains.get("settings.json") {
         for (k, v) in settings {
-            if !secret_key(k) {
+            if import_allowed(db, k) {
                 if let Some(s) = v.as_str() {
                     db.set_setting(k, s);
                 }
@@ -260,6 +288,41 @@ mod tests {
         // The version and language choice came back.
         let prefs = dst.game_prefs("p1");
         assert_eq!(prefs.get("abc").map(|(r, l)| (r.as_ref().copied(), l.clone())), Some((Some(9), Some("fr".into()))));
+    }
+
+    /// A backup is a file anyone can edit: it never loosens a child's limits nor turns its remote
+    /// play on, and this machine's own settings stay.
+    #[test]
+    fn a_backup_never_loosens_what_a_parent_set() {
+        let src = Db::memory();
+        src.set_setting("kid.p1", r#"{"max_age":18,"unrated":true}"#);
+        src.set_setting("netplay.p1", "on");
+        src.set_setting("screen.w", "640");
+        src.set_setting("ui_lang", "fr");
+        let bytes = export_bytes(&src).unwrap();
+
+        let dst = Db::memory();
+        dst.set_setting("kid.p1", r#"{"max_age":7,"unrated":false}"#);
+        dst.set_setting("screen.w", "1920");
+        import_bytes(&dst, &bytes).unwrap();
+        assert_eq!(dst.setting("kid.p1").as_deref(), Some(r#"{"max_age":7,"unrated":false}"#));
+        assert_eq!(dst.setting("netplay.p1"), None);
+        assert_eq!(dst.setting("screen.w").as_deref(), Some("1920"));
+        assert_eq!(dst.setting("ui_lang").as_deref(), Some("fr"));
+    }
+
+    /// An entry far larger than any backup's is refused, not read into memory.
+    #[test]
+    fn an_oversized_entry_is_refused() {
+        let mut buf = Vec::new();
+        {
+            let mut w = zip::ZipWriter::new(std::io::Cursor::new(&mut buf));
+            let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+            w.start_file("manifest.json", opts).unwrap();
+            w.write_all(&vec![b' '; (MAX_ENTRY + 10) as usize]).unwrap();
+            w.finish().unwrap();
+        }
+        assert!(import_bytes(&Db::memory(), &buf).is_err());
     }
 
     #[test]
