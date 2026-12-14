@@ -17,6 +17,7 @@ QtObject {
     required property var designTuner
     required property var devConsolePicker
     required property var diag
+    required property var friends
     required property var deviceCheck
     required property var quitForUpdate
     required property var search
@@ -99,6 +100,24 @@ QtObject {
             else actions.win.askParentCode(qsTr("Changing a child profile asks the parent code."), function (c) { if (c) send(c) })
         } else actions.chooseParentCode(send)
     }
+    // Remote play for a child profile: turning it ON asks the parent code (turning it off never
+    // does — nothing is gained by forcing it).
+    function setNetplay(on) {
+        const send = function (code) {
+            actions.win.api("POST", "/api/v1/netplay/allow", { on: on, code: code || null }, function (r, err) {
+                if (err) { actions.toasts.show(CoreText.tr(err), "error"); return }
+                const s = actions.win.settings
+                if (s) actions.win.settings = Object.assign({}, s, { remote_play: r.remote_play })
+                actions.parentCode = code || ""
+                actions.toasts.show(on ? qsTr("Playing together is allowed now.") : qsTr("Playing together is off."), "ok")
+            })
+        }
+        if (!on) { send(""); return }
+        if (actions.settingsPage.parentCodeSet) {
+            if (actions.parentCode) send(actions.parentCode)
+            else actions.win.askParentCode(qsTr("Allowing remote play asks the parent code."), function (c) { if (c) send(c) })
+        } else actions.chooseParentCode(send)
+    }
     // Chooses (or changes, after the current one) the parent code; then `then(code)`.
     function chooseParentCode(then) {
         const choose = function (old) {
@@ -159,6 +178,7 @@ QtObject {
         else if (id === "savesync") post({ save_sync: payload })
         else if (id === "shareplay") post({ share_play: payload })
         else if (id === "kid" || id === "kid-unrated") actions.setKid(id, payload)
+        else if (id === "kid-netplay") actions.setNetplay(payload === "on")
         else if (id === "parent-code") actions.chooseParentCode(null)
         else if (id === "needs-forget") actions.win.api("POST", "/api/v1/needs/forget", {}, function (r, err) {
             if (err) actions.toasts.show(err, "error"); else actions.toasts.show(qsTr("Borne asks again before those games."), "info")
@@ -358,6 +378,7 @@ QtObject {
         else if (id === "server") { actions.win.overlay = ""; actions.win.showServer() }
         else if (id === "profile") { actions.win.leaveCode = actions.parentCode; actions.win.overlay = ""; actions.win.showProfiles() }
         else if (id === "diag") actions.diag.open()
+        else if (id === "friends-open") actions.friends.open()
         else if (id === "device-check") actions.deviceCheck.open()
         else if (id === "quit") Qt.quit()
         else if (id === "report") {
@@ -367,6 +388,29 @@ QtObject {
                 actions.win.reportPaths = r.paths
                 actions.toasts.show(qsTr("Report saved: %1").arg(r.paths[r.paths.length - 1]), "ok")
             })
+        }
+        // The configuration backup: exported where asked (a USB stick's path, typed), else in
+        // Borne's data folder; imported from a path. No token ever leaves the machine.
+        else if (id === "backup-export") {
+            const dir = actions.win.status && actions.win.status.data_dir ? actions.win.status.data_dir : "."
+            const day = new Date().toISOString().slice(0, 10)
+            actions.nameEntry.open(qsTr("Where to save the backup"), dir + "/borne-config-" + day + ".zip", function (p) {
+                actions.win.api("POST", "/api/v1/backup/export", { path: p }, function (r, err) {
+                    if (err) { actions.toasts.show(err, "error"); return }
+                    actions.toasts.show(qsTr("Backup saved: %1").arg(r.path), "ok")
+                })
+            }, qsTr("Path"), false, 600)
+        }
+        else if (id === "backup-import") {
+            actions.nameEntry.open(qsTr("Path of the configuration backup"), "", function (p) {
+                actions.win.api("POST", "/api/v1/backup/import", { path: p }, function (r, err) {
+                    if (err) { actions.toasts.show(err, "error"); return }
+                    actions.toasts.show(qsTr("Settings restored."), "ok")
+                    // The settings and the profiles changed under Borne's feet.
+                    actions.loadSettings()
+                    actions.win.refreshStatus()
+                })
+            }, qsTr("Path"), false, 600)
         }
         else if (id === "update-check") actions.win.api("POST", "/api/v1/update/check", {}, function () { actions.loadSettings() })
         else if (id === "update-to-dev") actions.win.api("POST", "/api/v1/settings", { update_channel: "dev" }, function (r, err) {

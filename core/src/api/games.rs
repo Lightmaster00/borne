@@ -454,11 +454,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     Err(e) => err(req, 400, &e),
                 },
                 // No virtual mount here: a temporary copy, downloaded now.
-                Err(e) if e == stream::TEMPORARY => match downloads::enqueue(app, rom_id) {
-                    Ok(id) => {
-                        stream::mark_temporary(app, rom_id);
-                        ok(req, json!({ "downloading": id, "temporary": true }))
-                    }
+                Err(e) if e == stream::TEMPORARY => match downloads::enqueue_temporary(app, rom_id) {
+                    Ok(id) => ok(req, json!({ "downloading": id, "temporary": stream::is_temporary(app, rom_id) })),
                     Err(e) => err(req, 400, &e),
                 },
                 Err(e) => err(req, 400, &e),

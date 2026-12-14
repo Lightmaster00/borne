@@ -35,8 +35,10 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             }
         }
         (Method::Delete, ["api", "v1", "profiles", id]) => {
-            // The profile's saves (profiles/<id> directory) are kept on disk.
+            // The profile's saves (profiles/<id> directory) are kept on disk; its token and its
+            // netplay key go with it.
             secrets::delete(&app.paths, id);
+            secrets::delete_as(&app.paths, id, "friend-key");
             if app.db.delete_profile(id) {
                 if app.db.setting("active_profile").as_deref() == Some(*id) {
                     app.db.delete_setting("active_profile");

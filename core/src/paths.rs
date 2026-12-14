@@ -77,6 +77,10 @@ impl Paths {
     pub fn console_models(&self) -> PathBuf {
         self.root.join("consoles")
     }
+    /// The weekly configuration backups (the four last ones, `backup.rs`).
+    pub fn backups(&self) -> PathBuf {
+        self.root.join("backups")
+    }
 
     pub fn ensure(&self) -> std::io::Result<()> {
         for d in [
@@ -89,6 +93,7 @@ impl Paths {
             self.manuals(),
             self.profiles(),
             self.reports(),
+            self.backups(),
             self.stream_cache(),
             self.console_models(),
         ] {

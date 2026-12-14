@@ -233,6 +233,19 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
             _ => err(req, 400, "this download cannot do that now"),
         },
+        // A failed download starts over from zero: its partial files go (damaged file).
+        (Method::Post, ["api", "v1", "downloads", id, "restart"]) => match id.parse::<i64>() {
+            Ok(dl) if downloads::restart(app, dl) => ok(req, json!({ "id": dl, "action": "restart" })),
+            _ => err(req, 400, "this download cannot do that now"),
+        },
+        // A shareable text about a download: no token, no personal path.
+        (Method::Get, ["api", "v1", "downloads", id, "report"]) => match id.parse::<i64>() {
+            Ok(dl) => match downloads::report(app, dl) {
+                Ok(text) => ok(req, json!({ "text": text })),
+                Err(e) => err(req, 404, &e),
+            },
+            _ => err(req, 404, "unknown download"),
+        },
         (Method::Delete, ["api", "v1", "downloads", id]) => match id.parse::<i64>() {
             Ok(dl) if downloads::cancel(app, dl) => ok(req, json!({ "cancelled": dl })),
             _ => err(req, 404, "unknown or finished download"),

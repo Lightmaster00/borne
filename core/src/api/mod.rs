@@ -98,9 +98,16 @@
 //!   POST   /api/v1/update/apply                  installs it; Borne restarts when the UI quits
 //!   GET    /api/v1/downloads  ·  DELETE /api/v1/downloads/<id> (cancel)  ·  DELETE /api/v1/downloads (clear finished)
 //!   POST   /api/v1/downloads/<id>/pause  ·  POST /api/v1/downloads/<id>/resume
+//!   POST   /api/v1/downloads/<id>/restart (from zero)  ·  GET /api/v1/downloads/<id>/report
+//!   POST   /api/v1/romm/test                   asks the RomM server again (connection test)
 //! Misc
+//!   POST   /api/v1/display {width,height}       the screen's shape, for the console frames
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
+//!   POST   /api/v1/backup/export {path?}         the configuration backup (no token), written where asked
+//!   POST   /api/v1/backup/import {path}          puts its settings back; profiles pair again
+//!   GET    /api/v1/friends                      the profile's identity (link, code) and its list
+//!   POST   /api/v1/friends/{add|accept|remove|block} {code}
 //!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]
 //!   GET    /api/v1/games/{id}/manual             its manual (fetched once): {kind: pdf, path} | {kind: markdown|text, text}
 //!   GET    /api/v1/games/{id}/states             its save states here: [{name, slot, modified, picture}]
@@ -292,6 +299,8 @@ fn install_mode(app: &Shared) -> String {
 
 fn settings(app: &Shared) -> Value {
     json!({ "install_mode": install_mode(app), "stream": stream::status(app), "update": update::status(app),
+            // Remote play for the active profile (a child's: off until its parent allows it).
+            "remote_play": app.active_profile().map(|p| crate::netplay::remote_play(app, &p.id)).unwrap_or(true),
             "media": crate::media::report(app), "screenscraper": crate::screenscraper::status(app),
             "emulators": crate::emulators::list(app),
             "system_files": crate::systemfiles::status(app),

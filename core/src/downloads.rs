@@ -107,6 +107,27 @@ pub fn extract_external(archive: &Path, out: &Path, none: &str) -> Result<(), St
     Err(last)
 }
 
+/// The cause of a failed download, one value per row of the diagnostics' table: the interface
+/// explains it and proposes the action that fits, without reading the error's text.
+pub fn error_kind(msg: &str) -> &'static str {
+    if msg.starts_with("not enough disk space") {
+        "disk_space"
+    } else if msg.starts_with("RomM server unreachable") {
+        "server_unreachable"
+    } else if msg.contains("wrong size for") || msg.contains("(SHA-1 mismatch twice)") || msg.starts_with("corrupted file in the archive:")
+    {
+        // The file received is damaged or differs from the one RomM lists.
+        "bad_file"
+    } else if msg.contains("the zip on RomM is incomplete") || msg.contains("is not a zip archive") {
+        // The file on RomM itself is damaged: only re-uploading it there helps.
+        "server_file_bad"
+    } else if msg.starts_with("transfer interrupted") {
+        "interrupted"
+    } else {
+        "internal"
+    }
+}
+
 enum Outcome {
     Done,
     Cancelled,
@@ -117,12 +138,19 @@ pub fn spawn_worker(app: Shared) {
         .name("borne-downloads".into())
         .spawn(move || loop {
             match app.db.next_queued_download() {
-                Some((id, rom_id)) => run(&app, id, rom_id),
+                Some((id, rom_id)) => {
+                    // A panic in one download (an unexpected archive, a damaged file…) must not end
+                    // this thread: every later download would wait forever, the row "downloading".
+                    if let Err(p) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&app, id, rom_id))) {
+                        let what = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()));
+                        failed_on_panic(&app, id, rom_id, &what.unwrap_or_default());
+                    }
+                }
                 None => {
                     let (lock, cv) = &app.dl_wake;
                     let mut woken = lock.lock().unwrap_or_else(|e| e.into_inner());
                     while !*woken {
-                        woken = cv.wait_timeout(woken, Duration::from_secs(30)).unwrap().0;
+                        woken = cv.wait_timeout(woken, Duration::from_secs(30)).unwrap_or_else(|e| e.into_inner()).0;
                         if app.db.next_queued_download().is_some() {
                             break;
                         }
@@ -134,6 +162,18 @@ pub fn spawn_worker(app: Shared) {
         .expect("download thread");
 }
 
+/// A download whose run panicked: marked failed (its partial files stay, a retry resumes them).
+fn failed_on_panic(app: &Shared, id: i64, rom_id: i64, what: &str) {
+    app.dl_cancel.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
+    app.dl_pause.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
+    let e = format!("the download stopped on an internal error ({what})");
+    let (received, total) = app.db.download_progress(id);
+    app.db.update_download(id, "failed", received, total, Some(&e));
+    emit(app, id, rom_id, "failed", received, total, Some(&e), 0.0);
+    app.db.log("download", &format!("game {rom_id}: {e}"));
+    app.emit(serde_json::json!({ "type": "library" }));
+}
+
 pub fn enqueue(app: &Shared, rom_id: i64) -> Result<i64, String> {
     // Asked for itself: a kept copy, not a temporary one (the network route marks it after).
     crate::stream::clear_temporary(app, rom_id);
@@ -142,6 +182,28 @@ pub fn enqueue(app: &Shared, rom_id: i64) -> Result<i64, String> {
         return Err("game already installed".into());
     }
     let id = app.db.enqueue_download(rom_id)?;
+    emit(app, id, rom_id, "queued", 0, game.fs_size, None, 0.0);
+    app.wake_downloads();
+    Ok(id)
+}
+
+/// Plays a game from the network where there is no virtual mount (macOS, Windows): a temporary
+/// copy is downloaded. It is marked before the worker can finish it (so the cache limit applies to
+/// it at once), and a download already asked for as a kept copy stays kept.
+pub fn enqueue_temporary(app: &Shared, rom_id: i64) -> Result<i64, String> {
+    let game = app.db.game(rom_id).ok_or("unknown game")?;
+    if game.local_state == "local" {
+        return Err("game already installed".into());
+    }
+    let kept = app.db.active_download(rom_id).is_some() && !crate::stream::is_temporary(app, rom_id);
+    if !kept {
+        crate::stream::mark_temporary(app, rom_id);
+    }
+    let id = app.db.enqueue_download(rom_id).inspect_err(|_| {
+        if !kept {
+            crate::stream::clear_temporary(app, rom_id);
+        }
+    })?;
     emit(app, id, rom_id, "queued", 0, game.fs_size, None, 0.0);
     app.wake_downloads();
     Ok(id)
@@ -201,8 +263,65 @@ pub fn resume(app: &Shared, id: i64) -> bool {
 fn emit(app: &Shared, id: i64, rom_id: i64, state: &str, received: i64, total: i64, error: Option<&str>, speed: f64) {
     app.emit(serde_json::json!({
         "type": "download", "id": id, "rom_id": rom_id, "state": state,
-        "received": received, "total": total, "error": error, "speed": speed.round(),
+        "received": received, "total": total, "error": error, "error_kind": error.map(error_kind), "speed": speed.round(),
     }));
+}
+
+/// Starts a failed download over from zero: its partial files go, so a file that came out wrong
+/// is fetched again whole (the diagnostics' "retry from scratch", for a damaged file).
+pub fn restart(app: &Shared, id: i64) -> bool {
+    if app.db.download_state(id).as_deref() != Some("failed") {
+        return false;
+    }
+    if let Some(rom_id) = app.db.download_rom(id) {
+        let _ = std::fs::remove_dir_all(app.paths.library().join(".staging").join(rom_id.to_string()));
+    }
+    app.db.update_download(id, "queued", 0, 0, None);
+    app.emit(serde_json::json!({ "type": "download", "id": id, "state": "queued" }));
+    app.wake_downloads();
+    true
+}
+
+/// A shareable text about a download: the game, its size, the cause, Borne's version and the
+/// last log lines of this game. No token, no personal path (the data folder is folded away).
+pub fn report(app: &Shared, id: i64) -> Result<String, String> {
+    use std::fmt::Write as _;
+    let d = app.db.downloads().into_iter().find(|d| d.id == id).ok_or("unknown download")?;
+    let mut r = String::new();
+    let _ = writeln!(r, "Borne download report");
+    let _ = writeln!(r, "borne: {}", crate::update::VERSION);
+    let _ = writeln!(r, "game: {} (rom {})", d.name, d.rom_id);
+    let _ = writeln!(r, "size: {}/{} bytes", d.received, d.total);
+    let _ = writeln!(r, "state: {}", d.state);
+    if let Some(e) = &d.error {
+        let _ = writeln!(r, "cause: {} ({e})", d.error_kind.clone().unwrap_or_else(|| error_kind(e).into()));
+    }
+    // The last lines of the log about this game, with Borne's own folders folded away.
+    let fold = |s: String| -> String {
+        let mut s = s;
+        for root in [app.paths.root.to_string_lossy().into_owned(), app.paths.library().to_string_lossy().into_owned()] {
+            if !root.is_empty() {
+                s = s.replace(&root, "<borne>");
+            }
+        }
+        s
+    };
+    let lines: Vec<String> = app
+        .db
+        .logs_of_kind("download", 40)
+        .into_iter()
+        .map(|(_, m)| m)
+        .filter(|m| m.contains(&format!("game {}", d.rom_id)) || m.contains(&d.name))
+        .take(12)
+        .map(fold)
+        .collect();
+    if !lines.is_empty() {
+        let _ = writeln!(r, "log:");
+        for l in &lines {
+            let _ = writeln!(r, "  {l}");
+        }
+    }
+    Ok(r)
 }
 
 fn run(app: &Shared, id: i64, rom_id: i64) {
@@ -704,6 +823,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn each_failure_message_has_its_kind() {
+        // One kind per row of the download-failure diagnostics' table.
+        assert_eq!(error_kind("not enough disk space: 2048 MB needed, 100 MB free"), "disk_space");
+        assert_eq!(error_kind("RomM server unreachable"), "server_unreachable");
+        assert_eq!(error_kind("wrong size for Game.nes (10 instead of 40)"), "bad_file");
+        assert_eq!(error_kind("corrupted file: Game.nes (SHA-1 mismatch twice)"), "bad_file");
+        assert_eq!(error_kind("corrupted file in the archive: disc.bin"), "bad_file");
+        assert_eq!(error_kind("the zip on RomM is incomplete (its end is missing): upload it to RomM again"), "server_file_bad");
+        assert_eq!(error_kind("the file on RomM is named .zip but is not a zip archive"), "server_file_bad");
+        assert_eq!(error_kind("transfer interrupted: connection reset"), "interrupted");
+        // Anything else is an unexpected error of Borne.
+        assert_eq!(error_kind("no game file found after install"), "internal");
+        assert_eq!(error_kind("cannot write: no space left on device"), "internal");
+    }
+
+    #[test]
     fn switch_base_game_before_update_and_dlc() {
         let f = |n: &str| (1u64, PathBuf::from(n));
         let picked = pick_main_of(vec![
@@ -790,6 +925,34 @@ mod tests {
         assert_eq!(switch_kind(&w("d.nsp", &["only.nca"])), None);
         std::fs::write(dir.path().join("e.xci"), b"HEAD....").unwrap();
         assert_eq!(switch_kind(&dir.path().join("e.xci")), None);
+    }
+
+    #[test]
+    fn a_temporary_copy_never_takes_the_place_of_a_kept_download() {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        let game = |id: i64| crate::db::GameUpsert {
+            rom_id: id,
+            platform_id: 1,
+            platform_slug: "nes".into(),
+            platform_name: "NES".into(),
+            name: format!("Game {id}"),
+            sort_key: format!("game {id}"),
+            fs_name: format!("game{id}.nes"),
+            fs_size: 10,
+            ..Default::default()
+        };
+        app.db.upsert_games(&[game(1), game(2)], 1);
+        // Played from the network: marked temporary as soon as it is queued.
+        let a = enqueue_temporary(&app, 1).unwrap();
+        assert!(crate::stream::is_temporary(&app, 1));
+        // Asked for as a kept copy first: playing it from the network leaves it kept.
+        let b = enqueue(&app, 2).unwrap();
+        assert_eq!(enqueue_temporary(&app, 2).unwrap(), b);
+        assert!(!crate::stream::is_temporary(&app, 2));
+        // And asking to keep a temporary one makes it kept.
+        assert_eq!(enqueue(&app, 1).unwrap(), a);
+        assert!(!crate::stream::is_temporary(&app, 1));
     }
 
     #[test]

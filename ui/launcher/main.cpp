@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFont>
 #include <QFontDatabase>
+#include <QClipboard>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QLocale>
@@ -137,6 +138,17 @@ private:
     bool m_active = false;
 };
 
+// "Copy the report" and friends: the clipboard, and nothing else.
+class Clip : public QObject
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE void copy(const QString &text) const
+    {
+        QGuiApplication::clipboard()->setText(text);
+    }
+};
+
 // The interface's language, chosen in Settings → Language ("auto": the system's), switched at
 // once: the translation reloaded and every text of the page translated again.
 class UiLanguage : public QObject
@@ -241,6 +253,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("quitKey"), &quitKey);
     Shooter shooter;
     engine.rootContext()->setContextProperty(QStringLiteral("shooter"), &shooter);
+    Clip clip;
+    engine.rootContext()->setContextProperty(QStringLiteral("clip"), &clip);
     UiLanguage uiLanguage(&translator, ui + QStringLiteral("/i18n"));
     uiLanguage.engine = &engine;
     engine.rootContext()->setContextProperty(QStringLiteral("uiLanguage"), &uiLanguage);

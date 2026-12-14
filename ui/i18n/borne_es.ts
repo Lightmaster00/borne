@@ -1013,6 +1013,10 @@
         <translation>la instalación se detuvo por un error interno (%1)</translation>
     </message>
     <message>
+        <source>the download stopped on an internal error (%1)</source>
+        <translation>la descarga se detuvo por un error interno (%1)</translation>
+    </message>
+    <message>
         <source>the PS Vita game could not be extracted: %1</source>
         <translation>no se pudo extraer el juego de PS Vita: %1</translation>
     </message>
@@ -1247,6 +1251,106 @@
     <message>
         <source>save sent to RomM</source>
         <translation>partida guardada enviada a RomM</translation>
+    </message>
+    <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation>esta copia es de un Borne más reciente: actualiza Borne primero</translation>
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation>no hay configuración en este archivo</translation>
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation>este archivo no es una copia de Borne</translation>
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation>esta copia está dañada</translation>
+    </message>
+    <message>
+        <source>invalid friend code</source>
+        <translation>código de amigo no válido</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>ese es tu propio código</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>este amigo ya está añadido</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>no hay tal solicitud de amistad</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>ese amigo no existe</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>la clave de juego en red del perfil está dañada</translation>
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation>este amigo aún no ha sido aceptado</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>ese juego no existe</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>este perfil no tiene clave de juego en red</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>tu amigo ha enviado algo que Borne no entiende</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>sin respuesta</translation>
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>tu amigo no tiene la misma versión de este juego</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>el juego de tu amigo no está en tu biblioteca</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>el juego en red está desactivado para este perfil</translation>
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation>no sois amigos</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>el anfitrión no dijo que estaba listo</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>la sesión no pudo empezar</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>responde primero la pregunta de las partidas guardadas</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>el juego no ha empezado</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>la sesión no ha empezado</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>rechazado</translation>
     </message>
     <message>
         <source>%1 answered %2</source>
@@ -1603,6 +1707,10 @@
     <message>
         <source>no console</source>
         <translation>ninguna consola</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>esta copia es demasiado antigua para este Borne</translation>
     </message>
 </context>
 <context>
@@ -2303,6 +2411,10 @@
         <translation>Fotogramas por segundo en pantalla</translation>
     </message>
     <message>
+        <source>Console frame</source>
+        <translation>Marco de consola</translation>
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation>La forma propia del juego, o forzada</translation>
     </message>
@@ -2321,6 +2433,10 @@
     <message>
         <source>Shows the frame rate while playing</source>
         <translation>Muestra los fotogramas por segundo durante la partida</translation>
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
+        <translation>Juegos de RetroArch en una pantalla ancha: un marco decorativo alrededor de la imagen. Se desactiva solo en una pantalla 4:3, bajo un shader CRT o con la imagen estirada.</translation>
     </message>
     <message>
         <source>Game's own</source>
@@ -2398,6 +2514,30 @@
         <translation>Cancelado</translation>
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation>El disco está lleno: libera espacio o elimina los juegos instalados que ya no juegas.</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation>El servidor RomM no responde. Comprueba la red y el servidor, luego inténtalo de nuevo.</translation>
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation>El archivo recibido está dañado o difiere del de RomM. Descárgalo de nuevo desde cero.</translation>
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation>El archivo en RomM está dañado: vuelve a subir este juego a RomM.</translation>
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation>La conexión se cortó a mitad de la descarga. Reanuda donde se detuvo.</translation>
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation>Error inesperado de Borne. Inténtalo de nuevo; si continúa, copia el informe.</translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation>Pausa</translation>
     </message>
@@ -2410,8 +2550,24 @@
         <translation>Reanudar</translation>
     </message>
     <message>
+        <source>Manage installed games</source>
+        <translation>Gestionar los juegos instalados</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>Reintentar</translation>
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation>Probar la conexión</translation>
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation>Reintentar desde cero</translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation>Copiar el informe</translation>
     </message>
     <message>
         <source>Choose</source>
@@ -2646,6 +2802,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>Añadir un amigo</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>Amigo</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>Quiere ser tu amigo</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>Esperando respuesta</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>Bloqueado</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>Código de amigo o enlace</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>Solicitud de amistad enviada.</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>Cancelar la solicitud</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Bloquear</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>Jugar juntos</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>TU CÓDIGO</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>Un amigo te añade escaneando esto o escribiendo tu enlace. Compara el código corto de viva voz — por sí solo no identifica a nadie.</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>AMIGOS</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>Los amigos juegan juntos desde la página de cualquier juego. Una invitación llega sobre lo que estés viendo.</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2686,6 +2917,18 @@
     <message>
         <source>The video is still loading.</source>
         <translation>El vídeo aún se está cargando.</translation>
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation>Aún no hay amigos</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Jugar con un amigo</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>Invitación enviada.</translation>
     </message>
     <message>
         <source>Save states</source>
@@ -2753,6 +2996,10 @@
     <message>
         <source>Game settings</source>
         <translation>Ajustes del juego</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Jugar con un amigo</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3865,6 +4112,26 @@
         <translation>%1 · cambiar de perfil</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 está casi sin batería (%2 %)</translation>
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation>%1 te invita a %2</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>Un amigo</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Unirse</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Rechazar</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>Perfiles</translation>
     </message>
@@ -4084,6 +4351,14 @@
         <source>Profile “%1” paired with RomM.</source>
         <translation>Perfil «%1» vinculado con RomM.</translation>
     </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reanudar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
     <message numerus="yes">
         <source>%n game(s) of your server to discover</source>
         <translation><numerusform>%n juego de tu servidor por descubrir</numerusform><numerusform>%n juegos de tu servidor por descubrir</numerusform></translation>
@@ -4177,12 +4452,28 @@
         <translation>Colecciones</translation>
     </message>
     <message>
+        <source>Ignore</source>
+        <translation>Omitir</translation>
+    </message>
+    <message>
         <source>Sound off</source>
         <translation>Sonido desactivado</translation>
     </message>
     <message>
         <source>Sound on</source>
         <translation>Sonido activado</translation>
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation>RomM responde: versión %1.</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation>El servidor RomM aún no responde.</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>Informe copiado.</translation>
     </message>
     <message>
         <source>Opening your library…</source>
@@ -4303,6 +4594,10 @@
     <message>
         <source>As it came</source>
         <translation>Como al principio</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 tiene la batería baja (%2 %)</translation>
     </message>
 </context>
 <context>
@@ -4810,6 +5105,18 @@
         <translation>%1 instalado.</translation>
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation>Ya puede jugar en compañía.</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>Jugar en compañía está desactivado.</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>Permitir el juego en red pide el código parental.</translation>
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation>Jugar desde la red no está disponible aquí: %1</translation>
     </message>
@@ -4940,6 +5247,22 @@
     <message>
         <source>Report saved: %1</source>
         <translation>Informe guardado: %1</translation>
+    </message>
+    <message>
+        <source>Where to save the backup</source>
+        <translation>Dónde guardar la copia</translation>
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation>Copia guardada: %1</translation>
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation>Ruta de la copia de configuración</translation>
+    </message>
+    <message>
+        <source>Settings restored.</source>
+        <translation>Ajustes restaurados.</translation>
     </message>
     <message>
         <source>Installing the update: Borne restarts…</source>
@@ -6337,6 +6660,46 @@
         <translation>Gráficos, memoria y velocidad del disco de este dispositivo, para entender un juego lento</translation>
     </message>
     <message>
+        <source>Keep your settings</source>
+        <translation>Guarda tus ajustes</translation>
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation>Tus ajustes, en un solo archivo</translation>
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation>Un solo archivo con todo lo que ajustas en Borne: los ajustes, los controles de los mandos, los perfiles (volver a emparejar), la versión y el idioma de cada juego. Los juegos, las guardadas, las BIOS y los tokens se quedan en esta máquina.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportar</translation>
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation>Restaurar desde una copia</translation>
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation>Devuelve los ajustes de una copia. Una copia de un Borne más reciente se rechaza; una más antigua se migra.</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>Jugar juntos</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>Tu código y QR de amigo, tus amigos — y jugar en compañía por la red</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>Jugar con amigos</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>Jugar en compañía por la red, desactivado hasta permitirlo: activarlo pide el código parental.</translation>
+    </message>
+    <message>
         <source>Quit Borne</source>
         <translation>Salir de Borne</translation>
     </message>
@@ -6663,6 +7026,10 @@
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation>Un modelo 3D de esta consola (.glb, .gltf u .obj), de un sitio de modelos 3D, que se muestra en su tarjeta de la Tienda en lugar del de Borne. O ponlo en %1 con el nombre %2.glb</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
     </message>
 </context>
 <context>

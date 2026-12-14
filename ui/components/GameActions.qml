@@ -116,6 +116,22 @@ QtObject {
         else if (id === "delete") actions.win.deleteLocal(g)
         else if (id === "cancel") actions.win.cancelDownload(g)
         else if (id === "play") actions.win.play(g)
+        // Playing together: choose among the accepted friends and send the invitation — once it
+        // is accepted, both sides start the game behind the tunnel (netplay.rs).
+        else if (id === "friend") {
+            actions.win.api("GET", "/api/v1/friends", null, function (r, err) {
+                if (err) { actions.toasts.show(CoreText.tr(err), "error"); return }
+                const friends = (r.friends || []).filter(f => f.state === "friend")
+                if (!friends.length) { actions.toasts.show(qsTr("No friend yet"), "info"); return }
+                // Friends are known by their verification code — the one compared when added.
+                actions.menu.open(qsTr("Play with a friend"), g.name, friends.map(f => ({ id: f.peer, label: f.code })), function (peer) {
+                    actions.win.api("POST", "/api/v1/netplay/invite", { friend: peer, game: g.rom_id }, function (r2, err2) {
+                        if (err2) actions.toasts.show(CoreText.tr(err2), "error")
+                        else actions.toasts.show(qsTr("Invitation sent."), "info")
+                    })
+                })
+            })
+        }
         else if (id === "continue" && actions.gamePage.resumeState) actions.win.play(g, false, actions.gamePage.resumeState.name)
         else if (id === "states") {
             const when = t => new Date(t * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat)

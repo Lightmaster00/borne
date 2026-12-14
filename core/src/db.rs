@@ -70,6 +70,9 @@ CREATE TABLE IF NOT EXISTS downloads (
     received INTEGER NOT NULL DEFAULT 0,
     total INTEGER NOT NULL DEFAULT 0,
     error TEXT,
+    -- The cause of a failure, classified once by the core (downloads::error_kind): the
+    -- interface explains it and proposes an action without reading the error's text.
+    error_kind TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
 );
@@ -118,6 +121,14 @@ CREATE TABLE IF NOT EXISTS ss_records (
     group_key TEXT PRIMARY KEY,
     json TEXT NOT NULL
 );
+-- Friends for playing together (friends.rs): the peer's public key and where the adding stands.
+CREATE TABLE IF NOT EXISTS friends (
+    profile_id TEXT NOT NULL,
+    peer TEXT NOT NULL,
+    state TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, peer)
+);
 CREATE TABLE IF NOT EXISTS oplog (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ts INTEGER NOT NULL,
@@ -135,6 +146,12 @@ fn migrate(conn: &Connection) -> rusqlite::Result<()> {
         if !cols.iter().any(|c| c == col) {
             conn.execute_batch(&format!("ALTER TABLE games ADD COLUMN {col} {def}"))?;
         }
+    }
+    // The downloads' cause, classified by the core since the download diagnostics.
+    let mut st = conn.prepare("SELECT name FROM pragma_table_info('downloads')")?;
+    let dcols: Vec<String> = st.query_map([], |r| r.get(0))?.filter_map(Result::ok).collect();
+    if !dcols.iter().any(|c| c == "error_kind") {
+        conn.execute_batch("ALTER TABLE downloads ADD COLUMN error_kind TEXT")?;
     }
     conn.execute_batch("CREATE INDEX IF NOT EXISTS games_group ON games(group_key)")?;
     // Sources removed in later versions: LaunchBox (index and images), Wikidata / Wikipedia facts.
@@ -273,6 +290,8 @@ pub struct Download {
     pub received: i64,
     pub total: i64,
     pub error: Option<String>,
+    /// The cause of a failure (downloads::error_kind), set when the download failed.
+    pub error_kind: Option<String>,
 }
 
 const GAME_SELECT: &str = "SELECT g.rom_id, g.platform_slug, g.platform_name, g.name, g.fs_name, g.fs_size, g.multi_file,
@@ -415,6 +434,37 @@ impl Db {
         let _ = self.c().execute("DELETE FROM settings WHERE key = ?1", [key]);
     }
 
+    // ---------- friends (friends.rs) ----------
+    /// The friends of a profile: [{peer, state}], most recent first.
+    pub fn friends_of(&self, profile_id: &str) -> Vec<(String, String)> {
+        let c = self.r();
+        let out: Vec<(String, String)> = c
+            .prepare("SELECT peer, state FROM friends WHERE profile_id = ?1 ORDER BY created_at DESC")
+            .unwrap()
+            .query_map([profile_id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        out
+    }
+    pub fn friend_state(&self, profile_id: &str, peer: &str) -> Option<String> {
+        self.r()
+            .query_row("SELECT state FROM friends WHERE profile_id = ?1 AND peer = ?2", [profile_id, peer], |r| r.get(0))
+            .optional()
+            .ok()
+            .flatten()
+    }
+    pub fn set_friend(&self, profile_id: &str, peer: &str, state: &str) {
+        let _ = self.c().execute(
+            "INSERT INTO friends(profile_id, peer, state, created_at) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(profile_id, peer) DO UPDATE SET state = excluded.state",
+            params![profile_id, peer, state, now()],
+        );
+    }
+    pub fn delete_friend(&self, profile_id: &str, peer: &str) {
+        let _ = self.c().execute("DELETE FROM friends WHERE profile_id = ?1 AND peer = ?2", [profile_id, peer]);
+    }
+
     pub fn log(&self, kind: &str, message: &str) {
         let _ = self.c().execute("INSERT INTO oplog(ts, kind, message) VALUES (?1, ?2, ?3)", params![now(), kind, message]);
         crate::logfile::write(kind, message);
@@ -463,6 +513,18 @@ impl Db {
     pub fn delete_profile(&self, id: &str) -> bool {
         self.c().execute("DELETE FROM profiles WHERE id = ?1", [id]).unwrap_or(0) > 0
     }
+    /// A profile brought back by a configuration backup (`backup.rs`): known, but to pair again —
+    /// its token never left its machine.
+    pub fn restore_profile(&self, id: &str, name: &str, romm_user: Option<&str>) -> rusqlite::Result<()> {
+        self.c().execute(
+            "INSERT INTO profiles(id, name, romm_user, paired, created_at) VALUES (?1, ?2, ?3, 0, ?4)
+             ON CONFLICT(id) DO UPDATE SET name = excluded.name, romm_user = COALESCE(excluded.romm_user, profiles.romm_user),
+               paired = 0, device_id = NULL",
+            params![id, name, romm_user, now()],
+        )?;
+        Ok(())
+    }
+
     pub fn set_paired(&self, id: &str, user: &str, user_id: i64, device_id: &str) {
         let _ = self.c().execute(
             "UPDATE profiles SET paired = 1, romm_user = ?2, romm_user_id = ?3, device_id = ?4 WHERE id = ?1",
@@ -654,6 +716,13 @@ impl Db {
         c.query_row(&format!("{GAME_SELECT} WHERE g.rom_id = ?1"), [rom_id], game_from_row).optional().ok().flatten()
     }
 
+    /// A game by its file's SHA-1: a friend's netplay invitation carries it, and the two players'
+    /// libraries do not share their identifiers. The first match.
+    pub fn game_by_sha1(&self, sha1: &str) -> Option<GameRow> {
+        let c = self.r();
+        c.query_row(&format!("{GAME_SELECT} WHERE g.sha1 = ?1 LIMIT 1"), [sha1], game_from_row).optional().ok().flatten()
+    }
+
     // ---------- local games ----------
     pub fn set_local(&self, rom_id: i64, dir: &str, main_file: &str, size: i64) {
         let _ = self.c().execute(
@@ -840,6 +909,19 @@ impl Db {
             .unwrap_or_default()
     }
 
+    /// Every profile's version and language choices, for a configuration backup.
+    pub fn all_game_prefs(&self) -> Vec<(String, String, Option<i64>, Option<String>)> {
+        let c = self.r();
+        let out: Vec<(String, String, Option<i64>, Option<String>)> = c
+            .prepare("SELECT profile_id, group_key, rom_id, emu_language FROM game_prefs")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        out
+    }
+
     pub fn game_prefs(&self, profile_id: &str) -> std::collections::HashMap<String, (Option<i64>, Option<String>)> {
         let c = self.r();
         let mut st = c.prepare("SELECT group_key, rom_id, emu_language FROM game_prefs WHERE profile_id = ?1").unwrap();
@@ -915,16 +997,15 @@ impl Db {
     }
 
     // ---------- downloads ----------
+    const ACTIVE_DOWNLOAD: &'static str =
+        "SELECT id FROM downloads WHERE rom_id = ?1 AND state IN ('queued','downloading','verifying','extracting','paused')";
+    /// The game's download still to finish (queued, running or paused), if any.
+    pub fn active_download(&self, rom_id: i64) -> Option<i64> {
+        self.r().query_row(Self::ACTIVE_DOWNLOAD, [rom_id], |r| r.get(0)).optional().ok().flatten()
+    }
     pub fn enqueue_download(&self, rom_id: i64) -> Result<i64, String> {
         let c = self.c();
-        let active: Option<i64> = c
-            .query_row(
-                "SELECT id FROM downloads WHERE rom_id = ?1 AND state IN ('queued','downloading','verifying','extracting','paused')",
-                [rom_id],
-                |r| r.get(0),
-            )
-            .optional()
-            .unwrap();
+        let active: Option<i64> = c.query_row(Self::ACTIVE_DOWNLOAD, [rom_id], |r| r.get(0)).optional().map_err(|e| e.to_string())?;
         if let Some(id) = active {
             // Downloading a paused game again resumes it.
             let _ = c.execute("UPDATE downloads SET state = 'queued' WHERE id = ?1 AND state = 'paused'", [id]);
@@ -941,10 +1022,25 @@ impl Db {
             .ok()
             .flatten()
     }
+    /// The last log lines of a kind, newest first (for a shareable report).
+    pub fn logs_of_kind(&self, kind: &str, limit: usize) -> Vec<(i64, String)> {
+        let c = self.r();
+        let out: Vec<(i64, String)> = c
+            .prepare("SELECT ts, message FROM oplog WHERE kind = ?1 ORDER BY rowid DESC LIMIT ?2")
+            .unwrap()
+            .query_map(rusqlite::params![kind, limit as i64], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        out
+    }
+
     pub fn update_download(&self, id: i64, state: &str, received: i64, total: i64, error: Option<&str>) {
+        // The cause is classified once here, so the interface never reads the error's text.
+        let kind = error.map(crate::downloads::error_kind);
         let _ = self.c().execute(
-            "UPDATE downloads SET state = ?2, received = ?3, total = ?4, error = ?5, updated_at = ?6 WHERE id = ?1",
-            params![id, state, received, total, error, now()],
+            "UPDATE downloads SET state = ?2, received = ?3, total = ?4, error = ?5, error_kind = ?7, updated_at = ?6 WHERE id = ?1",
+            params![id, state, received, total, error, now(), kind],
         );
     }
     pub fn download_state(&self, id: i64) -> Option<String> {
@@ -968,7 +1064,7 @@ impl Db {
         let c = self.r();
         let mut st = c
             .prepare(
-                "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error
+                "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error, d.error_kind
                  FROM downloads d LEFT JOIN games g ON g.rom_id = d.rom_id
                  WHERE d.state NOT IN ('done','cancelled') OR d.updated_at > ?1 ORDER BY d.id DESC LIMIT 50",
             )
@@ -982,6 +1078,7 @@ impl Db {
                 received: r.get(4)?,
                 total: r.get(5)?,
                 error: r.get(6)?,
+                error_kind: r.get(7)?,
             })
         })
         .unwrap()

@@ -1013,6 +1013,10 @@
         <translation>内部エラーでインストールが停止しました（%1）</translation>
     </message>
     <message>
+        <source>the download stopped on an internal error (%1)</source>
+        <translation>内部エラーでダウンロードが停止しました（%1）</translation>
+    </message>
+    <message>
         <source>the PS Vita game could not be extracted: %1</source>
         <translation>PS Vita のゲームを展開できませんでした：%1</translation>
     </message>
@@ -1247,6 +1251,106 @@
     <message>
         <source>save sent to RomM</source>
         <translation>セーブを RomM に送信しました</translation>
+    </message>
+    <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation>このバックアップは新しい Borne によるものです：先に Borne を更新してください</translation>
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation>このファイルに設定はありません</translation>
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation>このファイルは Borne のバックアップではありません</translation>
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation>このバックアップは破損しています</translation>
+    </message>
+    <message>
+        <source>invalid friend code</source>
+        <translation>無効なフレンドコードです</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>これは自分のコードです</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>このフレンドは既に追加されています</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>そのフレンド申請は見つかりません</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>そのフレンドは見つかりません</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>プロファイルのネットプレイキーが破損しています</translation>
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation>このフレンドはまだ承認されていません</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>そのゲームは見つかりません</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>このプロファイルのネットプレイキーがありません</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>フレンドがBorneが理解できないものを送信しました</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>応答なし</translation>
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>フレンドはこのゲームの同じバージョンを持っていません</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>フレンドのゲームがライブラリにありません</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>このプロファイルではリモートプレイは無効です</translation>
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation>フレンドではありません</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>ホストの準備完了が届きませんでした</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>セッションを開始できませんでした</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>先にセーブの質問に答えてください</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>ゲームが起動しませんでした</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>セッションが開始されませんでした</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>拒否されました</translation>
     </message>
     <message>
         <source>%1 answered %2</source>
@@ -1603,6 +1707,10 @@
     <message>
         <source>no console</source>
         <translation>ゲーム機がありません</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>このバックアップはこの Borne には古すぎます</translation>
     </message>
 </context>
 <context>
@@ -2303,6 +2411,10 @@
         <translation>画面にフレームレートを表示</translation>
     </message>
     <message>
+        <source>Console frame</source>
+        <translation>コンソールのフレーム</translation>
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation>ゲーム本来の比率、または固定</translation>
     </message>
@@ -2321,6 +2433,10 @@
     <message>
         <source>Shows the frame rate while playing</source>
         <translation>プレイ中にフレームレートを表示</translation>
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
+        <translation>ワイド画面の RetroArch ゲーム：画像を装飾的なフレームで囲みます。4:3 画面、CRT シェーダー下、引き伸ばし表示では自動的にオフになります。</translation>
     </message>
     <message>
         <source>Game's own</source>
@@ -2398,6 +2514,30 @@
         <translation>キャンセル済み</translation>
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation>ディスクがいっぱいです。空き容量を確保するか、もう遊ばないインストール済みゲームを削除してください。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation>RomM サーバーが応答しません。ネットワークとサーバーを確認してもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation>受信したファイルが破損しているか、RomM のものと異なります。最初から再ダウンロードしてください。</translation>
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation>RomM 上のファイル自体が破損しています：このゲームを再度 RomM にアップロードしてください。</translation>
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation>ダウンロード中に接続が切断されました。中断した箇所から再開してください。</translation>
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation>Borne で予期しないエラーが発生しました。もう一度お試しください。続く場合はレポートをコピーしてください。</translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation>一時停止</translation>
     </message>
@@ -2410,8 +2550,24 @@
         <translation>再開</translation>
     </message>
     <message>
+        <source>Manage installed games</source>
+        <translation>インストール済みゲームを管理</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>再試行</translation>
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation>接続をテスト</translation>
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation>最初から再試行</translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation>レポートをコピー</translation>
     </message>
     <message>
         <source>Choose</source>
@@ -2646,6 +2802,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>フレンドを追加</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>フレンドになりたい</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>返事を待っています</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>ブロック済み</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>フレンドコードまたはリンク</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>フレンド申請を送りました。</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>承認</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>申請を取り消す</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>ブロック</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>いっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>あなたのコード</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>フレンドはこれをスキャンするかリンクを入力して追加します。短いコードは直接確認してください——コードだけでは個人を特定できません。</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>フレンドはどのゲームのページからでもいっしょに遊べます。招待は画面の上に表示されます。</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2686,6 +2917,18 @@
     <message>
         <source>The video is still loading.</source>
         <translation>動画はまだ読み込み中です。</translation>
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation>フレンドがまだいません</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>フレンドと遊ぶ</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>招待を送りました。</translation>
     </message>
     <message>
         <source>Save states</source>
@@ -2753,6 +2996,10 @@
     <message>
         <source>Game settings</source>
         <translation>ゲーム設定</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>フレンドと遊ぶ</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3865,6 +4112,26 @@
         <translation>%1 · プロフィールを切り替え</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 のバッテリーが残りわずかです（%2 %）</translation>
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation>%1が%2に招待しています</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>参加</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒否</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>プロフィール</translation>
     </message>
@@ -4084,6 +4351,14 @@
         <source>Profile “%1” paired with RomM.</source>
         <translation>プロフィール「%1」を RomM とペアリングしました。</translation>
     </message>
+    <message>
+        <source>Resume</source>
+        <translation>再開</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>つづきから</translation>
+    </message>
     <message numerus="yes">
         <source>%n game(s) of your server to discover</source>
         <translation><numerusform>サーバーの未発見のゲーム %n 本</numerusform></translation>
@@ -4177,12 +4452,28 @@
         <translation>コレクション</translation>
     </message>
     <message>
+        <source>Ignore</source>
+        <translation>無視</translation>
+    </message>
+    <message>
         <source>Sound off</source>
         <translation>サウンドオフ</translation>
     </message>
     <message>
         <source>Sound on</source>
         <translation>サウンドオン</translation>
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation>RomM が応答しました：バージョン %1。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation>RomM サーバーはまだ応答しません。</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>レポートをコピーしました。</translation>
     </message>
     <message>
         <source>Opening your library…</source>
@@ -4303,6 +4594,10 @@
     <message>
         <source>As it came</source>
         <translation>元の向きに</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 のバッテリー残量が少なくなっています（%2 %）</translation>
     </message>
 </context>
 <context>
@@ -4810,6 +5105,18 @@
         <translation>%1 をインストールしました。</translation>
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation>いっしょに遊べるようになりました。</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>いっしょに遊ぶ機能はオフです。</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>リモートプレイの許可には親コードが必要です。</translation>
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation>ここではネットワークからプレイできません：%1</translation>
     </message>
@@ -4940,6 +5247,22 @@
     <message>
         <source>Report saved: %1</source>
         <translation>レポートを保存しました：%1</translation>
+    </message>
+    <message>
+        <source>Where to save the backup</source>
+        <translation>バックアップの保存先</translation>
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation>バックアップを保存しました：%1</translation>
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation>設定バックアップのパス</translation>
+    </message>
+    <message>
+        <source>Settings restored.</source>
+        <translation>設定を復元しました。</translation>
     </message>
     <message>
         <source>Installing the update: Borne restarts…</source>
@@ -6337,6 +6660,46 @@
         <translation>このデバイスのグラフィック・メモリ・ディスク速度（動作が遅い原因の確認に）</translation>
     </message>
     <message>
+        <source>Keep your settings</source>
+        <translation>設定をバックアップ</translation>
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation>すべての設定を 1 つのファイルに</translation>
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation>Borne ですべて設定したものを 1 つのファイルにまとめます：設定、コントローラーの割り当て、プロファイル（再ペアリングが必要）、各ゲームのバージョンと言語。ゲーム、セーブデータ、BIOS、トークンはこのマシンに残ります。</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>エクスポート</translation>
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation>バックアップから復元</translation>
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation>バックアップの設定を戻します。新しい Borne のバックアップは拒否され、古いものは移行されます。</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>いっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>フレンドコードとQR、フレンド一覧——ネットワークでいっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>フレンドと遊ぶ</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>ネットワークでいっしょに遊ぶ機能。保護者が許可するまでオフ：オンにするには親コードが必要。</translation>
+    </message>
+    <message>
         <source>Quit Borne</source>
         <translation>Borne を終了</translation>
     </message>
@@ -6663,6 +7026,10 @@
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation>このゲーム機の3Dモデル(.glb、.gltf、.obj)を3Dモデルサイトから。Borneのものの代わりにストアのカードに表示されます。または %1 に %2.glb という名前で置いてください</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>インポート</translation>
     </message>
 </context>
 <context>

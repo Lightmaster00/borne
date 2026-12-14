@@ -20,6 +20,8 @@
 
 mod achievements;
 mod api;
+mod backup;
+mod bezel;
 mod catalog;
 mod cheats;
 mod compat;
@@ -35,6 +37,7 @@ mod emuinstall;
 mod emulators;
 mod equipment;
 mod events;
+mod friends;
 mod gamesettings;
 mod hardware;
 mod hygiene;
@@ -43,6 +46,7 @@ mod library;
 mod logfile;
 mod media;
 mod models3d;
+mod netplay;
 mod nsz;
 mod pad;
 mod pairing;
@@ -71,11 +75,13 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 /// Locations inside the package.
-///   Linux: <package>/bin/{borne,borne-ui}, <package>/resources
-///   macOS: Borne.app/Contents/MacOS/{borne,borne-ui}, Contents/Resources/resources
+///   Linux: <package>/bin/{borne,borne-ui}, <package>/resources, <package>/ui
+///   macOS: Borne.app/Contents/MacOS/{borne,borne-ui}, Contents/Resources/resources, …/ui
 struct Layout {
     ui_bin: PathBuf,
     resources: PathBuf,
+    /// The interface's folder: its pictures (the consoles' bezels, `bezel.rs`) are read from here.
+    ui: PathBuf,
 }
 
 fn layout() -> Layout {
@@ -86,10 +92,10 @@ fn layout() -> Layout {
         .unwrap_or_else(|| PathBuf::from("."));
     if exe_dir.file_name().map(|n| n == "MacOS").unwrap_or(false) {
         let res = exe_dir.parent().unwrap_or(&exe_dir).join("Resources");
-        return Layout { ui_bin: exe_dir.join("borne-ui"), resources: res.join("resources") };
+        return Layout { ui_bin: exe_dir.join("borne-ui"), resources: res.join("resources"), ui: res.join("ui") };
     }
     let root = exe_dir.parent().map(PathBuf::from).unwrap_or_else(|| exe_dir.clone());
-    Layout { ui_bin: root.join("bin").join(sys::exe_name("borne-ui")), resources: root.join("resources") }
+    Layout { ui_bin: root.join("bin").join(sys::exe_name("borne-ui")), resources: root.join("resources"), ui: root.join("ui") }
 }
 
 fn random_token() -> String {
@@ -184,6 +190,7 @@ fn main() {
         hub: events::Broadcaster::default(),
         pads: Arc::new(Mutex::new(pad::PadState::default())),
         resources: layout.resources.clone(),
+        ui: layout.ui.clone(),
         pairing: Mutex::new(None),
         pairing_gen: AtomicU64::new(0),
         sync: Mutex::new(state::SyncState::default()),
@@ -230,6 +237,11 @@ fn main() {
         app.db.log("download", &format!("{requeued} interrupted download(s) resumed"));
     }
     downloads::spawn_worker(app.clone());
+    // The weekly configuration copy (the four last ones), never blocking the start.
+    {
+        let app = app.clone();
+        std::thread::spawn(move || backup::weekly(&app));
+    }
     stream::start(&app);
     update::start(&app);
     wake::watch(&app);
@@ -260,6 +272,19 @@ fn main() {
     eprintln!("[borne] API {api_url}");
     eprintln!("[borne] events {ws_url}");
     logfile::write("start", &format!("API on port {http_port}, events on port {ws_port}"));
+
+    // A profile with friends listens from the start: a friend may invite at any time, and requests
+    // still waiting are sent again. A profile without friends opens nothing on the network.
+    {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            if let Some(p) = app.active_profile() {
+                if !app.db.friends_of(&p.id).is_empty() {
+                    let _ = netplay::serve(&app, &p.id);
+                }
+            }
+        });
+    }
 
     if no_ui {
         loop {

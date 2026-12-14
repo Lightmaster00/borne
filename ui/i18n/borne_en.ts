@@ -709,6 +709,10 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>the download stopped on an internal error (%1)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>this is not a keys file (text expected)</source>
         <translation type="unfinished" />
     </message>
@@ -1022,6 +1026,106 @@
     </message>
     <message>
         <source>download answered %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>invalid friend code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>declined</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -1602,6 +1706,10 @@
     </message>
     <message>
         <source>no console</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -2303,6 +2411,10 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Console frame</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation type="unfinished" />
     </message>
@@ -2316,6 +2428,10 @@
     </message>
     <message>
         <source>Shows the frame rate while playing</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -2423,6 +2539,46 @@
     </message>
     <message>
         <source>%1/s</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Manage installed games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Copy report</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -2646,6 +2802,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Block</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2685,6 +2916,18 @@
     </message>
     <message>
         <source>The video is still loading.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Invitation sent.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -2736,6 +2979,10 @@
     </message>
     <message>
         <source>Give up</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with a friend</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3921,6 +4168,26 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Save sent to RomM.</source>
         <translation type="unfinished" />
     </message>
@@ -3998,6 +4265,26 @@
     </message>
     <message>
         <source>RomM: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Ignore</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4302,6 +4589,14 @@
     </message>
     <message>
         <source>As it came</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Report copied.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4810,6 +5105,18 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation type="unfinished" />
     </message>
@@ -4939,6 +5246,22 @@
     </message>
     <message>
         <source>Report saved: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Where to save the backup</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Settings restored.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -5474,6 +5797,46 @@
     </message>
     <message>
         <source>Last sync failed: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Keep your settings</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -6662,6 +7025,10 @@
     </message>
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Import</source>
         <translation type="unfinished" />
     </message>
 </context>

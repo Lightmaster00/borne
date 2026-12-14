@@ -17,7 +17,7 @@ const ctx = {
 vm.createContext(ctx)
 vm.runInContext("String.prototype.arg = function (a) { return this.replace(/%\\d/, a) }", ctx)
 vm.runInContext("var Cases = (function () {" + load("Cases.js") + "; return { of, tint, ratio, setRatios } })()", ctx)
-vm.runInContext(load("Shelf.js") + "; this.Shelf = { build, move, jumpGroup, sortsFor, quickFilters, tabOf, ready, orderConsoles, consoleOrders, layouts, recents, collections, storeCards }", ctx)
+vm.runInContext(load("Shelf.js") + "; this.Shelf = { build, move, jumpGroup, sortsFor, quickFilters, tabOf, ready, orderConsoles, consoleOrders, layouts, recents, collections, storeCards, resumeOffer }", ctx)
 const S = ctx.Shelf
 // Arrays made in the other context: compared by value.
 const same = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b))
@@ -176,6 +176,29 @@ assert.strictEqual(S.layouts().length, 3)
     // A fixed cover height for the folders' grid.
     const l = S.build(rows, opt({ layout: "grid", tileH: 250 }))
     assert.ok(l.tiles.every(t => t.h === 250))
+}
+
+// The resume offer on the home's first card (30 days, the "auto" state first).
+{
+    const now = 1_800_000_000
+    const day = 86400
+    const game = { rom_id: 7, last_played: now - 2 * day }
+    // Played long ago, or never: no offer.
+    assert.strictEqual(S.resumeOffer({ rom_id: 7, last_played: now - 31 * day }, [], now), null)
+    assert.strictEqual(S.resumeOffer({ rom_id: 7, last_played: 0 }, [], now), null)
+    assert.strictEqual(S.resumeOffer(null, [], now), null)
+    // No state under 30 days: "Continue" (a null state, the game starts normally).
+    let o = S.resumeOffer(game, [{ name: "old.state", slot: 1, modified: now - 40 * day, picture: false }], now)
+    assert.strictEqual(o.state, null)
+    assert.strictEqual(o.rom_id, 7)
+    // A fresh state: the newest one, the "auto" slot first even when another is newer.
+    o = S.resumeOffer(game, [{ name: "a.state", slot: 1, modified: now - day, picture: true },
+                             { name: "b.auto", slot: "auto", modified: now - 2 * day, picture: false }], now)
+    assert.strictEqual(o.state, "b.auto")
+    assert.strictEqual(o.picture, false)
+    // Only the states under 30 days count.
+    o = S.resumeOffer(game, [{ name: "c.state", slot: 2, modified: now - 45 * day }], now)
+    assert.strictEqual(o.state, null)
 }
 
 console.log("shelf: ok")

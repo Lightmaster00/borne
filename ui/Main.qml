@@ -14,6 +14,7 @@ import "components/Cases.js" as Cases
 import "components/Shelf.js" as Shelf
 import "components/ConsoleNeeds.js" as ConsoleNeeds
 import "components/CoreText.js" as CoreText
+import "components/PadBattery.js" as PadBattery
 
 Window {
     id: win
@@ -59,6 +60,50 @@ Window {
     property string lastInput: "—"
     property var inputCounts: ({ keyboard: 0, pad: 0 })
     property bool gameMode: false        // game running: UI unloaded, GPU freed
+    // The pads' batteries (GET /api/v1/pads), by place; the alerts already made for each pad, and
+    // those held back during a game to be shown on the return to Borne.
+    property var padPower: []
+    property var padNames: []
+    property var batteryAlerted: ({})    // place -> "low" | "critical" already toasted
+    property var pendingBattery: []      // {place, level, percent}, shown when the game ends
+    // The alerts held back during a game are shown on the return to Borne.
+    onGameModeChanged: if (!gameMode) flushBatteryAlerts()
+
+    // ---------- Pads' batteries ----------
+    function loadPads() {
+        api("GET", "/api/v1/pads", null, function (p) {
+            if (!p) return
+            padPower = p.power || []
+            padNames = p.pads || []
+            checkPadBatteries()
+        })
+    }
+    function batteryText(place, level, percent) {
+        const name = padNames[place] || qsTr("Controller")
+        return level === "critical"
+            ? qsTr("%1 is almost out of battery (%2 %)").arg(name).arg(percent)
+            : qsTr("%1 is low on battery (%2 %)").arg(name).arg(percent)
+    }
+    // One toast per pad and per passage under 15 % (a second one under 5 %); never during a game:
+    // it waits for the return to Borne. A pad that tells no level is never alerted.
+    function checkPadBatteries() {
+        const alerted = Object.assign({}, batteryAlerted)
+        for (let i = 0; i < padPower.length; i++) {
+            const pw = padPower[i]
+            if (!pw || pw.percent === null || pw.percent === undefined) continue
+            const dec = PadBattery.nextAlert(pw.percent, alerted[i] || null)
+            alerted[i] = dec.alerted
+            if (!dec.toast) continue
+            if (gameMode) pendingBattery.push({ place: i, level: dec.toast, percent: pw.percent })
+            else toasts.show(batteryText(i, dec.toast, pw.percent), dec.toast === "critical" ? "error" : "info")
+        }
+        batteryAlerted = alerted
+    }
+    function flushBatteryAlerts() {
+        if (!pendingBattery.length) return
+        for (const a of pendingBattery) toasts.show(batteryText(a.place, a.level, a.percent), a.level === "critical" ? "error" : "info")
+        pendingBattery = []
+    }
     property int libRevision: 0
     property var pairing: null
     property var pairingProfile: null
@@ -140,10 +185,47 @@ Window {
         set("collections", Shelf.collections(rows, homeConsoles, rommCollections, hourClock))
         set("wall", Shelf.storeCards(rows, storeConsoles))
     }
+
+    // ---------- Resume from the home ----------
+    // The last game played within 30 days, and where it left off: its newest save state when there
+    // is one ("Resume" — A relaunches the game at that spot), else "Continue" (the game starts
+    // normally). B hides the offer until the next game.
+    property var resumeCard: null        // { rom_id, state: string|null, modified, picture }
+    property bool resumeDismissed: false
+    function loadResumeCard() {
+        const prevRom = resumeCard ? resumeCard.rom_id : -1
+        resumeCard = null
+        const first = recents.length ? rows[indexByRom[recents[0]]] : null
+        if (!first || !first.last_played) return
+        const now = Math.floor(Date.now() / 1000)
+        if (now - first.last_played > 30 * 86400) return
+        const rom = first.rom_id
+        api("GET", "/api/v1/games/" + rom + "/states", null, function (list) {
+            // The answer may come after the row moved on: only for the game still first.
+            if (!recents.length || recents[0] !== rom) return
+            const offer = Shelf.resumeOffer(first, list, now)
+            if (!offer) return
+            if (prevRom !== rom) resumeDismissed = false
+            resumeCard = {
+                rom_id: offer.rom_id,
+                state: offer.state,
+                modified: offer.modified,
+                picture: offer.picture ? apiBase + "/api/v1/games/" + rom + "/states/" + encodeURIComponent(offer.state) + "/picture?v=" + offer.modified : ""
+            }
+        })
+    }
+    // The offer is on the home's first card, not dismissed.
+    function resumeActive() {
+        return libTab === "home" && !folder && homeZone === "row" && rowIndex === 0
+            && resumeCard !== null && !resumeDismissed && recents.length > 0 && recents[0] === resumeCard.rom_id
+    }
     readonly property bool wallMode: libTab === "store" && !folder
     property int wallIndex: 0
     onWallChanged: if (wallIndex >= wall.length) wallIndex = Math.max(0, wall.length - 1)
-    onRecentsChanged: if (rowIndex > recents.length) rowIndex = recents.length
+    onRecentsChanged: {
+        if (rowIndex > recents.length) rowIndex = recents.length
+        loadResumeCard()
+    }
     onCollectionsChanged: if (shelfIndex >= collections.length) shelfIndex = Math.max(0, collections.length - 1)
     function openFolder(f) {
         if (!f) return
@@ -768,6 +850,7 @@ Window {
             const names = p && p.pads ? p.pads : []
             if (names.length < 2) { startPlay(g, anyway, state); return }
             sfx.play("accept")
+            whoPlays.power = p && p.power ? p.power : []
             whoPlays.open(g.name, most, names, p.last === undefined || p.last === null ? 0 : p.last, function (places) {
                 launchPlayers = places
                 launchGame = g
@@ -837,6 +920,17 @@ Window {
     // The game to start again once it has ended (Guide menu: the controllers changed).
     property var restartGame: null
     Timer { id: restartLater; interval: 1500; onTriggered: { const g = win.restartGame; win.restartGame = null; if (g) win.play(g) } }
+    // An invitation from a friend: asked over whatever is shown — A joins, B declines; the answer
+    // and a session that could not start arrive as toasts.
+    function onNetplay(m) {
+        if (m.event === "invite") {
+            menu.open(qsTr("%1 invites you to %2").arg(m.from || qsTr("A friend")).arg(m.name), "",
+                [{ id: "join", label: qsTr("Join") }, { id: "decline", label: qsTr("Decline") }],
+                function (c) { win.api("POST", "/api/v1/netplay/respond", { invite: m.invite, game: m.game, accept: c === "join" }, function () {}) })
+        } else if (m.event === "answer" && !m.accepted) toasts.show(CoreText.tr(m.error || "declined"), "error")
+        else if (m.event === "start_failed") toasts.show(CoreText.tr(m.error), "error")
+    }
+
     function onSession(s) {
         // The end of another game than the one running is not this one's end.
         if (s && !s.running && session && session.running && s.rom_id !== undefined && s.rom_id !== session.rom_id) return
@@ -849,6 +943,8 @@ Window {
                 launchGame = pageGame && pageGame.rom_id === s.rom_id ? pageGame : i !== undefined && rows[i] ? rows[i] : { rom_id: s.rom_id, name: s.name }
             }
             gameMode = true
+            // A new game: the resume offer may come back, for this one or another.
+            resumeDismissed = false
             launchPhase = "starting"; launchStarted.restart()
         } else {
             launchPlayers = null
@@ -932,6 +1028,7 @@ Window {
         designTuner: designTuner
         devConsolePicker: devConsolePicker
         diag: diag
+        friends: friendsPanel
         deviceCheck: deviceCheck
         quitForUpdate: quitForUpdate
         search: search
@@ -1021,8 +1118,11 @@ Window {
         if (homeZone === "rail") { const r = railItems[railIndex]; if (r) railAction(r.id); return }
         if (libTab === "store") { if (wall[wallIndex]) enterConsole(wall[wallIndex].slug); return }
         if (homeZone === "shelf") { openCollection(collections[shelfIndex]); return }
-        if (rowGame) openGame(rowGame.rom_id)
-        else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: qsTr("All my games") })
+        if (rowGame) {
+            // The resume card: A relaunches the game where it left off, not its page.
+            if (resumeActive()) { play(rowGame, false, resumeCard.state || ""); return }
+            openGame(rowGame.rom_id)
+        } else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: qsTr("All my games") })
     }
     // The arrows outside a folder.
     function moveHome(a) {
@@ -1258,6 +1358,7 @@ Window {
         }
         if (sortMenu.visible) return handleSort(a)
         if (overlay === "diag") return diag.handle(a)
+        if (overlay === "friends") return friendsPanel.handle(a)
         if (overlay === "launch") { if (a === "b") { overlay = ""; gameMode = false } return }
         if (overlay === "settings") { if (a !== "a" && a !== "b") sfx.play("move"); return settingsPage.handle(a) }
         if (gameSettingsPage.visible) { if (a !== "a" && a !== "b") sfx.play("move"); return gameSettingsPage.handle(a) }
@@ -1296,8 +1397,10 @@ Window {
             closeFolder()
             if (f.kind === "store") wallIndex = Math.max(0, wall.findIndex(c => c.slug === f.slug))
         }
-        // Back: to the menu on the left (and from it, to the games).
+        // Back: to the menu on the left (and from it, to the games). On the resume card, B hides
+        // its offer until the next game instead.
         else if (a === "b" && homeZone === "rail") { sfx.play("move"); homeZone = libTab === "store" ? "wall" : "row" }
+        else if (a === "b" && resumeActive()) { sfx.play("back"); resumeDismissed = true }
         else if (a === "b") { sfx.play("back"); railIndex = Math.max(0, railItems.findIndex(r => r.id === libTab)); homeZone = "rail" }
         else if (a === "lb") setTab("home")
         else if (a === "rb") setTab("store")
@@ -1379,6 +1482,14 @@ Window {
         return d.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
     }
     Timer { interval: 15000; repeat: true; running: true; onTriggered: win.clock = Date.now() }
+    // The pads' batteries are read again now and then, as well as when the core says one moved.
+    Timer { interval: 20000; repeat: true; running: win.coreOnline; onTriggered: win.loadPads() }
+    // The screen's shape to the core (the console frames need it): once at the start, and after a
+    // resize settles.
+    Timer { id: screenReport; interval: 800; onTriggered: win.api("POST", "/api/v1/display", { width: win.width, height: win.height }, function () {}) }
+    Component.onCompleted: screenReport.restart()
+    onWidthChanged: screenReport.restart()
+    onHeightChanged: screenReport.restart()
 
     // Core events. Reconnects automatically if the core restarts.
     WebSocket {
@@ -1388,7 +1499,9 @@ Window {
         onTextMessageReceived: (msg) => {
             let m
             try { m = JSON.parse(msg) } catch (e) { return }
-            if (m.type === "hello") win.coreOnline = true
+            if (m.type === "hello") { win.coreOnline = true; win.loadPads() }
+            // A pad's battery moved: read them all again.
+            else if (m.type === "pads") win.loadPads()
             else if (m.type === "pad") {
                 // "Who's playing?" hears which pad pressed (its place), each press once.
                 if (whoPlays.shown) { if (!m.repeat) whoPlays.handle(m.action, m.place === undefined || m.place === null ? -1 : m.place) }
@@ -1415,6 +1528,11 @@ Window {
             }
             // A game that waited for its file or its emulator could not start: told, nothing else.
             else if (m.type === "play_failed") { if (!win.gameMode) toasts.show(CoreText.tr(m.error), "error") }
+            // Playing together: an invitation shown over whatever is on screen, and the word when
+            // a session could not start.
+            else if (m.type === "netplay") win.onNetplay(m)
+            // A friend request arrived or was answered: the friends panel shows it again.
+            else if (m.type === "friends") { if (win.overlay === "friends") friendsPanel.refresh() }
             // The save of the game just ended, sent after it (another game can start meanwhile).
             else if (m.type === "saves") win.onSaves(m)
             else if (m.type === "emulators" || m.type === "systemfiles") { if (win.overlay === "settings" || settingsActions.emuAsked !== "") settingsActions.loadSettings() }
@@ -1531,7 +1649,7 @@ Window {
             rest: win.videoRested
             scrims: win.overlay === ""
             attract: win.attract
-            dim: win.overlay === "settings" || win.overlay === "diag" ? 0.55 : gameSettingsPage.visible ? 0.45 : 0
+            dim: win.overlay === "settings" || win.overlay === "diag" || win.overlay === "friends" ? 0.55 : gameSettingsPage.visible ? 0.45 : 0
         }
 
     Item {
@@ -1635,6 +1753,9 @@ Window {
             tab: win.libTab
             zone: win.homeZone
             recents: win.recents
+            // The resume card on the home's first game: its save state's picture, and the offer.
+            resumePicture: win.resumeActive() && win.resumeCard ? win.resumeCard.picture : ""
+            resumeBadge: win.resumeActive() ? (win.resumeCard.state ? qsTr("Resume") : qsTr("Continue")) : ""
             rowIndex: win.rowIndex
             collections: win.collections
             shelfIndex: win.shelfIndex
@@ -1665,7 +1786,7 @@ Window {
             z: 21
             // A console's folder, the settings or the downloads open: the rail and the status step
             // back with the rest of the page behind.
-            opacity: win.attract ? 0 : ((win.folder && win.overlay === "") || win.overlay === "settings" || win.overlay === "diag"
+            opacity: win.attract ? 0 : ((win.folder && win.overlay === "") || win.overlay === "settings" || win.overlay === "diag" || win.overlay === "friends"
                                        || downloadsPanel.shown || gameSettingsPage.visible) ? 0.28 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 400) * graphite.motion; easing.type: Easing.InOutQuad } }
             visible: win.view === "library" && win.ready && !win.gameMode
@@ -1700,6 +1821,7 @@ Window {
         Footer {
             id: footer
             z: 22
+            pads: win.padPower
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             opacity: win.attract ? 0 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }
@@ -1741,6 +1863,7 @@ Window {
                     return h
                 }
                 if (win.homeZone === "shelf") return [["A", qsTr("Open"), "a"], ["▲", qsTr("Recently played"), "up"], ["Y", qsTr("Order"), "y"], ["B", qsTr("Menu"), "b"]]
+                if (win.resumeActive()) return [["A", win.resumeCard.state ? qsTr("Resume") : qsTr("Continue"), "a"], ["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Ignore"), "b"]]
                 return [["A", qsTr("Open"), "a"], ["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Menu"), "b"]]
             }
         }
@@ -1852,6 +1975,19 @@ Window {
                 const done = function (r, err) { if (err) toasts.show(CoreText.tr(err), "error"); win.refreshDownloads() }
                 if (what === "cancel") win.api("DELETE", "/api/v1/downloads/" + d.id, null, done)
                 else if (what === "retry") win.api("POST", "/api/v1/games/" + d.rom_id + "/download", {}, done)
+                // The diagnostics' actions: the library of installed games, the server asked again,
+                // and a shareable report on the clipboard.
+                else if (what === "manage") { downloadsPanel.close(); win.setTab("home") }
+                else if (what === "test") win.api("POST", "/api/v1/romm/test", {}, function (r, err) {
+                    if (err) toasts.show(CoreText.tr(err), "error")
+                    else if (r && r.ok) toasts.show(qsTr("RomM answers: version %1.").arg(r.version), "ok")
+                    else toasts.show(qsTr("The RomM server does not answer yet."), "error")
+                })
+                else if (what === "report") win.api("GET", "/api/v1/downloads/" + d.id + "/report", null, function (r, err) {
+                    if (err || !r) { toasts.show(CoreText.tr(err || ""), "error"); return }
+                    clip.copy(r.text)
+                    toasts.show(qsTr("Report copied."), "ok")
+                })
                 else win.api("POST", "/api/v1/downloads/" + d.id + "/" + what, {}, done)
             }
             onClear: {
@@ -2171,6 +2307,7 @@ Window {
     }
 
     DiagnosticsPanel { id: diag; win: win; devTools: devTools; libModel: libModel }
+    FriendsPanel { id: friendsPanel; win: win; menu: menu; nameEntry: nameEntry; toasts: toasts }
     ManualViewer { id: manualViewer; theme: win.theme }
     AchievementsView { id: achievementsView; theme: win.theme; apiBase: win.apiBase }
     DeviceCheck { id: deviceCheck; win: win; sfx: sfx; toasts: toasts }

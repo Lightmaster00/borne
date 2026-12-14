@@ -27,6 +27,7 @@ invalid picture
 no such picture
 unknown or finished download
 this download cannot do that now
+unknown download
 no pairing in progress
 unexpected media address
 unexpected program path
@@ -39,3 +40,4 @@ unknown stage
 a name of letters, digits and dashes
 steps expected
 no picture
+no frame for this console

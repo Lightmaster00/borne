@@ -378,6 +378,19 @@ function recents(rows, n) {
     return list.slice(0, n).map(g => g.rom_id)
 }
 
+// The resume offer on the home's first card: the last game played within 30 days of `now`
+// (seconds), and its newest save state under 30 days when there is one — the "auto" slot first,
+// as the game page resumes it. { rom_id, state: name|null, modified, picture } or null for no
+// offer; a null state means "Continue": the game starts normally.
+const RESUME_AFTER = 30 * 86400
+function resumeOffer(firstGame, states, now) {
+    if (!firstGame || !firstGame.last_played) return null
+    if (now - firstGame.last_played > RESUME_AFTER) return null
+    const fresh = (states || []).filter(s => now - s.modified <= RESUME_AFTER)
+    const st = fresh.find(s => s.slot === "auto") || fresh[0] || null
+    return { rom_id: firstGame.rom_id, state: st ? st.name : null, modified: st ? st.modified : 0, picture: !!(st && st.picture) }
+}
+
 // Not played for this long, a game played before is to play again (seconds).
 const AGAIN_AFTER = 45 * 86400
 

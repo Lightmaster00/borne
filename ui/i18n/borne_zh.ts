@@ -1013,6 +1013,10 @@
         <translation>安装因内部错误停止（%1）</translation>
     </message>
     <message>
+        <source>the download stopped on an internal error (%1)</source>
+        <translation>下载因内部错误停止（%1）</translation>
+    </message>
+    <message>
         <source>the PS Vita game could not be extracted: %1</source>
         <translation>无法解压 PS Vita 游戏：%1</translation>
     </message>
@@ -1247,6 +1251,106 @@
     <message>
         <source>save sent to RomM</source>
         <translation>存档已上传到 RomM</translation>
+    </message>
+    <message>
+        <source>this backup was made by a newer Borne: update Borne first</source>
+        <translation>此备份来自更新版本的 Borne：请先更新 Borne</translation>
+    </message>
+    <message>
+        <source>no configuration in this file</source>
+        <translation>此文件中没有配置</translation>
+    </message>
+    <message>
+        <source>this file is not a Borne backup</source>
+        <translation>此文件不是 Borne 备份</translation>
+    </message>
+    <message>
+        <source>this backup is damaged</source>
+        <translation>此备份已损坏</translation>
+    </message>
+    <message>
+        <source>invalid friend code</source>
+        <translation>无效的好友代码</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>这是你自己的代码</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>该好友已添加</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>没有此类好友请求</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>没有该好友</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>配置文件的联机密钥已损坏</translation>
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation>这位好友还没有被接受</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>没有该游戏</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>此配置文件的联机密钥不存在</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>你的朋友发送了 Borne 无法理解的内容</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>没有回应</translation>
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>你的朋友没有这个游戏的相同版本</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>你朋友的游戏不在你的库中</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>此配置文件已关闭远程游玩</translation>
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation>你们还不是好友</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>房主没有表示已准备好</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>会话无法启动</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>请先回答存档问题</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>游戏没有启动</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>会话没有启动</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>已拒绝</translation>
     </message>
     <message>
         <source>%1 answered %2</source>
@@ -1603,6 +1707,10 @@
     <message>
         <source>no console</source>
         <translation>没有游戏机</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>此备份对此版本的 Borne 来说太旧了</translation>
     </message>
 </context>
 <context>
@@ -2303,6 +2411,10 @@
         <translation>屏幕上的帧率</translation>
     </message>
     <message>
+        <source>Console frame</source>
+        <translation>主机边框</translation>
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation>游戏原本的比例，或强制比例</translation>
     </message>
@@ -2321,6 +2433,10 @@
     <message>
         <source>Shows the frame rate while playing</source>
         <translation>游玩时显示帧率</translation>
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
+        <translation>宽屏上的 RetroArch 游戏：围绕画面的装饰边框。在 4:3 屏幕上、CRT 着色器下或画面被拉伸时自动关闭。</translation>
     </message>
     <message>
         <source>Game's own</source>
@@ -2398,6 +2514,30 @@
         <translation>已取消</translation>
     </message>
     <message>
+        <source>The disk is full: free some space, or remove installed games you no longer play.</source>
+        <translation>磁盘已满：请释放一些空间，或删除不再玩的已安装游戏。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer. Check the network and the server, then try again.</source>
+        <translation>RomM 服务器没有响应。请检查网络和服务器，然后重试。</translation>
+    </message>
+    <message>
+        <source>The file received is damaged or differs from the one on RomM. Download it again from zero.</source>
+        <translation>收到的文件已损坏或与 RomM 上的不同。请从头重新下载。</translation>
+    </message>
+    <message>
+        <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
+        <translation>RomM 上的文件本身已损坏：请重新将这个游戏上传到 RomM。</translation>
+    </message>
+    <message>
+        <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
+        <translation>下载过程中连接中断。请从停止的地方继续。</translation>
+    </message>
+    <message>
+        <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
+        <translation>Borne 出现意外错误。请重试；如果仍然失败，请复制报告。</translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
@@ -2410,8 +2550,24 @@
         <translation>继续</translation>
     </message>
     <message>
+        <source>Manage installed games</source>
+        <translation>管理已安装的游戏</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>重试</translation>
+    </message>
+    <message>
+        <source>Test connection</source>
+        <translation>测试连接</translation>
+    </message>
+    <message>
+        <source>Retry from scratch</source>
+        <translation>从头重试</translation>
+    </message>
+    <message>
+        <source>Copy report</source>
+        <translation>复制报告</translation>
     </message>
     <message>
         <source>Choose</source>
@@ -2646,6 +2802,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>添加好友</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>好友</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>想加你为好友</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>等待对方回应</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>已屏蔽</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>好友代码或链接</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>好友请求已发送。</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>接受</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>取消请求</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>屏蔽</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>一起游玩</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>你的代码</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>好友扫描此码或输入你的链接来添加你。请当面核对短代码——仅凭它无法找到任何人。</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>好友</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>好友可以从任意游戏页面一起游玩。邀请会显示在当前屏幕上方。</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2686,6 +2917,18 @@
     <message>
         <source>The video is still loading.</source>
         <translation>视频仍在加载。</translation>
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation>还没有好友</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>和好友一起玩</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>邀请已发送。</translation>
     </message>
     <message>
         <source>Save states</source>
@@ -2753,6 +2996,10 @@
     <message>
         <source>Game settings</source>
         <translation>游戏设置</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>和好友一起玩</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3865,6 +4112,26 @@
         <translation>%1 · 切换档案</translation>
     </message>
     <message>
+        <source>%1 is almost out of battery (%2 %)</source>
+        <translation>%1 即将没电（%2 %）</translation>
+    </message>
+    <message>
+        <source>%1 invites you to %2</source>
+        <translation>%1 邀请你玩 %2</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>一位好友</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>加入</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒绝</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>档案</translation>
     </message>
@@ -4084,6 +4351,14 @@
         <source>Profile “%1” paired with RomM.</source>
         <translation>档案“%1”已与 RomM 配对。</translation>
     </message>
+    <message>
+        <source>Resume</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>继续</translation>
+    </message>
     <message numerus="yes">
         <source>%n game(s) of your server to discover</source>
         <translation><numerusform>服务器上有 %n 款游戏待发现</numerusform></translation>
@@ -4177,12 +4452,28 @@
         <translation>收藏集</translation>
     </message>
     <message>
+        <source>Ignore</source>
+        <translation>忽略</translation>
+    </message>
+    <message>
         <source>Sound off</source>
         <translation>声音关闭</translation>
     </message>
     <message>
         <source>Sound on</source>
         <translation>声音开启</translation>
+    </message>
+    <message>
+        <source>RomM answers: version %1.</source>
+        <translation>RomM 响应：版本 %1。</translation>
+    </message>
+    <message>
+        <source>The RomM server does not answer yet.</source>
+        <translation>RomM 服务器尚未响应。</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>报告已复制。</translation>
     </message>
     <message>
         <source>Opening your library…</source>
@@ -4303,6 +4594,10 @@
     <message>
         <source>As it came</source>
         <translation>恢复原样</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 电量不足（%2 %）</translation>
     </message>
 </context>
 <context>
@@ -4810,6 +5105,18 @@
         <translation>已安装 %1。</translation>
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation>现在可以一起游玩了。</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>一起游玩已关闭。</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>允许远程游玩需要家长代码。</translation>
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation>此处无法通过网络游玩：%1</translation>
     </message>
@@ -4940,6 +5247,22 @@
     <message>
         <source>Report saved: %1</source>
         <translation>报告已保存：%1</translation>
+    </message>
+    <message>
+        <source>Where to save the backup</source>
+        <translation>备份保存位置</translation>
+    </message>
+    <message>
+        <source>Backup saved: %1</source>
+        <translation>备份已保存：%1</translation>
+    </message>
+    <message>
+        <source>Path of the configuration backup</source>
+        <translation>配置备份的路径</translation>
+    </message>
+    <message>
+        <source>Settings restored.</source>
+        <translation>设置已恢复。</translation>
     </message>
     <message>
         <source>Installing the update: Borne restarts…</source>
@@ -6337,6 +6660,46 @@
         <translation>此设备的图形、内存和磁盘速度，用于了解游戏卡顿原因</translation>
     </message>
     <message>
+        <source>Keep your settings</source>
+        <translation>保留你的设置</translation>
+    </message>
+    <message>
+        <source>Your settings, in one file</source>
+        <translation>所有设置，保存在一个文件中</translation>
+    </message>
+    <message>
+        <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
+        <translation>一个文件包含你在 Borne 中设置的一切：各项设置、手柄按键绑定、配置文件（需重新配对）、每个游戏的版本和语言。游戏、存档、BIOS 和令牌都留在这台机器上。</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Restore from a backup</source>
+        <translation>从备份恢复</translation>
+    </message>
+    <message>
+        <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
+        <translation>恢复备份中的设置。较新 Borne 的备份会被拒绝；较旧的会被迁移。</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>一起游玩</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>你的好友代码和二维码、好友列表——以及通过网络一起游玩</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>和好友一起玩</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>通过网络一起游玩，默认关闭需家长允许：开启需要家长代码。</translation>
+    </message>
+    <message>
         <source>Quit Borne</source>
         <translation>退出 Borne</translation>
     </message>
@@ -6663,6 +7026,10 @@
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation>这台游戏机的 3D 模型(.glb、.gltf 或 .obj),来自 3D 模型网站,在商店卡片上代替 Borne 自带的显示。也可以放到 %1,命名为 %2.glb</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>导入</translation>
     </message>
 </context>
 <context>
