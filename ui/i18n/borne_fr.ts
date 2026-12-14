@@ -1074,6 +1074,10 @@
         <translation>le jeu à distance est désactivé pour ce profil</translation>
     </message>
     <message>
+        <source>you are not friends</source>
+        <translation>vous n’êtes pas amis</translation>
+    </message>
+    <message>
         <source>the host did not say it was ready</source>
         <translation>l'hôte n'a pas dit qu'il était prêt</translation>
     </message>

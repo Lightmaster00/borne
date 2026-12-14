@@ -1298,6 +1298,10 @@
         <translation>此配置文件已关闭远程游玩</translation>
     </message>
     <message>
+        <source>you are not friends</source>
+        <translation>你们还不是好友</translation>
+    </message>
+    <message>
         <source>the host did not say it was ready</source>
         <translation>房主没有表示已准备好</translation>
     </message>

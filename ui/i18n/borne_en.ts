@@ -1074,6 +1074,10 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>you are not friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>the host did not say it was ready</source>
         <translation type="unfinished" />
     </message>

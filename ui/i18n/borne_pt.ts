@@ -1298,6 +1298,10 @@
         <translation>o jogo em rede está desativado para este perfil</translation>
     </message>
     <message>
+        <source>you are not friends</source>
+        <translation>vocês não são amigos</translation>
+    </message>
+    <message>
         <source>the host did not say it was ready</source>
         <translation>o anfitrião não disse que estava pronto</translation>
     </message>

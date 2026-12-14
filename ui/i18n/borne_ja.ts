@@ -1298,6 +1298,10 @@
         <translation>このプロファイルではリモートプレイは無効です</translation>
     </message>
     <message>
+        <source>you are not friends</source>
+        <translation>フレンドではありません</translation>
+    </message>
+    <message>
         <source>the host did not say it was ready</source>
         <translation>ホストの準備完了が届きませんでした</translation>
     </message>

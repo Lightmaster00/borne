@@ -309,6 +309,7 @@ function entries() {
         ["your friend does not have the same version of this game", qsTr("your friend does not have the same version of this game")],
         ["your friend's game is not in your library", qsTr("your friend's game is not in your library")],
         ["remote play is off for this profile", qsTr("remote play is off for this profile")],
+        ["you are not friends", qsTr("you are not friends")],
         ["the host did not say it was ready", qsTr("the host did not say it was ready")],
         ["the session could not start", qsTr("the session could not start")],
         ["answer the saves question first", qsTr("answer the saves question first")],
