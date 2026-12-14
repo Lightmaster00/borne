@@ -82,7 +82,7 @@ pub fn write_overlay(app: &Shared, profile: &str, slug: &str, image: &Path) -> R
     let dir = app.paths.profiles().join(profile).join("overlays");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!("{}.cfg", family(slug)));
-    crate::paths::write_atomic(&path, overlay_cfg(image)).map_err(|e| format!("{} is not writable", path.display()))?;
+    crate::paths::write_atomic(&path, overlay_cfg(image)).map_err(|_| format!("{} is not writable", path.display()))?;
     Ok(path)
 }
 

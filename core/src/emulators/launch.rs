@@ -112,7 +112,7 @@ pub(super) fn command(
         let crt = crate::emuinstall::crt_shader(app);
         // The console's frame around the picture, when chosen and the screen has bars to fill
         // (bezel.rs: off by itself on a 4:3 screen, under a CRT shader or a stretched picture).
-        let screen = crate::bezel::screen(&app);
+        let screen = crate::bezel::screen(app);
         if crate::bezel::enabled(&display, screen, crt.is_some()) {
             if let Some(img) = crate::bezel::image(app, system, screen) {
                 match crate::bezel::write_overlay(app, &profile, system, &img) {
