@@ -1269,8 +1269,6 @@
         <translation>このバックアップは破損しています</translation>
     </message>
     <message>
-        <source>this backup is too old for this Borne</source>
-        <translation>このバックアップはこの Borne には古すぎます</translation>
         <source>invalid friend code</source>
         <translation>無効なフレンドコードです</translation>
     </message>
@@ -1709,6 +1707,10 @@
     <message>
         <source>no console</source>
         <translation>ゲーム機がありません</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>このバックアップはこの Borne には古すぎます</translation>
     </message>
 </context>
 <context>
@@ -4114,8 +4116,6 @@
         <translation>%1 のバッテリーが残りわずかです（%2 %）</translation>
     </message>
     <message>
-        <source>%1 is low on battery (%2 %)</source>
-        <translation>%1 のバッテリー残量が少なくなっています（%2 %）</translation>
         <source>%1 invites you to %2</source>
         <translation>%1が%2に招待しています</translation>
     </message>
@@ -4594,6 +4594,10 @@
     <message>
         <source>As it came</source>
         <translation>元の向きに</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 のバッテリー残量が少なくなっています（%2 %）</translation>
     </message>
 </context>
 <context>
@@ -6680,8 +6684,6 @@
         <translation>バックアップの設定を戻します。新しい Borne のバックアップは拒否され、古いものは移行されます。</translation>
     </message>
     <message>
-        <source>Import</source>
-        <translation>インポート</translation>
         <source>Playing together</source>
         <translation>いっしょに遊ぶ</translation>
     </message>
@@ -7024,6 +7026,10 @@
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation>このゲーム機の3Dモデル(.glb、.gltf、.obj)を3Dモデルサイトから。Borneのものの代わりにストアのカードに表示されます。または %1 に %2.glb という名前で置いてください</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>インポート</translation>
     </message>
 </context>
 <context>

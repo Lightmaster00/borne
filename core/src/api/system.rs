@@ -175,6 +175,7 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                     Err(e) => err(req, 400, &e),
                 },
             }
+        }
         // The screen's shape as the interface sees it: the console frames need to know when there
         // are bars to fill (a 4:3 screen has none).
         (Method::Post, ["api", "v1", "display"]) => {
@@ -186,6 +187,7 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                 }
             }
             ok(req, json!({ "ok": true }))
+        }
         // Friends for playing together (friends.rs): the profile's identity — its public key as a
         // link and a short code to compare — and its list. The connection comes with netplay.
         (Method::Get, ["api", "v1", "friends"]) => match app.active_profile() {

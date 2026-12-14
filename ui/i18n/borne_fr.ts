@@ -1045,8 +1045,6 @@
         <translation>cette sauvegarde est abîmée</translation>
     </message>
     <message>
-        <source>this backup is too old for this Borne</source>
-        <translation>cette sauvegarde est trop ancienne pour ce Borne</translation>
         <source>invalid friend code</source>
         <translation>code ami invalide</translation>
     </message>
@@ -1709,6 +1707,10 @@
     <message>
         <source>no console</source>
         <translation>aucune console</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>cette sauvegarde est trop ancienne pour ce Borne</translation>
     </message>
 </context>
 <context>
@@ -4170,8 +4172,6 @@
         <translation>%1 est bientôt à plat (%2 %)</translation>
     </message>
     <message>
-        <source>%1 is low on battery (%2 %)</source>
-        <translation>%1 a une batterie faible (%2 %)</translation>
         <source>%1 invites you to %2</source>
         <translation>%1 t'invite à %2</translation>
     </message>
@@ -4276,8 +4276,6 @@
         <translation>Le serveur RomM ne répond pas encore.</translation>
     </message>
     <message>
-        <source>Report copied.</source>
-        <translation>Rapport copié.</translation>
         <source>Resume</source>
         <translation>Reprendre</translation>
     </message>
@@ -4592,6 +4590,14 @@
     <message>
         <source>As it came</source>
         <translation>Comme au début</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 a une batterie faible (%2 %)</translation>
+    </message>
+    <message>
+        <source>Report copied.</source>
+        <translation>Rapport copié.</translation>
     </message>
 </context>
 <context>
@@ -5818,8 +5824,6 @@
         <translation>Remet les réglages d'une sauvegarde. Une sauvegarde d'un Borne plus récent est refusée ; une plus ancienne est migrée.</translation>
     </message>
     <message>
-        <source>Import</source>
-        <translation>Importer</translation>
         <source>Playing together</source>
         <translation>Jouer ensemble</translation>
     </message>
@@ -7022,6 +7026,10 @@
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation>Un modèle 3D de cette console (.glb, .gltf ou .obj), pris sur un site de modèles 3D, affiché sur sa carte dans la Boutique à la place de celui de Borne. Ou mets-le dans %1 sous le nom %2.glb</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importer</translation>
     </message>
 </context>
 <context>

@@ -1045,7 +1045,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>this backup is too old for this Borne</source>
         <source>invalid friend code</source>
         <translation type="unfinished" />
     </message>
@@ -1707,6 +1706,10 @@
     </message>
     <message>
         <source>no console</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4169,7 +4172,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>%1 is low on battery (%2 %)</source>
         <source>%1 invites you to %2</source>
         <translation type="unfinished" />
     </message>
@@ -4274,7 +4276,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Report copied.</source>
         <source>Resume</source>
         <translation type="unfinished" />
     </message>
@@ -4588,6 +4589,14 @@
     </message>
     <message>
         <source>As it came</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Report copied.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5815,7 +5824,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Import</source>
         <source>Playing together</source>
         <translation type="unfinished" />
     </message>
@@ -7017,6 +7025,10 @@
     </message>
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Import</source>
         <translation type="unfinished" />
     </message>
 </context>

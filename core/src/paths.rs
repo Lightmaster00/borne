@@ -76,6 +76,7 @@ impl Paths {
     /// in place of Borne's own.
     pub fn console_models(&self) -> PathBuf {
         self.root.join("consoles")
+    }
     /// The weekly configuration backups (the four last ones, `backup.rs`).
     pub fn backups(&self) -> PathBuf {
         self.root.join("backups")

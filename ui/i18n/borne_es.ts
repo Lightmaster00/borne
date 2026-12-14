@@ -1269,8 +1269,6 @@
         <translation>esta copia está dañada</translation>
     </message>
     <message>
-        <source>this backup is too old for this Borne</source>
-        <translation>esta copia es demasiado antigua para este Borne</translation>
         <source>invalid friend code</source>
         <translation>código de amigo no válido</translation>
     </message>
@@ -1709,6 +1707,10 @@
     <message>
         <source>no console</source>
         <translation>ninguna consola</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>esta copia es demasiado antigua para este Borne</translation>
     </message>
 </context>
 <context>
@@ -4114,8 +4116,6 @@
         <translation>%1 está casi sin batería (%2 %)</translation>
     </message>
     <message>
-        <source>%1 is low on battery (%2 %)</source>
-        <translation>%1 tiene la batería baja (%2 %)</translation>
         <source>%1 invites you to %2</source>
         <translation>%1 te invita a %2</translation>
     </message>
@@ -4594,6 +4594,10 @@
     <message>
         <source>As it came</source>
         <translation>Como al principio</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 tiene la batería baja (%2 %)</translation>
     </message>
 </context>
 <context>
@@ -6680,8 +6684,6 @@
         <translation>Devuelve los ajustes de una copia. Una copia de un Borne más reciente se rechaza; una más antigua se migra.</translation>
     </message>
     <message>
-        <source>Import</source>
-        <translation>Importar</translation>
         <source>Playing together</source>
         <translation>Jugar juntos</translation>
     </message>
@@ -7024,6 +7026,10 @@
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation>Un modelo 3D de esta consola (.glb, .gltf u .obj), de un sitio de modelos 3D, que se muestra en su tarjeta de la Tienda en lugar del de Borne. O ponlo en %1 con el nombre %2.glb</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
     </message>
 </context>
 <context>

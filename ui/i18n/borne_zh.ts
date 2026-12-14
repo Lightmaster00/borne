@@ -1269,8 +1269,6 @@
         <translation>此备份已损坏</translation>
     </message>
     <message>
-        <source>this backup is too old for this Borne</source>
-        <translation>此备份对此版本的 Borne 来说太旧了</translation>
         <source>invalid friend code</source>
         <translation>无效的好友代码</translation>
     </message>
@@ -1709,6 +1707,10 @@
     <message>
         <source>no console</source>
         <translation>没有游戏机</translation>
+    </message>
+    <message>
+        <source>this backup is too old for this Borne</source>
+        <translation>此备份对此版本的 Borne 来说太旧了</translation>
     </message>
 </context>
 <context>
@@ -4114,8 +4116,6 @@
         <translation>%1 即将没电（%2 %）</translation>
     </message>
     <message>
-        <source>%1 is low on battery (%2 %)</source>
-        <translation>%1 电量不足（%2 %）</translation>
         <source>%1 invites you to %2</source>
         <translation>%1 邀请你玩 %2</translation>
     </message>
@@ -4594,6 +4594,10 @@
     <message>
         <source>As it came</source>
         <translation>恢复原样</translation>
+    </message>
+    <message>
+        <source>%1 is low on battery (%2 %)</source>
+        <translation>%1 电量不足（%2 %）</translation>
     </message>
 </context>
 <context>
@@ -6680,8 +6684,6 @@
         <translation>恢复备份中的设置。较新 Borne 的备份会被拒绝；较旧的会被迁移。</translation>
     </message>
     <message>
-        <source>Import</source>
-        <translation>导入</translation>
         <source>Playing together</source>
         <translation>一起游玩</translation>
     </message>
@@ -7024,6 +7026,10 @@
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
         <translation>这台游戏机的 3D 模型(.glb、.gltf 或 .obj),来自 3D 模型网站,在商店卡片上代替 Borne 自带的显示。也可以放到 %1,命名为 %2.glb</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>导入</translation>
     </message>
 </context>
 <context>
