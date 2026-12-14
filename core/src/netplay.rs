@@ -537,20 +537,35 @@ pub fn resend_requests(app: &Shared, profile: &str) {
     }
 }
 
-/// The invitations waiting for an answer, by game: the interface's "accept" resolves them.
-fn pending() -> &'static Mutex<HashMap<i64, tokio::sync::oneshot::Sender<bool>>> {
-    static PENDING: OnceLock<Mutex<HashMap<i64, tokio::sync::oneshot::Sender<bool>>>> = OnceLock::new();
+/// An invitation waiting for an answer: its game (the inviter's) and where the answer goes.
+type Waiting = (i64, tokio::sync::oneshot::Sender<bool>);
+
+/// The invitations waiting for an answer, each by its own number: two friends inviting at once —
+/// even to games that share a number in their libraries — are two questions, never one.
+fn pending() -> &'static Mutex<HashMap<u64, Waiting>> {
+    static PENDING: OnceLock<Mutex<HashMap<u64, Waiting>>> = OnceLock::new();
     PENDING.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// Answers the invitation waiting for `game` (the interface's overlay).
-pub fn respond(game: i64, accept: bool) -> bool {
-    let tx = pending().lock().unwrap_or_else(|e| e.into_inner()).remove(&game);
-    match tx {
-        Some(tx) => tx.send(accept).is_ok(),
+fn next_invite() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Answers an invitation (the interface's overlay): by its number (`invite`, as the event gave
+/// it), else the one waiting for `game` — an older interface knows only the game.
+pub fn respond(invite: Option<u64>, game: i64, accept: bool) -> bool {
+    let mut waiting = pending().lock().unwrap_or_else(|e| e.into_inner());
+    let id = invite.filter(|id| waiting.contains_key(id)).or_else(|| waiting.iter().find(|(_, (g, _))| *g == game).map(|(id, _)| *id));
+    match id.and_then(|id| waiting.remove(&id)) {
+        Some((_, tx)) => tx.send(accept).is_ok(),
         None => false,
     }
 }
+
+/// The friend requests that may wait unanswered at once: past them, a new "I added you" from an
+/// unknown key is dropped — a stranger making key after key cannot flood the list.
+const MAX_REQUESTS: usize = 20;
 
 /// The host side of a session: connections arriving at the endpoint are answered here — an
 /// invitation is shown to the player (event `netplay`), and a tunnel request joins its port.
@@ -629,9 +644,12 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
                 conn.closed().await;
                 return;
             }
-            app.emit(serde_json::json!({ "type": "netplay", "event": "invite", "game": game, "name": name, "from": from }));
+            let invite = next_invite();
             let (tx, rx) = tokio::sync::oneshot::channel();
-            pending().lock().unwrap_or_else(|e| e.into_inner()).insert(game, tx);
+            pending().lock().unwrap_or_else(|e| e.into_inner()).insert(invite, (game, tx));
+            app.emit(
+                serde_json::json!({ "type": "netplay", "event": "invite", "invite": invite, "game": game, "name": name, "from": from }),
+            );
             // The answer comes from the interface; meanwhile the stream waits.
             if matches!(tokio::time::timeout(std::time::Duration::from_secs(120), rx).await, Ok(Ok(true))) {
                 let _ = send_msg(&mut send, &Msg::Accept { game }).await;
@@ -640,18 +658,31 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
                     join_session(app, conn.clone(), g.rom_id).await;
                 }
             } else {
-                pending().lock().unwrap_or_else(|e| e.into_inner()).remove(&game);
+                pending().lock().unwrap_or_else(|e| e.into_inner()).remove(&invite);
                 let _ = send_msg(&mut send, &Msg::Decline { game, reason: None }).await;
             }
             // The connection stays until the friend closes it: what was written reaches him.
             conn.closed().await;
         }
         Msg::Friend { .. } => {
-            // "I added you", from the key the connection proved: shown as a request in the list,
-            // once. Blocked stays blocked (closed above); one who asked first is answered by it.
-            if state.is_none() || state.as_deref() == Some("out") {
-                app.db.set_friend(&profile, &peer, "in");
-                app.emit(serde_json::json!({ "type": "friends" }));
+            // "I added you", from the key the connection proved. Blocked stays blocked (closed
+            // above). We had asked them too: both want it, so it is a friendship on both sides
+            // ("they accepted" goes back). Unknown: a request in the list, once — while fewer than
+            // MAX_REQUESTS wait unanswered.
+            match state.as_deref() {
+                Some("out") => {
+                    app.db.set_friend(&profile, &peer, "friend");
+                    app.emit(serde_json::json!({ "type": "friends" }));
+                    friend_accepted(&app, &profile, &peer);
+                }
+                None => {
+                    let waiting = app.db.friends_of(&profile).iter().filter(|(_, s)| s == "in").count();
+                    if waiting < MAX_REQUESTS {
+                        app.db.set_friend(&profile, &peer, "in");
+                        app.emit(serde_json::json!({ "type": "friends" }));
+                    }
+                }
+                _ => {}
             }
         }
         Msg::FriendOk { .. } => {
@@ -1050,7 +1081,7 @@ mod tests {
             let invite = Msg::Invite { game: 7, name: "x".into(), sha1: None, emu: String::new(), from: "B".into() };
             send_msg(&mut send, &invite).await.unwrap();
             assert!(matches!(recv_msg(&mut recv).await.unwrap(), Msg::Decline { .. }));
-            assert!(pending().lock().unwrap().get(&7).is_none());
+            assert!(!pending().lock().unwrap().values().any(|(g, _)| *g == 7));
 
             // C asks for a tunnel to one of A's own ports outside any session: nothing is joined.
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1104,6 +1135,73 @@ mod tests {
         assert_eq!(shown_name("Light"), "Light");
         assert_eq!(shown_name("A\nB\u{7}C"), "ABC");
         assert_eq!(shown_name(&"x".repeat(100)).chars().count(), 32);
+    }
+
+    /// Two invitations at once for games sharing a number are two questions: each is answered on
+    /// its own, by its number; an older interface answering by the game still reaches one.
+    #[test]
+    fn two_invitations_never_collide() {
+        let (tx1, rx1) = tokio::sync::oneshot::channel();
+        let (tx2, rx2) = tokio::sync::oneshot::channel();
+        let (a, b) = (next_invite(), next_invite());
+        pending().lock().unwrap().insert(a, (4242, tx1));
+        pending().lock().unwrap().insert(b, (4242, tx2));
+        assert!(respond(Some(b), 4242, false));
+        assert!(respond(None, 4242, true));
+        assert!(!respond(Some(a), 4242, true));
+        assert_eq!(rx1.blocking_recv(), Ok(true));
+        assert_eq!(rx2.blocking_recv(), Ok(false));
+    }
+
+    /// Two players who add each other are friends without either accepting; and a stranger
+    /// making key after key cannot fill the list past MAX_REQUESTS waiting requests.
+    #[test]
+    fn adding_each_other_and_no_flood() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(&dir.path().join("a"), crate::pad::PadState::default());
+        app.paths.ensure().unwrap();
+        crate::friends::identity(&app, "flood-a").unwrap();
+        let ep_a = endpoint_with(&app, "flood-a", presets::Minimal).expect("endpoint a");
+        let addr_a = ep_a.addr();
+        // Peers dialing in, each with a key of its own.
+        let mut peers = vec![];
+        for i in 0..(MAX_REQUESTS + 3) {
+            let other = crate::state::test_app(&dir.path().join(format!("p{i}")), crate::pad::PadState::default());
+            other.paths.ensure().unwrap();
+            let name = format!("flood-p{i}");
+            let key = crate::friends::identity(&other, &name).unwrap();
+            peers.push((key, endpoint_with(&other, &name, presets::Minimal).expect("endpoint")));
+        }
+        // The first one was asked by A already: their word makes a friendship.
+        app.db.set_friend("flood-a", &peers[0].0, "out");
+        let app_l = app.clone();
+        runtime().block_on(async move {
+            let listening = tokio::spawn(async move {
+                loop {
+                    let Some(incoming) = ep_a.accept().await else { break };
+                    let app = app_l.clone();
+                    tokio::spawn(async move {
+                        if let Ok(conn) = incoming.await {
+                            handle(app, "flood-a".into(), conn).await;
+                        }
+                    });
+                }
+            });
+            for (key, ep) in &peers {
+                let conn = ep.connect(addr_a.clone(), ALPN).await.expect("connected");
+                let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+                send_msg(&mut send, &Msg::Friend { peer: key.clone() }).await.unwrap();
+                let mut waited = 0;
+                while app.db.friend_state("flood-a", key).as_deref().is_none_or(|s| s == "out") && waited < 20 {
+                    tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+                    waited += 1;
+                }
+            }
+            assert_eq!(app.db.friend_state("flood-a", &peers[0].0).as_deref(), Some("friend"));
+            let waiting = app.db.friends_of("flood-a").iter().filter(|(_, s)| s == "in").count();
+            assert_eq!(waiting, MAX_REQUESTS);
+            listening.abort();
+        });
     }
 
     /// The session arms the emulator's command once: `--host` for the inviter, `--connect` for the

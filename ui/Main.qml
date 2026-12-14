@@ -843,7 +843,7 @@ Window {
         if (m.event === "invite") {
             menu.open(qsTr("%1 invites you to %2").arg(m.from || qsTr("A friend")).arg(m.name), "",
                 [{ id: "join", label: qsTr("Join") }, { id: "decline", label: qsTr("Decline") }],
-                function (c) { win.api("POST", "/api/v1/netplay/respond", { game: m.game, accept: c === "join" }, function () {}) })
+                function (c) { win.api("POST", "/api/v1/netplay/respond", { invite: m.invite, game: m.game, accept: c === "join" }, function () {}) })
         } else if (m.event === "answer" && !m.accepted) toasts.show(CoreText.tr(m.error || "declined"), "error")
         else if (m.event === "start_failed") toasts.show(CoreText.tr(m.error), "error")
     }

@@ -228,7 +228,8 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             let body = body_json(&mut req);
             let game = body["game"].as_i64().unwrap_or(0);
             let accept = body["accept"].as_bool().unwrap_or(false);
-            ok(req, json!({ "answered": crate::netplay::respond(game, accept) }))
+            let invite = body["invite"].as_u64();
+            ok(req, json!({ "answered": crate::netplay::respond(invite, game, accept) }))
         }
         // Remote play for the active profile: always on outside a child profile; a child's parent
         // turns it on or off with the parent code ({on, code}).
@@ -250,6 +251,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             match app.active_profile() {
                 None => err(req, 400, "no paired profile"),
                 Some(p) => {
+                    // Adding one who already asked us is accepting them: both want it.
+                    let asked_us = crate::friends::parse(code).and_then(|peer| app.db.friend_state(&p.id, &peer)).as_deref() == Some("in");
+                    let action = if *action == "add" && asked_us { &"accept" } else { action };
                     let r = match *action {
                         "add" => crate::friends::add(app, &p.id, code),
                         "accept" => crate::friends::accept(app, &p.id, code),
