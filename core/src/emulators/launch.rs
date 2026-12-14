@@ -110,6 +110,17 @@ pub(super) fn command(
     let config = if p.id == "retroarch" {
         let mut cheats = crate::cheats::retroarch_settings(app, rom_id, &e.name, rom);
         let crt = crate::emuinstall::crt_shader(app);
+        // The console's frame around the picture, when chosen and the screen has bars to fill
+        // (bezel.rs: off by itself on a 4:3 screen, under a CRT shader or a stretched picture).
+        let screen = crate::bezel::screen(app);
+        if crate::bezel::enabled(&display, screen, crt.is_some()) {
+            if let Some(img) = crate::bezel::image(app, system, screen) {
+                match crate::bezel::write_overlay(app, &profile, system, &img) {
+                    Ok(cfg) => cheats.push(("input_overlay".into(), cfg.to_string_lossy().into_owned())),
+                    Err(e) => app.db.log("play", &format!("the console's frame could not be written: {e}")),
+                }
+            }
+        }
         cheats.extend(crate::gamesettings::retroarch(&display, crt.as_deref()));
         cheats.extend(crate::gamesettings::emu_retroarch(&options));
         cheats.extend(crate::gamesettings::retroarch_language(&language));

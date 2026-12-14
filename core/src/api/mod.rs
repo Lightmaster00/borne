@@ -101,6 +101,7 @@
 //!   POST   /api/v1/downloads/<id>/restart (from zero)  ·  GET /api/v1/downloads/<id>/report
 //!   POST   /api/v1/romm/test                   asks the RomM server again (connection test)
 //! Misc
+//!   POST   /api/v1/display {width,height}       the screen's shape, for the console frames
 //!   POST   /api/v1/report  ·  GET /file?path=…
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
 //!   POST   /api/v1/backup/export {path?}         the configuration backup (no token), written where asked

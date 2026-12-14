@@ -25,6 +25,7 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - A game's case turned over with LB / RB to see its back
 - Signed releases: every file attested by the release workflow (`gh attestation verify`), the macOS app signed and notarized and the Windows programs signed once the project's certificates are in place, and a code signing policy
 - Security and reliability: dependencies audited weekly, archives and links hardened, a failing request no longer takes the API down
+- Console bezels: a decorative frame around 4:3 games on a wide screen (RetroArch), in each console's colours — chosen per game or per console, off by itself on a 4:3 screen or under a CRT shader
 - A configuration backup: one file with every setting, the controllers' bindings and the profiles (to pair again) — never a token; export to a USB stick or Borne's folder, import back, and a weekly copy kept on its own
 - "Resume" from the home: the last game played within 30 days comes first with its save state's picture; A relaunches it where you left off (B hides the offer until the next game)
 - Controllers' batteries: the level of each pad in the foot bar and on "Who's playing?", with a quiet warning under 15 % (and again under 5 %), never during a game

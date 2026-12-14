@@ -175,6 +175,17 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                     Err(e) => err(req, 400, &e),
                 },
             }
+        // The screen's shape as the interface sees it: the console frames need to know when there
+        // are bars to fill (a 4:3 screen has none).
+        (Method::Post, ["api", "v1", "display"]) => {
+            let body = body_json(&mut req);
+            if let (Some(w), Some(h)) = (body["width"].as_u64(), body["height"].as_u64()) {
+                if (256..=7680).contains(&w) && (256..=4320).contains(&h) {
+                    app.db.set_setting("screen.w", &w.to_string());
+                    app.db.set_setting("screen.h", &h.to_string());
+                }
+            }
+            ok(req, json!({ "ok": true }))
         }
         (Method::Post, ["api", "v1", "report"]) => {
             let mut body = String::new();

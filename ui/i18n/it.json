@@ -1645,5 +1645,7 @@
  "no configuration in this file": "nessuna configurazione in questo file",
  "this file is not a Borne backup": "questo file non è un backup di Borne",
  "this backup is damaged": "questo backup è danneggiato",
- "this backup is too old for this Borne": "questo backup è troppo vecchio per questo Borne"
+ "this backup is too old for this Borne": "questo backup è troppo vecchio per questo Borne",
+ "Console frame": "Cornice della console",
+ "RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.": "Giochi RetroArch su uno schermo largo: una cornice decorativa attorno all’immagine. Disattivata da sola su uno schermo 4:3, sotto uno shader CRT o con l’immagine stirata."
 }

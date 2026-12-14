@@ -2327,6 +2327,10 @@
         <translation>屏幕上的帧率</translation>
     </message>
     <message>
+        <source>Console frame</source>
+        <translation>主机边框</translation>
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation>游戏原本的比例，或强制比例</translation>
     </message>
@@ -2345,6 +2349,10 @@
     <message>
         <source>Shows the frame rate while playing</source>
         <translation>游玩时显示帧率</translation>
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
+        <translation>宽屏上的 RetroArch 游戏：围绕画面的装饰边框。在 4:3 屏幕上、CRT 着色器下或画面被拉伸时自动关闭。</translation>
     </message>
     <message>
         <source>Game's own</source>

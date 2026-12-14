@@ -1612,5 +1612,7 @@
  "no configuration in this file": "このファイルに設定はありません",
  "this file is not a Borne backup": "このファイルは Borne のバックアップではありません",
  "this backup is damaged": "このバックアップは破損しています",
- "this backup is too old for this Borne": "このバックアップはこの Borne には古すぎます"
+ "this backup is too old for this Borne": "このバックアップはこの Borne には古すぎます",
+ "Console frame": "コンソールのフレーム",
+ "RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.": "ワイド画面の RetroArch ゲーム：画像を装飾的なフレームで囲みます。4:3 画面、CRT シェーダー下、引き伸ばし表示では自動的にオフになります。"
 }

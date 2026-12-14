@@ -2327,6 +2327,10 @@
         <translation>画面にフレームレートを表示</translation>
     </message>
     <message>
+        <source>Console frame</source>
+        <translation>コンソールのフレーム</translation>
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation>ゲーム本来の比率、または固定</translation>
     </message>
@@ -2345,6 +2349,10 @@
     <message>
         <source>Shows the frame rate while playing</source>
         <translation>プレイ中にフレームレートを表示</translation>
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
+        <translation>ワイド画面の RetroArch ゲーム：画像を装飾的なフレームで囲みます。4:3 画面、CRT シェーダー下、引き伸ばし表示では自動的にオフになります。</translation>
     </message>
     <message>
         <source>Game's own</source>

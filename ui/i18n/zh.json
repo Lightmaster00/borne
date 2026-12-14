@@ -1612,5 +1612,7 @@
  "no configuration in this file": "此文件中没有配置",
  "this file is not a Borne backup": "此文件不是 Borne 备份",
  "this backup is damaged": "此备份已损坏",
- "this backup is too old for this Borne": "此备份对此版本的 Borne 来说太旧了"
+ "this backup is too old for this Borne": "此备份对此版本的 Borne 来说太旧了",
+ "Console frame": "主机边框",
+ "RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.": "宽屏上的 RetroArch 游戏：围绕画面的装饰边框。在 4:3 屏幕上、CRT 着色器下或画面被拉伸时自动关闭。"
 }

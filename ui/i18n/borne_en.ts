@@ -2327,6 +2327,10 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Console frame</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation type="unfinished" />
     </message>
@@ -2340,6 +2344,10 @@
     </message>
     <message>
         <source>Shows the frame rate while playing</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
         <translation type="unfinished" />
     </message>
     <message>

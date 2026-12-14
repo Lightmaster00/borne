@@ -40,6 +40,8 @@ pub struct App {
     pub hub: Broadcaster,
     pub pads: SharedPadState,
     pub resources: PathBuf,
+    /// The interface's folder (packaged beside the core's): its pictures are read from here.
+    pub ui: PathBuf,
     pub pairing: Mutex<Option<PairingState>>,
     /// Bumped on every new pairing: an older polling thread stops by itself.
     pub pairing_gen: AtomicU64,
@@ -130,6 +132,7 @@ pub fn test_app(root: &std::path::Path, pads: crate::pad::PadState) -> Shared {
         hub: Broadcaster::default(),
         pads: std::sync::Arc::new(Mutex::new(pads)),
         resources: root.join("resources"),
+        ui: root.join("ui"),
         pairing: Mutex::new(None),
         pairing_gen: AtomicU64::new(0),
         sync: Mutex::new(SyncState::default()),

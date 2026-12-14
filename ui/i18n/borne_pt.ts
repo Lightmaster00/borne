@@ -2327,6 +2327,10 @@
         <translation>Fotogramas por segundo no ecrã</translation>
     </message>
     <message>
+        <source>Console frame</source>
+        <translation>Moldura da consola</translation>
+    </message>
+    <message>
         <source>The game's own shape, or forced</source>
         <translation>O formato próprio do jogo, ou forçado</translation>
     </message>
@@ -2345,6 +2349,10 @@
     <message>
         <source>Shows the frame rate while playing</source>
         <translation>Mostra os fotogramas por segundo durante o jogo</translation>
+    </message>
+    <message>
+        <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
+        <translation>Jogos de RetroArch num ecrã largo: uma moldura decorativa à volta da imagem. Desativada automaticamente num ecrã 4:3, sob um shader CRT ou com a imagem esticada.</translation>
     </message>
     <message>
         <source>Game's own</source>
