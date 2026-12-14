@@ -37,6 +37,7 @@ mod emuinstall;
 mod emulators;
 mod equipment;
 mod events;
+mod friends;
 mod gamesettings;
 mod hardware;
 mod hygiene;
@@ -45,6 +46,7 @@ mod library;
 mod logfile;
 mod media;
 mod models3d;
+mod netplay;
 mod nsz;
 mod pad;
 mod pairing;
@@ -270,6 +272,19 @@ fn main() {
     eprintln!("[borne] API {api_url}");
     eprintln!("[borne] events {ws_url}");
     logfile::write("start", &format!("API on port {http_port}, events on port {ws_port}"));
+
+    // A profile with friends listens from the start: a friend may invite at any time, and requests
+    // still waiting are sent again. A profile without friends opens nothing on the network.
+    {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            if let Some(p) = app.active_profile() {
+                if !app.db.friends_of(&p.id).is_empty() {
+                    let _ = netplay::serve(&app, &p.id);
+                }
+            }
+        });
+    }
 
     if no_ui {
         loop {

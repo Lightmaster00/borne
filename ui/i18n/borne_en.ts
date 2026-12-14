@@ -1046,6 +1046,87 @@
     </message>
     <message>
         <source>this backup is too old for this Borne</source>
+        <source>invalid friend code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>declined</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -2718,6 +2799,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Block</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2757,6 +2913,18 @@
     </message>
     <message>
         <source>The video is still loading.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Invitation sent.</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -2808,6 +2976,10 @@
     </message>
     <message>
         <source>Give up</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with a friend</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3998,6 +4170,19 @@
     </message>
     <message>
         <source>%1 is low on battery (%2 %)</source>
+        <source>%1 invites you to %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Join</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Decline</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4911,6 +5096,18 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Playing together is allowed now.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Playing from the network is unavailable here: %1</source>
         <translation type="unfinished" />
     </message>
@@ -5619,6 +5816,19 @@
     </message>
     <message>
         <source>Import</source>
+        <source>Playing together</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
         <translation type="unfinished" />
     </message>
     <message>

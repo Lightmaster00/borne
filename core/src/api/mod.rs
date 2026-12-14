@@ -106,6 +106,8 @@
 //!   POST   /api/v1/diagnostic-report             writes a shareable report (logs, no secrets)
 //!   POST   /api/v1/backup/export {path?}         the configuration backup (no token), written where asked
 //!   POST   /api/v1/backup/import {path}          puts its settings back; profiles pair again
+//!   GET    /api/v1/friends                      the profile's identity (link, code) and its list
+//!   POST   /api/v1/friends/{add|accept|remove|block} {code}
 //!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]
 //!   GET    /api/v1/games/{id}/manual             its manual (fetched once): {kind: pdf, path} | {kind: markdown|text, text}
 //!   GET    /api/v1/games/{id}/states             its save states here: [{name, slot, modified, picture}]
@@ -297,6 +299,8 @@ fn install_mode(app: &Shared) -> String {
 
 fn settings(app: &Shared) -> Value {
     json!({ "install_mode": install_mode(app), "stream": stream::status(app), "update": update::status(app),
+            // Remote play for the active profile (a child's: off until its parent allows it).
+            "remote_play": app.active_profile().map(|p| crate::netplay::remote_play(app, &p.id)).unwrap_or(true),
             "media": crate::media::report(app), "screenscraper": crate::screenscraper::status(app),
             "emulators": crate::emulators::list(app),
             "system_files": crate::systemfiles::status(app),

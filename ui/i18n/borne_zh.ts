@@ -1271,6 +1271,88 @@
     <message>
         <source>this backup is too old for this Borne</source>
         <translation>此备份对此版本的 Borne 来说太旧了</translation>
+        <source>invalid friend code</source>
+        <translation>无效的好友代码</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>这是你自己的代码</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>该好友已添加</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>没有此类好友请求</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>没有该好友</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>配置文件的联机密钥已损坏</translation>
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation>这位好友还没有被接受</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>没有该游戏</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>此配置文件的联机密钥不存在</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>你的朋友发送了 Borne 无法理解的内容</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>没有回应</translation>
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>你的朋友没有这个游戏的相同版本</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>你朋友的游戏不在你的库中</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>此配置文件已关闭远程游玩</translation>
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation>你们还不是好友</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>房主没有表示已准备好</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>会话无法启动</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>请先回答存档问题</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>游戏没有启动</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>会话没有启动</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>已拒绝</translation>
     </message>
     <message>
         <source>%1 answered %2</source>
@@ -2718,6 +2800,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>添加好友</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>好友</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>想加你为好友</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>等待对方回应</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>已屏蔽</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>好友代码或链接</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>好友请求已发送。</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>接受</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>取消请求</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>屏蔽</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>一起游玩</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>你的代码</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>好友扫描此码或输入你的链接来添加你。请当面核对短代码——仅凭它无法找到任何人。</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>好友</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>好友可以从任意游戏页面一起游玩。邀请会显示在当前屏幕上方。</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2758,6 +2915,18 @@
     <message>
         <source>The video is still loading.</source>
         <translation>视频仍在加载。</translation>
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation>还没有好友</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>和好友一起玩</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>邀请已发送。</translation>
     </message>
     <message>
         <source>Save states</source>
@@ -2825,6 +2994,10 @@
     <message>
         <source>Game settings</source>
         <translation>游戏设置</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>和好友一起玩</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3943,6 +4116,20 @@
     <message>
         <source>%1 is low on battery (%2 %)</source>
         <translation>%1 电量不足（%2 %）</translation>
+        <source>%1 invites you to %2</source>
+        <translation>%1 邀请你玩 %2</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>一位好友</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>加入</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒绝</translation>
     </message>
     <message>
         <source>Profiles</source>
@@ -4912,6 +5099,18 @@
     <message>
         <source>%1 installed.</source>
         <translation>已安装 %1。</translation>
+    </message>
+    <message>
+        <source>Playing together is allowed now.</source>
+        <translation>现在可以一起游玩了。</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>一起游玩已关闭。</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>允许远程游玩需要家长代码。</translation>
     </message>
     <message>
         <source>Playing from the network is unavailable here: %1</source>
@@ -6483,6 +6682,20 @@
     <message>
         <source>Import</source>
         <translation>导入</translation>
+        <source>Playing together</source>
+        <translation>一起游玩</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>你的好友代码和二维码、好友列表——以及通过网络一起游玩</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>和好友一起玩</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>通过网络一起游玩，默认关闭需家长允许：开启需要家长代码。</translation>
     </message>
     <message>
         <source>Quit Borne</source>

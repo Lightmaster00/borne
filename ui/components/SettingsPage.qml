@@ -584,6 +584,9 @@ Item {
             { id: "sync", kind: "buttons", title: qsTr("Library"), desc: syncText(), items: [{ id: "sync", label: qsTr("Sync now"), disabled: !!(status && status.sync && status.sync.running) }] },
             { id: "profile", kind: "buttons", title: qsTr("Profile"), desc: status && status.active_profile ? status.active_profile.name : "",
               items: [{ id: "profile", label: qsTr("Switch profile") }] },
+            { id: "friends-open", kind: "buttons", title: qsTr("Playing together"),
+              desc: qsTr("Your friend code and QR, your friends — and playing side by side over the network"),
+              items: [{ id: "friends-open", label: qsTr("Open") }] },
             group(qsTr("Child profile")),
             { id: "kid", kind: "chips", title: qsTr("Profile for a child"),
               desc: qsTr("Only the games rated for this age or younger (the strictest rating RomM knows for the game). Leaving the profile, its settings and these limits ask the parent code."),
@@ -592,6 +595,9 @@ Item {
             { id: "kid-unrated", kind: "chips", title: qsTr("Games without an age rating"),
               desc: qsTr("Many older games have none: shown, or hidden with the games rated too old."),
               selected: kid && !kid.unrated ? "off" : "on", items: [{ id: "on", label: qsTr("Shown") }, { id: "off", label: qsTr("Hidden") }] },
+            { id: "kid-netplay", kind: "chips", title: qsTr("Play with friends"),
+              desc: qsTr("Playing together over the network, off until allowed: turning it on asks the parent code."),
+              selected: settings && settings.remote_play !== false ? "on" : "off", items: onOff() },
             { id: "parent-code", kind: "buttons", title: qsTr("Parent code"),
               desc: parentCodeSet ? qsTr("Four buttons, asked to leave a child profile, open its settings or change its limits.")
                                   : qsTr("Not chosen yet: Borne asks for one when a profile is first set for a child."),
@@ -618,7 +624,7 @@ Item {
                        .concat(devOn ? [{ id: "ss-again", label: qsTr("Fetch everything again"), disabled: !(ss && ss.configured) }] : []) },
             { id: "ss-report", kind: "buttons", title: qsTr("Games found, per console"), desc: qsTr("Which games ScreenScraper recognised, and those it did not: open one to correct its match"),
               items: [{ id: "ss-report", label: qsTr("See the report"), disabled: !(ss && ss.configured) }] }
-        ].filter(r => (r.id !== "kid-unrated" || kid) && (r.id !== "ra-hardcore" || raAccount))
+        ].filter(r => (r.id !== "kid-unrated" || kid) && (r.id !== "kid-netplay" || kid) && (r.id !== "ra-hardcore" || raAccount))
         return steamRows().concat([
             group(qsTr("When something goes wrong")),
             { id: "device-check", kind: "buttons", title: qsTr("Check this device"),
@@ -729,7 +735,7 @@ Item {
         else if (r.id === "auto") page.action("auto", item.id === "on")
         else if (r.id === "savesync") page.action("savesync", item.id === "on")
         else if (r.id === "shareplay") page.action("shareplay", item.id === "on")
-        else if (r.id === "kid" || r.id === "kid-unrated" || r.id === "ra-hardcore") page.action(r.id, item.id)
+        else if (r.id === "kid" || r.id === "kid-unrated" || r.id === "kid-netplay" || r.id === "ra-hardcore") page.action(r.id, item.id)
         else if (r.id.startsWith("pref:")) page.action("pref", { key: r.id.substring(5), value: item.value })
         else if (r.id.startsWith("disp:")) page.action("display", { console: "", key: r.id.substring(5), value: item.id })
         else if (r.id.startsWith("cdisp:")) page.action("display", { console: page.consoleSlug, key: r.id.substring(6), value: item.id })

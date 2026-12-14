@@ -920,6 +920,17 @@ Window {
     // The game to start again once it has ended (Guide menu: the controllers changed).
     property var restartGame: null
     Timer { id: restartLater; interval: 1500; onTriggered: { const g = win.restartGame; win.restartGame = null; if (g) win.play(g) } }
+    // An invitation from a friend: asked over whatever is shown — A joins, B declines; the answer
+    // and a session that could not start arrive as toasts.
+    function onNetplay(m) {
+        if (m.event === "invite") {
+            menu.open(qsTr("%1 invites you to %2").arg(m.from || qsTr("A friend")).arg(m.name), "",
+                [{ id: "join", label: qsTr("Join") }, { id: "decline", label: qsTr("Decline") }],
+                function (c) { win.api("POST", "/api/v1/netplay/respond", { invite: m.invite, game: m.game, accept: c === "join" }, function () {}) })
+        } else if (m.event === "answer" && !m.accepted) toasts.show(CoreText.tr(m.error || "declined"), "error")
+        else if (m.event === "start_failed") toasts.show(CoreText.tr(m.error), "error")
+    }
+
     function onSession(s) {
         // The end of another game than the one running is not this one's end.
         if (s && !s.running && session && session.running && s.rom_id !== undefined && s.rom_id !== session.rom_id) return
@@ -1017,6 +1028,7 @@ Window {
         designTuner: designTuner
         devConsolePicker: devConsolePicker
         diag: diag
+        friends: friendsPanel
         deviceCheck: deviceCheck
         quitForUpdate: quitForUpdate
         search: search
@@ -1346,6 +1358,7 @@ Window {
         }
         if (sortMenu.visible) return handleSort(a)
         if (overlay === "diag") return diag.handle(a)
+        if (overlay === "friends") return friendsPanel.handle(a)
         if (overlay === "launch") { if (a === "b") { overlay = ""; gameMode = false } return }
         if (overlay === "settings") { if (a !== "a" && a !== "b") sfx.play("move"); return settingsPage.handle(a) }
         if (gameSettingsPage.visible) { if (a !== "a" && a !== "b") sfx.play("move"); return gameSettingsPage.handle(a) }
@@ -1515,6 +1528,11 @@ Window {
             }
             // A game that waited for its file or its emulator could not start: told, nothing else.
             else if (m.type === "play_failed") { if (!win.gameMode) toasts.show(CoreText.tr(m.error), "error") }
+            // Playing together: an invitation shown over whatever is on screen, and the word when
+            // a session could not start.
+            else if (m.type === "netplay") win.onNetplay(m)
+            // A friend request arrived or was answered: the friends panel shows it again.
+            else if (m.type === "friends") { if (win.overlay === "friends") friendsPanel.refresh() }
             // The save of the game just ended, sent after it (another game can start meanwhile).
             else if (m.type === "saves") win.onSaves(m)
             else if (m.type === "emulators" || m.type === "systemfiles") { if (win.overlay === "settings" || settingsActions.emuAsked !== "") settingsActions.loadSettings() }
@@ -1631,7 +1649,7 @@ Window {
             rest: win.videoRested
             scrims: win.overlay === ""
             attract: win.attract
-            dim: win.overlay === "settings" || win.overlay === "diag" ? 0.55 : gameSettingsPage.visible ? 0.45 : 0
+            dim: win.overlay === "settings" || win.overlay === "diag" || win.overlay === "friends" ? 0.55 : gameSettingsPage.visible ? 0.45 : 0
         }
 
     Item {
@@ -1768,7 +1786,7 @@ Window {
             z: 21
             // A console's folder, the settings or the downloads open: the rail and the status step
             // back with the rest of the page behind.
-            opacity: win.attract ? 0 : ((win.folder && win.overlay === "") || win.overlay === "settings" || win.overlay === "diag"
+            opacity: win.attract ? 0 : ((win.folder && win.overlay === "") || win.overlay === "settings" || win.overlay === "diag" || win.overlay === "friends"
                                        || downloadsPanel.shown || gameSettingsPage.visible) ? 0.28 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 400) * graphite.motion; easing.type: Easing.InOutQuad } }
             visible: win.view === "library" && win.ready && !win.gameMode
@@ -2289,6 +2307,7 @@ Window {
     }
 
     DiagnosticsPanel { id: diag; win: win; devTools: devTools; libModel: libModel }
+    FriendsPanel { id: friendsPanel; win: win; menu: menu; nameEntry: nameEntry; toasts: toasts }
     ManualViewer { id: manualViewer; theme: win.theme }
     AchievementsView { id: achievementsView; theme: win.theme; apiBase: win.apiBase }
     DeviceCheck { id: deviceCheck; win: win; sfx: sfx; toasts: toasts }

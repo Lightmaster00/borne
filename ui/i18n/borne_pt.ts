@@ -1271,6 +1271,88 @@
     <message>
         <source>this backup is too old for this Borne</source>
         <translation>esta cópia é antiga demais para este Borne</translation>
+        <source>invalid friend code</source>
+        <translation>código de amigo inválido</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>esse é o seu próprio código</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>este amigo já foi adicionado</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>não há tal pedido de amizade</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>esse amigo não existe</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>a chave de jogo em rede do perfil está danificada</translation>
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation>esse amigo ainda não foi aceito</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>esse jogo não existe</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>este perfil não tem chave de jogo em rede</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>seu amigo enviou algo que o Borne não entende</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>sem resposta</translation>
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>seu amigo não tem a mesma versão deste jogo</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>o jogo do seu amigo não está na sua biblioteca</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>o jogo em rede está desativado para este perfil</translation>
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation>vocês não são amigos</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>o anfitrião não disse que estava pronto</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>a sessão não pôde começar</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>responda primeiro à pergunta sobre os saves</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>o jogo não iniciou</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>a sessão não iniciou</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>recusado</translation>
     </message>
     <message>
         <source>%1 answered %2</source>
@@ -2718,6 +2800,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>Adicionar um amigo</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>Amigo</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>Quer ser seu amigo</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>Aguardando resposta</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>Bloqueado</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>Código de amigo ou link</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>Pedido de amizade enviado.</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Aceitar</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>Cancelar o pedido</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Bloquear</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>Jogar juntos</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>SEU CÓDIGO</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>Um amigo adiciona você escaneando isto ou digitando seu link. Compare o código curto pessoalmente — sozinho ele não identifica ninguém.</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>AMIGOS</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>Amigos jogam juntos da página de qualquer jogo. Um convite chega por cima do que estiver na tela.</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2758,6 +2915,18 @@
     <message>
         <source>The video is still loading.</source>
         <translation>O vídeo ainda está a carregar.</translation>
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation>Nenhum amigo ainda</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Jogar com um amigo</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>Convite enviado.</translation>
     </message>
     <message>
         <source>Save states</source>
@@ -2825,6 +2994,10 @@
     <message>
         <source>Game settings</source>
         <translation>Definições do jogo</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>Jogar com um amigo</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3943,6 +4116,20 @@
     <message>
         <source>%1 is low on battery (%2 %)</source>
         <translation>%1 está com a bateria fraca (%2 %)</translation>
+        <source>%1 invites you to %2</source>
+        <translation>%1 convida você para %2</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>Um amigo</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>Entrar</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Recusar</translation>
     </message>
     <message>
         <source>Profiles</source>
@@ -4912,6 +5099,18 @@
     <message>
         <source>%1 installed.</source>
         <translation>%1 instalado.</translation>
+    </message>
+    <message>
+        <source>Playing together is allowed now.</source>
+        <translation>Agora pode jogar junto.</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>Jogar juntos está desativado.</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>Permitir o jogo em rede pede o código dos pais.</translation>
     </message>
     <message>
         <source>Playing from the network is unavailable here: %1</source>
@@ -6483,6 +6682,20 @@
     <message>
         <source>Import</source>
         <translation>Importar</translation>
+        <source>Playing together</source>
+        <translation>Jogar juntos</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>Seu código e QR de amigo, seus amigos — e jogar juntos pela rede</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>Jogar com amigos</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>Jogar juntos pela rede, desativado até ser permitido: ativá-lo pede o código dos pais.</translation>
     </message>
     <message>
         <source>Quit Borne</source>

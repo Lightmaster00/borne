@@ -1271,6 +1271,88 @@
     <message>
         <source>this backup is too old for this Borne</source>
         <translation>このバックアップはこの Borne には古すぎます</translation>
+        <source>invalid friend code</source>
+        <translation>無効なフレンドコードです</translation>
+    </message>
+    <message>
+        <source>that is your own code</source>
+        <translation>これは自分のコードです</translation>
+    </message>
+    <message>
+        <source>this friend is already added</source>
+        <translation>このフレンドは既に追加されています</translation>
+    </message>
+    <message>
+        <source>no such friend request</source>
+        <translation>そのフレンド申請は見つかりません</translation>
+    </message>
+    <message>
+        <source>no such friend</source>
+        <translation>そのフレンドは見つかりません</translation>
+    </message>
+    <message>
+        <source>the profile's netplay key is damaged</source>
+        <translation>プロファイルのネットプレイキーが破損しています</translation>
+    </message>
+    <message>
+        <source>this friend is not accepted yet</source>
+        <translation>このフレンドはまだ承認されていません</translation>
+    </message>
+    <message>
+        <source>no such game</source>
+        <translation>そのゲームは見つかりません</translation>
+    </message>
+    <message>
+        <source>no netplay key for this profile</source>
+        <translation>このプロファイルのネットプレイキーがありません</translation>
+    </message>
+    <message>
+        <source>the friend sent something Borne does not speak</source>
+        <translation>フレンドがBorneが理解できないものを送信しました</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>応答なし</translation>
+    </message>
+    <message>
+        <source>your friend does not have the same version of this game</source>
+        <translation>フレンドはこのゲームの同じバージョンを持っていません</translation>
+    </message>
+    <message>
+        <source>your friend's game is not in your library</source>
+        <translation>フレンドのゲームがライブラリにありません</translation>
+    </message>
+    <message>
+        <source>remote play is off for this profile</source>
+        <translation>このプロファイルではリモートプレイは無効です</translation>
+    </message>
+    <message>
+        <source>you are not friends</source>
+        <translation>フレンドではありません</translation>
+    </message>
+    <message>
+        <source>the host did not say it was ready</source>
+        <translation>ホストの準備完了が届きませんでした</translation>
+    </message>
+    <message>
+        <source>the session could not start</source>
+        <translation>セッションを開始できませんでした</translation>
+    </message>
+    <message>
+        <source>answer the saves question first</source>
+        <translation>先にセーブの質問に答えてください</translation>
+    </message>
+    <message>
+        <source>the game did not start</source>
+        <translation>ゲームが起動しませんでした</translation>
+    </message>
+    <message>
+        <source>the session did not start</source>
+        <translation>セッションが開始されませんでした</translation>
+    </message>
+    <message>
+        <source>declined</source>
+        <translation>拒否されました</translation>
     </message>
     <message>
         <source>%1 answered %2</source>
@@ -2718,6 +2800,81 @@
     </message>
 </context>
 <context>
+    <name>FriendsPanel</name>
+    <message>
+        <source>Add a friend</source>
+        <translation>フレンドを追加</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Wants to be friends</source>
+        <translation>フレンドになりたい</translation>
+    </message>
+    <message>
+        <source>Waiting for them</source>
+        <translation>返事を待っています</translation>
+    </message>
+    <message>
+        <source>Blocked</source>
+        <translation>ブロック済み</translation>
+    </message>
+    <message>
+        <source>Friend code or link</source>
+        <translation>フレンドコードまたはリンク</translation>
+    </message>
+    <message>
+        <source>Friend request sent.</source>
+        <translation>フレンド申請を送りました。</translation>
+    </message>
+    <message>
+        <source>borne://ami/…</source>
+        <translation>borne://ami/…</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>承認</translation>
+    </message>
+    <message>
+        <source>Cancel the request</source>
+        <translation>申請を取り消す</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>ブロック</translation>
+    </message>
+    <message>
+        <source>Playing together</source>
+        <translation>いっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>YOUR CODE</source>
+        <translation>あなたのコード</translation>
+    </message>
+    <message>
+        <source>A friend adds you by scanning this or typing your link. Compare the short code out of band — it identifies nobody on its own.</source>
+        <translation>フレンドはこれをスキャンするかリンクを入力して追加します。短いコードは直接確認してください——コードだけでは個人を特定できません。</translation>
+    </message>
+    <message>
+        <source>FRIENDS</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation>フレンドはどのゲームのページからでもいっしょに遊べます。招待は画面の上に表示されます。</translation>
+    </message>
+</context>
+<context>
     <name>GameActions</name>
     <message>
         <source>This game uses its console's emulator.</source>
@@ -2758,6 +2915,18 @@
     <message>
         <source>The video is still loading.</source>
         <translation>動画はまだ読み込み中です。</translation>
+    </message>
+    <message>
+        <source>No friend yet</source>
+        <translation>フレンドがまだいません</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>フレンドと遊ぶ</translation>
+    </message>
+    <message>
+        <source>Invitation sent.</source>
+        <translation>招待を送りました。</translation>
     </message>
     <message>
         <source>Save states</source>
@@ -2825,6 +2994,10 @@
     <message>
         <source>Game settings</source>
         <translation>ゲーム設定</translation>
+    </message>
+    <message>
+        <source>Play with a friend</source>
+        <translation>フレンドと遊ぶ</translation>
     </message>
     <message>
         <source>Play</source>
@@ -3943,6 +4116,20 @@
     <message>
         <source>%1 is low on battery (%2 %)</source>
         <translation>%1 のバッテリー残量が少なくなっています（%2 %）</translation>
+        <source>%1 invites you to %2</source>
+        <translation>%1が%2に招待しています</translation>
+    </message>
+    <message>
+        <source>A friend</source>
+        <translation>フレンド</translation>
+    </message>
+    <message>
+        <source>Join</source>
+        <translation>参加</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒否</translation>
     </message>
     <message>
         <source>Profiles</source>
@@ -4912,6 +5099,18 @@
     <message>
         <source>%1 installed.</source>
         <translation>%1 をインストールしました。</translation>
+    </message>
+    <message>
+        <source>Playing together is allowed now.</source>
+        <translation>いっしょに遊べるようになりました。</translation>
+    </message>
+    <message>
+        <source>Playing together is off.</source>
+        <translation>いっしょに遊ぶ機能はオフです。</translation>
+    </message>
+    <message>
+        <source>Allowing remote play asks the parent code.</source>
+        <translation>リモートプレイの許可には親コードが必要です。</translation>
     </message>
     <message>
         <source>Playing from the network is unavailable here: %1</source>
@@ -6483,6 +6682,20 @@
     <message>
         <source>Import</source>
         <translation>インポート</translation>
+        <source>Playing together</source>
+        <translation>いっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>Your friend code and QR, your friends — and playing side by side over the network</source>
+        <translation>フレンドコードとQR、フレンド一覧——ネットワークでいっしょに遊ぶ</translation>
+    </message>
+    <message>
+        <source>Play with friends</source>
+        <translation>フレンドと遊ぶ</translation>
+    </message>
+    <message>
+        <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
+        <translation>ネットワークでいっしょに遊ぶ機能。保護者が許可するまでオフ：オンにするには親コードが必要。</translation>
     </message>
     <message>
         <source>Quit Borne</source>

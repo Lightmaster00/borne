@@ -186,6 +186,142 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                 }
             }
             ok(req, json!({ "ok": true }))
+        // Friends for playing together (friends.rs): the profile's identity — its public key as a
+        // link and a short code to compare — and its list. The connection comes with netplay.
+        (Method::Get, ["api", "v1", "friends"]) => match app.active_profile() {
+            None => err(req, 400, "no paired profile"),
+            Some(p) => {
+                // Opening the friends page starts listening for invitations: a friend may ask to
+                // play at any time. A machine without network simply does not listen. Requests
+                // still waiting are sent again — their Borne may have been off when we asked.
+                let _ = crate::netplay::serve(app, &p.id);
+                crate::netplay::resend_requests(app, &p.id);
+                match crate::friends::identity(app, &p.id).and_then(|me| crate::friends::link(app, &p.id).map(|link| (me, link))) {
+                    Ok((me, link)) => ok(
+                        req,
+                        json!({
+                            "me": me,
+                            "code": crate::friends::verify_code(&me),
+                            "link": link,
+                            "friends": crate::friends::list(app, &p.id)
+                                .into_iter()
+                                .map(|(peer, state)| json!({ "peer": peer, "state": state, "code": crate::friends::verify_code(&peer) }))
+                                .collect::<Vec<_>>(),
+                        }),
+                    ),
+                    Err(e) => err(req, 500, &e),
+                }
+            }
+        },
+        // The profile's friend link as a QR code, drawn like the pairing's one: shown over the
+        // interface so a friend can be added by scanning it.
+        (Method::Get, ["api", "v1", "friends", "qr.svg"]) => {
+            let link = query(q, "link").unwrap_or_default();
+            match crate::pairing::qr_svg(&link).filter(|_| !link.is_empty() && link.len() <= 200) {
+                Some(svg) => {
+                    let r = Response::from_string(svg)
+                        .with_header(header("Content-Type", "image/svg+xml"))
+                        .with_header(header("Cache-Control", "no-store"));
+                    let _ = req.respond(r);
+                    None
+                }
+                None => err(req, 404, "no link"),
+            }
+        }
+        // Playing together (netplay.rs): an invitation to a friend — their Borne shows it over its
+        // interface and answers by event (`netplay` / `answer`) — the answer to one they sent us,
+        // and remote play for this profile. Accepted, both sides start the game behind the tunnel.
+        (Method::Post, ["api", "v1", "netplay", "invite"]) => {
+            let body = body_json(&mut req);
+            let code = body["friend"].as_str().unwrap_or("");
+            let game_id = body["game"].as_i64().unwrap_or(0);
+            match app.active_profile() {
+                None => err(req, 400, "no paired profile"),
+                Some(p) => match crate::friends::parse(code) {
+                    None => err(req, 400, "invalid friend code"),
+                    Some(peer) => {
+                        if app.db.friend_state(&p.id, &peer).as_deref() != Some("friend") {
+                            return err(req, 403, "this friend is not accepted yet");
+                        }
+                        // A child's profile plays together only once its parent allows it.
+                        if !crate::netplay::remote_play(app, &p.id) {
+                            return err(req, 403, "remote play is off for this profile");
+                        }
+                        let game = match app.db.game(game_id) {
+                            Some(g) => g,
+                            None => return err(req, 404, "no such game"),
+                        };
+                        // The invitation carries the game's file (its SHA-1) and the emulator's
+                        // version: both sides check them before anything starts.
+                        match crate::netplay::invite(
+                            app,
+                            &p.id,
+                            &peer,
+                            game_id,
+                            game.name.clone(),
+                            game.sha1.clone(),
+                            crate::netplay::retroarch_version(app),
+                        ) {
+                            Ok(()) => ok(req, json!({ "sent": true, "game": game_id })),
+                            Err(e) => err(req, 502, &e),
+                        }
+                    }
+                },
+            }
+        }
+        (Method::Post, ["api", "v1", "netplay", "respond"]) => {
+            let body = body_json(&mut req);
+            let game = body["game"].as_i64().unwrap_or(0);
+            let accept = body["accept"].as_bool().unwrap_or(false);
+            let invite = body["invite"].as_u64();
+            ok(req, json!({ "answered": crate::netplay::respond(invite, game, accept) }))
+        }
+        // Remote play for the active profile: always on outside a child profile; a child's parent
+        // turns it on or off with the parent code ({on, code}).
+        (Method::Post, ["api", "v1", "netplay", "allow"]) => {
+            let body = body_json(&mut req);
+            let on = body["on"].as_bool().unwrap_or(false);
+            let code = body["code"].as_str();
+            match app.active_profile() {
+                None => err(req, 400, "no paired profile"),
+                Some(p) => match crate::netplay::set_remote_play(app, &p.id, on, code) {
+                    Ok(()) => ok(req, json!({ "remote_play": crate::netplay::remote_play(app, &p.id) })),
+                    Err(e) => err(req, 403, &e),
+                },
+            }
+        }
+        (Method::Post, ["api", "v1", "friends", action @ ("add" | "accept" | "remove" | "block")]) => {
+            let body = body_json(&mut req);
+            let code = body["code"].as_str().unwrap_or("");
+            match app.active_profile() {
+                None => err(req, 400, "no paired profile"),
+                Some(p) => {
+                    // Adding one who already asked us is accepting them: both want it.
+                    let asked_us = crate::friends::parse(code).and_then(|peer| app.db.friend_state(&p.id, &peer)).as_deref() == Some("in");
+                    let action = if *action == "add" && asked_us { &"accept" } else { action };
+                    let r = match *action {
+                        "add" => crate::friends::add(app, &p.id, code),
+                        "accept" => crate::friends::accept(app, &p.id, code),
+                        "remove" => crate::friends::remove(app, &p.id, code),
+                        _ => crate::friends::block(app, &p.id, code),
+                    };
+                    match r {
+                        Ok(()) => {
+                            // The word to the friend's own Borne: "I added you" or "they accepted"
+                            // — adding is reciprocal without any server.
+                            if let Some(peer) = crate::friends::parse(code) {
+                                match *action {
+                                    "add" => crate::netplay::friend_added(app, &p.id, &peer),
+                                    "accept" => crate::netplay::friend_accepted(app, &p.id, &peer),
+                                    _ => {}
+                                }
+                            }
+                            ok(req, json!({ "ok": true, "action": action, "friends": crate::friends::list(app, &p.id) }))
+                        }
+                        Err(e) => err(req, 400, &e),
+                    }
+                }
+            }
         }
         (Method::Post, ["api", "v1", "report"]) => {
             let mut body = String::new();

@@ -304,6 +304,28 @@ function entries() {
         ["this file is not a Borne backup", qsTr("this file is not a Borne backup")],
         ["this backup is damaged", qsTr("this backup is damaged")],
         ["this backup is too old for this Borne", qsTr("this backup is too old for this Borne")],
+        // Friends (netplay)
+        ["invalid friend code", qsTr("invalid friend code")],
+        ["that is your own code", qsTr("that is your own code")],
+        ["this friend is already added", qsTr("this friend is already added")],
+        ["no such friend request", qsTr("no such friend request")],
+        ["no such friend", qsTr("no such friend")],
+        ["the profile's netplay key is damaged", qsTr("the profile's netplay key is damaged")],
+        ["this friend is not accepted yet", qsTr("this friend is not accepted yet")],
+        ["no such game", qsTr("no such game")],
+        ["no netplay key for this profile", qsTr("no netplay key for this profile")],
+        ["the friend sent something Borne does not speak", qsTr("the friend sent something Borne does not speak")],
+        ["no answer", qsTr("no answer")],
+        ["your friend does not have the same version of this game", qsTr("your friend does not have the same version of this game")],
+        ["your friend's game is not in your library", qsTr("your friend's game is not in your library")],
+        ["remote play is off for this profile", qsTr("remote play is off for this profile")],
+        ["you are not friends", qsTr("you are not friends")],
+        ["the host did not say it was ready", qsTr("the host did not say it was ready")],
+        ["the session could not start", qsTr("the session could not start")],
+        ["answer the saves question first", qsTr("answer the saves question first")],
+        ["the game did not start", qsTr("the game did not start")],
+        ["the session did not start", qsTr("the session did not start")],
+        ["declined", qsTr("declined")],
         // Last: the general form after the particular ones ("update server answered…").
         ["{} answered {}", qsTr("%1 answered %2")]
     ]
