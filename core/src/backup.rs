@@ -349,12 +349,9 @@ mod tests {
         let db = Db::memory();
         // Four copies already there, one older: after a new one, only the four last remain. Names
         // as `file_name` writes them: the day alone — a colon is no file name on Windows.
-        for name in [
-            "borne-config-2026-11-01.zip",
-            "borne-config-2026-11-08.zip",
-            "borne-config-2026-11-15.zip",
-            "borne-config-2026-11-22.zip",
-        ] {
+        for name in
+            ["borne-config-2026-11-01.zip", "borne-config-2026-11-08.zip", "borne-config-2026-11-15.zip", "borne-config-2026-11-22.zip"]
+        {
             std::fs::write(dir.path().join(name), b"x").unwrap();
         }
         let bytes = export_bytes(&db).unwrap();
