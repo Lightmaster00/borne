@@ -347,12 +347,13 @@ mod tests {
     fn the_weekly_copy_keeps_the_four_last() {
         let dir = tempfile::tempdir().unwrap();
         let db = Db::memory();
-        // Four copies already there, one older: after a new one, only the four last remain.
+        // Four copies already there, one older: after a new one, only the four last remain. Names
+        // as `file_name` writes them: the day alone — a colon is no file name on Windows.
         for name in [
-            "borne-config-2026-11-01T00:00:00Z.zip",
-            "borne-config-2026-11-08T00:00:00Z.zip",
-            "borne-config-2026-11-15T00:00:00Z.zip",
-            "borne-config-2026-11-22T00:00:00Z.zip",
+            "borne-config-2026-11-01.zip",
+            "borne-config-2026-11-08.zip",
+            "borne-config-2026-11-15.zip",
+            "borne-config-2026-11-22.zip",
         ] {
             std::fs::write(dir.path().join(name), b"x").unwrap();
         }
@@ -361,7 +362,7 @@ mod tests {
         crate::paths::write_atomic(&path, &bytes).unwrap();
         prune_backups(dir.path());
         // The oldest copy went; the four last remain.
-        assert!(!dir.path().join("borne-config-2026-11-01T00:00:00Z.zip").exists());
+        assert!(!dir.path().join("borne-config-2026-11-01.zip").exists());
         let left = std::fs::read_dir(dir.path()).unwrap().count();
         assert_eq!(left, 4);
     }
