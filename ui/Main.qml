@@ -1484,10 +1484,9 @@ Window {
     Timer { interval: 15000; repeat: true; running: true; onTriggered: win.clock = Date.now() }
     // The pads' batteries are read again now and then, as well as when the core says one moved.
     Timer { interval: 20000; repeat: true; running: win.coreOnline; onTriggered: win.loadPads() }
-    // The screen's shape to the core (the console frames need it): once at the start, and after a
-    // resize settles.
-    Timer { id: screenReport; interval: 800; onTriggered: win.api("POST", "/api/v1/display", { width: win.width, height: win.height }, function () {}) }
-    Component.onCompleted: screenReport.restart()
+    // The screen's shape to the core (the console frames need it): once at the start (running from
+    // its creation — the window has one Component.onCompleted, below), and after a resize settles.
+    Timer { id: screenReport; interval: 800; running: true; onTriggered: win.api("POST", "/api/v1/display", { width: win.width, height: win.height }, function () {}) }
     onWidthChanged: screenReport.restart()
     onHeightChanged: screenReport.restart()
 

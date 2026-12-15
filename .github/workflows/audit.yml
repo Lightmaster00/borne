@@ -19,4 +19,6 @@ jobs:
         with:
           tool: cargo-audit
       - name: Known vulnerabilities
-        run: cargo audit --file core/Cargo.lock --deny warnings
+        # RUSTSEC-2026-0543: chrono "unmaintained" (no flaw, no fixed version), reached only through
+        # iroh's netwatch on Windows (wmi). Named here alone: any other warning still fails.
+        run: cargo audit --file core/Cargo.lock --deny warnings --ignore RUSTSEC-2026-0543
