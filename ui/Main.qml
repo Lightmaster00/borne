@@ -1486,7 +1486,7 @@ Window {
     Timer { interval: 20000; repeat: true; running: win.coreOnline; onTriggered: win.loadPads() }
     // The screen's shape to the core (the console frames need it): once at the start (running from
     // its creation — the window has one Component.onCompleted, below), and after a resize settles.
-    Timer { id: screenReport; interval: 800; running: true; onTriggered: win.api("POST", "/api/v1/display", { width: win.width, height: win.height }, function () {}) }
+    Timer { id: screenReport; interval: 800; running: true; onTriggered: win.api("POST", "/api/v1/screen", { width: win.width, height: win.height }, function () {}) }
     onWidthChanged: screenReport.restart()
     onHeightChanged: screenReport.restart()
 

@@ -50,6 +50,8 @@ jobs:
           python3 -m zipfile -e "$RUNNER_TEMP"/sb/shiboken6-*.whl "$RUNNER_TEMP/sb"
           QT_QPA_PLATFORM=offscreen PYTHONPATH="$PWD/qt-ess:$RUNNER_TEMP/sb" LD_LIBRARY_PATH="$PWD/qt/lib" \
             python3 scripts/ci/qml_compile.py . qt/qml
+      - name: API routes answered once
+        run: python3 scripts/ci/routes_unique.py
       - name: Library shelf layout
         run: node tests/shelf_test.js
       - name: Pads' battery helpers

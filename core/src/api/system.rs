@@ -177,8 +177,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             }
         }
         // The screen's shape as the interface sees it: the console frames need to know when there
-        // are bars to fill (a 4:3 screen has none).
-        (Method::Post, ["api", "v1", "display"]) => {
+        // are bars to fill (a 4:3 screen has none). Its own path: /display is the games' display
+        // settings (consoles.rs), which this route, tried first, would swallow.
+        (Method::Post, ["api", "v1", "screen"]) => {
             let body = body_json(&mut req);
             if let (Some(w), Some(h)) = (body["width"].as_u64(), body["height"].as_u64()) {
                 if (256..=7680).contains(&w) && (256..=4320).contains(&h) {
