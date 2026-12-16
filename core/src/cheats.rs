@@ -752,6 +752,10 @@ pub fn switch_settings(app: &Shared, rom_id: i64, program: &str, data: &Path, ro
 
 /// The 6-character game ID of a GameCube or Wii disc image.
 pub fn disc_id(rom: &Path) -> Option<String> {
+    // A game on several discs is given as a playlist: its first disc says the game.
+    if rom.extension().is_some_and(|e| e.eq_ignore_ascii_case("m3u")) {
+        return crate::discs::read_playlist(rom).first().and_then(|d| disc_id(d));
+    }
     let mut f = std::fs::File::open(rom).ok()?;
     let mut head = vec![0u8; 0x8008];
     let n = f.read(&mut head).ok()?;

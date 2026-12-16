@@ -1712,6 +1712,18 @@
         <source>this backup is too old for this Borne</source>
         <translation>esta copia es demasiado antigua para este Borne</translation>
     </message>
+    <message>
+        <source>today's play time is used up</source>
+        <translation>el tiempo de juego de hoy se ha agotado</translation>
+    </message>
+    <message>
+        <source>this game has no such disc</source>
+        <translation>este juego no tiene ese disco</translation>
+    </message>
+    <message>
+        <source>no game running</source>
+        <translation>no hay ningún juego en curso</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3855,6 +3867,30 @@
         <source>Added to the game's gallery on RomM after you play</source>
         <translation>Se añade a la galería del juego en RomM al terminar la partida</translation>
     </message>
+    <message>
+        <source>Saved where you were: you will start again from there</source>
+        <translation>Guardado donde estabas: seguirás desde ahí</translation>
+    </message>
+    <message>
+        <source>Borne closes it in a minute</source>
+        <translation>Borne lo cierra en un minuto</translation>
+    </message>
+    <message>
+        <source>Put in disc %1</source>
+        <translation>Poner el disco %1</translation>
+    </message>
+    <message>
+        <source>Disc %1 of %2 is in. When the game asks for another one</source>
+        <translation>El disco %1 de %2 está dentro. Cuando el juego pida otro</translation>
+    </message>
+    <message>
+        <source>Play time is over for today</source>
+        <translation>Se acabó el tiempo de juego por hoy</translation>
+    </message>
+    <message>
+        <source>Five minutes of play left today: save your game now</source>
+        <translation>Quedan cinco minutos de juego hoy: guarda tu partida ahora</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4598,6 +4634,18 @@
     <message>
         <source>%1 is low on battery (%2 %)</source>
         <translation>%1 tiene la batería baja (%2 %)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s) of play left today.</source>
+        <translation><numerusform>Queda %n minuto de juego hoy.</numerusform><numerusform>Quedan %n minutos de juego hoy.</numerusform></translation>
+    </message>
+    <message>
+        <source>Statistics</source>
+        <translation>Estadísticas</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>Sorpréndeme</translation>
     </message>
 </context>
 <context>
@@ -5427,6 +5475,30 @@
     <message>
         <source>Full path of the 3D model</source>
         <translation>Ruta completa del modelo 3D</translation>
+    </message>
+    <message>
+        <source>Set the profile for a child first.</source>
+        <translation>Configura primero el perfil para un niño.</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 h %2</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>%1 can play %2 a day.</source>
+        <translation>%1 puede jugar %2 al día.</translation>
+    </message>
+    <message>
+        <source>%1 has no play time limit.</source>
+        <translation>%1 ya no tiene límite de tiempo de juego.</translation>
     </message>
 </context>
 <context>
@@ -7031,6 +7103,38 @@
         <source>Import</source>
         <translation>Importar</translation>
     </message>
+    <message>
+        <source>Play time a day</source>
+        <translation>Tiempo de juego al día</translation>
+    </message>
+    <message>
+        <source>Counted from midnight. Five minutes before the end the game pauses to say so; at the end it is saved where it is when the emulator allows, then closed.</source>
+        <translation>Se cuenta desde medianoche. Cinco minutos antes del final, el juego se pausa para avisar; al final, se guarda donde está si el emulador lo permite y luego se cierra.</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation>Sin límite</translation>
+    </message>
+    <message>
+        <source>30 min</source>
+        <translation>30 min</translation>
+    </message>
+    <message>
+        <source>1 h</source>
+        <translation>1 h</translation>
+    </message>
+    <message>
+        <source>1 h 30</source>
+        <translation>1 h 30</translation>
+    </message>
+    <message>
+        <source>2 h</source>
+        <translation>2 h</translation>
+    </message>
+    <message>
+        <source>3 h</source>
+        <translation>3 h</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7260,6 +7364,85 @@
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>StatsPanel</name>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 h %2</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>Year</source>
+        <translation>Año</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>Your games in %1</source>
+        <translation>Tus juegos en %1</translation>
+    </message>
+    <message>
+        <source>Your games</source>
+        <translation>Tus juegos</translation>
+    </message>
+    <message>
+        <source>Nothing played yet</source>
+        <translation>Aún no has jugado</translation>
+    </message>
+    <message>
+        <source>Each game you play from now on is counted here: your time, your most played games and consoles, year after year.</source>
+        <translation>Cada partida que juegues a partir de ahora se cuenta aquí: tu tiempo, tus juegos y consolas más jugados, año tras año.</translation>
+    </message>
+    <message>
+        <source>of play</source>
+        <translation>de juego</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s)</source>
+        <translation><numerusform>%n juego</numerusform><numerusform>%n juegos</numerusform></translation>
+    </message>
+    <message>
+        <source>played at least once</source>
+        <translation>jugados al menos una vez</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n session(s)</source>
+        <translation><numerusform>%n sesión</numerusform><numerusform>%n sesiones</numerusform></translation>
+    </message>
+    <message>
+        <source>started and played</source>
+        <translation>iniciadas y jugadas</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation><numerusform>%n día</numerusform><numerusform>%n días</numerusform></translation>
+    </message>
+    <message>
+        <source>with a game</source>
+        <translation>con al menos una partida</translation>
+    </message>
+    <message>
+        <source>Most played</source>
+        <translation>Más jugados</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>Consolas</translation>
+    </message>
+    <message>
+        <source>Since your first game in Borne: %1. The years count from version 0.3 on.</source>
+        <translation>Desde tu primera partida en Borne: %1. Los años se cuentan a partir de la versión 0.3.</translation>
     </message>
 </context>
 <context>

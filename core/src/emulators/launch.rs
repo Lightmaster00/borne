@@ -709,6 +709,11 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     forget_waiting();
     let rom_id = switch_base_version(app, rom_id);
     let g = app.db.game(rom_id).ok_or("unknown game")?;
+    // A child profile's daily time, used up: no game until tomorrow.
+    let budget = app.active_profile().and_then(|p| crate::kids::time_left(app, &p.id));
+    if budget == Some(0) {
+        return Err(crate::kids::TIME_UP.into());
+    }
     let system = g.platform_slug.clone();
     let e = chosen_for_game(app, &system, &g.group_key).ok_or_else(|| {
         if manifest().consoles.contains_key(&system) {
@@ -857,6 +862,10 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
         rom = cia_installed(app, &profile, &found, &rom)?;
     }
+    // A game on several discs: its playlist for an emulator that reads one, disc 1 for another
+    // (`discs.rs`). Named after disc 1, so its saves keep their names.
+    rom = crate::discs::for_launch(app, &g, &rom, crate::discs::reads_playlist(&p.id, e.core.as_deref()));
+    let discs = crate::discs::count(&rom);
     let lang = app
         .active_profile()
         .and_then(|p| app.db.game_prefs(&p.id).get(&g.group_key).and_then(|(_, l)| l.clone()))
@@ -947,6 +956,10 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         held: Instant::now(),
         commands,
         manual,
+        discs,
+        disc: 0,
+        budget: budget.map(|b| Duration::from_secs(b as u64)),
+        time_notice: None,
         pads: app.pads.lock().unwrap_or_else(|e| e.into_inner()).guids.clone(),
         pads_changed: false,
         bundle,
@@ -957,6 +970,13 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         },
         tool: false,
     });
+    // A child profile's daily time, watched while the game runs.
+    if let Some(b) = budget {
+        let pid = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.child.id() as i32);
+        if let Some(pid) = pid {
+            watch_time(app, pid, Duration::from_secs(b as u64));
+        }
+    }
     let s = session();
     app.emit(json!({ "type": "session", "session": s }));
     let fails: Vec<String> = p.fails.iter().map(|f| f.to_lowercase()).collect();
@@ -1078,6 +1098,10 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
         held: Instant::now(),
         commands: None,
         manual: false,
+        discs: 1,
+        disc: 0,
+        budget: None,
+        time_notice: None,
         pads: vec![],
         pads_changed: false,
         bundle,

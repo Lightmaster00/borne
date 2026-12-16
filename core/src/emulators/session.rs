@@ -42,6 +42,14 @@ pub(super) struct Session {
     pub(super) commands: Option<std::process::ChildStdin>,
     /// A manual of the game on RomM, readable from the Guide menu.
     pub(super) manual: bool,
+    /// How many discs the emulator was given (its playlist's, `discs.rs`), and the one in it now
+    /// (from 0): the Guide menu offers the others, through RetroArch's commands.
+    pub(super) discs: usize,
+    pub(super) disc: usize,
+    /// A child profile's play time left today when the game started (`kids.rs`), and what the
+    /// Guide menu says about it: "warning" five minutes before the end, "up" once it is used.
+    pub(super) budget: Option<Duration>,
+    pub(super) time_notice: Option<&'static str>,
     /// The pads connected when the game started (their GUIDs), and whether that changed when the
     /// Guide menu opened: an emulator of its own reads its controllers at its start only, so the
     /// menu then offers to start the game again with them (RetroArch takes them as they come).
@@ -140,7 +148,10 @@ pub fn session() -> Value {
         Some(s) => {
             json!({ "running": true, "rom_id": s.rom_id, "name": s.name, "emulator": s.emulator, "seconds": s.started.elapsed().as_secs(), "paused": s.paused, "tool": s.tool,
                     "states": s.commands.is_some() || (cfg!(windows) && s.program == "retroarch"), "manual": s.manual,
-                    "pads_changed": s.pads_changed && s.program != "retroarch" })
+                    "pads_changed": s.pads_changed && s.program != "retroarch",
+                    "discs": if s.commands.is_some() { s.discs } else { 1 }, "disc": s.disc + 1,
+                    "time_left": s.budget.map(|b| b.saturating_sub(s.started.elapsed()).as_secs()),
+                    "time_notice": s.time_notice })
         }
         None => json!({ "running": false }),
     }
@@ -384,6 +395,7 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                 if error.is_none() {
                     if let (Some(p), Some(g)) = (app.active_profile(), app.db.game(rom_id)) {
                         app.db.record_play(&p.id, &g.group_key, played as i64);
+                        app.db.record_session(&p.id, &g.group_key, &g.platform_slug, played as i64);
                     }
                 }
                 // The play time and the screenshots taken, for RomM (sent on their own thread).
@@ -425,6 +437,97 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
 /// How long the quit question waits before the game goes on by itself (the question may be hidden
 /// behind the emulator on some desktops).
 pub(super) const ASK_QUIT_FOR: Duration = Duration::from_secs(30);
+
+/// Before the end of a child's time: five minutes, to save in the game.
+const TIME_WARNING: Duration = Duration::from_secs(300);
+/// Once the time is used: how long the news stays before the game is closed.
+const TIME_UP_CLOSE: Duration = Duration::from_secs(60);
+
+/// Pauses the game (its processes stopped) and brings Borne's Guide menu in front with `notice`.
+/// Returns false if the game is no longer the one watched or already paused (the notice is then
+/// only set).
+fn pause_with(app: &Shared, pid: i32, notice: &'static str) -> bool {
+    let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(s) = g.as_mut().filter(|s| s.child.id() as i32 == pid && !s.stopping) else { return false };
+    s.time_notice = Some(notice);
+    let was = s.paused;
+    if !was {
+        signal_session(s, crate::sys::Signal::Pause);
+        s.paused = true;
+        s.held = Instant::now();
+    }
+    drop(g);
+    if !was {
+        crate::quitkey::hide_game(pid);
+    }
+    app.emit(json!({ "type": "session", "session": session() }));
+    !was
+}
+
+/// A child profile's day, watched while its game runs: five minutes before the end the game pauses
+/// with the news (to save in the game, then back to it); at the end a RetroArch game is saved where
+/// it is (a state, as the Guide menu's "Save here"), paused with the news, and closed a minute
+/// later.
+pub(super) fn watch_time(app: &Shared, pid: i32, budget: Duration) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        // Less than the warning's time left at the start: the game page said so already.
+        let mut warned = budget <= TIME_WARNING;
+        loop {
+            std::thread::sleep(Duration::from_secs(5));
+            let elapsed = {
+                let g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+                match g.as_ref().filter(|s| s.child.id() as i32 == pid && !s.stopping) {
+                    Some(s) => s.started.elapsed(),
+                    None => return,
+                }
+            };
+            if !warned && elapsed + TIME_WARNING >= budget {
+                warned = true;
+                if pause_with(&app, pid, "warning") {
+                    app.db.log("play", "a child profile's time: five minutes left");
+                    let app = app.clone();
+                    // Back to the game by itself if the menu stays unanswered (it may be hidden).
+                    std::thread::spawn(move || {
+                        std::thread::sleep(ASK_QUIT_FOR);
+                        let still = SESSION
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .as_ref()
+                            .is_some_and(|s| s.child.id() as i32 == pid && s.paused && s.time_notice == Some("warning"));
+                        if still {
+                            resume(&app);
+                        }
+                    });
+                }
+            }
+            if elapsed >= budget {
+                // Saved where it is first, the game still running (RetroArch's command input).
+                let saving = {
+                    let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+                    match g.as_mut().filter(|s| s.child.id() as i32 == pid && !s.paused) {
+                        Some(s) => s.commands.as_mut().is_some_and(|pipe| {
+                            use std::io::Write;
+                            pipe.write_all(b"SAVE_STATE\n").and_then(|_| pipe.flush()).is_ok()
+                        }),
+                        None => false,
+                    }
+                };
+                if saving {
+                    std::thread::sleep(Duration::from_secs(2));
+                }
+                pause_with(&app, pid, "up");
+                app.db.log("play", &format!("a child profile's time is used up{}", if saving { " (saved where it was)" } else { "" }));
+                std::thread::sleep(TIME_UP_CLOSE);
+                let still = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().is_some_and(|s| s.child.id() as i32 == pid);
+                if still {
+                    stop();
+                }
+                return;
+            }
+        }
+    });
+}
 
 /// The quit chord during a game: the game pauses (its processes stopped) and Borne asks whether
 /// to quit; the chord again quits at once.
@@ -471,9 +574,11 @@ pub fn ask_quit(app: &Shared) {
 pub fn resume(app: &Shared) {
     let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
     let Some(s) = g.as_mut() else { return };
-    if !s.paused {
+    // A child's time used up: the game stays paused until it is closed.
+    if !s.paused || s.time_notice == Some("up") {
         return;
     }
+    s.time_notice = None;
     signal_session(s, crate::sys::Signal::Resume);
     s.paused = false;
     let bundle = s.bundle.clone();
@@ -496,6 +601,9 @@ pub fn hold() {
 /// (its first slot, as the game page's Continue reads it), or "screenshot" (sent to RomM after
 /// the game, `playlog`).
 pub fn send_command(app: &Shared, what: &str) -> Result<(), String> {
+    if let Some(n) = what.strip_prefix("disc:") {
+        return change_disc(app, n.parse::<usize>().map_err(|_| "unknown command")?);
+    }
     let line = match what {
         "save_state" => "SAVE_STATE\n",
         "load_state" => "LOAD_STATE\n",
@@ -520,6 +628,53 @@ pub fn send_command(app: &Shared, what: &str) -> Result<(), String> {
     let pipe = g.as_mut().and_then(|s| s.commands.as_mut()).ok_or("this emulator takes no command from Borne")?;
     use std::io::Write;
     pipe.write_all(line.as_bytes()).and_then(|_| pipe.flush()).map_err(|e| e.to_string())
+}
+
+/// The lines that take RetroArch from disc `from` to disc `to` (from 0): the tray opened, the next or
+/// previous disc as many times as needed, the tray closed — each step its own moment.
+fn disc_steps(from: usize, to: usize) -> Vec<&'static str> {
+    let mut out = vec!["DISK_EJECT_TOGGLE\n"];
+    let step = if to > from { "DISK_NEXT\n" } else { "DISK_PREV\n" };
+    out.extend(std::iter::repeat_n(step, from.abs_diff(to)));
+    out.push("DISK_EJECT_TOGGLE\n");
+    out
+}
+
+/// Puts disc `n` (from 1) in, the game going on: RetroArch opens its tray, changes discs and
+/// closes it, a moment apart — a game notices an open tray only after a few frames.
+fn change_disc(app: &Shared, n: usize) -> Result<(), String> {
+    let (from, to) = {
+        let g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+        let s = g.as_ref().ok_or("no game running")?;
+        if s.commands.is_none() || n == 0 || n > s.discs {
+            return Err("this game has no such disc".into());
+        }
+        (s.disc, n - 1)
+    };
+    if from == to {
+        return Ok(());
+    }
+    resume(app);
+    let steps = disc_steps(from, to);
+    let last = steps.len() - 1;
+    std::thread::spawn(move || {
+        for (i, line) in steps.into_iter().enumerate() {
+            if i > 0 {
+                std::thread::sleep(Duration::from_millis(if i == last { 1500 } else { 400 }));
+            }
+            let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
+            let Some(pipe) = g.as_mut().and_then(|s| s.commands.as_mut()) else { return };
+            use std::io::Write;
+            if pipe.write_all(line.as_bytes()).and_then(|_| pipe.flush()).is_err() {
+                return;
+            }
+        }
+    });
+    if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+        s.disc = to;
+    }
+    app.emit(json!({ "type": "session", "session": session() }));
+    Ok(())
 }
 
 /// Ends the running game (the emulator is asked to quit, then stopped).
@@ -548,6 +703,15 @@ pub fn stop() -> bool {
         }
     });
     true
+}
+
+#[cfg(test)]
+mod disc_tests {
+    #[test]
+    fn a_disc_change_opens_moves_and_closes() {
+        assert_eq!(super::disc_steps(0, 2), vec!["DISK_EJECT_TOGGLE\n", "DISK_NEXT\n", "DISK_NEXT\n", "DISK_EJECT_TOGGLE\n"]);
+        assert_eq!(super::disc_steps(2, 1), vec!["DISK_EJECT_TOGGLE\n", "DISK_PREV\n", "DISK_EJECT_TOGGLE\n"]);
+    }
 }
 
 #[cfg(test)]

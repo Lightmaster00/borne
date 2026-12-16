@@ -34,6 +34,10 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - "Resume" from the home: the last game played within 30 days comes first with its save state's picture; A relaunches it where you left off (B hides the offer until the next game)
 - Controllers' batteries: the level of each pad in the foot bar and on "Who's playing?", with a quiet warning under 15 % (and again under 5 %), never during a game
 - Download failures explained: each one says its cause in plain words (disk full, server not answering, damaged file, interrupted transfer…) and offers the action that fits — retry, resume where it stopped, test the connection, or copy a shareable report
+- Games on several discs: Borne writes their playlist (PlayStation, Sega CD, Saturn, Dreamcast, PC Engine CD, GameCube), installed or played from the network, and the Guide menu puts in another disc in RetroArch games; discs RomM keeps as separate entries are joined, the missing ones downloaded
+- A random game in any folder: X picks one of its games (a console, a collection, the Store's console)
+- A child profile's play time a day: counted from midnight, a pause five minutes before the end to save, then the game saved where it is (RetroArch) and closed; no game once the day's time is used
+- Statistics: your year of play from the menu — time played, games, sessions and days, the most played games and the consoles, year after year
 
 ## 0.2.0 (2026-11-24)
 

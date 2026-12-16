@@ -685,7 +685,7 @@ Window {
     property double lastActivity: Date.now()
     property bool attract: false
     readonly property bool attractAllowed: prefs.attractDelay > 0 && view === "library" && (overlay === "" || (overlay === "game" && !gameSettingsPage.visible)) && ready && !gameMode
-                                           && !menu.visible && !search.visible && !downloadsPanel.shown
+                                           && !menu.visible && !search.visible && !downloadsPanel.shown && !statsPanel.shown
                                            && !nameEntry.visible && !sortMenu.visible
                                            && libModel.count > 0 && ambience.videoShown && !videoRested
     onAttractAllowedChanged: if (!attractAllowed) attract = false
@@ -931,6 +931,8 @@ Window {
         else if (m.event === "start_failed") toasts.show(CoreText.tr(m.error), "error")
     }
 
+    // The game whose time left was said (a child profile's day, `onSession`).
+    property int timeTold: -1
     function onSession(s) {
         // The end of another game than the one running is not this one's end.
         if (s && !s.running && session && session.running && s.rom_id !== undefined && s.rom_id !== session.rom_id) return
@@ -943,10 +945,16 @@ Window {
                 launchGame = pageGame && pageGame.rom_id === s.rom_id ? pageGame : i !== undefined && rows[i] ? rows[i] : { rom_id: s.rom_id, name: s.name }
             }
             gameMode = true
+            // A child profile with little time left today: said once, as the game starts.
+            if (s.time_left !== null && s.time_left !== undefined && s.time_left <= 300 && !s.paused && timeTold !== s.rom_id) {
+                timeTold = s.rom_id
+                toasts.show(qsTr("%n minute(s) of play left today.", "", Math.max(1, Math.ceil(s.time_left / 60))), "info")
+            }
             // A new game: the resume offer may come back, for this one or another.
             resumeDismissed = false
             launchPhase = "starting"; launchStarted.restart()
         } else {
+            timeTold = -1
             launchPlayers = null
             gameMode = false
             if (restartGame && s && !s.waiting) restartLater.restart()
@@ -1052,6 +1060,7 @@ Window {
         { id: "store", label: qsTr("Store"), icon: "store" },
         { id: "search", label: qsTr("Search"), icon: "search" },
         { id: "downloads", label: qsTr("Downloads"), icon: "download" },
+        { id: "stats", label: qsTr("Statistics"), icon: "stats" },
         { id: "settings", label: qsTr("Settings"), icon: "settings" },
         { id: "quit", label: qsTr("Quit Borne"), icon: "power" }
     ]
@@ -1059,6 +1068,7 @@ Window {
         if (id === "home") setTab("home")
         else if (id === "store") setTab("store")
         else if (id === "downloads") { sfx.play("accept"); openDownloads() }
+        else if (id === "stats") { sfx.play("accept"); openStats("") }
         else if (id === "search") openSearch("", false)
         else if (id === "settings") settingsActions.settingsMenu()
         else if (id === "profile") { sfx.play("back"); showProfiles() }
@@ -1148,6 +1158,14 @@ Window {
             else if (a === "right") shelfIndex = step(shelfIndex, 1, collections.length)
             else if (a === "up") { sfx.play("move"); homeZone = "row" }
         }
+    }
+    // The profile's statistics: a year (empty: the latest played).
+    function openStats(year) {
+        api("GET", "/api/v1/stats" + (year ? "?year=" + year : ""), null, function (r, err) {
+            if (err) { toasts.show(CoreText.tr(err), "error"); return }
+            statsPanel.stats = r
+            statsPanel.open()
+        })
     }
     function openDownloads() {
         downloadsPanel.open()
@@ -1356,6 +1374,11 @@ Window {
             if (r === "back") sfx.play("back"); else if (r === "move") sfx.play("move")
             return
         }
+        if (statsPanel.shown) {
+            const r = statsPanel.handle(a)
+            if (r === "back") sfx.play("back"); else if (r === "move") sfx.play("move")
+            return
+        }
         if (sortMenu.visible) return handleSort(a)
         if (overlay === "diag") return diag.handle(a)
         if (overlay === "friends") return friendsPanel.handle(a)
@@ -1408,7 +1431,19 @@ Window {
         else if (a === "lt") { if (folder) jumpGroup(-1); else if (wallMode && homeZone === "wall") moveConsole(-1) }
         else if (a === "rt") { if (folder) jumpGroup(1); else if (wallMode && homeZone === "wall") moveConsole(1) }
         else if (a === "x" && !folder && libTab === "store" && homeZone === "wall" && wall.length) nextConsolePicture(wall[wallIndex])
+        else if (a === "x" && folder && layout.tiles.length > 1) surpriseInFolder()
         else move(a)
+    }
+
+    // X in a folder: one of its games at random (a console, a collection, the Store's console),
+    // selected and opened — never the one already selected.
+    function surpriseInFolder() {
+        const n = layout.tiles.length
+        let j = Math.floor(Math.random() * (n - 1))
+        if (j >= focusIndex) j++
+        sfx.play("accept")
+        focusTile(j)
+        openGame(rows[layout.tiles[j].idx].rom_id)
     }
 
     // The Store's console: its next picture among ScreenScraper's (X), kept as its choice.
@@ -1643,7 +1678,7 @@ Window {
             videoUrl: win.overlay === "game" ? win.pageTrailer : win.bgVideo
             // A game's video in full screen plays with its sound.
             sound: win.overlay === "game" && win.attract && !prefs.videoMuted
-            paused: menu.visible || downloadsPanel.shown || devTools.bench.running || nameEntry.visible || gameSettingsPage.visible
+            paused: menu.visible || downloadsPanel.shown || statsPanel.shown || devTools.bench.running || nameEntry.visible || gameSettingsPage.visible
                     || !!(win.session && win.session.running)
             rest: win.videoRested
             scrims: win.overlay === ""
@@ -1710,7 +1745,7 @@ Window {
                 if (e.accepted) return
             }
             // In the library, Ctrl+F or / open the search (typing elsewhere does nothing).
-            if (view === "library" && overlay === "" && !menu.visible && !nameEntry.visible && !downloadsPanel.shown) {
+            if (view === "library" && overlay === "" && !menu.visible && !nameEntry.visible && !downloadsPanel.shown && !statsPanel.shown) {
                 const f = e.key === Qt.Key_Slash || (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier))
                 if (f) { e.accepted = true; openSearch("", true); return }
             }
@@ -1743,7 +1778,7 @@ Window {
             look: ({ card: prefs.lookCard, key: prefs.lookKey, floor: prefs.lookFloor, shadow: prefs.lookShadow })
             motionLook: ({ speed: prefs.moveSpeed, bounce: prefs.moveBounce, delay: prefs.moveDelay })
             // Faded under the Downloads and the Settings, which stand where a folder does.
-            opacity: win.attract ? 0 : (downloadsPanel.shown || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
+            opacity: win.attract ? 0 : (downloadsPanel.shown || statsPanel.shown || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }
             visible: win.view === "library" && win.ready && !win.gameMode && win.overlay !== "game" && win.overlay !== "settings"
             theme: win.theme
@@ -1786,14 +1821,14 @@ Window {
             // A console's folder, the settings or the downloads open: the rail and the status step
             // back with the rest of the page behind.
             opacity: win.attract ? 0 : ((win.folder && win.overlay === "") || win.overlay === "settings" || win.overlay === "diag" || win.overlay === "friends"
-                                       || downloadsPanel.shown || gameSettingsPage.visible) ? 0.28 : 1
+                                       || downloadsPanel.shown || statsPanel.shown || gameSettingsPage.visible) ? 0.28 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 400) * graphite.motion; easing.type: Easing.InOutQuad } }
             visible: win.view === "library" && win.ready && !win.gameMode
             theme: win.theme
             items: win.railItems
             index: win.railIndex
-            focused: (win.homeZone === "rail" && !win.folder && win.overlay === "" && !downloadsPanel.shown) || (win.overlay === "game" && win.pageRail)
-            here: win.overlay === "settings" ? "settings" : downloadsPanel.shown ? "downloads" : win.libTab
+            focused: (win.homeZone === "rail" && !win.folder && win.overlay === "" && !downloadsPanel.shown && !statsPanel.shown) || (win.overlay === "game" && win.pageRail)
+            here: win.overlay === "settings" ? "settings" : downloadsPanel.shown ? "downloads" : statsPanel.shown ? "stats" : win.libTab
             profileName: win.activeProfile ? win.activeProfile.name : ""
             profileColor: win.activeProfile && win.activeProfile.name ? Qt.hsla(((win.activeProfile.name.charCodeAt(0) * 37) % 360) / 360, 0.35, 0.36, 1) : "#5A5C66"
             downloading: win.rows.some(g => ["queued", "downloading", "verifying", "extracting"].indexOf(g.dl_state) >= 0)
@@ -1830,6 +1865,7 @@ Window {
             where: {
                 if (win.overlay === "settings") return qsTr("Settings") + "  ›  " + settingsPage.where
                 if (downloadsPanel.shown) return qsTr("Downloads")
+                if (statsPanel.shown) return qsTr("Statistics")
                 if (gameSettingsPage.visible) return (win.pageGame ? win.pageGame.name + "  ›  " : "") + qsTr("Game settings")
                 const tab = win.libTab === "store" ? qsTr("Store") : qsTr("Home")
                 const trail = [tab]
@@ -1841,6 +1877,7 @@ Window {
                 if (consoleShow.shown) return [["RS", qsTr("Turn it"), "", "W A S D"], ["◀ ▶", qsTr("A quarter turn"), "right"], ["A", qsTr("As it came"), "a"], ["B", qsTr("Close"), "b"]]
                 if (win.overlay === "settings") return settingsPage.hints
                 if (downloadsPanel.shown) return downloadsPanel.hints
+                if (statsPanel.shown) return statsPanel.hints
                 if (gameSettingsPage.visible) return gameSettingsPage.hints
                 if (win.overlay === "game" && win.pageRail) return [["A", qsTr("Choose"), "a"], ["B", qsTr("Back"), "b"]]
                 if (win.overlay === "game") return gamePage.hints
@@ -1849,6 +1886,7 @@ Window {
                     const h = []
                     if (win.focusedGame) h.push(["A", qsTr("Open"), "a"])
                     h.push(["Y", qsTr("Sort"), "y"])
+                    if (win.layout.tiles.length > 1) h.push(["X", qsTr("Surprise me"), "x"])
                     if (win.layout.groups.length > 1) h.push(["LT RT", qsTr("Groups"), "rt"])
                     h.push(["B", qsTr("Back"), "b"])
                     return h
@@ -1926,7 +1964,7 @@ Window {
             trailerUrl: win.pageTrailer
             trailerState: win.pageTrailerState
             // Nothing plays while a game runs (its sound would play under the game's).
-            paused: menu.visible || downloadsPanel.shown || !visible || win.gameMode || !!(win.session && win.session.running)
+            paused: menu.visible || downloadsPanel.shown || statsPanel.shown || !visible || win.gameMode || !!(win.session && win.session.running)
             facts: win.pageFacts
             shotBase: win.pageGame ? win.apiBase + "/api/v1/games/" + win.pageGame.rom_id + "/screenshots/" : ""
             readonly property var pageConsole: win.pageGame ? win.consoles.find(c => c.slug === Shelf.tabOf(win.pageGame.platform_slug)) || null : null
@@ -1959,6 +1997,17 @@ Window {
                     font { family: graphite.fontFamily; pixelSize: 18; weight: Font.Bold }
                 }
             }
+        }
+
+        StatsPanel {
+            id: statsPanel
+            theme: win.theme
+            motion: graphite.motion
+            // At a folder's place, beside the rail, like Downloads.
+            x: home.panelX; y: 110; width: home.panelW; height: home.panelH
+            z: 20.5
+            gameOf: function (romId) { return win.rows.find(r => r.rom_id === romId) || null }
+            onYearAsked: year => win.openStats(year)
         }
 
         DownloadsPanel {

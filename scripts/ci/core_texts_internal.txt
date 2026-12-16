@@ -41,3 +41,7 @@ a name of letters, digits and dashes
 steps expected
 no picture
 no frame for this console
+no disc
+no disc name
+minutes: 30, 60, 90, 120 or 180
+no active profile

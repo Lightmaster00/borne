@@ -1712,6 +1712,18 @@
         <source>this backup is too old for this Borne</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>today's play time is used up</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this game has no such disc</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no game running</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3855,6 +3867,30 @@
         <source>Added to the game's gallery on RomM after you play</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Saved where you were: you will start again from there</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne closes it in a minute</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Put in disc %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Disc %1 of %2 is in. When the game asks for another one</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Play time is over for today</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Five minutes of play left today: save your game now</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -4597,6 +4633,18 @@
     </message>
     <message>
         <source>Report copied.</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s) of play left today.</source>
+        <translation><numerusform>%n minute of play left today.</numerusform><numerusform>%n minutes of play left today.</numerusform></translation>
+    </message>
+    <message>
+        <source>Statistics</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Surprise me</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5426,6 +5474,30 @@
     </message>
     <message>
         <source>Full path of the 3D model</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Set the profile for a child first.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 can play %2 a day.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 has no play time limit.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7031,6 +7103,38 @@
         <source>Import</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Play time a day</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Counted from midnight. Five minutes before the end the game pauses to say so; at the end it is saved where it is when the emulator allows, then closed.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>30 min</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>1 h</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>1 h 30</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>2 h</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>3 h</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7259,6 +7363,85 @@
     </message>
     <message>
         <source>Cancel</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>StatsPanel</name>
+    <message>
+        <source>%1 min</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Year</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your games in %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Nothing played yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Each game you play from now on is counted here: your time, your most played games and consoles, year after year.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>of play</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n game(s)</source>
+        <translation><numerusform>%n game</numerusform><numerusform>%n games</numerusform></translation>
+    </message>
+    <message>
+        <source>played at least once</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n session(s)</source>
+        <translation><numerusform>%n session</numerusform><numerusform>%n sessions</numerusform></translation>
+    </message>
+    <message>
+        <source>started and played</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation><numerusform>%n day</numerusform><numerusform>%n days</numerusform></translation>
+    </message>
+    <message>
+        <source>with a game</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Most played</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Since your first game in Borne: %1. The years count from version 0.3 on.</source>
         <translation type="unfinished" />
     </message>
 </context>

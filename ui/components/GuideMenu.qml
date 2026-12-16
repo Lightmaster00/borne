@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 // The Guide menu, during a game: Escape, or Select + Start, pauses it (its processes stopped by the
 // core) and opens this. Back to the game first; then save or load where you are (RetroArch, its
-// first slot) or take a screenshot, the manual, and quitting. Select + Start again quits at once.
+// first slot) or take a screenshot, another disc, the manual, and quitting. Select + Start again quits at once.
 import QtQuick
 import Borne.Theme
 
@@ -15,12 +15,22 @@ Item {
 
     readonly property var items: {
         const s = session
+        // A child profile's time used up: only quitting (the game was saved where it was if it
+        // could be; Borne closes it a minute later anyway).
+        if (s && s.time_notice === "up")
+            return [{ id: "quit", label: qsTr("Quit the game"),
+                      hint: s.states ? qsTr("Saved where you were: you will start again from there") : qsTr("Borne closes it in a minute") }]
         const out = [{ id: "resume", label: qsTr("Back to the game"), hint: "" }]
         if (s && s.states) {
             out.push({ id: "save_state", label: qsTr("Save here"), hint: qsTr("Where you are now, to come back to it later") })
             out.push({ id: "load_state", label: qsTr("Go back to the last save here"), hint: qsTr("What was played since is lost") })
             out.push({ id: "screenshot", label: qsTr("Take a screenshot"), hint: qsTr("Added to the game's gallery on RomM after you play") })
         }
+        // A game on several discs (RetroArch): the other discs, for when the game asks for one.
+        if (s && s.discs > 1)
+            for (let d = 1; d <= s.discs; d++)
+                if (d !== s.disc) out.push({ id: "disc:" + d, label: qsTr("Put in disc %1").arg(d),
+                                             hint: qsTr("Disc %1 of %2 is in. When the game asks for another one").arg(s.disc).arg(s.discs) })
         // A controller came or went since the start: this emulator sees it only when it starts.
         if (s && s.pads_changed) out.push({ id: "restart", label: qsTr("Start again with the controllers here now"),
                                             hint: qsTr("Save in the game first: it starts again from the beginning") })
@@ -71,8 +81,13 @@ Item {
                 font { family: guide.theme.displayFont; pixelSize: 34; weight: Font.ExtraBold }
             }
             Text {
-                text: qsTr("Paused") + (guide.session ? " · " + guide.played(guide.session.seconds) : "")
-                color: guide.theme.fgMuted
+                width: parent.width
+                wrapMode: Text.WordWrap
+                readonly property string notice: guide.session && guide.session.time_notice ? guide.session.time_notice : ""
+                text: notice === "up" ? qsTr("Play time is over for today")
+                      : notice === "warning" ? qsTr("Five minutes of play left today: save your game now")
+                      : qsTr("Paused") + (guide.session ? " · " + guide.played(guide.session.seconds) : "")
+                color: notice ? guide.theme.fg : guide.theme.fgMuted
                 font { family: guide.theme.fontFamily; pixelSize: 18 }
                 bottomPadding: 16
             }

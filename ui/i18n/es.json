@@ -1696,5 +1696,49 @@
  "Playing together is allowed now.": "Ya puede jugar en compañía.",
  "Playing together is off.": "Jugar en compañía está desactivado.",
  "Allowing remote play asks the parent code.": "Permitir el juego en red pide el código parental.",
- "YOUR CODE": "TU CÓDIGO"
+ "YOUR CODE": "TU CÓDIGO",
+ "%1 can play %2 a day.": "%1 puede jugar %2 al día.",
+ "%1 h %2": "%1 h %2",
+ "%1 has no play time limit.": "%1 ya no tiene límite de tiempo de juego.",
+ "%n day(s)": [
+  "%n día",
+  "%n días"
+ ],
+ "%n minute(s) of play left today.": [
+  "Queda %n minuto de juego hoy.",
+  "Quedan %n minutos de juego hoy."
+ ],
+ "%n session(s)": [
+  "%n sesión",
+  "%n sesiones"
+ ],
+ "1 h 30": "1 h 30",
+ "1 h": "1 h",
+ "2 h": "2 h",
+ "3 h": "3 h",
+ "30 min": "30 min",
+ "Borne closes it in a minute": "Borne lo cierra en un minuto",
+ "Counted from midnight. Five minutes before the end the game pauses to say so; at the end it is saved where it is when the emulator allows, then closed.": "Se cuenta desde medianoche. Cinco minutos antes del final, el juego se pausa para avisar; al final, se guarda donde está si el emulador lo permite y luego se cierra.",
+ "Disc %1 of %2 is in. When the game asks for another one": "El disco %1 de %2 está dentro. Cuando el juego pida otro",
+ "Each game you play from now on is counted here: your time, your most played games and consoles, year after year.": "Cada partida que juegues a partir de ahora se cuenta aquí: tu tiempo, tus juegos y consolas más jugados, año tras año.",
+ "Five minutes of play left today: save your game now": "Quedan cinco minutos de juego hoy: guarda tu partida ahora",
+ "No limit": "Sin límite",
+ "Nothing played yet": "Aún no has jugado",
+ "Play time a day": "Tiempo de juego al día",
+ "Play time is over for today": "Se acabó el tiempo de juego por hoy",
+ "Put in disc %1": "Poner el disco %1",
+ "Saved where you were: you will start again from there": "Guardado donde estabas: seguirás desde ahí",
+ "Set the profile for a child first.": "Configura primero el perfil para un niño.",
+ "Since your first game in Borne: %1. The years count from version 0.3 on.": "Desde tu primera partida en Borne: %1. Los años se cuentan a partir de la versión 0.3.",
+ "Statistics": "Estadísticas",
+ "Year": "Año",
+ "Your games in %1": "Tus juegos en %1",
+ "Your games": "Tus juegos",
+ "of play": "de juego",
+ "played at least once": "jugados al menos una vez",
+ "started and played": "iniciadas y jugadas",
+ "with a game": "con al menos una partida",
+ "today's play time is used up": "el tiempo de juego de hoy se ha agotado",
+ "this game has no such disc": "este juego no tiene ese disco",
+ "no game running": "no hay ningún juego en curso"
 }

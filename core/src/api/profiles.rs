@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: &Method, parts: &[&str], _q: &str) -> Option<Request> {
+pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: &Method, parts: &[&str], q: &str) -> Option<Request> {
     match (method, parts) {
         (Method::Get, ["api", "v1", "profiles"]) => ok(req, json!(app.db.profiles())),
         (Method::Post, ["api", "v1", "profiles"]) => {
@@ -80,7 +80,12 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                     if !crate::kids::has_code(app) {
                         return err(req, 400, "set a parent code first");
                     }
-                    Some(crate::kids::Limits { max_age: a as u8, unrated: body["unrated"].as_bool().unwrap_or(true) })
+                    let minutes = match body["minutes"].as_u64() {
+                        None => None,
+                        Some(m) if crate::kids::MINUTES.contains(&(m as u16)) => Some(m as u16),
+                        Some(_) => return err(req, 400, "minutes: 30, 60, 90, 120 or 180"),
+                    };
+                    Some(crate::kids::Limits { max_age: a as u8, unrated: body["unrated"].as_bool().unwrap_or(true), minutes })
                 }
                 Some(_) => return err(req, 400, "max_age: 3, 7, 12 or 16"),
                 None => None,
@@ -89,6 +94,12 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             app.emit(json!({ "type": "profiles", "profiles": app.db.profiles() }));
             ok(req, json!(app.db.profile(id)))
         }
+        // The active profile's play: a year's time, games and consoles (`?year=2026`, else the
+        // latest played).
+        (Method::Get, ["api", "v1", "stats"]) => match app.active_profile() {
+            Some(p) => ok(req, crate::stats::report(app, &p.id, super::query(q, "year").as_deref())),
+            None => err(req, 400, "no active profile"),
+        },
         // The parent code: whether one is set; set or changed ({code, old}); checked ({code}).
         (Method::Get, ["api", "v1", "parent-code"]) => ok(req, json!({ "set": crate::kids::has_code(app) })),
         (Method::Post, ["api", "v1", "parent-code"]) => {

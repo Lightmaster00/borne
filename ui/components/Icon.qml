@@ -13,6 +13,8 @@ Item {
 
     readonly property var paths: ({
         "check": "M5 12l5 5 9-10",
+        // Bars on a line (the profile's statistics).
+        "stats": "M4 20.5h16M7 20.5v-6M12 20.5V7M17 20.5v-10",
         // A die (Surprise me), a clock (To play again), a stack of cards (a RomM collection).
         "dice": "M6 3.5h12A2.5 2.5 0 0 1 20.5 6v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5zM8.5 8.5v.1M15.5 8.5v.1M12 12v.1M8.5 15.5v.1M15.5 15.5v.1",
         "clock": "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3.5 2",

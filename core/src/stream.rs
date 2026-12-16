@@ -135,7 +135,18 @@ pub fn link(app: &Shared, rom_id: i64) -> Result<PathBuf, String> {
     app.db.link_game(rom_id, &main.to_string_lossy(), &files);
     imp::refresh(app);
     app.db.log("stream", &format!("{} linked ({} file(s))", game.name, files.len()));
-    Ok(app.paths.mount().join(&game.platform_slug).join(rom_id.to_string()).join(main))
+    let here = app.paths.mount().join(&game.platform_slug).join(rom_id.to_string());
+    // A game on several discs: a playlist of its discs in the mount, kept beside Borne's cache
+    // (the mount shows RomM's files only), for the emulators that read one (`discs.rs`).
+    if crate::discs::reads_any(&game.platform_slug) {
+        let rels: Vec<PathBuf> = files.iter().map(|(_, rel, _, _)| here.join(rel)).collect();
+        if let Some(discs) = crate::discs::discs_of(&rels) {
+            if let Ok(m3u) = crate::discs::write_playlist(&app.paths.disc_lists().join(format!("net-{rom_id}")), &discs) {
+                return Ok(m3u);
+            }
+        }
+    }
+    Ok(here.join(main))
 }
 
 pub fn unlink(app: &Shared, rom_id: i64) -> Result<(), String> {

@@ -69,6 +69,10 @@ impl Paths {
     pub fn stream_cache(&self) -> PathBuf {
         self.root.join("cache").join("stream")
     }
+    /// Playlists of games on several discs written outside the game's folder (`discs.rs`).
+    pub fn disc_lists(&self) -> PathBuf {
+        self.root.join("cache").join("discs")
+    }
     pub fn reports(&self) -> PathBuf {
         self.root.join("reports")
     }
