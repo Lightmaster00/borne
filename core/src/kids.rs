@@ -2,7 +2,10 @@
 //! age rating RomM knows for the game, any of its versions), and unrated games only if allowed.
 //! Leaving it for another profile, or changing what it allows, asks the parent code: a short
 //! sequence of controller buttons, kept hashed. Settings of a child profile: `kid.<profile id>`
-//! = {"max_age": 7, "unrated": true}; the code: `parent_code` (salted SHA-256).
+//! = {"max_age": 7, "unrated": true, "minutes": 60}; the code: `parent_code` (salted SHA-256).
+//! `minutes`, when set, is the play time allowed a day: counted from local midnight over the
+//! day's sessions (`play_sessions`), a game refused once it is used up, and the running game
+//! warned five minutes before the end, then saved where it is and closed (`emulators::session`).
 
 use crate::state::Shared;
 use serde_json::{json, Value};
@@ -10,11 +13,16 @@ use serde_json::{json, Value};
 /// The ages offered (a child profile allows games rated up to that age).
 pub const AGES: [u8; 4] = [3, 7, 12, 16];
 
+/// The play times a day offered, in minutes.
+pub const MINUTES: [u16; 5] = [30, 60, 90, 120, 180];
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Limits {
     pub max_age: u8,
     /// Games without any age rating shown.
     pub unrated: bool,
+    /// Play time allowed a day, in minutes (None: no limit).
+    pub minutes: Option<u16>,
 }
 
 fn key(profile: &str) -> String {
@@ -24,12 +32,25 @@ fn key(profile: &str) -> String {
 /// A profile's limits (None: not a child profile).
 pub fn limits(app: &Shared, profile: &str) -> Option<Limits> {
     let v: Value = serde_json::from_str(&app.db.setting(&key(profile))?).ok()?;
-    Some(Limits { max_age: v["max_age"].as_u64()?.min(18) as u8, unrated: v["unrated"].as_bool().unwrap_or(true) })
+    Some(Limits {
+        max_age: v["max_age"].as_u64()?.min(18) as u8,
+        unrated: v["unrated"].as_bool().unwrap_or(true),
+        minutes: v["minutes"].as_u64().map(|m| m.min(24 * 60) as u16),
+    })
 }
 
 pub fn to_json(l: Option<Limits>) -> Value {
-    l.map(|l| json!({ "max_age": l.max_age, "unrated": l.unrated })).unwrap_or(Value::Null)
+    l.map(|l| json!({ "max_age": l.max_age, "unrated": l.unrated, "minutes": l.minutes })).unwrap_or(Value::Null)
 }
+
+/// Seconds of play left today for a profile with a daily time (None: no limit).
+pub fn time_left(app: &Shared, profile: &str) -> Option<i64> {
+    let minutes = limits(app, profile)?.minutes?;
+    Some((minutes as i64 * 60 - app.db.played_today(profile)).max(0))
+}
+
+/// The answer to a game started once the day's time is used up.
+pub const TIME_UP: &str = "today's play time is used up";
 
 /// The active profile's limits.
 pub fn active(app: &Shared) -> Option<Limits> {
@@ -170,11 +191,11 @@ mod tests {
         let extras = vec![json!({ "age_ratings": ["E", "7"] }), json!({ "age_ratings": ["12"] }), json!({})];
         assert_eq!(min_age(&extras), Some(12));
         assert_eq!(min_age(&[json!({ "age_ratings": ["RP"] })]), None);
-        let seven = Limits { max_age: 7, unrated: false };
+        let seven = Limits { max_age: 7, unrated: false, minutes: None };
         assert!(allows(&seven, Some(6)));
         assert!(!allows(&seven, Some(12)));
         assert!(!allows(&seven, None));
-        assert!(allows(&Limits { max_age: 7, unrated: true }, None));
+        assert!(allows(&Limits { max_age: 7, unrated: true, minutes: None }, None));
     }
 
     #[test]
@@ -183,5 +204,27 @@ mod tests {
         assert!(!valid("up,a,x"));
         assert!(!valid("up,up,a,start"));
         assert!(!valid("up,up,up,up,up,up,up,up,up"));
+    }
+
+    /// A day's play time: today's sessions summed, a session begun before midnight counted for
+    /// its part after it, yesterday's not at all; the limit reached leaves nothing.
+    #[test]
+    fn the_days_time_from_midnight() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(dir.path(), crate::pad::PadState::default());
+        set(&app, "kid", Some(Limits { max_age: 7, unrated: true, minutes: Some(60) }));
+        assert_eq!(time_left(&app, "kid"), Some(3600));
+        assert_eq!(time_left(&app, "adult"), None);
+        let midnight: i64 = app.db.local_midnight();
+        app.db.session_at("kid", "g", "nes", midnight - 7200, 600); // yesterday
+        app.db.session_at("kid", "g", "nes", midnight - 300, 900); // 600 s after midnight
+        app.db.session_at("kid", "g", "nes", midnight + 60, 1200);
+        assert_eq!(app.db.played_today("kid"), 1800);
+        assert_eq!(time_left(&app, "kid"), Some(1800));
+        app.db.session_at("kid", "g", "nes", midnight + 2000, 2400);
+        assert_eq!(time_left(&app, "kid"), Some(0));
+        let l = limits(&app, "kid").unwrap();
+        assert_eq!(l.minutes, Some(60));
+        assert_eq!(to_json(Some(l))["minutes"], 60);
     }
 }

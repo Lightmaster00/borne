@@ -614,6 +614,15 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
             Ok(made) => app.db.log("download", &format!("{}: {} package(s) unpacked from .nsz", game.name, made.len())),
         }
     }
+    // A game on several discs: a playlist next to disc 1, which the emulators that read one are
+    // given (`discs.rs`).
+    if crate::discs::reads_any(&game.platform_slug) {
+        let mut files = vec![];
+        collect_files(&install_root, &mut files);
+        if let Some(m3u) = crate::discs::prepare_installed(&files) {
+            app.db.log("download", &format!("{}: {} discs, playlist {}", game.name, crate::discs::count(&m3u), m3u.display()));
+        }
+    }
     let main = pick_main(&install_root).ok_or("no game file found after install")?;
     let final_dir = app.paths.library().join(&game.platform_slug).join(rom_id.to_string());
     if final_dir.exists() {

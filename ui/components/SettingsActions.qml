@@ -80,10 +80,15 @@ QtObject {
         const p = actions.win.status ? actions.win.status.active_profile : null
         if (!p) return
         const kid = p.kid
-        const body = id === "kid"
-            ? (payload === "off" ? { max_age: null } : { max_age: Number(payload), unrated: kid ? kid.unrated : true })
-            : { max_age: kid ? kid.max_age : null, unrated: payload === "on" }
-        if (body.max_age === null && !kid) return
+        // The limits as they are, with the one chosen changed.
+        const body = { max_age: kid ? kid.max_age : null, unrated: kid ? kid.unrated : true, minutes: kid && kid.minutes ? kid.minutes : null }
+        if (id === "kid") { if (payload === "off") body.max_age = null; else body.max_age = Number(payload) }
+        else if (id === "kid-unrated") body.unrated = payload === "on"
+        else if (id === "kid-time") body.minutes = payload === "off" ? null : Number(payload)
+        if (body.max_age === null && !kid) {
+            if (id === "kid-time") actions.toasts.show(qsTr("Set the profile for a child first."), "info")
+            return
+        }
         const send = function (code) {
             if (code) body.code = code
             actions.win.api("PUT", "/api/v1/profiles/" + p.id + "/kid", body, function (r, err) {
@@ -91,8 +96,11 @@ QtObject {
                 actions.parentCode = code || ""
                 actions.win.refreshStatus()
                 actions.win.loadLibrary(true)
-                actions.toasts.show(body.max_age === null ? qsTr("%1 is no longer a child profile.").arg(p.name)
-                                                         : qsTr("%1 now shows the games for ages up to %2.").arg(p.name).arg(body.max_age), "ok")
+                const m = body.minutes
+                const span = m ? (m < 60 ? qsTr("%1 min").arg(m) : m % 60 ? qsTr("%1 h %2").arg(Math.floor(m / 60)).arg(m % 60) : qsTr("%1 h").arg(m / 60)) : ""
+                actions.toasts.show(id === "kid-time" ? (m ? qsTr("%1 can play %2 a day.").arg(p.name).arg(span) : qsTr("%1 has no play time limit.").arg(p.name))
+                                    : body.max_age === null ? qsTr("%1 is no longer a child profile.").arg(p.name)
+                                    : qsTr("%1 now shows the games for ages up to %2.").arg(p.name).arg(body.max_age), "ok")
             })
         }
         if (actions.settingsPage.parentCodeSet) {
@@ -177,7 +185,7 @@ QtObject {
         else if (id === "auto") post({ update_auto: payload })
         else if (id === "savesync") post({ save_sync: payload })
         else if (id === "shareplay") post({ share_play: payload })
-        else if (id === "kid" || id === "kid-unrated") actions.setKid(id, payload)
+        else if (id === "kid" || id === "kid-unrated" || id === "kid-time") actions.setKid(id, payload)
         else if (id === "kid-netplay") actions.setNetplay(payload === "on")
         else if (id === "parent-code") actions.chooseParentCode(null)
         else if (id === "needs-forget") actions.win.api("POST", "/api/v1/needs/forget", {}, function (r, err) {

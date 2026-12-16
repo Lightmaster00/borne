@@ -130,5 +130,17 @@
  "%n point(s)": [
   "%n point",
   "%n points"
+ ],
+ "%n day(s)": [
+  "%n day",
+  "%n days"
+ ],
+ "%n minute(s) of play left today.": [
+  "%n minute of play left today.",
+  "%n minutes of play left today."
+ ],
+ "%n session(s)": [
+  "%n session",
+  "%n sessions"
  ]
 }

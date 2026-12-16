@@ -1663,5 +1663,46 @@
  "Playing together is allowed now.": "いっしょに遊べるようになりました。",
  "Playing together is off.": "いっしょに遊ぶ機能はオフです。",
  "Allowing remote play asks the parent code.": "リモートプレイの許可には親コードが必要です。",
- "YOUR CODE": "あなたのコード"
+ "YOUR CODE": "あなたのコード",
+ "%1 can play %2 a day.": "%1 は1日 %2 遊べます。",
+ "%1 h %2": "%1時間%2分",
+ "%1 has no play time limit.": "%1 のプレイ時間の制限はありません。",
+ "%n day(s)": [
+  "%n 日"
+ ],
+ "%n minute(s) of play left today.": [
+  "今日のプレイ時間は残り %n 分です。"
+ ],
+ "%n session(s)": [
+  "%n 回"
+ ],
+ "1 h 30": "1時間30分",
+ "1 h": "1時間",
+ "2 h": "2時間",
+ "3 h": "3時間",
+ "30 min": "30分",
+ "Borne closes it in a minute": "1分後にBorneが終了します",
+ "Counted from midnight. Five minutes before the end the game pauses to say so; at the end it is saved where it is when the emulator allows, then closed.": "0時から数えます。終了5分前にゲームが一時停止してお知らせし、終了時はエミュレーターが対応していれば今の場所でセーブしてから閉じます。",
+ "Disc %1 of %2 is in. When the game asks for another one": "ディスク %1/%2 が入っています。ゲームが別のディスクを求めたときに",
+ "Each game you play from now on is counted here: your time, your most played games and consoles, year after year.": "これから遊ぶゲームはすべてここで数えられます。プレイ時間、よく遊んだゲームとゲーム機を、年ごとに。",
+ "Five minutes of play left today: save your game now": "今日のプレイ時間は残り5分です。今のうちにセーブしてください",
+ "No limit": "制限なし",
+ "Nothing played yet": "まだプレイしていません",
+ "Play time a day": "1日のプレイ時間",
+ "Play time is over for today": "今日のプレイ時間は終わりです",
+ "Put in disc %1": "ディスク %1 を入れる",
+ "Saved where you were: you will start again from there": "今いた場所でセーブしました。次はそこから再開できます",
+ "Set the profile for a child first.": "先にプロフィールを子ども用に設定してください。",
+ "Since your first game in Borne: %1. The years count from version 0.3 on.": "Borneで最初に遊んでから：%1。年ごとの集計はバージョン0.3からです。",
+ "Statistics": "統計",
+ "Year": "年",
+ "Your games in %1": "%1年のゲーム",
+ "Your games": "あなたのゲーム",
+ "of play": "プレイ時間",
+ "played at least once": "1回以上遊んだ",
+ "started and played": "起動して遊んだ回数",
+ "with a game": "ゲームを遊んだ日",
+ "today's play time is used up": "今日のプレイ時間を使い切りました",
+ "this game has no such disc": "このゲームにそのディスクはありません",
+ "no game running": "起動中のゲームはありません"
 }

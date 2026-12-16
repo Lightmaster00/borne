@@ -1663,5 +1663,46 @@
  "Playing together is allowed now.": "现在可以一起游玩了。",
  "Playing together is off.": "一起游玩已关闭。",
  "Allowing remote play asks the parent code.": "允许远程游玩需要家长代码。",
- "YOUR CODE": "你的代码"
+ "YOUR CODE": "你的代码",
+ "%1 can play %2 a day.": "%1 每天可以玩 %2。",
+ "%1 h %2": "%1 小时 %2 分",
+ "%1 has no play time limit.": "%1 不再有游戏时间限制。",
+ "%n day(s)": [
+  "%n 天"
+ ],
+ "%n minute(s) of play left today.": [
+  "今天还剩 %n 分钟游戏时间。"
+ ],
+ "%n session(s)": [
+  "%n 次"
+ ],
+ "1 h 30": "1 小时 30 分",
+ "1 h": "1 小时",
+ "2 h": "2 小时",
+ "3 h": "3 小时",
+ "30 min": "30 分钟",
+ "Borne closes it in a minute": "Borne 将在一分钟后关闭它",
+ "Counted from midnight. Five minutes before the end the game pauses to say so; at the end it is saved where it is when the emulator allows, then closed.": "从午夜开始计算。结束前五分钟游戏会暂停提醒；时间到时，如果模拟器支持，会在当前位置存档，然后关闭。",
+ "Disc %1 of %2 is in. When the game asks for another one": "当前为第 %1 张光盘（共 %2 张）。游戏要求换盘时使用",
+ "Each game you play from now on is counted here: your time, your most played games and consoles, year after year.": "从现在起你玩的每一局都会记录在这里：你的游戏时间、最常玩的游戏和主机，一年又一年。",
+ "Five minutes of play left today: save your game now": "今天还剩五分钟游戏时间：现在就存档吧",
+ "No limit": "不限制",
+ "Nothing played yet": "还没有玩过游戏",
+ "Play time a day": "每日游戏时间",
+ "Play time is over for today": "今天的游戏时间结束了",
+ "Put in disc %1": "放入第 %1 张光盘",
+ "Saved where you were: you will start again from there": "已在当前位置存档：下次会从这里继续",
+ "Set the profile for a child first.": "请先把此档案设为儿童档案。",
+ "Since your first game in Borne: %1. The years count from version 0.3 on.": "自你在 Borne 中玩第一局游戏以来：%1。年度统计从 0.3 版开始计算。",
+ "Statistics": "统计",
+ "Year": "年份",
+ "Your games in %1": "你的 %1 年游戏",
+ "Your games": "你的游戏",
+ "of play": "游戏时间",
+ "played at least once": "至少玩过一次",
+ "started and played": "启动并游玩",
+ "with a game": "有玩游戏的日子",
+ "today's play time is used up": "今天的游戏时间已用完",
+ "this game has no such disc": "这个游戏没有这张光盘",
+ "no game running": "没有正在运行的游戏"
 }

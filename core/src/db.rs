@@ -77,6 +77,16 @@ CREATE TABLE IF NOT EXISTS downloads (
     updated_at INTEGER NOT NULL
 );
 -- Per-profile play record of a game group: last played, time played, favourite.
+-- Each game session, dated: a child's time today, the year's statistics (play_stats keeps the
+-- totals since the first game).
+CREATE TABLE IF NOT EXISTS play_sessions (
+    profile_id TEXT NOT NULL,
+    group_key TEXT NOT NULL,
+    platform_slug TEXT NOT NULL,
+    started INTEGER NOT NULL,
+    seconds INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS play_sessions_profile ON play_sessions(profile_id, started);
 CREATE TABLE IF NOT EXISTS play_stats (
     profile_id TEXT NOT NULL,
     group_key TEXT NOT NULL,
@@ -887,6 +897,73 @@ impl Db {
             "INSERT INTO play_stats(profile_id, group_key, last_played, seconds) VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT(profile_id, group_key) DO UPDATE SET last_played = ?3, seconds = seconds + ?4",
             params![profile, group_key, now(), seconds],
+        );
+    }
+
+    /// A session of a game ended, kept with its date (`play_sessions`).
+    pub fn record_session(&self, profile: &str, group_key: &str, platform: &str, seconds: i64) {
+        let _ = self.c().execute(
+            "INSERT INTO play_sessions(profile_id, group_key, platform_slug, started, seconds) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![profile, group_key, platform, now() - seconds, seconds],
+        );
+    }
+
+    /// Local midnight today, as Unix seconds (SQLite's own local time).
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn local_midnight(&self) -> i64 {
+        self.r()
+            .query_row("SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER)", [], |r| r.get(0))
+            .unwrap_or(0)
+    }
+
+    /// Seconds a profile played today, since local midnight (a session begun yesterday counts
+    /// for its part after midnight).
+    pub fn played_today(&self, profile: &str) -> i64 {
+        self.r()
+            .query_row(
+                "SELECT COALESCE(SUM(MIN(seconds, started + seconds - midnight)), 0) FROM play_sessions,
+                   (SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER) AS midnight)
+                 WHERE profile_id = ?1 AND started + seconds > midnight",
+                params![profile],
+                |r| r.get(0),
+            )
+            .unwrap_or(0)
+    }
+
+    /// A profile's time played per year (local), newest first: (year, seconds, sessions, days
+    /// played).
+    pub fn play_years(&self, profile: &str) -> Vec<(String, i64, i64, i64)> {
+        let c = self.r();
+        let Ok(mut st) = c.prepare(
+            "SELECT strftime('%Y', started, 'unixepoch', 'localtime') AS y, SUM(seconds), COUNT(*),
+                    COUNT(DISTINCT date(started, 'unixepoch', 'localtime')) FROM play_sessions
+             WHERE profile_id = ?1 GROUP BY y ORDER BY y DESC",
+        ) else {
+            return vec![];
+        };
+        st.query_map(params![profile], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect()
+    }
+
+    /// One year's time per game (group) and per console, most played first: (key, seconds,
+    /// sessions, days played). `by` is "group_key" or "platform_slug".
+    pub fn play_year_by(&self, profile: &str, year: &str, by: &str) -> Vec<(String, i64, i64, i64)> {
+        let col = if by == "platform_slug" { "platform_slug" } else { "group_key" };
+        let c = self.r();
+        let Ok(mut st) = c.prepare(&format!(
+            "SELECT {col}, SUM(seconds), COUNT(*), COUNT(DISTINCT date(started, 'unixepoch', 'localtime')) FROM play_sessions
+             WHERE profile_id = ?1 AND strftime('%Y', started, 'unixepoch', 'localtime') = ?2
+             GROUP BY {col} ORDER BY SUM(seconds) DESC"
+        )) else {
+            return vec![];
+        };
+        st.query_map(params![profile, year], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect()
+    }
+
+    #[cfg(test)]
+    pub fn session_at(&self, profile: &str, group_key: &str, platform: &str, started: i64, seconds: i64) {
+        let _ = self.c().execute(
+            "INSERT INTO play_sessions(profile_id, group_key, platform_slug, started, seconds) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![profile, group_key, platform, started, seconds],
         );
     }
 

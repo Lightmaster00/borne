@@ -236,6 +236,9 @@ function entries() {
         ["set a parent code first", qsTr("set a parent code first")],
         ["max_age: 3, 7, 12 or 16", qsTr("max_age: 3, 7, 12 or 16")],
         ["unknown command", qsTr("unknown command")],
+        ["today's play time is used up", qsTr("today's play time is used up")],
+        ["this game has no such disc", qsTr("this game has no such disc")],
+        ["no game running", qsTr("no game running")],
         ["this emulator takes no command from Borne", qsTr("this emulator takes no command from Borne")],
         ["a parent code is 4 to 8 buttons", qsTr("a parent code is 4 to 8 buttons")],
         // Installing emulators, pictures, updates, Switch packages, settings (core_texts.py

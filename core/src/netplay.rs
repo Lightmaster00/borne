@@ -933,7 +933,7 @@ mod tests {
         // Outside a child profile: always.
         assert!(remote_play(&app, "p1"));
         // A child's: off until its parent turns it on, the code asked when one is set.
-        crate::kids::set(&app, "kid", Some(crate::kids::Limits { max_age: 7, unrated: true }));
+        crate::kids::set(&app, "kid", Some(crate::kids::Limits { max_age: 7, unrated: true, minutes: None }));
         assert!(!remote_play(&app, "kid"));
         crate::kids::set_code(&app, "up,up,a,x").unwrap();
         assert_eq!(set_remote_play(&app, "kid", true, None), Err("parent code needed".to_string()));
