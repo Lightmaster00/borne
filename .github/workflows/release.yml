@@ -12,6 +12,9 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -38,8 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-identity
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: core
       - uses: actions/cache@v6
@@ -127,7 +132,7 @@ jobs:
           # The version shown in Borne (the Flatpak updates with Flatpak, never by itself).
           sed -i "s/^        CARGO_NET_OFFLINE: 'true'$/&\n        BORNE_VERSION: '$BORNE_VERSION'\n        BORNE_BUILD: '$BORNE_BUILD'\n        BORNE_COMMIT: '$BORNE_COMMIT'/" packaging/flatpak/io.github.lightmaster00.Borne.yml
           grep -q "BORNE_BUILD: '$BORNE_BUILD'" packaging/flatpak/io.github.lightmaster00.Borne.yml
-      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
         with:
           bundle: Borne-linux-x86_64.flatpak
           manifest-path: packaging/flatpak/io.github.lightmaster00.Borne.yml
@@ -153,13 +158,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-identity
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: core
       - name: Qt 6.9 (official; works with the macOS 26 SDK)
         timeout-minutes: 20
-        uses: jurplel/install-qt-action@v4
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: "6.9.3"
           modules: "qtmultimedia qtwebsockets qtpdf qtquick3d qtshadertools qtquicktimeline"
@@ -249,13 +256,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-identity
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: core
       - name: Qt 6.9 (official)
         timeout-minutes: 20
-        uses: jurplel/install-qt-action@v4
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: "6.9.3"
           modules: "qtmultimedia qtwebsockets qtpdf qtquick3d qtshadertools qtquicktimeline"
@@ -276,7 +285,7 @@ jobs:
           retention-days: 1
       - name: Signing (SignPath)
         if: env.SIGN_WINDOWS == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}

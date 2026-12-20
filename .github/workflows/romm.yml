@@ -11,6 +11,9 @@ on:
     paths: ["core/**", "ui/**", "tests/integration_romm.py", "tests/ui_shots.py", "tests/ui_tour.sh", "tests/shot_check.py", "scripts/romm-dev/**", ".github/workflows/romm.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: romm-${{ github.ref }}
   cancel-in-progress: true
@@ -34,8 +37,10 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 30
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: core
       - uses: actions/cache@v6
