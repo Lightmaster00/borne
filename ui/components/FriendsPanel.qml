@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "CoreText.js" as CoreText
 
 // Playing together (friends.rs, netplay.rs): your code and QR — a friend adds you by scanning it
 // or typing your link — your friends (accept their request, remove, block), and the way to play
@@ -71,7 +72,7 @@ Rectangle {
         const f = friends.find(x => x.peer === peer)
         if (!f) return
         const acts = []
-        if (f.state === "in") acts.push({ id: "accept", label: qsTr("Accept"), primary: true })
+        if (f.state === "in") acts.push({ id: "accept", label: qsTr("Accept"), primary: true }, { id: "remove", label: qsTr("Decline") }, { id: "block", label: qsTr("Block") })
         if (f.state === "out") acts.push({ id: "remove", label: qsTr("Cancel the request") })
         if (f.state === "friend") { acts.push({ id: "remove", label: qsTr("Remove") }); acts.push({ id: "block", label: qsTr("Block") }) }
         if (f.state === "blocked") acts.push({ id: "remove", label: qsTr("Remove") })
@@ -88,7 +89,7 @@ Rectangle {
         // As large as the window allows (up to 1.4×), never past its edges.
         scale: Math.min(1.4, (panel.width - 80) / width, (panel.height - 80) / height)
         width: 1080; height: 620
-        radius: 24; color: Qt.rgba(0.07, 0.075, 0.095, 1); border.color: panel.theme.panelBorder
+        radius: 24; color: Qt.rgba(0.094, 0.092, 0.11, 1); border.color: panel.theme.panelBorder
         clip: true
         Text { x: 32; y: 24; text: qsTr("Playing together"); color: panel.theme.fg; font { family: panel.theme.displayFont; pixelSize: 24; weight: Font.ExtraBold } }
 
@@ -130,6 +131,11 @@ Rectangle {
                 text: qsTr("Friends play together from any game's page. An invitation arrives over whatever is on screen.")
                 color: panel.theme.fgMuted; font { family: panel.theme.fontFamily; pixelSize: 15 }
             }
+        }
+        HintBar {
+            anchors { right: parent.right; bottom: parent.bottom; rightMargin: 20; bottomMargin: 16 }
+            theme: panel.win.theme
+            hints: [["A", qsTr("Choose"), "a"], ["B", qsTr("Back"), "b"]]
         }
     }
 }

@@ -38,7 +38,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 28; height: 28; radius: 14
                 color: "transparent"
-                border { width: card.selected ? 8 : 2.5; color: card.selected ? card.theme.accent : card.theme.fgFaint }
+                border { width: card.selected ? 8 : 2.5; color: card.selected ? card.theme.accentInk : card.theme.fgFaint }
             }
             Text {
                 x: 42; anchors.verticalCenter: parent.verticalCenter
@@ -55,7 +55,7 @@ Rectangle {
                     id: bl
                     anchors.centerIn: parent
                     text: card.badge
-                    color: card.selected ? card.theme.accent : card.theme.fgMuted
+                    color: card.selected ? card.theme.accentInk : card.theme.fgMuted
                     font { family: card.theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
                 }
             }

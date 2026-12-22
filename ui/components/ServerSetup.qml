@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 // First launch: RomM server address, typed with the on-screen keyboard.
 import QtQuick
 import Borne.Theme
+import "CoreText.js" as CoreText
 
 Item {
     id: setup
@@ -12,6 +13,7 @@ Item {
     // RomM servers found on the network ([{url, version}]); the first is filled in.
     property var found: []
     property bool searching: false
+    property bool canCancel: true       // a server is set already: B leaves this screen
     function offer(list) {
         found = list || []
         if (found.length && (kb.text === initial || kb.text === "" || kb.text === "http://")) kb.text = found[0].url
@@ -24,7 +26,6 @@ Item {
     function typeText(t) { if (!busy) kb.typeText(t) }
     function backspace() { if (!busy) kb.backspace() }
 
-    Rectangle { anchors.fill: parent; color: setup.theme.bg }
     // First start: Borne's logo above the server's address.
     // (Hidden during the first start: its steps are shown there, and the welcome had the logo.)
     property bool brandShown: true
@@ -67,20 +68,21 @@ Item {
                   : setup.found.length === 1 ? qsTr("RomM found on your network: %1. Press Start to connect.").arg(setup.found[0].url)
                   : setup.found.length > 1 ? qsTr("RomM servers found: %1. The first is filled in; press Start to connect.").arg(setup.found.map(f => f.url).join(", "))
                   : ""
-            color: setup.theme.accent
+            color: setup.theme.accentInk
             font { family: setup.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
         }
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: setup.busy ? qsTr("Connecting to the server…") : setup.error
+            text: setup.busy ? qsTr("Connecting to the server…") : CoreText.tr(setup.error)
             visible: text !== ""
             color: setup.busy ? setup.theme.fgMuted : setup.theme.bad
             font { family: setup.theme.fontFamily; pixelSize: 17 }
         }
         HintBar {
+            anchors.horizontalCenter: parent.horizontalCenter
             theme: setup.theme
-            hints: [["A", qsTr("Key"), "a", ""], ["B", qsTr("Erase"), "b", "⌫"], ["L3", qsTr("Capitals"), "l3", ""], ["Y", qsTr("Space"), "y", ""], ["Start", qsTr("Confirm"), "start", qsTr("Enter")]]
+            hints: [["A", qsTr("Key"), "a", ""]].concat(kb.text.length || setup.canCancel ? [["B", kb.text.length ? qsTr("Erase") : qsTr("Cancel"), "b", kb.text.length ? "⌫" : ""]] : []).concat([["L3", qsTr("Capitals"), "l3", ""], ["Y", qsTr("Space"), "y", ""], ["Start", qsTr("Confirm"), "start", qsTr("Enter")]])
         }
     }
 }

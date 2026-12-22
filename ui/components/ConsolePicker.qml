@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 // that this machine lacks (touch screen, Wii Remote, motion, power), so nothing is a surprise.
 // Gamepad: up/down to move, A to show or leave out, Start to confirm, B to go back.
 import QtQuick
+import QtQuick.Effects
 import "ConsoleNeeds.js" as Needs
 import Borne.Theme
 
@@ -49,12 +50,11 @@ Item {
         else if (a === "a") toggle()
         else if (a === "start" || a === "x") confirm()
         else if (a === "b") { if (firstTime) confirm(); else { visible = false; cancelled() } }
-        list.positionViewAtIndex(row, ListView.Contain)
     }
 
     visible: false
     property int topInset: 0            // room for the first start's steps above
-    Rectangle { anchors.fill: parent; color: picker.theme.bg }
+    WarmRoom { anchors.fill: parent; theme: picker.theme; lightX: width * 0.3; strength: 0.2 }
 
     Column {
         id: head
@@ -75,8 +75,17 @@ Item {
         }
     }
 
+    ScrollFade { id: listFade; theme: picker.theme; view: list }
     ListView {
         id: list
+        // The selected line kept clear of the fades, the list gliding under it.
+        currentIndex: picker.row
+        highlightRangeMode: ListView.ApplyRange
+        preferredHighlightBegin: 64; preferredHighlightEnd: height - 64
+        highlightMoveDuration: 220; highlightResizeDuration: 0
+        layer.enabled: listFade.on
+        layer.textureSize: picker.theme ? picker.theme.tex(width, height) : Qt.size(0, 0)
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: listFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         x: 84
         anchors { top: head.bottom; topMargin: 28; bottom: hintBar.top; bottomMargin: 20 }
         width: parent.width * 0.48
@@ -168,7 +177,7 @@ Item {
                 spacing: 12
                 Text {
                     text: entry.modelData.missing ? "⚠" : "✓"
-                    color: entry.modelData.missing ? picker.theme.bad : picker.theme.accent
+                    color: entry.modelData.missing ? picker.theme.bad : picker.theme.accentInk
                     font { pixelSize: 20; weight: Font.Bold }
                 }
                 Text {

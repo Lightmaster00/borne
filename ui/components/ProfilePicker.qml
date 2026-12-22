@@ -20,6 +20,10 @@ Item {
     signal settings()
 
     readonly property int count: profiles.length + 1
+    function colorOf(p) { return Qt.hsla(((p.name.charCodeAt(0) * 37) % 360) / 360, 0.35, 0.36, 1) }
+    // The room's light (StartScreens): the selected profile's colour, from where it stands.
+    readonly property color light: index < profiles.length ? Qt.lighter(colorOf(profiles[index]), 1.5) : "#C9864F"
+    readonly property real lightX: width / 2 + (index - (count - 1) / 2) * 288 * 0.6
     function focusLastUsed() {
         const i = profiles.findIndex(p => p.id === lastUsed)
         index = i >= 0 ? i : 0
@@ -62,11 +66,17 @@ Item {
                         size: 214; thickness: 4
                         color: picker.theme.focusRing
                     }
+                    // The light it casts, breathing slowly.
+                    Item {
+                        anchors.fill: avatar
+                        scale: avatar.scale
+                        FocusGlow { on: parent.parent.cur; ring: false; radius: 100; motion: picker.theme.motion; tint: parent.parent.isAdd ? "#C9864F" : Qt.lighter(picker.colorOf(parent.parent.p), 1.3) }
+                    }
                     Rectangle {
                         id: avatar
                         width: 200; height: 200; radius: 100
                         anchors.horizontalCenter: parent.horizontalCenter
-                        color: parent.isAdd ? picker.theme.glass : Qt.hsla(((parent.p.name.charCodeAt(0) * 37) % 360) / 360, 0.35, 0.36, 1)
+                        color: parent.isAdd ? "#25221F" : picker.colorOf(parent.p)
                         border { width: parent.cur && !parent.opening ? 4 : 1; color: parent.cur && !parent.opening ? picker.theme.focusRing : picker.theme.glassEdge }
                         scale: parent.cur && !parent.opening ? 1.08 : 1
                         Behavior on scale { NumberAnimation { duration: picker.theme.focusMs; easing.type: Easing.OutCubic } }
@@ -113,7 +123,7 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 300 } }
             anchors.horizontalCenter: parent.horizontalCenter
             theme: picker.theme
-            hints: [["A", qsTr("Choose"), "a"], ["Y", qsTr("Profile options"), "y"], ["Start", qsTr("Settings"), "start"]]
+            hints: [["A", qsTr("Choose"), "a"]].concat(picker.index < picker.profiles.length ? [["Y", qsTr("Profile options"), "y"]] : []).concat([["Start", qsTr("Settings"), "start"]])
         }
     }
 }

@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 // Gamepad: up/down between downloads, left/right between a row's buttons, A to press, B to close.
 // The buttons' hints are shown by the app's foot bar (hints).
 import QtQuick
+import QtQuick.Effects
 import "CoreText.js" as CoreText
 import Borne.Theme
 
@@ -28,6 +29,8 @@ Item {
     // In progress first (in their order), then the finished ones (the list comes most recent first).
     readonly property var ordered: downloads.filter(d => isActive(d)).concat(downloads.filter(d => !isActive(d)))
     readonly property int activeCount: downloads.filter(d => isActive(d)).length
+    // Moving or about to (a failed or paused one waits for the player).
+    readonly property int runningCount: downloads.filter(d => ["queued", "downloading", "verifying", "extracting"].indexOf(d.state) >= 0).length
     readonly property bool finishedAny: activeCount < downloads.length
 
     // Speed: bytes per second of each download, from the last two refreshes (smoothed).
@@ -71,6 +74,7 @@ Item {
             server_unreachable: qsTr("The RomM server does not answer. Check the network and the server, then try again."),
             bad_file: qsTr("The file received is damaged or differs from the one on RomM. Download it again from zero."),
             server_file_bad: qsTr("The file on RomM itself is damaged: upload this game to RomM again."),
+            server_file_missing: qsTr("RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again."),
             interrupted: qsTr("The connection stopped in the middle of the download. Resume where it stopped."),
             internal: qsTr("An unexpected error in Borne. Try again; if it goes on, copy the report.")
         }
@@ -88,6 +92,7 @@ Item {
             case "disk_space": return [{ id: "manage", label: qsTr("Manage installed games") }, cancel]
             case "server_unreachable": return [{ id: "retry", label: qsTr("Retry") }, { id: "test", label: qsTr("Test connection") }, cancel]
             case "bad_file": return [{ id: "restart", label: qsTr("Retry from scratch") }, cancel]
+            case "server_file_missing": return [{ id: "retry", label: qsTr("Retry") }, { id: "report", label: qsTr("Copy report") }, cancel]
             case "server_file_bad": return [{ id: "report", label: qsTr("Copy report") }, cancel]
             case "interrupted": return [{ id: "resume", label: qsTr("Resume") }, cancel]
             default: return [{ id: "retry", label: qsTr("Retry") }, { id: "report", label: qsTr("Copy report") }, cancel]
@@ -134,7 +139,7 @@ Item {
         id: box
         anchors.fill: parent
         radius: 28
-        color: Qt.rgba(0.12, 0.12, 0.15, 0.86)
+        color: panel.theme.sheet
         border { width: 1; color: Qt.rgba(1, 1, 1, 0.14) }
         scale: panel.shown ? 1 : 0.94
         Behavior on scale { NumberAnimation { duration: 500 * panel.motion; easing.type: Easing.OutCubic } }
@@ -144,7 +149,7 @@ Item {
         Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 260; radius: 28
-            opacity: panel.activeCount ? 0.5 : 0.2
+            opacity: panel.runningCount ? 0.5 : 0.2
             Behavior on opacity { NumberAnimation { duration: 600 } }
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(0.35, 0.55, 1, 0.22) }
@@ -169,7 +174,7 @@ Item {
                 Text {
                     id: sub
                     anchors.baseline: title.baseline
-                    text: panel.activeCount ? qsTr("%n in progress", "", panel.activeCount) + (panel.totalSpeed > 0 ? "  ·  " + panel.fmtSpeed(panel.totalSpeed) : "") : ""
+                    text: panel.runningCount ? qsTr("%n in progress", "", panel.runningCount) + (panel.totalSpeed > 0 ? "  ·  " + panel.fmtSpeed(panel.totalSpeed) : "") : ""
                     color: Qt.rgba(1, 1, 1, 0.85)
                     font { family: panel.theme.fontFamily; pixelSize: 22; weight: Font.Bold }
                 }
@@ -198,8 +203,12 @@ Item {
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("The games you install from the Store appear here."); color: panel.theme.fgMuted; font { family: panel.theme.fontFamily; pixelSize: 19 } }
         }
 
+        ScrollFade { id: listFade; theme: panel.theme; view: list }
         Flickable {
             id: list
+            layer.enabled: listFade.on
+            layer.textureSize: panel.theme ? panel.theme.tex(width, height) : Qt.size(0, 0)
+            layer.effect: MultiEffect { maskEnabled: true; maskSource: listFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
             x: 30; y: 116
             width: parent.width - 60
             height: parent.height - y - 24
@@ -247,7 +256,7 @@ Item {
                         Rectangle {
                             id: card
                             y: rowItem.headed ? 46 : 0
-                            width: parent.width; height: 120
+                            width: parent.width; height: Math.max(120, words.height + 36)
                             radius: 20
                             color: rowItem.cur ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(1, 1, 1, rowItem.active ? 0.035 : 0)
                             border { width: rowItem.cur ? 2 : 0; color: Qt.rgba(1, 1, 1, 0.55) }
@@ -278,6 +287,7 @@ Item {
                             }
 
                             Column {
+                                id: words
                                 anchors { left: thumb.right; leftMargin: 22; right: btns.left; rightMargin: 24; verticalCenter: parent.verticalCenter }
                                 spacing: 9
                                 Item {
@@ -303,8 +313,11 @@ Item {
                                         font { family: panel.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
                                     }
                                 }
+                                // Why it failed and what to do, in full.
                                 Text {
                                     width: parent.width
+                                    wrapMode: rowItem.modelData.state === "failed" ? Text.WordWrap : Text.NoWrap
+                                    maximumLineCount: rowItem.modelData.state === "failed" ? 5 : 1
                                     elide: Text.ElideRight
                                     text: {
                                         const d = rowItem.modelData, g = rowItem.game, bits = []

@@ -231,7 +231,7 @@ QtObject {
         else if (id.startsWith("sf-remove:")) {
             const k = id.substring(10).split("/")
             actions.menu.open(qsTr("Remove this file?"), qsTr("The games that need it will not start until it is added again."),
-                      [{ id: "yes", label: qsTr("Remove") }, { id: "no", label: qsTr("Cancel") }], function (c) {
+                      [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Remove") }], function (c) {
                 if (c === "yes") actions.win.api("DELETE", "/api/v1/system-files/" + k[0] + "/" + k[1], null, function (r, err) { if (err) actions.toasts.show(err, "error"); actions.loadSettings() })
             })
         }

@@ -60,6 +60,7 @@ Item {
     readonly property color plastic: kind.color || "#141416"
     // The moulded plastic; a CD case: the dark tray seen through its clear edges.
     readonly property color shellColor: jewel ? "#2b2d33" : plastic
+    readonly property color tintLight: Qt.lighter(Cases.tint(slug), 1.5)
     readonly property color capColor: game && game.spine_color ? game.spine_color : plastic
     readonly property string frontUrl: has("front") ? game.art + "front" : game && game.cover ? game.cover : ""
     readonly property string backUrl: has("back") ? game.art + "back" : ""
@@ -127,24 +128,10 @@ Item {
 
     // ---------- the pictures printed on it: drawn off screen by Qt Quick, used as textures ----------
     property Item frontPrint: Rectangle {
-        id: frontRect
         width: Math.round(box.texH * box.mw / box.mh); height: box.texH
         color: box.game && box.theme ? box.theme.tone(box.game.hue) : "#333"
-        // No cover: its colour, lit from above, and the title.
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.lighter(frontRect.color, 1.45) }
-            GradientStop { position: 0.55; color: frontRect.color }
-            GradientStop { position: 1; color: Qt.darker(frontRect.color, 2.1) }
-        }
-        Text {
-            visible: frontImg.status !== Image.Ready
-            anchors { fill: parent; margins: parent.height * 0.05 }
-            text: box.game ? box.game.name : ""
-            wrapMode: Text.WordWrap
-            verticalAlignment: Text.AlignBottom
-            color: "#ffffff"
-            font { family: box.theme ? box.theme.displayFont : "sans"; pixelSize: parent.height * 0.07; weight: Font.ExtraBold }
-        }
+        // No cover: the one Borne draws.
+        BareCover { anchors.fill: parent; visible: frontImg.status !== Image.Ready; theme: box.theme; game: box.game }
         Image { id: frontImg; anchors.fill: parent; source: box.frontUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH }
         Folds {}
     }
@@ -328,7 +315,7 @@ Item {
         id: glareTex
         source: "../brand/case-glare.png"
         scaleU: 0.5
-        positionU: Math.max(0, Math.min(0.5, 0.2 + (box.shownYaw + 20) / 110 + (box.shownPitch - 5) / 220))
+        positionU: Math.max(0, Math.min(0.5, 0.2 + (box.shownYaw + 20) / 110 + (box.shownPitch - 5) / 220 + box.lift * 0.012))
         tilingModeHorizontal: Texture.ClampToEdge
         tilingModeVertical: Texture.ClampToEdge
         generateMipmaps: true
@@ -345,7 +332,7 @@ Item {
         // Plastic: the printed paper (a faint tooth) under the clear sleeve; card: the board's
         // fibres, barely. Hardly any sheen: at the rounded edges a sheen lit up in a pale line.
         normalMap: box.cardboard ? fibre : paper
-        normalStrength: box.cardboard ? 0.12 : 0.07
+        normalStrength: box.cardboard ? 0.05 : 0.05
         roughness: box.cardboard ? 0.62 : 0.5
         // The clear sleeve (a CD case's lid, glossier): the studio's soft lights slide over it as
         // the case turns. A box: a thin satin varnish.
@@ -353,7 +340,7 @@ Item {
         clearcoatRoughnessAmount: box.cardboard ? 0.45 : 0.3
     }
     // The spine: a step darker than the front, so the case reads as a volume.
-    component PrintedSpine: Printed { baseColor: "#c9c9cc"; clearcoatAmount: 0.06 }
+    component PrintedSpine: Printed { baseColor: "#c4c4c8"; clearcoatAmount: 0; specularAmount: 0 }
     component Glare: PrincipledMaterial {
         lighting: PrincipledMaterial.NoLighting
         alphaMode: PrincipledMaterial.Blend
@@ -421,7 +408,7 @@ Item {
             antialiasingMode: SceneEnvironment.MSAA
             antialiasingQuality: SceneEnvironment.High
             lightProbe: Texture { source: "../brand/studio.ktx" }
-            probeExposure: 0.75
+            probeExposure: 0.55
             probeOrientation: Qt.vector3d(0, 190, 0)
             tonemapMode: SceneEnvironment.TonemapModeLinear
             specularAAEnabled: true
@@ -433,8 +420,11 @@ Item {
             clipFar: box.camZ * 4
         }
         // Key: a large soft light, upper front. Rim: behind, on the right, drawing the edges.
-        DirectionalLight { eulerRotation: Qt.vector3d(-30, 30, 0); brightness: 1.25; color: "#fff8f2" }
+        DirectionalLight { eulerRotation: Qt.vector3d(-30, 30, 0); brightness: 1.0; color: "#fff9f4" }
         DirectionalLight { eulerRotation: Qt.vector3d(-10, 150, 0); brightness: 0.3; color: "#eef2ff" }
+        // The console's colour, that of the screen's frame, from the right: it colours the spine and the shell's edges, never
+        // the front.
+        DirectionalLight { eulerRotation: Qt.vector3d(-14, 76, 0); brightness: 0.55; color: box.tintLight }
 
         // Its shadow, under it, softer as it floats up.
         Model {
@@ -459,6 +449,20 @@ Item {
                 visible: box.openT === 0 && box.cardboard
                 geometry: whole
                 materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, PrintedSpine { baseColorMap: spineTex }, Shell {}]
+            }
+            // A box: its flaps' slits, along the top, the bottom and the side it opens by.
+            Node {
+                visible: box.openT === 0 && box.cardboard
+                Repeater3D {
+                    model: [{ x: 0, y: 1 }, { x: 0, y: -1 }, { x: -1, y: 0 }]
+                    Model {
+                        required property var modelData
+                        source: "#Cube"
+                        position: Qt.vector3d(modelData.x * box.mw / 2, modelData.y * box.mh / 2, box.md / 2 - 1.5)
+                        scale: modelData.y !== 0 ? Qt.vector3d((box.mw - 3) / 100, 0.0008, 0.004) : Qt.vector3d(0.0008, (box.mh - 3) / 100, 0.004)
+                        materials: PrincipledMaterial { baseColor: Qt.darker(box.capColor, 2.6); roughness: 1; specularAmount: 0 }
+                    }
+                }
             }
             // A plastic case: its insert whole while it is closed, and the seam round it.
             Model {

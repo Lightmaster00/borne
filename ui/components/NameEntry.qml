@@ -11,6 +11,7 @@ Rectangle {
     visible: false
     anchors.fill: parent
     color: nameEntry.theme.bg
+    WarmRoom { anchors.fill: parent; theme: nameEntry.win.theme }
     z: 70
     property string title: ""
     property var callback: null
@@ -30,9 +31,10 @@ Rectangle {
         // Up to 1.4×, never past the window's edges.
         scale: Math.min(1.4, (nameEntry.height - 60) / Math.max(1, height), (nameEntry.width - 80) / Math.max(1, width))
         spacing: 20
-        Text { text: nameEntry.title; color: nameEntry.theme.fg; font { family: nameEntry.theme.displayFont; pixelSize: 28; weight: Font.ExtraBold } }
+        Text { x: nameKb.x; text: nameEntry.title; color: nameEntry.theme.fg; font { family: nameEntry.theme.displayFont; pixelSize: 28; weight: Font.ExtraBold } }
         OnScreenKeyboard {
             id: nameKb
+            anchors.horizontalCenter: parent.horizontalCenter
             width: implicitWidth; height: implicitHeight
             theme: nameEntry.win.theme
             maxLength: nameEntry.limit
@@ -48,8 +50,10 @@ Rectangle {
             onCancelled: nameEntry.visible = false
         }
         HintBar {
+            anchors.horizontalCenter: parent.horizontalCenter
             theme: nameEntry.win.theme
-            hints: [["A", qsTr("Key"), "a", ""], ["B", qsTr("Erase"), "b", "⌫"], ["L3", qsTr("Capitals"), "l3", ""], ["Start", qsTr("Confirm"), "start", qsTr("Enter")], ["Select", qsTr("Cancel"), "select", qsTr("Esc")]]
+            hints: [["A", qsTr("Key"), "a", ""], ["B", nameKb.text.length ? qsTr("Erase") : qsTr("Cancel"), "b", nameKb.text.length ? "⌫" : ""], ["L3", qsTr("Capitals"), "l3", ""], ["Start", qsTr("Confirm"), "start", qsTr("Enter")]]
+                .concat(nameKb.text.length || nameEntry.win.theme.input === "keyboard" ? [["Select", qsTr("Cancel"), "select", qsTr("Esc")]] : [])
         }
     }
 }

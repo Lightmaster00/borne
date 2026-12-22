@@ -1728,6 +1728,10 @@
         <source>unreadable RomM response (%1)</source>
         <translation>resposta do RomM ilegível (%1)</translation>
     </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>sem acesso à Internet, ou o site não responde</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2100,6 +2104,10 @@
     <message>
         <source>Skip</source>
         <translation>Saltar</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -2637,6 +2645,10 @@
         <source>%n h left</source>
         <translation><numerusform>faltam %n h</numerusform><numerusform>faltam %n h</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>O RomM tem este jogo na lista, mas já não encontra o ficheiro: movido, renomeado, ou o disco não está lá. Analise a biblioteca no RomM e tente novamente.</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -2890,6 +2902,18 @@
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>Amigos jogam juntos da página de qualquer jogo. Um convite chega por cima do que estiver na tela.</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Escolher</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Voltar</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Recusar</translation>
     </message>
 </context>
 <context>
@@ -3200,14 +3224,6 @@
     <message>
         <source>Your play time</source>
         <translation>O teu tempo de jogo</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
     </message>
     <message>
         <source>Not played yet</source>
@@ -3895,6 +3911,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation>Restam cinco minutos de jogo hoje: guarda o teu jogo agora</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>Escolher</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3911,8 +3931,8 @@
         <translation>Capas: faltam %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A: ver agora</translation>
+        <source>See it now</source>
+        <translation>Ver agora</translation>
     </message>
 </context>
 <context>
@@ -3969,14 +3989,6 @@
         <translation><numerusform>%n jogo pronto a jogar, o último jogado primeiro</numerusform><numerusform>%n jogos prontos a jogar, o último jogado primeiro</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h jogadas</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>%1 min jogados</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>Coleções</translation>
     </message>
@@ -3999,6 +4011,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>Ainda sem favoritos. Na página de um jogo, o coração adiciona-o aqui.</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de jogo</translation>
     </message>
 </context>
 <context>
@@ -5112,6 +5128,10 @@
     <message>
         <source>Capitals</source>
         <translation>Maiúsculas</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
     </message>
 </context>
 <context>
@@ -7279,10 +7299,6 @@
         <translation>Nunca jogado</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h jogadas</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>Favoritos</translation>
     </message>
@@ -7346,6 +7362,22 @@
         <source>Surprise me</source>
         <translation>Surpreende-me</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 h %2</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de jogo</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7376,18 +7408,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1 h %2</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>Ano</translation>

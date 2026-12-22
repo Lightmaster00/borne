@@ -4,6 +4,23 @@ Each release's notes are also on the [releases page](https://github.com/Lightmas
 the `dev` pre-release is rebuilt on every change of `main`. What Borne does in detail is in
 [`docs/SPEC.md`](docs/SPEC.md) (its change log lists every step).
 
+## Next (in `dev`)
+
+- Softer, livelier light: the selection's glow fades out on every side, the room's light drifts, covers fade before the menu and the footer
+- Covers look like objects: lit from above, the selected one swaying slowly under a sliding light
+- 3D cases keep their cover's true colours, and a cardboard box shows its flaps
+- A game without a cover gets one drawn for it, on the shelves and on its 3D case
+- A warmer room: the profiles, the first start and the keyboard have their own soft light, in the colour of the profile selected
+- Nothing is cut or overlaps any more: lists and grids fade out at their ends, no text shows through a panel, a long title stops before the buttons, warnings read on a white line
+- Play time as people say it (17 h 30), cover or initial beside every game in the search and the statistics
+- On-screen keyboard: every sign a password may need (`!`, `$`, `*`, `+`…), shown on its key, given by capitals
+- Safer and clearer to use: "Cancel" comes first before deleting, a missing file's line opens on that file, a console with a Borne emulator no longer claims to have none, the buttons shown are the ones that do something, errors come in your language
+- A game whose file RomM no longer finds says so, and how to get it back
+- A PDF manual without a background of its own is read on white paper, no longer black on black
+- The Guide menu scrolls when a game has several discs, instead of going past the screen
+- A failed download tells its reason in full; only what is moving counts as in progress
+- A friend request can be declined or blocked, and an error adding a friend is shown
+
 ## 0.3.0 (2026-12-22)
 
 Play together, keep every save, and let the youngest play safely: Borne grows up for the living room.

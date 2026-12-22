@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 // dated sessions Borne keeps since 0.3 (the time since the first game, at the foot, counts all).
 import QtQuick
 import Borne.Theme
+import "Shelf.js" as Shelf
 
 Item {
     id: panel
@@ -27,9 +28,7 @@ Item {
 
     // A time, the way people say it: "45 min", "3 h", "12 h 05".
     function span(secs) {
-        const m = Math.round((secs || 0) / 60)
-        if (m < 60) return qsTr("%1 min").arg(m)
-        return m % 60 ? qsTr("%1 h %2").arg(Math.floor(m / 60)).arg(String(m % 60).padStart(2, "0")) : qsTr("%1 h").arg(m / 60)
+        return Shelf.playTime(secs)
     }
 
     readonly property var hints: {
@@ -62,7 +61,7 @@ Item {
         id: box
         anchors.fill: parent
         radius: 28
-        color: Qt.rgba(0.12, 0.12, 0.15, 0.86)
+        color: panel.theme.sheet
         border { width: 1; color: Qt.rgba(1, 1, 1, 0.14) }
         scale: panel.shown ? 1 : 0.94
         Behavior on scale { NumberAnimation { duration: 500 * panel.motion; easing.type: Easing.OutCubic } }
@@ -211,18 +210,14 @@ Item {
                             color: Qt.rgba(1, 1, 1, 0.45)
                             font { family: panel.theme.displayFont; pixelSize: 22; weight: Font.Bold }
                         }
-                        Rectangle {
+                        MiniCover {
                             id: thumb
                             anchors { left: rank.right; verticalCenter: parent.verticalCenter }
-                            width: 40; height: 48; radius: 6; clip: true
-                            color: Qt.rgba(1, 1, 1, 0.08)
-                            Image {
-                                anchors.fill: parent
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                sourceSize { width: 80; height: 96 }
-                                source: line.game && line.game.cover ? line.game.cover : ""
-                            }
+                            width: 40; height: 48
+                            theme: panel.theme
+                            cover: line.game && line.game.cover ? line.game.cover : ""
+                            name: line.modelData.name
+                            hue: line.modelData.name.charCodeAt(0) * 37
                         }
                         Column {
                             anchors { left: thumb.right; leftMargin: 14; right: time.left; rightMargin: 14; verticalCenter: parent.verticalCenter }

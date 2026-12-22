@@ -22,7 +22,6 @@
  "%1 found · %2 not found · %3 not looked up": "%1 encontrados · %2 não encontrados · %3 não procurados",
  "%1 games shown (loaded in %2 ms)": "%1 jogos mostrados (carregados em %2 ms)",
  "%1 h": "%1 h",
- "%1 h played": "%1 h jogadas",
  "%1 installed.": "%1 instalado.",
  "%1 is already up to date (version %2).": "%1 já está atualizado (versão %2).",
  "%1 is compressed on RomM: it is downloaded first and starts as soon as it is ready.": "%1 está comprimido no RomM: é descarregado primeiro e inicia assim que estiver pronto.",
@@ -38,7 +37,6 @@
  "%1 is not writable": "%1 não é gravável",
  "%1 is ready to play from the network.": "%1 está pronto para jogar a partir da rede.",
  "%1 min": "%1 min",
- "%1 min played": "%1 min jogados",
  "%1 missing from the archive: %2": "%1 em falta no arquivo: %2",
  "%1 not found: choose its program": "%1 não encontrado: escolha o programa",
  "%1 of %2": "%1 de %2",
@@ -178,7 +176,7 @@
  "A new version is available": "Está disponível uma nova versão",
  "A notice on screen when a trophy is won": "Um aviso no ecrã quando se ganha um troféu",
  "A picture file on this computer (PNG with a transparent background looks best)": "Um ficheiro de imagem neste computador (um PNG com fundo transparente fica melhor)",
- "A: see it now": "A: ver agora",
+ "See it now": "Ver agora",
  "Actions": "Ações",
  "Add": "Adicionar",
  "Add Borne to Steam, to start it from the gamepad interface": "Adicione o Borne ao Steam para o iniciar a partir da interface de comando",
@@ -1741,5 +1739,8 @@
  "this game has no such disc": "este jogo não tem esse disco",
  "no game running": "nenhum jogo em curso",
  "unreadable RomM response (%1)": "resposta do RomM ilegível (%1)",
- "Capitals": "Maiúsculas"
+ "Capitals": "Maiúsculas",
+ "%1 played": "%1 de jogo",
+ "RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.": "O RomM tem este jogo na lista, mas já não encontra o ficheiro: movido, renomeado, ou o disco não está lá. Analise a biblioteca no RomM e tente novamente.",
+ "no Internet access, or the site does not answer": "sem acesso à Internet, ou o site não responde"
 }

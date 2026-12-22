@@ -189,11 +189,12 @@ Item {
     Rectangle {
         id: panel
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 120
+        // Never past the screen's foot (a large interface size).
+        y: Math.max(24, Math.min(120, (parent.height - height) / 2))
         width: 1240
         height: content.height + 64
         radius: 22
-        color: Qt.rgba(0.09, 0.1, 0.12, 0.92)
+        color: Qt.rgba(0.092, 0.092, 0.112, 0.965)
         border { color: Qt.rgba(1, 1, 1, 0.08); width: 1 }
 
         Column {
@@ -319,19 +320,14 @@ Item {
                             color: cur ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
                             border { color: cur ? Qt.rgba(1, 1, 1, 0.35) : "transparent"; width: 1 }
                             Behavior on color { ColorAnimation { duration: 120 } }
-                            Rectangle {
+                            MiniCover {
                                 id: thumb
                                 x: 10; anchors.verticalCenter: parent.verticalCenter
-                                width: 40; height: 56; radius: 4
-                                color: Qt.rgba(1, 1, 1, 0.06)
-                                clip: true
-                                Image {
-                                    anchors.fill: parent
-                                    source: row.modelData.cover || ""
-                                    fillMode: Image.PreserveAspectCrop
-                                    sourceSize { width: 160; height: 224 }
-                                    asynchronous: true
-                                }
+                                width: 40; height: 56
+                                theme: root.theme
+                                cover: row.modelData.cover || ""
+                                name: row.modelData.name || ""
+                                hue: row.modelData.name ? row.modelData.name.charCodeAt(0) * 37 : 0
                             }
                             Column {
                                 anchors { left: thumb.right; leftMargin: 16; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
@@ -365,9 +361,9 @@ Item {
             HintBar {
                 theme: root.theme
                 hints: root.chipFocus
-                    ? [["A", qsTr("Pick"), "a"], ["B", qsTr("Back to the keyboard"), "b"], ["LB/RB", qsTr("Result"), "rb"], ["Start", qsTr("Go to game"), "start"]]
+                    ? [["A", qsTr("Pick"), "a"], ["B", qsTr("Back to the keyboard"), "b"]].concat(root.results.length ? [["LB/RB", qsTr("Result"), "rb"], ["Start", qsTr("Go to game"), "start"]] : [])
                     : root.showKeyboard
-                    ? [["A", qsTr("Key"), "a"], ["B", qsTr("Erase"), "b"], ["X", qsTr("Criteria"), "x"], ["LB/RB", qsTr("Result"), "rb"], ["Start", qsTr("Go to game"), "start"]]
+                    ? [["A", qsTr("Key"), "a"], ["B", root.query.length ? qsTr("Erase") : qsTr("Close"), "b"], ["X", qsTr("Criteria"), "x"]].concat(root.results.length ? [["LB/RB", qsTr("Result"), "rb"], ["Start", qsTr("Go to game"), "start"]] : [])
                     : [["↑↓", qsTr("Result"), "down"], ["Enter", qsTr("Go to game"), "start", qsTr("Enter")], ["Esc", qsTr("Close"), "select", qsTr("Esc")]]
             }
         }

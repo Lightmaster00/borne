@@ -1728,6 +1728,10 @@
         <source>unreadable RomM response (%1)</source>
         <translation>RomMの応答を読み取れません（%1）</translation>
     </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>インターネットに接続できないか、サイトが応答しません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2100,6 +2104,10 @@
     <message>
         <source>Skip</source>
         <translation>スキップ</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
     </message>
 </context>
 <context>
@@ -2637,6 +2645,10 @@
         <source>%n h left</source>
         <translation><numerusform>残り %n 時間</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>RomM の一覧にはありますが、ファイルが見つかりません（移動、名前の変更、またはディスクの未接続）。RomM でライブラリをスキャンしてから、もう一度お試しください。</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -2890,6 +2902,18 @@
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>フレンドはどのゲームのページからでもいっしょに遊べます。招待は画面の上に表示されます。</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>選ぶ</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒否</translation>
     </message>
 </context>
 <context>
@@ -3200,14 +3224,6 @@
     <message>
         <source>Your play time</source>
         <translation>プレイ時間</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 時間</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 分</translation>
     </message>
     <message>
         <source>Not played yet</source>
@@ -3895,6 +3911,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation>今日のプレイ時間は残り5分です。今のうちにセーブしてください</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>選ぶ</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3911,8 +3931,8 @@
         <translation>カバー：残り %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A：今すぐ見る</translation>
+        <source>See it now</source>
+        <translation>今すぐ見る</translation>
     </message>
 </context>
 <context>
@@ -3969,14 +3989,6 @@
         <translation><numerusform>プレイ可能なゲーム %n 本（最近プレイした順）</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 時間プレイ</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>%1 分プレイ</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>コレクション</translation>
     </message>
@@ -3999,6 +4011,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>お気に入りはまだありません。ゲームページのハートで追加できます。</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>プレイ時間 %1</translation>
     </message>
 </context>
 <context>
@@ -5112,6 +5128,10 @@
     <message>
         <source>Capitals</source>
         <translation>大文字</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
     </message>
 </context>
 <context>
@@ -7279,10 +7299,6 @@
         <translation>未プレイ</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 時間プレイ</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>お気に入り</translation>
     </message>
@@ -7346,6 +7362,22 @@
         <source>Surprise me</source>
         <translation>おまかせ</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 分</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1時間%2分</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 時間</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>プレイ時間 %1</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7376,18 +7408,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 分</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1時間%2分</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 時間</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>年</translation>

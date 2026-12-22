@@ -359,5 +359,10 @@ function tr(text) {
             }
         }
     }
+    // Whatever the site asked (an emulator's, GitHub, ScreenScraper): no network in plain words.
+    if (/failed to lookup address|dns error|network is unreachable/i.test(text)) {
+        const who = text.match(/^([^:\/]{1,40}): /)
+        return (who && !/^(https?|io)$/.test(who[1]) ? who[1] + ": " : "") + qsTr("no Internet access, or the site does not answer")
+    }
     return text
 }

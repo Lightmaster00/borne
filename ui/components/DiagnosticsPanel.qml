@@ -52,7 +52,7 @@ Rectangle {
         // As large as the window allows (up to 1.4×), never past its edges.
         scale: Math.min(1.4, (diag.width - 80) / width, (diag.height - 80) / height)
         width: 1180; height: 680
-        radius: 24; color: Qt.rgba(0.07, 0.075, 0.095, 1); border.color: diag.theme.panelBorder
+        radius: 24; color: Qt.rgba(0.094, 0.092, 0.11, 1); border.color: diag.theme.panelBorder
         clip: true
         Text { x: 32; y: 24; text: qsTr("Diagnostics"); color: diag.theme.fg; font { family: diag.theme.displayFont; pixelSize: 24; weight: Font.ExtraBold } }
         Column {

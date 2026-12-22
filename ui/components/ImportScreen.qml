@@ -12,6 +12,7 @@ Rectangle {
     anchors.fill: parent
     color: importScreen.theme.bg
     z: 60
+    WarmRoom { anchors.fill: parent; theme: importScreen.win.theme }
     readonly property var s: importScreen.win.status && importScreen.win.status.sync ? importScreen.win.status.sync : null
     readonly property bool games: !!(s && s.running)
     readonly property real progress: !s ? 0
@@ -47,12 +48,10 @@ Rectangle {
                 Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
             }
         }
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: qsTr("A: see it now")
-            color: importScreen.theme.fgFaint
-            font { family: importScreen.theme.fontFamily; pixelSize: 17 }
+        HintBar {
+            anchors.horizontalCenter: parent.horizontalCenter
+            theme: importScreen.win.theme
+            hints: [["A", qsTr("See it now"), "a"]]
         }
     }
 }

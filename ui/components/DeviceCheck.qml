@@ -83,7 +83,7 @@ Rectangle {
                 check.sfx.play("move")
             }
             if (missing().length === 0) answer("ok")
-            else if (repeats >= 3) answer("problem", missing().join(", "))
+            else if (repeats >= 3) answer("problem", missing().map(k => k.toUpperCase()).join(", "))
             return true
         }
         if (a === "a") answer("ok")
@@ -93,6 +93,8 @@ Rectangle {
         return true
     }
     Timer { id: soundDelay; interval: 450; onTriggered: check.sfx.play("accept") }
+
+    WarmRoom { anchors.fill: parent; theme: check.theme; strength: 0.18 }
 
     // The screen step: a mark in each corner, at its very edge (Main.qml drops its frame meanwhile).
     Repeater {
@@ -147,7 +149,7 @@ Rectangle {
         // The buttons or directions: each lights once pressed.
         Flow {
             visible: !!check.step && check.step.kind === "press"
-            width: parent.width; spacing: 14
+            width: parent.width; spacing: 9
             Repeater {
                 model: check.step && check.step.kind === "press" ? check.step.keys : []
                 KeyCap {
@@ -173,7 +175,7 @@ Rectangle {
                     required property var modelData
                     readonly property var names: ({ sound: qsTr("Sound"), screen: qsTr("The whole picture"), text: qsTr("Sharp text"),
                                                     buttons: qsTr("Every button"), directions: qsTr("Every direction") })
-                    text: line.names[line.modelData.id] + ": " + (line.modelData.result === "ok" ? qsTr("works")
+                    text: qsTr("%1: %2").arg(line.names[line.modelData.id]).arg(line.modelData.result === "ok" ? qsTr("works")
                           : line.modelData.result === "skipped" ? qsTr("skipped") : qsTr("a problem"))
                           + (line.modelData.note ? " (" + line.modelData.note + ")" : "")
                     color: line.modelData.result === "problem" ? check.theme.bad : check.theme.fg
