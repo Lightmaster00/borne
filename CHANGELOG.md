@@ -4,7 +4,7 @@ Each release's notes are also on the [releases page](https://github.com/Lightmas
 the `dev` pre-release is rebuilt on every change of `main`. What Borne does in detail is in
 [`docs/SPEC.md`](docs/SPEC.md) (its change log lists every step).
 
-## Next (0.3.0, in `dev`)
+## 0.3.0 (2026-12-22)
 
 Play together, keep every save, and let the youngest play safely: Borne grows up for the living room.
 
