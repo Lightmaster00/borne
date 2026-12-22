@@ -1,0 +1,40 @@
+# Publishes the stable version from a button, no computer needed (GitHub › Actions › Stable
+# version › Run workflow): puts the tag vX.Y.Z of core/Cargo.toml on main, then starts the
+# Release workflow on it, which builds, tests and publishes. Run by hand only.
+name: Stable version
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag and start the release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # the tag
+      actions: write    # starting Release: a tag made by a workflow does not start it by itself
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' core/Cargo.toml | head -1)
+          [ -n "$version" ] || { echo "::error::no X.Y.Z version in core/Cargo.toml"; exit 1; }
+          tag="v$version"
+          [ -f "docs/releases/$tag.md" ] || { echo "::error::docs/releases/$tag.md is missing: write the notes first"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::$tag exists already: raise the version in core/Cargo.toml"; exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$tag"
+          echo "**$tag** is on its way: see the Release workflow. It is published once every platform has passed." >> "$GITHUB_STEP_SUMMARY"
