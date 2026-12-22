@@ -227,11 +227,12 @@ try:
     missing |= {"game." + f for f in ("rom_id", "name", "platform_slug", "group_key", "extra", "local_state") if f not in one.get("game", {})}
     check(not missing, "game page: the fields it reads" + (f" (missing: {sorted(missing)})" if missing else ""))
     nes = call(api, "GET", "/api/v1/library?platform=nes")[1]
-    check(len(nes) == 12, "platform filter")
+    check(len(nes) == 14, "platform filter")
+    nes = [g for g in nes if not g["hack"]]
 
     print("Versions")
     def crystal(lang):
-        return [g for g in call(api, "GET", f"/api/v1/library?platform=nes&lang={lang}")[1] if g["name"].startswith("Crystal")][0]
+        return [g for g in call(api, "GET", f"/api/v1/library?platform=nes&lang={lang}")[1] if g["name"].startswith("Crystal") and not g["hack"]][0]
     fr, en = crystal("fr"), crystal("en")
     check(fr["version_count"] == 3 and "French" in fr["langs"], "French UI: the version with French shown first")
     check("USA" in en["regions"], "English UI: the USA version shown first")
