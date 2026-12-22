@@ -1724,6 +1724,10 @@
         <source>no game running</source>
         <translation>nenhum jogo em curso</translation>
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation>resposta do RomM ilegível (%1)</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4717,6 +4721,10 @@
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Maiúsculas</translation>
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>
@@ -5090,10 +5098,6 @@
         <translation>Apagar</translation>
     </message>
     <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
         <source>Space</source>
         <translation>Espaço</translation>
     </message>
@@ -5104,6 +5108,10 @@
     <message>
         <source>Enter</source>
         <translation>Enter</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Maiúsculas</translation>
     </message>
 </context>
 <context>

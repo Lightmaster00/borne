@@ -1724,6 +1724,10 @@
         <source>no game running</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4717,6 +4721,10 @@
         <source>Esc</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Capitals</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>
@@ -5078,10 +5086,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Shift</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Space</source>
         <translation type="unfinished" />
     </message>
@@ -5103,6 +5107,10 @@
     </message>
     <message>
         <source>RomM servers found: %1. The first is filled in; press Start to connect.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Capitals</source>
         <translation type="unfinished" />
     </message>
 </context>

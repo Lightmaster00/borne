@@ -854,7 +854,6 @@
  "Shaking: your pad has motion sensors.": "Schütteln: dein Pad hat Bewegungssensoren.",
  "Shape, sharpness, filters": "Format, Schärfe, Filter",
  "Sharp": "Scharf",
- "Shift": "Umschalt",
  "Short, quiet sounds when moving and choosing": "Kurze, leise Töne beim Bewegen und Auswählen",
  "Show or leave out": "Anzeigen oder weglassen",
  "Shown": "Angezeigt",
@@ -1740,5 +1739,7 @@
  "with a game": "mit mindestens einem Spiel",
  "today's play time is used up": "die Spielzeit für heute ist aufgebraucht",
  "this game has no such disc": "dieses Spiel hat keine solche Disc",
- "no game running": "kein Spiel läuft"
+ "no game running": "kein Spiel läuft",
+ "unreadable RomM response (%1)": "unlesbare Antwort von RomM (%1)",
+ "Capitals": "Großbuchstaben"
 }

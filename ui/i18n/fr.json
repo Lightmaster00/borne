@@ -854,7 +854,6 @@
  "Shaking: your pad has motion sensors.": "Secouer : ta manette a des capteurs de mouvement.",
  "Shape, sharpness, filters": "Format, netteté, filtres",
  "Sharp": "Nets",
- "Shift": "Majuscules",
  "Short, quiet sounds when moving and choosing": "Sons courts et discrets en navigant et en validant",
  "Show or leave out": "Afficher ou retirer",
  "Shown": "Affichée",
@@ -1740,5 +1739,7 @@
  "with a game": "avec au moins une partie",
  "today's play time is used up": "le temps de jeu d’aujourd’hui est écoulé",
  "this game has no such disc": "ce jeu n’a pas ce disque",
- "no game running": "aucun jeu en cours"
+ "no game running": "aucun jeu en cours",
+ "unreadable RomM response (%1)": "réponse de RomM illisible (%1)",
+ "Capitals": "Majuscules"
 }

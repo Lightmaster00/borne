@@ -1,4 +1,4 @@
-//! RomM API client (tested against RomM 5.4).
+//! RomM API client (tested against RomM 5.4 and 5.5).
 //!
 //! Authentication: `rmm_…` device token obtained through the pairing flow
 //! (/api/auth/device/*), sent as `Authorization: Bearer`.
@@ -43,6 +43,8 @@ impl std::fmt::Display for RommError {
         match self {
             RommError::Offline(e) => write!(f, "RomM server unreachable ({e})"),
             RommError::Unauthorized => write!(f, "access denied by RomM: pair again"),
+            // Not an answer of RomM's (code 0): Borne's own words.
+            RommError::Http(0, d) => write!(f, "{d}"),
             RommError::Http(c, d) => write!(f, "RomM answered {c}: {d}"),
             RommError::Parse(e) => write!(f, "unreadable RomM response ({e})"),
             RommError::Missing(name) => write!(f, "RomM cannot find {name} on its disk: scan the library in RomM"),

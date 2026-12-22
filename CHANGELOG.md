@@ -14,6 +14,8 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - Child profiles: only the games rated for the child's age, and a parent code of four controller buttons
 - A guided first start: the language, your server, who plays, the consoles
 - RetroAchievements through RetroArch, and each game's achievements on its page, as RomM knows them
+- Works with RomM 5.5: signing in with a password was refused
+- On-screen keyboard: press a stick for capitals, again for small letters
 - Each game's compatibility on its page, Borne's rules for known issues, and how it runs here in your own words
 - Search by what a game is like: two players, online, four or more, horror, feel-good, a console
 - Game manuals read on screen, save states on the game's page, a warning when this machine is too weak for a console, the download's progress live

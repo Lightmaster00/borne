@@ -826,7 +826,6 @@
  "Shaking: your pad has motion sensors.": "摇晃：你的手柄有体感传感器。",
  "Shape, sharpness, filters": "比例、清晰度、滤镜",
  "Sharp": "锐利",
- "Shift": "Shift",
  "Short, quiet sounds when moving and choosing": "移动和选择时短促轻柔的音效",
  "Show or leave out": "显示或排除",
  "Shown": "已显示",
@@ -1704,5 +1703,7 @@
  "with a game": "有玩游戏的日子",
  "today's play time is used up": "今天的游戏时间已用完",
  "this game has no such disc": "这个游戏没有这张光盘",
- "no game running": "没有正在运行的游戏"
+ "no game running": "没有正在运行的游戏",
+ "unreadable RomM response (%1)": "无法读取 RomM 的响应（%1）",
+ "Capitals": "大写"
 }

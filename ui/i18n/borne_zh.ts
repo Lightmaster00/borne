@@ -1724,6 +1724,10 @@
         <source>no game running</source>
         <translation>没有正在运行的游戏</translation>
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation>无法读取 RomM 的响应（%1）</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4717,6 +4721,10 @@
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
+    <message>
+        <source>Capitals</source>
+        <translation>大写</translation>
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>
@@ -5090,10 +5098,6 @@
         <translation>删除</translation>
     </message>
     <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
         <source>Space</source>
         <translation>空格</translation>
     </message>
@@ -5104,6 +5108,10 @@
     <message>
         <source>Enter</source>
         <translation>回车</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>大写</translation>
     </message>
 </context>
 <context>

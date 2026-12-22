@@ -191,6 +191,7 @@ function entries() {
         ["empty address", qsTr("empty address")],
         ["invalid profile name (1 to 40 characters)", qsTr("invalid profile name (1 to 40 characters)")],
         ["unknown profile", qsTr("unknown profile")],
+        ["unreadable RomM response ({})", qsTr("unreadable RomM response (%1)")],
         ["RomM answered {}: {}", qsTr("RomM answered %1: %2")],
         // ScreenScraper
         ["no ScreenScraper account", qsTr("no ScreenScraper account")],
