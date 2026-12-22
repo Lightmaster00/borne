@@ -147,6 +147,10 @@ commit subjects since the previous tag), commit, then
 git tag v0.3.0 && git push origin v0.3.0
 ```
 
+or, without a computer, run the **Stable version** workflow from GitHub's Actions page
+(`.github/workflows/stable.yml`): it puts that tag on `main` and starts the release. It asks for the
+notes to be written.
+
 Each release holds:
 
 | File | Use |
