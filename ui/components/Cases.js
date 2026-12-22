@@ -79,6 +79,12 @@ function tint(slug) { return TINTS[slug] || "#5A6DB0" }
 const CARDBOARD = ["nes", "famicom", "snes", "sfam", "n64", "gb", "gbc", "gba", "atari2600", "atari7800", "virtualboy", "neogeo"]
 function cardboard(slug) { return CARDBOARD.indexOf(slug) >= 0 }
 
+// How a console's case is made: "card" (a folded box), "jewel" (a CD's: clear plastic round a dark
+// tray, its booklet behind the lid), else "keep" (a moulded case under a clear sleeve, its printed
+// insert bent round the spine).
+const JEWEL = ["psx", "ps", "saturn", "segacd", "dc", "pc-engine-cd", "neogeocd", "3do"]
+function build(slug) { return cardboard(slug) ? "card" : JEWEL.indexOf(slug) >= 0 ? "jewel" : "keep" }
+
 function of(slug) {
     return CASES[slug] || { w: 135, h: 190, d: 14, color: "#141416" }
 }

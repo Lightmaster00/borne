@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
-// A game's case as a real 3D object (Qt Quick 3D): a box with rounded edges and corners
+// A game's case as a real 3D object (Qt Quick 3D), made as its console's (Cases.build): a moulded
+// case and its printed insert, a CD's clear case, or a folded box. Rounded edges and corners
 // (RoundedBox.js) at the real case's size (Cases.js, millimetres; the front's proportions the cover
 // scan's), its pictures printed on it and wrapping round the edges: the front the cover scan (else
 // RomM's cover), the back its back scan, the spine its spine scan (else the case's colour with the
@@ -37,6 +38,9 @@ Item {
     readonly property var kind: Cases.of(slug)
     readonly property var media: Cases.media(slug)
     readonly property bool cardboard: Cases.cardboard(slug)
+    // How it is made: a folded box, a CD's clear jewel case, or a moulded case (Cases.build).
+    readonly property string make: Cases.build(slug)
+    readonly property bool jewel: make === "jewel"
     readonly property bool isDisc: media.kind === "disc"
     readonly property real ar: {
         const g = game
@@ -49,8 +53,13 @@ Item {
     readonly property real mw: ar <= 1 ? longest * ar : longest
     readonly property real md: Math.max(6, kind.d || 14)
     // The rounding: a plastic case's moulding; a box's folded card, finer.
-    readonly property real radius: cardboard ? 1.2 : Math.min(2.6, md * 0.2)
+    readonly property real radius: cardboard ? 0.9 : jewel ? 0.9 : Math.min(2.8, md * 0.22)
+    // What shows of the moulded case round its insert: at the opening side, at the top and bottom.
+    readonly property real lipX: jewel ? 2.2 : 3
+    readonly property real lipY: jewel ? 1.8 : 2.2
     readonly property color plastic: kind.color || "#141416"
+    // The moulded plastic; a CD case: the dark tray seen through its clear edges.
+    readonly property color shellColor: jewel ? "#2b2d33" : plastic
     readonly property color capColor: game && game.spine_color ? game.spine_color : plastic
     readonly property string frontUrl: has("front") ? game.art + "front" : game && game.cover ? game.cover : ""
     readonly property string backUrl: has("back") ? game.art + "back" : ""
@@ -104,10 +113,29 @@ Item {
     property real spin
     NumberAnimation on spin { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: box.open && box.isDisc && box.visible }
 
+    component Fold: Rectangle { gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.34) } GradientStop { position: 1; color: "transparent" } } }
+    // A printed box: the board bends away at its folds, the print darker along them.
+    component Folds: Item {
+        anchors.fill: parent
+        visible: box.cardboard
+        readonly property real t: height * 0.014
+        Fold { width: parent.width; height: parent.t }
+        Fold { width: parent.width; height: parent.t; anchors.bottom: parent.bottom; rotation: 180 }
+        Fold { width: parent.height; height: parent.t; x: (parent.t - parent.height) / 2; y: (parent.height - parent.t) / 2; rotation: -90 }
+        Fold { width: parent.height; height: parent.t; x: parent.width - (parent.t + parent.height) / 2; y: (parent.height - parent.t) / 2; rotation: 90 }
+    }
+
     // ---------- the pictures printed on it: drawn off screen by Qt Quick, used as textures ----------
     property Item frontPrint: Rectangle {
+        id: frontRect
         width: Math.round(box.texH * box.mw / box.mh); height: box.texH
         color: box.game && box.theme ? box.theme.tone(box.game.hue) : "#333"
+        // No cover: its colour, lit from above, and the title.
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.lighter(frontRect.color, 1.45) }
+            GradientStop { position: 0.55; color: frontRect.color }
+            GradientStop { position: 1; color: Qt.darker(frontRect.color, 2.1) }
+        }
         Text {
             visible: frontImg.status !== Image.Ready
             anchors { fill: parent; margins: parent.height * 0.05 }
@@ -118,11 +146,13 @@ Item {
             font { family: box.theme ? box.theme.displayFont : "sans"; pixelSize: parent.height * 0.07; weight: Font.ExtraBold }
         }
         Image { id: frontImg; anchors.fill: parent; source: box.frontUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH }
+        Folds {}
     }
     property Item backPrint: Rectangle {
         width: box.frontPrint.width; height: box.texH
         color: box.cardboard ? box.capColor : box.plastic
         Image { anchors.fill: parent; source: box.backUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH }
+        Folds {}
     }
     property Item spinePrint: Rectangle {
         id: spineRect
@@ -221,9 +251,21 @@ Item {
             fill(half1, [a0, a1, a2, a3], RB.build(w, h, d, r, { noTop: true }))
             fill(half2, [b0, b1, b2, b3], RB.build(w, 1.2, d, 0.5, { ny: 2 }))
         } else {
-            const hr = Math.min(r, d / 4 - 0.05)
-            fill(half1, [a0, a1, a2, a3], RB.build(w, h, d / 2, hr, { spineU: [0.5, 1] }))
-            fill(half2, [b0, b1, b2, b3], RB.build(w, h, d / 2, hr, { spineU: [0, 0.5] }))
+            // The two halves of the case, a hair apart: the groove that runs round it.
+            const hd = d / 2 - 0.22, hr = Math.min(r, hd / 2 - 0.05)
+            fill(half1, [a0, a1, a2, a3], RB.build(w, h, hd, hr))
+            fill(half2, [b0, b1, b2, b3], RB.build(w, h, hd, hr))
+        }
+        if (!cardboard) {
+            const m = { mx: lipX, my: lipY, off: 0.16 }, seam = { mx: lipX - 0.45, my: lipY - 0.45, off: 0.07 }
+            const part = (o, p) => Object.assign({ part: p }, o)
+            fill(insert, [i0, i1, i2, i3], RB.wrap(w, h, d, r, m))
+            fill(insertTray, [t0, t1, t2, t3], RB.wrap(w, h, d, r, part(m, "tray")))
+            fill(insertLid, [d0, d1, d2, d3], RB.wrap(w, h, d, r, part(m, "lid")))
+            fill(seamMesh, [e0, e1, e2, e3], RB.wrap(w, h, d, r, seam))
+            fill(sleeveMesh, [v0, v1, v2, v3], RB.wrap(w, h, d, r, { mx: lipX - 0.8, my: lipY - 0.8, off: 0.4 }))
+            // A CD case's clear plastic, all round its dark tray.
+            if (jewel) fill(clearMesh, [k0, k1, k2, k3], RB.build(w + 4, h + 4, d + 2, 1.4))
         }
         if (isDisc) {
             fill(content, [c0, c1, c2, c3], RB.disc(discD / 2, 7.5, 1.2, discD * 0.14))
@@ -247,6 +289,15 @@ Item {
     onLabelWChanged: rebuild.restart()
     onLabelHChanged: rebuild.restart()
     Component.onCompleted: build()
+
+    // A plastic case's printed insert: whole, or its two halves (the case open); the thin dark seam
+    // round it, where the sleeve presses it on the plastic.
+    ProceduralMesh { id: insert; subsets: [ProceduralMeshSubset { id: i0 }, ProceduralMeshSubset { id: i1 }, ProceduralMeshSubset { id: i2 }, ProceduralMeshSubset { id: i3 }] }
+    ProceduralMesh { id: insertTray; subsets: [ProceduralMeshSubset { id: t0 }, ProceduralMeshSubset { id: t1 }, ProceduralMeshSubset { id: t2 }, ProceduralMeshSubset { id: t3 }] }
+    ProceduralMesh { id: insertLid; subsets: [ProceduralMeshSubset { id: d0 }, ProceduralMeshSubset { id: d1 }, ProceduralMeshSubset { id: d2 }, ProceduralMeshSubset { id: d3 }] }
+    ProceduralMesh { id: sleeveMesh; subsets: [ProceduralMeshSubset { id: v0 }, ProceduralMeshSubset { id: v1 }, ProceduralMeshSubset { id: v2 }, ProceduralMeshSubset { id: v3 }] }
+    ProceduralMesh { id: clearMesh; subsets: [ProceduralMeshSubset { id: k0 }, ProceduralMeshSubset { id: k1 }, ProceduralMeshSubset { id: k2 }, ProceduralMeshSubset { id: k3 }] }
+    ProceduralMesh { id: seamMesh; subsets: [ProceduralMeshSubset { id: e0 }, ProceduralMeshSubset { id: e1 }, ProceduralMeshSubset { id: e2 }, ProceduralMeshSubset { id: e3 }] }
 
     // The closed case in one piece; open, its two halves (a plastic case's tray and lid, a box's
     // body and top flap); and what it holds.
@@ -272,6 +323,18 @@ Item {
         generateMipmaps: true
         mipFilter: Texture.Linear
     }
+    // The light on the sleeve: it slides across as the case turns, as a window's would.
+    Texture {
+        id: glareTex
+        source: "../brand/case-glare.png"
+        scaleU: 0.5
+        positionU: Math.max(0, Math.min(0.5, 0.2 + (box.shownYaw + 20) / 110 + (box.shownPitch - 5) / 220))
+        tilingModeHorizontal: Texture.ClampToEdge
+        tilingModeVertical: Texture.ClampToEdge
+        generateMipmaps: true
+        mipFilter: Texture.Linear
+    }
+    Texture { id: shadowTex; source: "../brand/case-shadow.png"; generateMipmaps: true; mipFilter: Texture.Linear }
     Tile { id: stipple; source: "../brand/case-stipple.png" }
     Tile { id: paper; source: "../brand/case-paper.png" }
     Tile { id: fibre; source: "../brand/case-fibre.png" }
@@ -283,16 +346,38 @@ Item {
         // fibres, barely. Hardly any sheen: at the rounded edges a sheen lit up in a pale line.
         normalMap: box.cardboard ? fibre : paper
         normalStrength: box.cardboard ? 0.12 : 0.07
-        roughness: box.cardboard ? 0.75 : 0.5
-            }
+        roughness: box.cardboard ? 0.62 : 0.5
+        // The clear sleeve (a CD case's lid, glossier): the studio's soft lights slide over it as
+        // the case turns. A box: a thin satin varnish.
+        clearcoatAmount: box.cardboard ? 0.14 : 0.16
+        clearcoatRoughnessAmount: box.cardboard ? 0.45 : 0.3
+    }
+    // The spine: a step darker than the front, so the case reads as a volume.
+    component PrintedSpine: Printed { baseColor: "#c9c9cc"; clearcoatAmount: 0.06 }
+    component Glare: PrincipledMaterial {
+        lighting: PrincipledMaterial.NoLighting
+        alphaMode: PrincipledMaterial.Blend
+        baseColorMap: glareTex
+        opacity: box.jewel ? 0.3 : 0.17
+    }
+    component Unseen: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; alphaMode: PrincipledMaterial.Blend; opacity: 0 }
+    // Clear, moulded: seen by the light it catches, more at a slant.
+    component Clear: PrincipledMaterial {
+        baseColor: "#e6edf6"
+        opacity: 0.34
+        alphaMode: PrincipledMaterial.Blend
+        roughness: 0.12
+        specularAmount: 1
+    }
+    component Seam: PrincipledMaterial { baseColor: Qt.darker(box.shellColor, 2.2); roughness: 0.9; specularAmount: 0 }
     // The shell: moulded plastic and its stippled matte skin; or the box's card.
     // Matte, without a sheen: its rounded edges never light up in a pale line round the print.
     component Shell: PrincipledMaterial {
-        baseColor: box.cardboard ? box.capColor : Qt.darker(box.plastic, 1.5)
+        baseColor: box.cardboard ? box.capColor : box.shellColor
         normalMap: box.cardboard ? fibre : stipple
         normalStrength: box.cardboard ? 0.1 : 0.08
-        roughness: box.cardboard ? 0.85 : 0.7
-        specularAmount: 0
+        roughness: box.cardboard ? 0.85 : 0.42
+        specularAmount: box.cardboard ? 0 : 0.5
     }
     // Inside: the case's moulded tray (a shade darker), or the box's raw grey board.
     component Inside: PrincipledMaterial {
@@ -349,7 +434,18 @@ Item {
         }
         // Key: a large soft light, upper front. Rim: behind, on the right, drawing the edges.
         DirectionalLight { eulerRotation: Qt.vector3d(-30, 30, 0); brightness: 1.25; color: "#fff8f2" }
-        DirectionalLight { eulerRotation: Qt.vector3d(-10, 150, 0); brightness: 0.6; color: "#eef2ff" }
+        DirectionalLight { eulerRotation: Qt.vector3d(-10, 150, 0); brightness: 0.3; color: "#eef2ff" }
+
+        // Its shadow, under it, softer as it floats up.
+        Model {
+            visible: box.openT === 0
+            source: "#Rectangle"
+            y: -box.mh / 2 - 7
+            eulerRotation: Qt.vector3d(-90, box.shownYaw, 0)
+            scale: Qt.vector3d(box.mw * 1.35 / 100, (box.md * 2 + 50) / 100, 1)
+            opacity: 0.75 - Math.min(0.35, Math.abs(box.lift) * 0.04)
+            materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; alphaMode: PrincipledMaterial.Blend; baseColorMap: shadowTex }
+        }
 
         Node {
             id: rig
@@ -360,18 +456,32 @@ Item {
 
             // Closed: one piece.
             Model {
-                visible: box.openT === 0
+                visible: box.openT === 0 && box.cardboard
                 geometry: whole
-                materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, Printed { baseColorMap: spineTex }, Shell {}]
+                materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, PrintedSpine { baseColorMap: spineTex }, Shell {}]
             }
+            // A plastic case: its insert whole while it is closed, and the seam round it.
+            Model {
+                visible: box.openT === 0 && !box.cardboard
+                geometry: insert
+                materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, PrintedSpine { baseColorMap: spineTex }, Shell {}]
+            }
+            Model { visible: box.openT === 0 && box.jewel; geometry: clearMesh; materials: [Clear { opacity: 0.09 }, Clear { opacity: 0.09 }, Clear { opacity: 0.09 }, Clear {}] }
+            Model { visible: box.openT === 0 && !box.cardboard; geometry: sleeveMesh; materials: [Glare {}, Glare {}, Unseen {}, Unseen {}] }
+            Model { visible: box.openT === 0 && !box.cardboard; geometry: seamMesh; materials: [Seam {}, Seam {}, Seam {}, Seam {}] }
 
             // ----- a plastic case: the tray behind, the lid hinged at the spine -----
             Node {
-                visible: box.openT > 0 && !box.cardboard
+                visible: !box.cardboard
                 Model {
                     z: -box.md / 4
                     geometry: half1
-                    materials: [Inside {}, Printed { baseColorMap: backTex }, Printed { baseColorMap: spineTex }, Shell {}]
+                    materials: [Inside {}, Shell {}, Shell {}, Shell {}]
+                }
+                Model {
+                    visible: box.openT > 0
+                    geometry: insertTray
+                    materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, PrintedSpine { baseColorMap: spineTex }, Shell {}]
                 }
                 // The hinge: the spine's edge, halfway through the case.
                 Node {
@@ -380,7 +490,13 @@ Item {
                     Model {
                         x: -box.mw / 2; z: box.md / 4
                         geometry: half2
-                        materials: [Printed { baseColorMap: frontTex }, Inside {}, Printed { baseColorMap: spineTex }, Shell {}]
+                        materials: [Shell {}, Inside {}, Shell {}, Shell {}]
+                    }
+                    Model {
+                        visible: box.openT > 0
+                        x: -box.mw / 2
+                        geometry: insertLid
+                        materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, PrintedSpine { baseColorMap: spineTex }, Shell {}]
                     }
                     // Inside the lid: the cover's insert seen from behind (its paper), held by two
                     // clips by the hinge.
@@ -427,7 +543,7 @@ Item {
                 visible: box.openT > 0 && box.cardboard
                 Model {
                     geometry: half1
-                    materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, Printed { baseColorMap: spineTex }, Shell {}]
+                    materials: [Printed { baseColorMap: frontTex }, Printed { baseColorMap: backTex }, PrintedSpine { baseColorMap: spineTex }, Shell {}]
                 }
                 // The inside, seen through the opening.
                 Model {
