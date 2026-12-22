@@ -67,7 +67,7 @@ Item {
                   : setup.found.length === 1 ? qsTr("RomM found on your network: %1. Press Start to connect.").arg(setup.found[0].url)
                   : setup.found.length > 1 ? qsTr("RomM servers found: %1. The first is filled in; press Start to connect.").arg(setup.found.map(f => f.url).join(", "))
                   : ""
-            color: setup.theme.accent
+            color: setup.theme.accentInk
             font { family: setup.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
         }
         Text {
@@ -80,7 +80,7 @@ Item {
         }
         HintBar {
             theme: setup.theme
-            hints: [["A", qsTr("Key"), "a", ""], ["B", qsTr("Erase"), "b", "⌫"], ["L3", qsTr("Capitals"), "l3", ""], ["Y", qsTr("Space"), "y", ""], ["Start", qsTr("Confirm"), "start", qsTr("Enter")]]
+            hints: [["A", qsTr("Key"), "a", ""], ["B", kb.text.length ? qsTr("Erase") : qsTr("Cancel"), "b", kb.text.length ? "⌫" : ""], ["L3", qsTr("Capitals"), "l3", ""], ["Y", qsTr("Space"), "y", ""], ["Start", qsTr("Confirm"), "start", qsTr("Enter")]]
         }
     }
 }

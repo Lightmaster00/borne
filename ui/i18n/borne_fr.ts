@@ -1728,6 +1728,10 @@
         <source>unreadable RomM response (%1)</source>
         <translation>réponse de RomM illisible (%1)</translation>
     </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>pas d’accès à Internet, ou le site ne répond pas</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -1976,7 +1980,7 @@
     </message>
     <message>
         <source>▲ ▼ choose · ◀ ▶ change · X Borne's value · LB RB Home / Store · LT RT consoles · B close</source>
-        <translation>▲ ▼ choisir · ◀ ▶ changer · X valeur de Borne · LB RB Accueil / Store · LT RT consoles · B fermer</translation>
+        <translation>▲ ▼ choisir · ◀ ▶ changer · X valeur de Borne · LB RB Accueil / Boutique · LT RT consoles · B fermer</translation>
     </message>
     <message>
         <source>Transition: speed (%)</source>
@@ -2615,7 +2619,7 @@
     </message>
     <message>
         <source>The games you install from the Store appear here.</source>
-        <translation>Les jeux que tu installes depuis le Store apparaissent ici.</translation>
+        <translation>Les jeux que tu installes depuis la Boutique apparaissent ici.</translation>
     </message>
     <message>
         <source>In progress</source>
@@ -2636,6 +2640,10 @@
     <message numerus="yes">
         <source>%n h left</source>
         <translation><numerusform>%n h restante</numerusform><numerusform>%n h restantes</numerusform></translation>
+    </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>RomM a ce jeu dans sa liste mais ne trouve plus son fichier : déplacé, renommé, ou son disque n’est pas là. Lance un scan de la bibliothèque dans RomM, puis réessaie.</translation>
     </message>
 </context>
 <context>
@@ -3200,14 +3208,6 @@
     <message>
         <source>Players' rating</source>
         <translation>Note des joueurs</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
     </message>
     <message>
         <source>Your play time</source>
@@ -3981,14 +3981,6 @@
         <translation><numerusform>%n jeu prêt à jouer, le dernier joué d’abord</numerusform><numerusform>%n jeux prêts à jouer, les derniers joués d’abord</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h de jeu</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>%1 min de jeu</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>Collections</translation>
     </message>
@@ -3999,6 +3991,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>Pas encore de favori. Sur la fiche d’un jeu, le cœur l’ajoute ici.</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de jeu</translation>
     </message>
 </context>
 <context>
@@ -4389,7 +4385,7 @@
     </message>
     <message>
         <source>No game installed yet. Open the Store with %1 to download one.</source>
-        <translation>Aucun jeu installé pour l’instant. Ouvre la boutique avec %1 pour en télécharger un.</translation>
+        <translation>Aucun jeu installé pour l’instant. Ouvre la Boutique avec %1 pour en télécharger un.</translation>
     </message>
     <message>
         <source>Every game of your server is installed here.</source>
@@ -5112,6 +5108,10 @@
     <message>
         <source>Capitals</source>
         <translation>Majuscules</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>
@@ -6897,7 +6897,7 @@
     </message>
     <message>
         <source>The background's light and the Store's cards, changed over the Store itself: each value as you like it, and back to Borne's with X. Your values stay as you leave them.</source>
-        <translation>La lumière du fond et les cartes du Store, réglées par-dessus le Store lui-même : chaque valeur à ton goût, et retour à celle de Borne avec X. Tes valeurs restent telles que tu les laisses.</translation>
+        <translation>La lumière du fond et les cartes de la Boutique, réglées par-dessus la Boutique elle-même : chaque valeur à ton goût, et retour à celle de Borne avec X. Tes valeurs restent telles que tu les laisses.</translation>
     </message>
     <message>
         <source>Photo</source>
@@ -6921,7 +6921,7 @@
     </message>
     <message>
         <source>Picture in the Store</source>
-        <translation>Image dans le Store</translation>
+        <translation>Image dans la Boutique</translation>
     </message>
     <message>
         <source>Another of ScreenScraper's pictures of this console (a model, a region)</source>
@@ -7255,10 +7255,6 @@
         <translation>Jamais joué</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h de jeu</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>Favoris</translation>
     </message>
@@ -7346,6 +7342,22 @@
         <source>Surprise me</source>
         <translation>Surprends-moi</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 h %2</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de jeu</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7376,18 +7388,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1 h %2</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>Année</translation>

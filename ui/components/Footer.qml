@@ -27,7 +27,8 @@ Rectangle {
         id: whereText
         x: 182
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, parent.width * 0.4)
+        // Never under the buttons, however long the game's name.
+        width: Math.max(0, Math.min(implicitWidth, bar.x - x - 40 - (batteries.visible ? batteries.implicitWidth + 26 : 0)))
         elide: Text.ElideRight
         text: foot.where
         color: Qt.rgba(1, 1, 1, 0.8)

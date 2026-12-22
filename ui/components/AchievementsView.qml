@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 // A game's RetroAchievements, as RomM lists them, with what the account earned (RomM refreshes it
 // from RetroAchievements). Up / down move through them, B closes.
 import QtQuick
+import QtQuick.Effects
 import Borne.Theme
 
 Item {
@@ -19,7 +20,6 @@ Item {
         if (a === "b") { shown = false; return true }
         if (a === "up" || a === "down") index = Math.max(0, Math.min(list.length - 1, index + (a === "down" ? 1 : -1)))
         else if (a === "lb" || a === "rb") index = Math.max(0, Math.min(list.length - 1, index + (a === "rb" ? 6 : -6)))
-        rows.positionViewAtIndex(index, ListView.Contain)
         return true
     }
 
@@ -57,13 +57,20 @@ Item {
             Rectangle {
                 width: view.info && view.info.total ? parent.width * view.info.earned / view.info.total : 0
                 height: parent.height; radius: 3
-                color: view.theme.accent
+                color: view.theme.accentInk
             }
         }
     }
 
+    ScrollFade { id: listFade; theme: view.theme; view: rows }
     ListView {
         id: rows
+        highlightRangeMode: ListView.ApplyRange
+        preferredHighlightBegin: 64; preferredHighlightEnd: height - 64
+        highlightMoveDuration: 220; highlightResizeDuration: 0
+        layer.enabled: listFade.on
+        layer.textureSize: view.theme ? view.theme.tex(width, height) : Qt.size(0, 0)
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: listFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         anchors { top: head.bottom; topMargin: 28; bottom: parent.bottom; bottomMargin: 110; left: head.left; right: head.right }
         clip: true
         spacing: 10
@@ -85,7 +92,7 @@ Item {
                 width: 64; height: 64; radius: 14
                 color: Qt.rgba(1, 1, 1, 0.06)
                 visible: badge.status !== Image.Ready
-                Icon { anchors.centerIn: parent; name: "trophy"; size: 30; color: ach.modelData.earned ? view.theme.accent : view.theme.fgFaint }
+                Icon { anchors.centerIn: parent; name: "trophy"; size: 30; color: ach.modelData.earned ? view.theme.accentInk : view.theme.fgFaint }
             }
             Image {
                 id: badge
@@ -127,7 +134,7 @@ Item {
                 Text {
                     anchors.right: parent.right
                     text: !ach.modelData.earned ? qsTr("To earn") : ach.modelData.hardcore ? qsTr("Earned · hardcore") : qsTr("Earned")
-                    color: ach.modelData.earned ? view.theme.accent : view.theme.fgFaint
+                    color: ach.modelData.earned ? view.theme.accentInk : view.theme.fgFaint
                     font { family: view.theme.fontFamily; pixelSize: 15; weight: Font.DemiBold }
                 }
             }

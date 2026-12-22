@@ -22,7 +22,6 @@
  "%1 found · %2 not found · %3 not looked up": "%1 件見つかりました · %2 件見つかりません · %3 件未検索",
  "%1 games shown (loaded in %2 ms)": "%1 本のゲームを表示（%2 ms で読み込み）",
  "%1 h": "%1 時間",
- "%1 h played": "%1 時間プレイ",
  "%1 installed.": "%1 をインストールしました。",
  "%1 is already up to date (version %2).": "%1 はすでに最新です（バージョン %2）。",
  "%1 is compressed on RomM: it is downloaded first and starts as soon as it is ready.": "%1 は RomM で圧縮されています：先にダウンロードされ、準備ができ次第起動します。",
@@ -38,7 +37,6 @@
  "%1 is not writable": "%1 に書き込めません",
  "%1 is ready to play from the network.": "%1 はネットワークからプレイできます。",
  "%1 min": "%1 分",
- "%1 min played": "%1 分プレイ",
  "%1 missing from the archive: %2": "アーカイブに %1 がありません：%2",
  "%1 not found: choose its program": "%1 が見つかりません：プログラムを選んでください",
  "%1 of %2": "%1 / %2",
@@ -1705,5 +1703,8 @@
  "this game has no such disc": "このゲームにそのディスクはありません",
  "no game running": "起動中のゲームはありません",
  "unreadable RomM response (%1)": "RomMの応答を読み取れません（%1）",
- "Capitals": "大文字"
+ "Capitals": "大文字",
+ "%1 played": "プレイ時間 %1",
+ "RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.": "RomM の一覧にはありますが、ファイルが見つかりません（移動、名前の変更、またはディスクの未接続）。RomM でライブラリをスキャンしてから、もう一度お試しください。",
+ "no Internet access, or the site does not answer": "インターネットに接続できないか、サイトが応答しません"
 }

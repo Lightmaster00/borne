@@ -561,7 +561,9 @@ impl Client {
         }
         if !(200..300).contains(&code) {
             let body = resp.body_mut().with_config().limit(4096).read_to_string().unwrap_or_default();
-            if code == 404 {
+            // RomM's own "not found" is JSON (the file is not in its list, or not for this account);
+            // its web server's is a page: listed, but not on the disk.
+            if code == 404 && serde_json::from_str::<Value>(&body).is_err() {
                 return Err(RommError::Missing(file.file_name.clone()));
             }
             return Err(status_error(code, &body));

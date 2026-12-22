@@ -129,7 +129,7 @@ Rectangle {
             textFormat: viewer.kind === "markdown" ? Text.MarkdownText : Text.PlainText
             text: viewer.text
             color: viewer.theme.fgSoft
-            linkColor: viewer.theme.accent
+            linkColor: viewer.theme.accentInk
             lineHeight: 1.25
             font { family: viewer.theme.fontFamily; pixelSize: 24 }
         }

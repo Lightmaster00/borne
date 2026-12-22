@@ -68,9 +68,11 @@ function ago(secs, now) {
     return qsTr("%n year(s) ago", "", Math.round(d / 365))
 }
 
-function hours(secs) {
-    const h = secs / 3600
-    return h >= 10 ? Math.round(h) : Math.round(h * 10) / 10
+// A time, the way people say it: "45 min", "3 h", "12 h 05".
+function playTime(secs) {
+    const m = secs > 0 ? Math.max(1, Math.round(secs / 60)) : 0
+    if (m < 60) return qsTr("%1 min").arg(m)
+    return m % 60 ? qsTr("%1 h %2").arg(Math.floor(m / 60)).arg(String(m % 60).padStart(2, "0")) : qsTr("%1 h").arg(m / 60)
 }
 
 // The orders offered, each with how it groups the games. home: offered in My library; store: in
@@ -122,7 +124,7 @@ function subOf(sort, g, tab, filtered, now, fmtSize) {
     if (tab === "store" && sort !== "year") return fmtSize(g.fs_size)
     switch (sort) {
     case "played": return g.last_played ? ago(g.last_played, now) : qsTr("Never played")
-    case "time": return g.play_seconds > 0 ? qsTr("%1 h played").arg(hours(g.play_seconds)) : qsTr("Never played")
+    case "time": return g.play_seconds > 0 ? qsTr("%1 played").arg(playTime(g.play_seconds)) : qsTr("Never played")
     case "year": return g.year > 0 ? String(g.year) : ""
     default: return filtered ? (g.year > 0 ? String(g.year) : "") : (g.platform_name || "")
     }

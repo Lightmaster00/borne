@@ -22,7 +22,6 @@
  "%1 found · %2 not found · %3 not looked up": "%1 trovati · %2 non trovati · %3 non cercati",
  "%1 games shown (loaded in %2 ms)": "%1 giochi mostrati (caricati in %2 ms)",
  "%1 h": "%1 h",
- "%1 h played": "%1 h di gioco",
  "%1 installed.": "%1 installato.",
  "%1 is already up to date (version %2).": "%1 è già aggiornato (versione %2).",
  "%1 is compressed on RomM: it is downloaded first and starts as soon as it is ready.": "%1 è compresso su RomM: viene prima scaricato e parte appena è pronto.",
@@ -38,7 +37,6 @@
  "%1 is not writable": "%1 non è scrivibile",
  "%1 is ready to play from the network.": "%1 è pronto per giocare dalla rete.",
  "%1 min": "%1 min",
- "%1 min played": "%1 min di gioco",
  "%1 missing from the archive: %2": "%1 manca nell'archivio: %2",
  "%1 not found: choose its program": "%1 non trovato: scegli il suo programma",
  "%1 of %2": "%1 di %2",
@@ -1741,5 +1739,8 @@
  "this game has no such disc": "questo gioco non ha quel disco",
  "no game running": "nessun gioco in corso",
  "unreadable RomM response (%1)": "risposta di RomM illeggibile (%1)",
- "Capitals": "Maiuscole"
+ "Capitals": "Maiuscole",
+ "%1 played": "%1 di gioco",
+ "RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.": "RomM ha questo gioco nell’elenco ma non trova più il suo file: spostato, rinominato, o il disco non c’è. Esegui la scansione della libreria in RomM, poi riprova.",
+ "no Internet access, or the site does not answer": "nessun accesso a Internet, oppure il sito non risponde"
 }

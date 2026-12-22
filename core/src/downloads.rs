@@ -121,6 +121,9 @@ pub fn error_kind(msg: &str) -> &'static str {
     } else if msg.contains("the zip on RomM is incomplete") || msg.contains("is not a zip archive") {
         // The file on RomM itself is damaged: only re-uploading it there helps.
         "server_file_bad"
+    } else if msg.starts_with("RomM cannot find ") {
+        // Listed by RomM, no longer where it was scanned: found again by a scan there.
+        "server_file_missing"
     } else if msg.starts_with("transfer interrupted") {
         "interrupted"
     } else {
@@ -467,7 +470,10 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
             if f.file_size_bytes > 0 && from > f.file_size_bytes as u64 {
                 from = 0;
             }
-            let (mut reader, _total_file, resumed) = client.open_file(f, from).map_err(|e| e.to_string())?;
+            let (mut reader, _total_file, resumed) = client.open_file(f, from).map_err(|e| {
+                app.db.log("download", &format!("{}: {e}", if f.full_path.is_empty() { &f.file_name } else { &f.full_path }));
+                e.to_string()
+            })?;
             let file = if resumed && from > 0 {
                 std::fs::OpenOptions::new().append(true).open(&part)
             } else {
@@ -840,6 +846,7 @@ mod tests {
         assert_eq!(error_kind("corrupted file: Game.nes (SHA-1 mismatch twice)"), "bad_file");
         assert_eq!(error_kind("corrupted file in the archive: disc.bin"), "bad_file");
         assert_eq!(error_kind("the zip on RomM is incomplete (its end is missing): upload it to RomM again"), "server_file_bad");
+        assert_eq!(error_kind(&crate::romm::RommError::Missing("Game.nsz".into()).to_string()), "server_file_missing");
         assert_eq!(error_kind("the file on RomM is named .zip but is not a zip archive"), "server_file_bad");
         assert_eq!(error_kind("transfer interrupted: connection reset"), "interrupted");
         // Anything else is an unexpected error of Borne.

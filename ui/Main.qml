@@ -584,7 +584,7 @@ Window {
     }
     function deleteLocal(g) {
         menu.open(qsTr("Delete “%1” from this device?").arg(g.name), qsTr("The game stays available on RomM and can be downloaded again."),
-                  [{ id: "yes", label: qsTr("Delete from this device") }, { id: "no", label: qsTr("Cancel") }], function (c) {
+                  [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Delete from this device") }], function (c) {
             if (c !== "yes") return
             api("DELETE", "/api/v1/games/" + g.rom_id + "/local", null, function (r, err) {
                 if (err) { toasts.show(CoreText.tr(err), "error"); return }
@@ -1251,7 +1251,7 @@ Window {
                 api("PUT", "/api/v1/profiles/" + p.id, { name: name }, function (r, err) { if (err) toasts.show(err, "error"); showProfiles() })
             })
             else if (c === "delete") menu.open(qsTr("Delete profile “%1”?").arg(p.name), qsTr("Its RomM pairing will be forgotten on this device."),
-                                               [{ id: "yes", label: qsTr("Delete") }, { id: "no", label: qsTr("Cancel") }], function (c2) {
+                                               [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Delete") }], function (c2) {
                 if (c2 === "yes") api("DELETE", "/api/v1/profiles/" + p.id, null, function () { showProfiles() })
             })
         })
@@ -1891,7 +1891,7 @@ Window {
                     h.push(["B", qsTr("Back"), "b"])
                     return h
                 }
-                if (win.homeZone === "rail") return [["A", qsTr("Choose"), "a"], ["▶", qsTr("Games"), "right"], ["LB RB", qsTr("Home / Store"), "lb"]]
+                if (win.homeZone === "rail") return [["A", qsTr("Choose"), "a"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Games"), "b"]]
                 if (win.libTab === "store") {
                     if (!win.wall.length) return [["LB RB", qsTr("Home / Store"), "lb"]]
                     const h = [["A", qsTr("See its games"), "a"], ["X", qsTr("Picture"), "x"], ["Y", qsTr("Order"), "y"]]
@@ -2073,7 +2073,7 @@ Window {
             height: besideRail ? home.panelH : stage.height - y - 96
             z: 23
             radius: 28
-            color: Qt.rgba(0.07, 0.075, 0.095, 0.9)
+            color: Qt.rgba(0.076, 0.074, 0.09, 0.96)
             border { width: 1; color: Qt.rgba(1, 1, 1, 0.13) }
             opacity: shown ? 1 : 0
             visible: opacity > 0

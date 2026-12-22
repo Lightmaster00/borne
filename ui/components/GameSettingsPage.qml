@@ -7,6 +7,7 @@ pragma ComponentBehavior: Bound
 // Gamepad: up/down in the focused column (group titles and notes skipped), right or A enters a
 // section, left/right between a row's choices, A to choose, B to go back.
 import QtQuick
+import QtQuick.Effects
 import "Display.js" as Display
 import "EmuOptions.js" as EmuOptions
 import "Controls.js" as Controls
@@ -360,8 +361,12 @@ Item {
     }
 
     // ---------- rows ----------
+    ScrollFade { id: rowsFade; theme: page.theme; view: rowsView }
     Flickable {
         id: rowsView
+        layer.enabled: rowsFade.on
+        layer.textureSize: page.theme ? page.theme.tex(width, height) : Qt.size(0, 0)
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: rowsFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         x: side.width + 40; y: 52
         width: Math.min(1200, parent.width - x - asidePanel.width - 96)
         height: parent.height - y - 24
@@ -371,8 +376,8 @@ Item {
         Behavior on contentY { NumberAnimation { duration: page.theme.scrollMs; easing.type: Easing.OutCubic } }
         function ensure(item) {
             const top = item.y, bottom = item.y + item.height
-            if (top - 24 < contentY) contentY = Math.max(0, top - 24)
-            else if (bottom + 24 > contentY + height) contentY = Math.min(contentHeight - height, bottom + 24 - height)
+            if (top - 48 < contentY) contentY = Math.max(0, top - 48)
+            else if (bottom + 48 > contentY + height) contentY = Math.max(0, Math.min(contentHeight - height, bottom + 48 - height))
         }
         Connections { target: page; function onSectionChanged() { rowsView.contentY = 0 } }
         Column {

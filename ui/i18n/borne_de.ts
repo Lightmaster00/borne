@@ -1728,6 +1728,10 @@
         <source>unreadable RomM response (%1)</source>
         <translation>unlesbare Antwort von RomM (%1)</translation>
     </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>kein Internetzugang, oder die Seite antwortet nicht</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2637,6 +2641,10 @@
         <source>%n h left</source>
         <translation><numerusform>noch %n Std.</numerusform><numerusform>noch %n Std.</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>RomM führt dieses Spiel auf, findet seine Datei aber nicht mehr: verschoben, umbenannt, oder die Festplatte fehlt. Scanne die Bibliothek in RomM und versuche es dann erneut.</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -3200,14 +3208,6 @@
     <message>
         <source>Your play time</source>
         <translation>Deine Spielzeit</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 Std.</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 Min.</translation>
     </message>
     <message>
         <source>Not played yet</source>
@@ -3969,14 +3969,6 @@
         <translation><numerusform>%n Spiel spielbereit, das zuletzt gespielte zuerst</numerusform><numerusform>%n Spiele spielbereit, das zuletzt gespielte zuerst</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 Std. gespielt</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>%1 Min. gespielt</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>Sammlungen</translation>
     </message>
@@ -3999,6 +3991,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>Noch keine Favoriten. Auf der Seite eines Spiels fügt das Herz es hier hinzu.</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 gespielt</translation>
     </message>
 </context>
 <context>
@@ -5112,6 +5108,10 @@
     <message>
         <source>Capitals</source>
         <translation>Großbuchstaben</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
     </message>
 </context>
 <context>
@@ -7279,10 +7279,6 @@
         <translation>Nie gespielt</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 Std. gespielt</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>Favoriten</translation>
     </message>
@@ -7346,6 +7342,22 @@
         <source>Surprise me</source>
         <translation>Überrasch mich</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 Min.</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 Std. %2</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 Std.</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 gespielt</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7376,18 +7388,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 Min.</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1 Std. %2</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 Std.</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>Jahr</translation>

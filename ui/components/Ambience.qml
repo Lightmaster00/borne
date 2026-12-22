@@ -72,8 +72,8 @@ Item {
         anchors.fill: parent
         gradient: Gradient {
             orientation: Gradient.Vertical
-            GradientStop { position: 0.0; color: Qt.rgba(amb.tint.r * 0.10 + 0.020, amb.tint.g * 0.10 + 0.020, amb.tint.b * 0.10 + 0.026, 1) }
-            GradientStop { position: 1.0; color: Qt.rgba(amb.tint.r * 0.03 + 0.012, amb.tint.g * 0.03 + 0.012, amb.tint.b * 0.03 + 0.016, 1) }
+            GradientStop { position: 0.0; color: Qt.rgba(amb.tint.r * 0.10 + 0.030, amb.tint.g * 0.10 + 0.024, amb.tint.b * 0.10 + 0.024, 1) }
+            GradientStop { position: 1.0; color: Qt.rgba(amb.tint.r * 0.03 + 0.018, amb.tint.g * 0.03 + 0.014, amb.tint.b * 0.03 + 0.014, 1) }
         }
     }
     Item {
@@ -268,10 +268,10 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 600 } }
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Qt.rgba(0.02, 0.024, 0.035, 0.88) }
-                GradientStop { position: 0.38; color: Qt.rgba(0.02, 0.024, 0.035, 0.55) }
-                GradientStop { position: 0.7; color: Qt.rgba(0.02, 0.024, 0.035, 0.08) }
-                GradientStop { position: 1.0; color: Qt.rgba(0.02, 0.024, 0.035, 0.0) }
+                GradientStop { position: 0.0; color: Qt.rgba(0.028, 0.023, 0.026, 0.88) }
+                GradientStop { position: 0.38; color: Qt.rgba(0.028, 0.023, 0.026, 0.55) }
+                GradientStop { position: 0.7; color: Qt.rgba(0.028, 0.023, 0.026, 0.08) }
+                GradientStop { position: 1.0; color: Qt.rgba(0.028, 0.023, 0.026, 0.0) }
             }
         }
         Rectangle {
@@ -279,15 +279,15 @@ Item {
             height: parent.height * 0.62
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 0.5; color: Qt.rgba(0.02, 0.024, 0.035, 0.6) }
-                GradientStop { position: 1; color: Qt.rgba(0.02, 0.024, 0.035, 0.96) }
+                GradientStop { position: 0.5; color: Qt.rgba(0.028, 0.023, 0.026, 0.6) }
+                GradientStop { position: 1; color: Qt.rgba(0.028, 0.023, 0.026, 0.96) }
             }
         }
         Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: parent.height * 0.22
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(0.02, 0.024, 0.035, 0.6) }
+                GradientStop { position: 0; color: Qt.rgba(0.028, 0.023, 0.026, 0.6) }
                 GradientStop { position: 1; color: "transparent" }
             }
         }

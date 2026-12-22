@@ -21,6 +21,16 @@ Item {
     property alias picker: picker
     property alias pairingScreen: pairingScreen
 
+    // Their room, lit: warm, and on the profiles the colour of the one selected.
+    WarmRoom {
+        anchors.fill: parent
+        readonly property bool shown: ["welcome", "server", "profiles", "pairing"].indexOf(start.win.view) >= 0 || picker.visible
+        opacity: picker.visible ? picker.opacity : 1
+        visible: shown && start.win.overlay !== "settings"
+        theme: start.win.theme
+        tint: picker.visible ? picker.light : "#C9864F"
+        lightX: picker.visible ? picker.lightX : width / 2
+    }
     Welcome {
         id: welcomeScreen
         anchors.fill: parent
@@ -52,7 +62,7 @@ Item {
             // Another server: every profile has to be paired again. Asked first.
             if (current && paired && url.replace(/\/+$/, "").toLowerCase() !== current.toLowerCase())
                 start.menu.open(qsTr("Change the RomM server?"), qsTr("Every profile will have to be paired again with the new server."),
-                          [{ id: "yes", label: qsTr("Change the server") }, { id: "no", label: qsTr("Cancel") }],
+                          [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Change the server") }],
                           function (c) { if (c === "yes") start.setup.connect(url) })
             else connect(url)
         }

@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 // Gamepad: up/down between downloads, left/right between a row's buttons, A to press, B to close.
 // The buttons' hints are shown by the app's foot bar (hints).
 import QtQuick
+import QtQuick.Effects
 import "CoreText.js" as CoreText
 import Borne.Theme
 
@@ -71,6 +72,7 @@ Item {
             server_unreachable: qsTr("The RomM server does not answer. Check the network and the server, then try again."),
             bad_file: qsTr("The file received is damaged or differs from the one on RomM. Download it again from zero."),
             server_file_bad: qsTr("The file on RomM itself is damaged: upload this game to RomM again."),
+            server_file_missing: qsTr("RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again."),
             interrupted: qsTr("The connection stopped in the middle of the download. Resume where it stopped."),
             internal: qsTr("An unexpected error in Borne. Try again; if it goes on, copy the report.")
         }
@@ -88,6 +90,7 @@ Item {
             case "disk_space": return [{ id: "manage", label: qsTr("Manage installed games") }, cancel]
             case "server_unreachable": return [{ id: "retry", label: qsTr("Retry") }, { id: "test", label: qsTr("Test connection") }, cancel]
             case "bad_file": return [{ id: "restart", label: qsTr("Retry from scratch") }, cancel]
+            case "server_file_missing": return [{ id: "retry", label: qsTr("Retry") }, { id: "report", label: qsTr("Copy report") }, cancel]
             case "server_file_bad": return [{ id: "report", label: qsTr("Copy report") }, cancel]
             case "interrupted": return [{ id: "resume", label: qsTr("Resume") }, cancel]
             default: return [{ id: "retry", label: qsTr("Retry") }, { id: "report", label: qsTr("Copy report") }, cancel]
@@ -134,7 +137,7 @@ Item {
         id: box
         anchors.fill: parent
         radius: 28
-        color: Qt.rgba(0.12, 0.12, 0.15, 0.86)
+        color: panel.theme.sheet
         border { width: 1; color: Qt.rgba(1, 1, 1, 0.14) }
         scale: panel.shown ? 1 : 0.94
         Behavior on scale { NumberAnimation { duration: 500 * panel.motion; easing.type: Easing.OutCubic } }
@@ -198,8 +201,12 @@ Item {
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("The games you install from the Store appear here."); color: panel.theme.fgMuted; font { family: panel.theme.fontFamily; pixelSize: 19 } }
         }
 
+        ScrollFade { id: listFade; theme: panel.theme; view: list }
         Flickable {
             id: list
+            layer.enabled: listFade.on
+            layer.textureSize: panel.theme ? panel.theme.tex(width, height) : Qt.size(0, 0)
+            layer.effect: MultiEffect { maskEnabled: true; maskSource: listFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
             x: 30; y: 116
             width: parent.width - 60
             height: parent.height - y - 24

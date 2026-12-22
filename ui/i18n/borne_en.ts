@@ -1728,6 +1728,10 @@
         <source>unreadable RomM response (%1)</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2637,6 +2641,10 @@
         <source>%n h left</source>
         <translation><numerusform>%n h left</numerusform><numerusform>%n h left</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -3199,14 +3207,6 @@
     </message>
     <message>
         <source>Players' rating</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 min</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3981,14 +3981,6 @@
         <translation><numerusform>%n game ready to play</numerusform><numerusform>%n games ready to play, the last played first</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Collections</source>
         <translation type="unfinished" />
     </message>
@@ -3998,6 +3990,10 @@
     </message>
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 played</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5111,6 +5107,10 @@
     </message>
     <message>
         <source>Capitals</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7255,10 +7255,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Favourites</source>
         <translation type="unfinished" />
     </message>
@@ -7346,6 +7342,22 @@
         <source>Surprise me</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7376,18 +7388,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation type="unfinished" />
-    </message>
     <message>
         <source>Year</source>
         <translation type="unfinished" />

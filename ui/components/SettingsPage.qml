@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 // Gamepad: up/down moves in the focused column (group titles are skipped), right enters a section,
 // left goes back to the sections, left/right inside a row of choices, A to choose or open, B back.
 import QtQuick
+import QtQuick.Effects
 import "CoreText.js" as CoreText
 import "Display.js" as Display
 import "EmuOptions.js" as EmuOptions
@@ -713,6 +714,11 @@ Item {
         selectSection(i)
         if (parts[0] === "consoles" && parts[1]) openConsole(parts[1])
         inRows = true
+        // Come for a file it lacks: straight to that file's line.
+        const files = consoleSlug && sysFiles ? sysFiles.consoles.find(c => c.slug === consoleSlug) : null
+        const lack = files ? files.items.find(i => i.required && !i.files.length) : null
+        const at = lack ? rows.findIndex(r => r.id === "sf:" + consoleSlug + "/" + lack.id) : -1
+        if (at >= 0) row = at
         if (row < 0 || rows[row] === undefined || rows[row].kind === "header" || rows[row].kind === "note" || rows[row].kind === "thumbs") row = firstRow()
     }
     function openConsole(slug) {
@@ -842,13 +848,13 @@ Item {
                         width: parent.width - 60
                         spacing: 2
                         Text { width: parent.width; elide: Text.ElideRight; text: sec.modelData.name; color: sec.focusedHere ? page.theme.bg : sec.current ? page.theme.fg : page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 21; weight: sec.current ? Font.ExtraBold : Font.DemiBold } }
-                        Text { visible: sec.current; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.modelData.warn ? page.theme.bad : sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
+                        Text { visible: sec.current; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.modelData.warn ? (sec.focusedHere ? page.theme.badInk : page.theme.bad) : sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
                     }
                     // Something to fix there.
                     Rectangle {
                         visible: !!sec.modelData.warn
                         anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
-                        width: 10; height: 10; radius: 5; color: page.theme.bad
+                        width: 10; height: 10; radius: 5; color: sec.focusedHere ? page.theme.badInk : page.theme.bad
                     }
                 }
             }
@@ -869,8 +875,12 @@ Item {
     }
 
     // ---------- rows, in a floating panel (scroll to follow the selection when there are many) ----------
+    ScrollFade { id: rowsFade; theme: page.theme; view: rowsView }
     Flickable {
         id: rowsView
+        layer.enabled: rowsFade.on
+        layer.textureSize: page.theme ? page.theme.tex(width, height) : Qt.size(0, 0)
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: rowsFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         x: side.width + 40; y: 52
         width: Math.min(1500, parent.width - x - 60)
         height: parent.height - y - 24
@@ -880,8 +890,8 @@ Item {
         Behavior on contentY { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         function ensure(item) {
             const top = item.y, bottom = item.y + item.height
-            if (top - 24 < contentY) contentY = Math.max(0, top - 24)
-            else if (bottom + 24 > contentY + height) contentY = Math.min(contentHeight - height, bottom + 24 - height)
+            if (top - 48 < contentY) contentY = Math.max(0, top - 48)
+            else if (bottom + 48 > contentY + height) contentY = Math.max(0, Math.min(contentHeight - height, bottom + 48 - height))
         }
         Connections { target: page; function onSectionChanged() { rowsView.contentY = 0 } function onConsoleSlugChanged() { rowsView.contentY = 0 } }
     Column {

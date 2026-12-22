@@ -90,7 +90,7 @@ Item {
                 Text {
                     visible: screen.state_ === "waiting"
                     text: screen.pairing ? screen.pairing.user_code : ""
-                    color: screen.theme.accent
+                    color: screen.theme.accentInk
                     font { family: screen.theme.displayFont; pixelSize: 88; weight: Font.ExtraBold; letterSpacing: 12 }
                     Accessible.name: qsTr("Pairing code %1").arg(text)
                 }
@@ -99,7 +99,7 @@ Item {
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 10; height: 10; radius: 5
-                        color: screen.state_ === "approved" ? screen.theme.status : screen.failed ? screen.theme.bad : screen.theme.accent
+                        color: screen.state_ === "approved" ? screen.theme.status : screen.failed ? screen.theme.bad : screen.theme.accentInk
                     }
                     Text {
                         width: 760

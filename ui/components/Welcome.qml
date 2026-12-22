@@ -28,8 +28,6 @@ Item {
         return true
     }
 
-    Rectangle { anchors.fill: parent; color: welcome.theme.bg }
-
     Row {
         anchors.centerIn: parent
         spacing: 110

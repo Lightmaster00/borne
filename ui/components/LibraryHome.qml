@@ -11,6 +11,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import "Cases.js" as Cases
+import "Shelf.js" as Shelf
 import Borne.Theme
 
 Item {
@@ -115,7 +116,7 @@ Item {
             Behavior on y { NumberAnimation { duration: 650 * root.motion; easing.type: Easing.OutCubic } }
 
             Text {
-                x: root.leftX; y: 186
+                x: root.leftX; y: 174
                 text: qsTr("Recently played")
                 color: Qt.rgba(1, 1, 1, 0.75)
                 font { family: root.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
@@ -209,7 +210,7 @@ Item {
 
             // ---------- the selected game, under the row ----------
             Reveal {
-                x: root.leftX; y: 726
+                x: root.leftX; y: 716
                 key: root.rowIndex
                 motion: root.motion
                 dy: 0
@@ -226,7 +227,7 @@ Item {
                         const c = root.shortName(g.platform_slug)
                         return g.last_played > 0 ? qsTr("%1 · played %2").arg(c).arg(root.agoText(g.last_played).toLowerCase()) : qsTr("%1 · never played").arg(c)
                     }
-                    color: Qt.lighter(root.curGame ? Cases.tint(root.curGame.platform_slug) : root.theme.fg, 1.35)
+                    color: root.theme.legible(Qt.lighter(root.curGame ? Cases.tint(root.curGame.platform_slug) : root.theme.fg, 1.35))
                     font { family: root.theme.fontFamily; pixelSize: 20; weight: Font.ExtraBold }
                 }
                 Text {
@@ -241,8 +242,7 @@ Item {
                         const g = root.curGame
                         if (!g) return qsTr("%n game(s) ready to play, the last played first", "", root.homeCount)
                         const bits = []
-                        const h = (g.play_seconds || 0) / 3600
-                        if (h > 0) bits.push(h >= 1 ? qsTr("%1 h played").arg(Math.round(h * 10) / 10) : qsTr("%1 min played").arg(Math.max(1, Math.round(h * 60))))
+                        if (g.play_seconds > 0) bits.push(qsTr("%1 played").arg(Shelf.playTime(g.play_seconds)))
                         if (g.genres) bits.push(g.genres.split(", ").slice(0, 2).join(", "))
                         if (g.year > 0) bits.push(String(g.year))
                         return bits.join(" · ")
@@ -255,7 +255,7 @@ Item {
             }
             // ---------- the collections ----------
             Text {
-                x: root.leftX; y: 886
+                x: root.leftX; y: 884
                 text: qsTr("Collections")
                 color: Qt.rgba(1, 1, 1, 0.75)
                 font { family: root.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
@@ -405,7 +405,7 @@ Item {
         x: root.panelX; y: 110
         width: root.panelW; height: root.panelH
         radius: 28
-        color: Qt.rgba(0.12, 0.12, 0.15, 0.86)
+        color: root.theme.sheet
         border { width: 1; color: Qt.rgba(1, 1, 1, 0.14) }
         opacity: root.folderOpen ? 1 : 0
         visible: opacity > 0
@@ -446,11 +446,26 @@ Item {
         }
 
         // The grid.
+        ScrollFade {
+            id: gridFade
+            theme: root.theme
+            view: viewport
+            size: 56
+            pos: track.rest - track.y
+            total: root.layout.totalH + 72 + viewport.above
+        }
+        // As wide as the panel, and a little higher than the first line: the selected cover's light
+        // is never cut; what scrolls on fades out.
         Item {
             id: viewport
-            x: 30; y: 116
-            width: parent.width - 60; height: root.folderHeight
+            readonly property real side: 29
+            readonly property real above: 18
+            x: 30 - side; y: 116 - above
+            width: parent.width - 60 + 2 * side; height: root.folderHeight + above
             clip: true
+            layer.enabled: gridFade.on && panel.visible
+            layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
+            layer.effect: MultiEffect { maskEnabled: true; maskSource: gridFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
             property real targetY: 0
             function follow() {
                 const t = root.curTile
@@ -460,7 +475,7 @@ Item {
                 const y = first && first.row === t.row && gr ? gr.y : t.y - 28
                 // The line selected near the top, unless what is below already fits.
                 const top = Math.max(0, y - 40)
-                targetY = -Math.max(0, Math.min(top, root.layout.totalH + 40 - height))
+                targetY = -Math.max(0, Math.min(top, root.layout.totalH + 72 - root.folderHeight))
             }
             Connections {
                 target: root
@@ -469,8 +484,9 @@ Item {
             }
             Item {
                 id: track
-                x: root.gridPad
-                y: viewport.targetY + root.gridPad
+                readonly property real rest: root.gridPad + viewport.above
+                x: root.gridPad + viewport.side
+                y: viewport.targetY + rest
                 Behavior on y { NumberAnimation { duration: 480 * root.motion; easing.type: Easing.OutCubic } }
                 Repeater {
                     model: root.layout.groups.length > 1 ? root.layout.groups : []
@@ -547,10 +563,15 @@ Item {
         visible: false
         layer.enabled: true
         layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
+        // Down on the collections the page has risen: it fades out under the logo and the clock.
+        property real risen: root.zone === "shelf" ? 1 : 0
+        Behavior on risen { NumberAnimation { duration: 500 * root.motion; easing.type: Easing.InOutQuad } }
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0; color: "white" }
+                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 1 - homeFade.risen) }
+                GradientStop { position: 92 / Math.max(1, homeFade.height); color: Qt.rgba(1, 1, 1, 1 - homeFade.risen) }
+                GradientStop { position: 210 / Math.max(1, homeFade.height); color: "white" }
                 // From the footer's top up: the scene's height follows the screen and the
                 // interface size (about 830 at 130 %), so the fade is placed from the bottom.
                 // Never above the row's bottom (y 690), whose selected cover stays whole.
@@ -612,7 +633,7 @@ Item {
             layer.enabled: cov.visible
             layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
             layer.effect: MultiEffect { maskEnabled: true; maskSource: covMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
-            Rectangle { anchors.fill: parent; color: cov.all ? Qt.rgba(1, 1, 1, 0.1) : root.theme.surface }
+            Rectangle { anchors.fill: parent; color: cov.all ? "#26242B" : root.theme.surface }
             BareCover { anchors.fill: parent; visible: !cov.all && covImg.opacity < 1; theme: root.theme; game: cov.g }
             Image {
                 id: covImg
@@ -655,7 +676,8 @@ Item {
         Rectangle { id: covMask; anchors.fill: parent; radius: cov.radius; visible: false; layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0); layer.enabled: true }
         Rectangle {
             visible: cov.badge !== ""
-            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 16 }
+            // At the foot: the head of a box carries its console's name.
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
             width: badgeText.implicitWidth + 32; height: 32; radius: 16
             color: Qt.rgba(0.04, 0.04, 0.055, 0.6)
             border { width: 1.5; color: Qt.rgba(1, 1, 1, 0.7) }

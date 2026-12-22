@@ -46,9 +46,13 @@ Item {
     implicitWidth: 10 * keyW + 9 * gap
     implicitHeight: field.height + 24 + 6 * keyH + 5 * gap
 
+    // With shift, the figures and signs give the other signs (a password may hold any): shown small
+    // on their keys.
+    readonly property var alt: ({ "1": "!", "2": "\"", "3": "'", "4": "$", "5": "€", "6": "^", "7": "*", "8": "(", "9": ")", "0": "+",
+                                  "_": ",", "@": ";", "?": "<", "=": ">", "&": "[", "%": "]", "#": "|", "~": "\\", ".": "{", ":": "}", "/": "`" })
     function label(r, c) {
         const k = letters[r][c]
-        return (r < 5 && upper) ? k.toUpperCase() : k
+        return (r < 5 && upper) ? (alt[k] || k.toUpperCase()) : k
     }
     function typeText(t) {
         if (text.length + t.length <= maxLength) text += t
@@ -132,6 +136,13 @@ Item {
                         border { width: keyRow.r === 5 && index === 0 && kb.upper ? 2 : 0; color: kb.theme.accent }
                         scale: cur ? 1.06 : 1
                         Behavior on scale { NumberAnimation { duration: 90 } }
+                        Text {
+                            anchors { right: parent.right; top: parent.top; rightMargin: 9; topMargin: 5 }
+                            visible: !parent.wide && !kb.upper && text !== ""
+                            text: parent.wide ? "" : kb.alt[kb.letters[keyRow.r][entry.index]] || ""
+                            color: parent.cur ? kb.theme.accentFg : kb.theme.fgFaint
+                            font { family: kb.theme.fontFamily; pixelSize: 14; weight: Font.DemiBold }
+                        }
                         Text {
                             anchors.centerIn: parent
                             text: kb.label(keyRow.r, entry.index)

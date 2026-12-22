@@ -1728,6 +1728,10 @@
         <source>unreadable RomM response (%1)</source>
         <translation>无法读取 RomM 的响应（%1）</translation>
     </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>无法访问互联网，或该网站没有响应</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2637,6 +2641,10 @@
         <source>%n h left</source>
         <translation><numerusform>剩余 %n 小时</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>RomM 的列表中有此游戏，但找不到其文件：可能已移动、重命名，或磁盘未连接。请在 RomM 中扫描游戏库，然后重试。</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -3200,14 +3208,6 @@
     <message>
         <source>Your play time</source>
         <translation>你的游戏时长</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 小时</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 分钟</translation>
     </message>
     <message>
         <source>Not played yet</source>
@@ -3969,14 +3969,6 @@
         <translation><numerusform>%n 款游戏可游玩，最近玩过的在前</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>已玩 %1 小时</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>已玩 %1 分钟</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>收藏集</translation>
     </message>
@@ -3999,6 +3991,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>还没有收藏。在游戏页面点爱心即可加入。</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>已玩 %1</translation>
     </message>
 </context>
 <context>
@@ -5112,6 +5108,10 @@
     <message>
         <source>Capitals</source>
         <translation>大写</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -7279,10 +7279,6 @@
         <translation>从未玩过</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>已玩 %1 小时</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>收藏</translation>
     </message>
@@ -7346,6 +7342,22 @@
         <source>Surprise me</source>
         <translation>随便玩一个</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 分钟</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 小时 %2 分</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 小时</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>已玩 %1</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7376,18 +7388,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 分钟</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1 小时 %2 分</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 小时</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>年份</translation>
