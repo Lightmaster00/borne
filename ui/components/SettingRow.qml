@@ -157,7 +157,7 @@ Rectangle {
         Flow {
             id: buttons
             visible: row.kind === "buttons"
-            width: Math.min(implicitW, 560)
+            width: Math.min(implicitW, 640)
             readonly property real implicitW: {
                 let w = 0
                 for (let i = 0; i < btnRep.count; i++) { const it = btnRep.itemAt(i); if (it) w += it.width + 10 }

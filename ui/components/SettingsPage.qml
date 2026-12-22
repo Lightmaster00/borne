@@ -320,7 +320,8 @@ Item {
         // Emulators of the player's own for this console: the only way to play a console Borne
         // has none for (Switch 2, PS5…), beside Borne's in developer mode.
         const mine = (settings && settings.dev ? settings.dev.own : []).filter(o => o.consoles.indexOf(c.slug) >= 0)
-        const builtIn = c.choices.filter(x => !String(x.id).startsWith("!")).length
+        // ("!" only marks a program of its own rather than a RetroArch core: Eden, Dolphin….)
+        const builtIn = c.choices.filter(x => !mine.some(o => "!" + o.id === String(x.id))).length
         if (!builtIn || devOn || mine.length) {
             mine.forEach(o => rows.push({ id: "dev-own:" + o.id, kind: "buttons", title: o.name,
                 desc: [o.exe + (o.found ? "" : "  ⚠ " + qsTr("not found")), qsTr("Arguments: %1").arg(o.args || "{rom}")].join("\n"),
@@ -688,6 +689,7 @@ Item {
     // Rows come and go (a choice can show or hide others): keep the focus on a real row, and give
     // new rows their current choice.
     onRowsChanged: {
+        seek()
         if (row >= rows.length || (rows[row] && (rows[row].kind === "header" || rows[row].kind === "note" || rows[row].kind === "thumbs")))
             row = row >= rows.length ? step(rows.length, -1) : step(row, 1) !== row ? step(row, 1) : step(row, -1)
         const c = Object.assign({}, cols)
@@ -717,10 +719,21 @@ Item {
         // Come for a file it lacks: straight to that file's line.
         const files = consoleSlug && sysFiles ? sysFiles.consoles.find(c => c.slug === consoleSlug) : null
         const lack = files ? files.items.find(i => i.required && !i.files.length) : null
-        const at = lack ? rows.findIndex(r => r.id === "sf:" + consoleSlug + "/" + lack.id) : -1
-        if (at >= 0) row = at
+        wanted = lack ? "sf:" + consoleSlug + "/" + lack.id : ""
+        seek()
         if (row < 0 || rows[row] === undefined || rows[row].kind === "header" || rows[row].kind === "note" || rows[row].kind === "thumbs") row = firstRow()
     }
+    // A line to select once it is there: a console's options come a moment after its page and move
+    // the lines below them. Forgotten at the first button.
+    property string wanted: ""
+    function seek() {
+        const i = wanted !== "" ? rows.findIndex(r => r.id === wanted) : -1
+        if (i < 0) return
+        row = i
+        settle.restart()
+    }
+    // Brought into view once the lines have their places.
+    Timer { id: settle; interval: 80; onTriggered: { const it = lines.itemAt(page.row); if (it) rowsView.ensure(it) } }
     function openConsole(slug) {
         consoleRow = row
         consoleDisplay = null; consoleOpts = null; consoleControls = null
@@ -770,6 +783,7 @@ Item {
     // Whose controls the rows change: the console open, else every game.
     function ctlScope() { return consoleSlug ? "console:" + consoleSlug : "all" }
     function handle(a) {
+        wanted = ""
         if (a === "b" || a === "start") {
             if (inRows && a === "b" && consoleSlug) { closeConsole(); return }
             if (inRows && a === "b") { inRows = false; return }
@@ -924,6 +938,7 @@ Item {
         }
 
         Repeater {
+            id: lines
             model: page.rows
             Item {
                 id: rowItem

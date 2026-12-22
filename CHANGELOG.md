@@ -14,7 +14,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 - Nothing is cut or overlaps any more: lists and grids fade out at their ends, no text shows through a panel, a long title stops before the buttons, warnings read on a white line
 - Play time as people say it (17 h 30), cover or initial beside every game in the search and the statistics
 - On-screen keyboard: every sign a password may need (`!`, `$`, `*`, `+`…), shown on its key, given by capitals
-- Safer and clearer to use: "Cancel" comes first before deleting, a missing file's line opens on that file, the buttons shown are the ones that do something, errors come in your language
+- Safer and clearer to use: "Cancel" comes first before deleting, a missing file's line opens on that file, a console with a Borne emulator no longer claims to have none, the buttons shown are the ones that do something, errors come in your language
 - A game whose file RomM no longer finds says so, and how to get it back
 
 ## 0.3.0 (2026-12-22)
