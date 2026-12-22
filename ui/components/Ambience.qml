@@ -101,7 +101,7 @@ Item {
             height: lights.height * (0.9 + 0.4 * amb.look.soft / 100)
             // The light is alive: it drifts and breathes, very slowly (the blurred picture itself
             // is not drawn again, only moved).
-            property real drift: 0
+            property real drift
             SequentialAnimation on drift {
                 loops: Animation.Infinite
                 running: lights.visible && amb.visible && !amb.paused && (!amb.theme || (amb.theme.live && amb.theme.motion > 0.5)) && Qt.application.state === Qt.ApplicationActive
