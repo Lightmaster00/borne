@@ -1064,6 +1064,12 @@ Window {
         { id: "settings", label: qsTr("Settings"), icon: "settings" },
         { id: "quit", label: qsTr("Quit Borne"), icon: "power" }
     ]
+    // What becomes of the downloads under way once Borne is closed.
+    function quitNote() {
+        if (!rows.some(g => ["queued", "downloading", "verifying", "extracting"].indexOf(g.dl_state) >= 0)) return ""
+        const b = settings ? settings.background : null
+        return b && b.on && !b.error ? qsTr("Your downloads go on with Borne closed.") : qsTr("Your downloads wait, and go on the next time Borne opens.")
+    }
     function railAction(id) {
         if (id === "home") setTab("home")
         else if (id === "store") setTab("store")
@@ -1072,7 +1078,7 @@ Window {
         else if (id === "search") openSearch("", false)
         else if (id === "settings") settingsActions.settingsMenu()
         else if (id === "profile") { sfx.play("back"); showProfiles() }
-        else if (id === "quit") menu.open(qsTr("Quit Borne?"), "", [{ id: "yes", label: qsTr("Quit") }, { id: "no", label: qsTr("Cancel") }],
+        else if (id === "quit") menu.open(qsTr("Quit Borne?"), quitNote(), [{ id: "yes", label: qsTr("Quit") }, { id: "no", label: qsTr("Cancel") }],
                                           function (c) { if (c === "yes") Qt.quit() })
     }
     // Your order: the Store's console selected one place left (-1) or right (+1).

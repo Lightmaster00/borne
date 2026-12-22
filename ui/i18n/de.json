@@ -1742,5 +1742,11 @@
  "Capitals": "Großbuchstaben",
  "%1 played": "%1 gespielt",
  "RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.": "RomM führt dieses Spiel auf, findet seine Datei aber nicht mehr: verschoben, umbenannt, oder die Festplatte fehlt. Scanne die Bibliothek in RomM und versuche es dann erneut.",
- "no Internet access, or the site does not answer": "kein Internetzugang, oder die Seite antwortet nicht"
+ "no Internet access, or the site does not answer": "kein Internetzugang, oder die Seite antwortet nicht",
+ "Downloads with Borne closed": "Downloads bei geschlossenem Borne",
+ "Borne starts quietly with the computer and finishes your downloads, even when it is closed": "Borne startet unauffällig mit dem Computer und beendet deine Downloads, auch wenn es geschlossen ist",
+ "Your downloads go on with Borne closed.": "Deine Downloads laufen weiter, wenn Borne geschlossen ist.",
+ "Your downloads wait, and go on the next time Borne opens.": "Deine Downloads warten und laufen beim nächsten Öffnen von Borne weiter.",
+ "not available in the Flatpak version yet": "in der Flatpak-Version noch nicht verfügbar",
+ "not available in this copy of Borne": "in dieser Kopie von Borne nicht verfügbar"
 }

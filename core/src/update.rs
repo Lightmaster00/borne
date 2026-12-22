@@ -780,6 +780,10 @@ fn package_dir_after_swap() -> Option<PathBuf> {
 /// the new Borne.
 pub fn exec_new_core() -> ! {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // Windows keeps a running program's file: the background process ends too (the new Borne
+    // starts it again).
+    #[cfg(windows)]
+    crate::background::stop(&crate::paths::Paths::from_env());
     #[cfg(windows)]
     if let Some([pkg, new_pkg, previous, staging]) = PENDING_SWAP.lock().unwrap_or_else(|e| e.into_inner()).take() {
         let helper = std::env::temp_dir().join(format!("borne-update-{}.exe", std::process::id()));

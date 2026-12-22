@@ -183,6 +183,7 @@ QtObject {
         else if (id === "cache") post({ stream_cache_mb: payload })
         else if (id === "channel") post({ update_channel: payload })
         else if (id === "auto") post({ update_auto: payload })
+        else if (id === "background") post({ background: payload })
         else if (id === "savesync") post({ save_sync: payload })
         else if (id === "shareplay") post({ share_play: payload })
         else if (id === "kid" || id === "kid-unrated" || id === "kid-time") actions.setKid(id, payload)

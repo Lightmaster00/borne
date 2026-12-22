@@ -1732,6 +1732,14 @@
         <source>no Internet access, or the site does not answer</source>
         <translation>sem acesso à Internet, ou o site não responde</translation>
     </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation>ainda não disponível na versão Flatpak</translation>
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation>não disponível nesta cópia do Borne</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4667,6 +4675,14 @@
         <source>Surprise me</source>
         <translation>Surpreende-me</translation>
     </message>
+    <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation>As tuas transferências continuam com o Borne fechado.</translation>
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation>As tuas transferências esperam e continuam da próxima vez que o Borne abrir.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7162,6 +7178,14 @@
     <message>
         <source>3 h</source>
         <translation>3 h</translation>
+    </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation>Transferências com o Borne fechado</translation>
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
+        <translation>O Borne arranca discretamente com o computador e termina as transferências, mesmo fechado</translation>
     </message>
 </context>
 <context>

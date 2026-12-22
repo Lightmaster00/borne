@@ -1732,6 +1732,14 @@
         <source>no Internet access, or the site does not answer</source>
         <translation>インターネットに接続できないか、サイトが応答しません</translation>
     </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation>Flatpak 版ではまだ利用できません</translation>
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation>この Borne では利用できません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4667,6 +4675,14 @@
         <source>Surprise me</source>
         <translation>おまかせ</translation>
     </message>
+    <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation>Borne を閉じてもダウンロードは続きます。</translation>
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation>ダウンロードは待機し、次に Borne を開いたときに再開します。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7162,6 +7178,14 @@
     <message>
         <source>3 h</source>
         <translation>3時間</translation>
+    </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation>Borne 終了中のダウンロード</translation>
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
+        <translation>Borne はコンピューターと一緒に静かに起動し、終了していてもダウンロードを完了します</translation>
     </message>
 </context>
 <context>

@@ -1706,5 +1706,11 @@
  "Capitals": "大写",
  "%1 played": "已玩 %1",
  "RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.": "RomM 的列表中有此游戏，但找不到其文件：可能已移动、重命名，或磁盘未连接。请在 RomM 中扫描游戏库，然后重试。",
- "no Internet access, or the site does not answer": "无法访问互联网，或该网站没有响应"
+ "no Internet access, or the site does not answer": "无法访问互联网，或该网站没有响应",
+ "Downloads with Borne closed": "Borne 关闭时继续下载",
+ "Borne starts quietly with the computer and finishes your downloads, even when it is closed": "Borne 随电脑静默启动，即使已关闭也会完成下载",
+ "Your downloads go on with Borne closed.": "关闭 Borne 后下载会继续。",
+ "Your downloads wait, and go on the next time Borne opens.": "下载将暂停，下次打开 Borne 时继续。",
+ "not available in the Flatpak version yet": "Flatpak 版本暂不支持",
+ "not available in this copy of Borne": "此 Borne 副本不支持"
 }

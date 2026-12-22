@@ -1706,5 +1706,11 @@
  "Capitals": "大文字",
  "%1 played": "プレイ時間 %1",
  "RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.": "RomM の一覧にはありますが、ファイルが見つかりません（移動、名前の変更、またはディスクの未接続）。RomM でライブラリをスキャンしてから、もう一度お試しください。",
- "no Internet access, or the site does not answer": "インターネットに接続できないか、サイトが応答しません"
+ "no Internet access, or the site does not answer": "インターネットに接続できないか、サイトが応答しません",
+ "Downloads with Borne closed": "Borne 終了中のダウンロード",
+ "Borne starts quietly with the computer and finishes your downloads, even when it is closed": "Borne はコンピューターと一緒に静かに起動し、終了していてもダウンロードを完了します",
+ "Your downloads go on with Borne closed.": "Borne を閉じてもダウンロードは続きます。",
+ "Your downloads wait, and go on the next time Borne opens.": "ダウンロードは待機し、次に Borne を開いたときに再開します。",
+ "not available in the Flatpak version yet": "Flatpak 版ではまだ利用できません",
+ "not available in this copy of Borne": "この Borne では利用できません"
 }

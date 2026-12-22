@@ -134,6 +134,11 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             if let Some(a) = body["share_play"].as_bool() {
                 app.db.set_setting("share_play", if a { "on" } else { "off" });
             }
+            if let Some(a) = body["background"].as_bool() {
+                app.db.set_setting("background", if a { "on" } else { "off" });
+                let app = app.clone();
+                std::thread::spawn(move || crate::background::apply(&app));
+            }
             if let Some(a) = body["save_sync"].as_bool() {
                 app.db.set_setting("save_sync", if a { "on" } else { "off" });
             }
