@@ -90,6 +90,66 @@ function build(w, h, d, r, opts) {
     return { positions: positions, normals: normals, uv0s: uv0s, uv1s: uv1s, indexes: indexes, groups: groups }
 }
 
+// The printed insert of a plastic case, one sheet bent round the spine (+x): front, spine, back,
+// on the case w × h × d (its spine's edges rounded by r), lifted off it by opts.off, stopping
+// opts.mx short of the opening side and opts.my short of the top and bottom, its free corners
+// cut round. Groups 0 the front, 1 the back, 2 the spine: each one's picture runs to the middle
+// of the bend, so the print goes round the edge without a seam. opts.part "lid" (the front and
+// half of the spine) or "tray" (the other half and the back): the halves of an open case.
+function wrap(w, h, d, r, opts) {
+    const hx = w / 2, hy = h / 2, hz = d / 2, off = opts.off || 0, my = opts.my, part = opts.part || ""
+    const x0 = -hx + opts.mx, R = r + off, bend = R * Math.PI / 2, flat = hx - r - x0, side = d - 2 * r
+    const Lf = flat + bend / 2, Ls = side + bend
+    const P = [], N = [], T = [], S = [], I = [[], [], [], []]
+    const steps = 10, corner = 1.6
+    // Along the sheet from the front's free edge: where it is, which way it faces.
+    function at(s) {
+        if (s <= flat) return [x0 + s, hz + off, 0, 1]
+        s -= flat
+        if (s <= bend) { const a = s / R; return [hx - r + Math.sin(a) * R, hz - r + Math.cos(a) * R, Math.sin(a), Math.cos(a)] }
+        s -= bend
+        if (s <= side) return [hx + off, hz - r - s, 1, 0]
+        s -= side
+        if (s <= bend) { const a = s / R; return [hx - r + Math.cos(a) * R, -hz + r - Math.sin(a) * R, Math.cos(a), -Math.sin(a)] }
+        return [hx - r - (s - bend), -hz - off, 0, -1]
+    }
+    const total = 2 * flat + 2 * bend + side
+    function strip(g, from, to, u) {
+        const cuts = [from, to]
+        for (const b of [flat, flat + bend + side]) for (let k = 0; k <= steps; k++) cuts.push(b + bend * k / steps)
+        // The free corners' rounding.
+        for (let k = 0; k <= 6; k++) { const c = corner * (1 - Math.cos(k / 6 * Math.PI / 2)); cuts.push(c); cuts.push(total - c) }
+        const ss = cuts.filter(s => s >= from - 1e-9 && s <= to + 1e-9).sort((a, b) => a - b).filter((s, i, l) => i === 0 || s - l[i - 1] > 1e-6)
+        const base = P.length, n = 12
+        for (const s of ss) {
+            const q = at(s), e = Math.min(s, total - s)
+            const cut = e < corner ? corner - Math.sqrt(Math.max(0, corner * corner - (corner - e) * (corner - e))) : 0
+            const top = hy - my - cut
+            for (let j = 0; j <= n; j++) {
+                const y = -top + 2 * top * j / n
+                P.push([q[0], y, q[1]]); N.push([q[2], 0, q[3]]); T.push([u(s), (y + hy - my) / (h - 2 * my)]); S.push([s / 40, y / 40])
+            }
+        }
+        for (let i = 0; i < ss.length - 1; i++) for (let j = 0; j < n; j++) {
+            const a = base + i * (n + 1) + j, b = a + 1, c = a + n + 1, e = c + 1
+            I[g].push(a, c, b, b, c, e)
+        }
+    }
+    const mid = total / 2
+    if (part !== "tray") strip(0, 0, Lf, s => s / Lf)
+    strip(2, part === "tray" ? mid : Lf, part === "lid" ? mid : Lf + Ls, s => (s - Lf) / Ls)
+    if (part !== "lid") strip(1, Lf + Ls, total, s => (s - Lf - Ls) / Lf)
+    return pack(P, N, T, S, I)
+}
+
+function pack(P, N, T, S, I) {
+    const positions = P.map(p => Qt.vector3d(p[0], p[1], p[2])), normals = N.map(p => Qt.vector3d(p[0], p[1], p[2]))
+    const uv0s = T.map(p => Qt.vector2d(p[0], p[1])), uv1s = S.map(p => Qt.vector2d(p[0], p[1]))
+    const indexes = [], groups = []
+    for (const g of I) { groups.push([indexes.length, g.length]); for (const k of g) indexes.push(k) }
+    return { positions: positions, normals: normals, uv0s: uv0s, uv1s: uv1s, indexes: indexes, groups: groups }
+}
+
 // A flat disc (a CD, DVD or Blu-ray): radius R, its centre hole radius hole, thickness t, its
 // clear hub out to radius clear. Groups: 0 the label side (+z) from the hub out, uv0 across the
 // label's square; 1 the data side (−z), uv0 likewise (its rainbow sheen); 2 the clear hub, both
