@@ -1708,5 +1708,9 @@
  "Hack": "改版",
  "Hack-ROMs": "改版 ROM",
  "Hack of %1": "%1 的改版",
- "Made from": "原版游戏"
+ "Made from": "原版游戏",
+ "All my hack-ROMs": "我的全部改版 ROM",
+ "All your hack-ROMs": "你的全部改版 ROM",
+ "No hack-ROM installed yet. Open the Store with %1 to download one.": "尚未安装改版 ROM。按 %1 打开商店下载一款。",
+ "Every hack-ROM of your server is installed here.": "服务器上的改版 ROM 都已安装在这里。"
 }

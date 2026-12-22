@@ -3909,6 +3909,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation>游戏</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改版 ROM</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4013,8 +4024,8 @@
         <translation>还没有收藏。在游戏页面点爱心即可加入。</translation>
     </message>
     <message>
-        <source>Hack</source>
-        <translation>改版</translation>
+        <source>All your hack-ROMs</source>
+        <translation>你的全部改版 ROM</translation>
     </message>
 </context>
 <context>
@@ -4666,6 +4677,22 @@
     <message>
         <source>Surprise me</source>
         <translation>随便玩一个</translation>
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation>我的全部改版 ROM</translation>
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation>尚未安装改版 ROM。按 %1 打开商店下载一款。</translation>
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation>服务器上的改版 ROM 都已安装在这里。</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改版 ROM</translation>
     </message>
 </context>
 <context>
@@ -7357,10 +7384,6 @@
     <message>
         <source>Surprise me</source>
         <translation>随便玩一个</translation>
-    </message>
-    <message>
-        <source>Hack-ROMs</source>
-        <translation>改版 ROM</translation>
     </message>
 </context>
 <context>

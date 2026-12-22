@@ -3909,6 +3909,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4013,7 +4024,7 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Hack</source>
+        <source>All your hack-ROMs</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4665,6 +4676,22 @@
     </message>
     <message>
         <source>Surprise me</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7356,10 +7383,6 @@
     </message>
     <message>
         <source>Surprise me</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Hack-ROMs</source>
         <translation type="unfinished" />
     </message>
 </context>

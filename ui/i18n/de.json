@@ -1744,5 +1744,9 @@
  "Hack": "Hack",
  "Hack-ROMs": "ROM-Hacks",
  "Hack of %1": "Hack von %1",
- "Made from": "Basiert auf"
+ "Made from": "Basiert auf",
+ "All my hack-ROMs": "Alle meine ROM-Hacks",
+ "All your hack-ROMs": "Alle deine ROM-Hacks",
+ "No hack-ROM installed yet. Open the Store with %1 to download one.": "Noch kein ROM-Hack installiert. Öffne den Store mit %1, um einen herunterzuladen.",
+ "Every hack-ROM of your server is installed here.": "Alle ROM-Hacks deines Servers sind hier installiert."
 }

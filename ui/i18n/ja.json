@@ -1708,5 +1708,9 @@
  "Hack": "改造",
  "Hack-ROMs": "改造ROM",
  "Hack of %1": "%1 の改造版",
- "Made from": "元のゲーム"
+ "Made from": "元のゲーム",
+ "All my hack-ROMs": "自分の改造ROMすべて",
+ "All your hack-ROMs": "あなたの改造ROMすべて",
+ "No hack-ROM installed yet. Open the Store with %1 to download one.": "まだ改造ROMがインストールされていません。%1 でストアを開いてダウンロードしてください。",
+ "Every hack-ROM of your server is installed here.": "サーバーの改造ROMはすべてここにインストールされています。"
 }

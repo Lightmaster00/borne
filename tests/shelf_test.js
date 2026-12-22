@@ -17,7 +17,7 @@ const ctx = {
 vm.createContext(ctx)
 vm.runInContext("String.prototype.arg = function (a) { return this.replace(/%\\d/, a) }", ctx)
 vm.runInContext("var Cases = (function () {" + load("Cases.js") + "; return { of, tint, ratio, setRatios } })()", ctx)
-vm.runInContext(load("Shelf.js") + "; this.Shelf = { build, move, jumpGroup, sortsFor, quickFilters, tabOf, ready, orderConsoles, consoleOrders, layouts, recents, collections, storeCards, resumeOffer }", ctx)
+vm.runInContext(load("Shelf.js") + "; this.Shelf = { build, move, jumpGroup, sortsFor, quickFilters, tabOf, ready, orderConsoles, consoleOrders, layouts, recents, collections, storeCards, sideOf, resumeOffer }", ctx)
 const S = ctx.Shelf
 // Arrays made in the other context: compared by value.
 const same = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b))
@@ -152,10 +152,15 @@ assert.strictEqual(S.layouts().length, 3)
     assert.ok(cols.every(c => c.covers.length <= 4))
     const fav = rows.filter(g => S.ready(g) && g.favourite).length
     assert.strictEqual(cols[0].count, fav)
-    // Hack-ROMs: a collection only when there are some ready here.
-    assert.ok(!cols.some(c => c.kind === "hack"))
+    // The hack-ROMs' side: a hack is on it and nowhere on the games' side.
     const hacked = rows.map(g => g.rom_id === r0.rom_id ? Object.assign({}, g, { hack: true }) : g)
-    assert.strictEqual(S.collections(hacked, consoles).find(c => c.kind === "hack").count, 1)
+    same(S.recents(S.sideOf(hacked, true), 12), [r0.rom_id])
+    assert.ok(!S.recents(S.sideOf(hacked, false), 500).includes(r0.rom_id))
+    assert.strictEqual(S.sideOf(hacked, true).length + S.sideOf(hacked, false).length, rows.length)
+    const shown = hacks => S.build(hacked, opt({ sort: "name", layout: "grid", width: 1600, height: 760, hacks })).tiles.map(t => hacked[t.idx].rom_id)
+    same(shown(true), [r0.rom_id])
+    assert.ok(!shown(false).includes(r0.rom_id))
+    assert.strictEqual(shown(false).length, grid.tiles.length - 1)
     // Favourites stays even when empty.
     assert.strictEqual(S.collections(rows.map(g => Object.assign({}, g, { favourite: false })), consoles)[0].count, 0)
     const cards = S.storeCards(rows, consoles)

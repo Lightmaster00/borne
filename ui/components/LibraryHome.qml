@@ -30,6 +30,17 @@ Item {
     property var collections: []
     property int shelfIndex: 0
     property int homeCount: 0
+    // The hack-ROMs' side: its own home and Store. Going from one side to the other, the page
+    // comes back in from below.
+    property bool hacks: false
+    onHacksChanged: sideIn.restart()
+    ParallelAnimation {
+        id: sideIn
+        NumberAnimation { target: sideShift; property: "y"; from: 46; to: 0; duration: 520 * root.motion; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "sideShown"; from: 0; to: 1; duration: 420 * root.motion; easing.type: Easing.OutQuad }
+    }
+    property real sideShown: 1
+    transform: Translate { id: sideShift }
     // Store: the consoles' cards (Shelf.storeCards).
     property var wall: []
     property int wallIndex: 0
@@ -97,7 +108,7 @@ Item {
     Item {
         id: home
         anchors.fill: parent
-        opacity: root.onHome ? 1 : 0
+        opacity: root.onHome ? root.sideShown : 0
         visible: opacity > 0
         x: root.onHome ? 0 : -120
         Behavior on opacity { NumberAnimation { duration: 450 * root.motion; easing.type: Easing.InOutQuad } }
@@ -219,7 +230,7 @@ Item {
                 Text {
                     text: {
                         const g = root.curGame
-                        if (!g) return qsTr("All your games")
+                        if (!g) return root.hacks ? qsTr("All your hack-ROMs") : qsTr("All your games")
                         const c = root.shortName(g.platform_slug)
                         return g.last_played > 0 ? qsTr("%1 · played %2").arg(c).arg(root.agoText(g.last_played).toLowerCase()) : qsTr("%1 · never played").arg(c)
                     }
@@ -285,7 +296,7 @@ Item {
     Item {
         id: store
         anchors.fill: parent
-        opacity: root.onStore ? 1 : 0
+        opacity: root.onStore ? root.sideShown : 0
         visible: opacity > 0
         x: root.onStore ? 0 : 120
         Behavior on opacity { NumberAnimation { duration: 450 * root.motion; easing.type: Easing.InOutQuad } }
@@ -538,20 +549,6 @@ Item {
     // ================= pieces =================
 
     // A cover with rounded corners: the image, else the title on the game's colour; "See all".
-    // On a hack-ROM's cover, which is often the official game's: what tells them apart.
-    component HackTag: Rectangle {
-        width: hackText.implicitWidth + 20; height: 26; radius: 13
-        color: Qt.rgba(0.04, 0.04, 0.055, 0.78)
-        border { width: 1.5; color: Qt.rgba(1, 1, 1, 0.7) }
-        Text {
-            id: hackText
-            anchors.centerIn: parent
-            text: qsTr("Hack")
-            color: "#ffffff"
-            font { family: root.theme.fontFamily; pixelSize: 13; weight: Font.ExtraBold }
-        }
-    }
-
     component Cover: Item {
         id: cov
         property var g: null
@@ -646,7 +643,6 @@ Item {
                 font { family: root.theme.fontFamily; pixelSize: 14; weight: Font.ExtraBold }
             }
         }
-        HackTag { visible: !cov.all && !!cov.g && cov.g.hack; anchors { left: parent.left; top: parent.top; margins: 14 } }
         Accessible.role: Accessible.Button
         Accessible.name: all ? qsTr("See all") : g ? g.name : ""
     }
@@ -669,7 +665,7 @@ Item {
         Accessible.name: c.name
         // Each kind's sign and colour; a console's are its logo and its tint.
         readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"],
-                                       again: ["clock", "#B7802A"], hack: ["wand", "#B4508F"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["heart", ""]
+                                       again: ["clock", "#B7802A"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["heart", ""]
         readonly property color hue: c.kind === "console" ? Cases.tint(c.slug) : sign[1]
         FocusGlow { on: fo.on; tint: fo.hue; ringColor: root.theme.fg; radius: 22; gap: 9; line: 4; motion: root.motion }
         Rectangle {
@@ -1175,7 +1171,6 @@ Item {
             }
         }
         Rectangle { id: tileMask; width: tile.width; height: tile.t.h; radius: 12; visible: false; layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0); layer.enabled: tile.visible }
-        HackTag { visible: !!tile.g && tile.g.hack; x: 10; y: 10 }
         Column {
             visible: tile.t.caption
             y: tile.t.h + 12

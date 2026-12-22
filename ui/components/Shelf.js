@@ -139,7 +139,7 @@ function quickFilters(tab) {
 }
 
 // The shelf. rows: the library (every game); opt: { tab: "home" | "store", console: tab slug or
-// "", quick: { id: true }, collection (a home collection's { kind, groups }), genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
+// "", hacks (the hack-ROMs' side: only them, else none of them), quick: { id: true }, collection (a home collection's { kind, groups }), genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
 // name }] in their order, now, fmtSize, tileH (the covers' height, else from the shelf's size),
 // justify (grid: each line fills the width) }.
 // Returns { tiles: [{ idx, x, cx, y, w, h, row, sub, group, caption }], groups: [{ x, y, w, label,
@@ -153,6 +153,7 @@ function build(rows, opt) {
     for (let i = 0; i < rows.length; i++) {
         const g = rows[i]
         if ((tab === "store") === ready(g)) continue
+        if (!!g.hack !== !!opt.hacks) continue
         if (opt.console && tabOf(g.platform_slug) !== opt.console) continue
         if (quick.some(q => !q.test(g))) continue
         if (opt.collection && !inCollection(opt.collection, g, now)) continue
@@ -371,6 +372,10 @@ function orderConsoles(consoles, order, rows, tab, custom) {
 
 // ---------- the home (P11) ----------
 
+// The library has two sides, never mixed on screen: the games, and the hack-ROMs (X goes from one
+// to the other). The games of a side.
+function sideOf(rows, hacks) { return (rows || []).filter(g => !!g.hack === !!hacks) }
+
 // The home's row: the games ready here, the last played first (those never played after them, by
 // name). Their rom ids, at most n.
 function recents(rows, n) {
@@ -400,7 +405,6 @@ function inCollection(c, g, now) {
     case "fav": return !!g.favourite
     case "multi": return maxPlayers(g) >= 2
     case "never": return !g.last_played
-    case "hack": return !!g.hack
     case "again": return !!g.last_played && (now || Date.now()) / 1000 - g.last_played > AGAIN_AFTER
     case "romm": return (c.groups || []).indexOf(g.group_key) >= 0
     case "console": return tabOf(g.platform_slug) === c.slug
@@ -409,9 +413,9 @@ function inCollection(c, g, now) {
 }
 
 // The home's collections: Favourites (always, so it says how to fill it), Two players, Never
-// played, To play again, Hack-ROMs (games made by players), the profile's RomM collections (`romm`: [{ key, name, groups }]), one
+// played, To play again, the profile's RomM collections (`romm`: [{ key, name, groups }]), one
 // per console with games ready here (in `consoles`' order), then Surprise me (a game at random).
-// [{ id, kind: "fav" | "multi" | "never" | "again" | "hack" | "romm" | "console" | "random", slug, name,
+// [{ id, kind: "fav" | "multi" | "never" | "again" | "romm" | "console" | "random", slug, name,
 //    count, covers: [up to 4 cover URLs], groups (romm) }]
 function collections(rows, consoles, romm, now) {
     const home = (rows || []).filter(ready).sort(compare("played"))
@@ -419,8 +423,7 @@ function collections(rows, consoles, romm, now) {
                                                                   covers: list.slice(0, 4).map(g => g.cover || ""), groups: groups || [] })
     const of = c => home.filter(g => inCollection(c, g, now))
     const out = [make("fav", "fav", "", qsTr("Favourites"), of({ kind: "fav" }))]
-    for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")],
-                                ["hack", qsTr("Hack-ROMs")]]) {
+    for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
         const list = of({ kind })
         if (list.length) out.push(make(kind, kind, "", name, list))
     }

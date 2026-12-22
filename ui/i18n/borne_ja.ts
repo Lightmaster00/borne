@@ -3909,6 +3909,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation>ゲーム</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改造ROM</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4013,8 +4024,8 @@
         <translation>お気に入りはまだありません。ゲームページのハートで追加できます。</translation>
     </message>
     <message>
-        <source>Hack</source>
-        <translation>改造</translation>
+        <source>All your hack-ROMs</source>
+        <translation>あなたの改造ROMすべて</translation>
     </message>
 </context>
 <context>
@@ -4666,6 +4677,22 @@
     <message>
         <source>Surprise me</source>
         <translation>おまかせ</translation>
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation>自分の改造ROMすべて</translation>
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation>まだ改造ROMがインストールされていません。%1 でストアを開いてダウンロードしてください。</translation>
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation>サーバーの改造ROMはすべてここにインストールされています。</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改造ROM</translation>
     </message>
 </context>
 <context>
@@ -7357,10 +7384,6 @@
     <message>
         <source>Surprise me</source>
         <translation>おまかせ</translation>
-    </message>
-    <message>
-        <source>Hack-ROMs</source>
-        <translation>改造ROM</translation>
     </message>
 </context>
 <context>

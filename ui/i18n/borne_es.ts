@@ -3909,6 +3909,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation>Juegos</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>Hacks de ROM</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4013,8 +4024,8 @@
         <translation>Aún no hay favoritos. En la página de un juego, el corazón lo añade aquí.</translation>
     </message>
     <message>
-        <source>Hack</source>
-        <translation>Hack</translation>
+        <source>All your hack-ROMs</source>
+        <translation>Todos tus hacks de ROM</translation>
     </message>
 </context>
 <context>
@@ -4666,6 +4677,22 @@
     <message>
         <source>Surprise me</source>
         <translation>Sorpréndeme</translation>
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation>Todos mis hacks de ROM</translation>
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation>Aún no hay hacks de ROM instalados. Abre la Tienda con %1 para descargar uno.</translation>
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation>Todos los hacks de ROM de tu servidor están instalados aquí.</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>Hacks de ROM</translation>
     </message>
 </context>
 <context>
@@ -7357,10 +7384,6 @@
     <message>
         <source>Surprise me</source>
         <translation>Sorpréndeme</translation>
-    </message>
-    <message>
-        <source>Hack-ROMs</source>
-        <translation>Hacks de ROM</translation>
     </message>
 </context>
 <context>
