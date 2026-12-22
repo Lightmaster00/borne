@@ -1724,6 +1724,10 @@
         <source>no game running</source>
         <translation>aucun jeu en cours</translation>
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation>réponse de RomM illisible (%1)</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4717,6 +4721,10 @@
         <source>Esc</source>
         <translation>Échap</translation>
     </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Majuscules</translation>
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>
@@ -5078,10 +5086,6 @@
         <translation>Effacer</translation>
     </message>
     <message>
-        <source>Shift</source>
-        <translation>Majuscules</translation>
-    </message>
-    <message>
         <source>Space</source>
         <translation>Espace</translation>
     </message>
@@ -5104,6 +5108,10 @@
     <message>
         <source>RomM servers found: %1. The first is filled in; press Start to connect.</source>
         <translation>Serveurs RomM trouvés : %1. Le premier est rempli ; appuie sur Start pour te connecter.</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Majuscules</translation>
     </message>
 </context>
 <context>

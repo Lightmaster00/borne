@@ -57,6 +57,7 @@ Version 1.8 — November 2026
 | 1.33 | Status top right: once every game is listed, a sync still fetching covers says how many are left instead of staying on "Syncing N/N". |
 | 1.34 | Game page: left from its first button reaches the rail (up/down along it, A goes there, right or B back to the page). Its header shows the console's logo (or name) once: where it was opened from only when that is not the console, its state only while something happens. Summaries' HTML entities (&quot;…) shown as characters. The server's status top right appears only when RomM cannot be reached; the footer's hairline is gone. |
 | 1.35 | A sync that has not counted the games yet says "Syncing the library…" (not 0/0). On a game's page with the rail focused, the footer shows the rail's buttons. |
+| 1.90 | RomM 5.5: signing in with a password works again. RomM 5.5 gives no device the right to list its accounts (`users.read`) and refuses the whole request that asks for it; Borne asks again without it (`pairing::login`), and "Add a profile" then asks for the account's name instead of showing the list. The integration test runs against RomM 5.4.1 and 5.5.2. On-screen keyboard: a stick pressed locks capitals until pressed again; X still makes one capital. |
 | 1.88 | Statistics (`stats.rs`, `StatsPanel.qml`). Each session is kept dated (`play_sessions`: profile, game group, console, start, length) beside the totals of `play_stats`. Statistics, from the menu on the left, open beside it like Downloads: a year's time played, games played, sessions and days with a game; its ten most played games with a bar of their time; its consoles. Left and right change the year (newest first); the foot says the time since the first game, which counts the sessions before 0.3 too. `GET /api/v1/stats?year=` answers for the active profile only. |
 | 1.87 | A child profile's play time a day (`kids.rs`: `minutes` in `kid.<id>`, 30 min to 3 h, set with the parent code like the other limits). The day is counted from local midnight over `play_sessions` (a session begun before midnight counts for its part after it). A game is refused once the time is used ("today's play time is used up"); one started with five minutes or less left says so. During the game (`emulators::session::watch_time`), five minutes before the end the game pauses and the Guide menu says to save (back to the game by itself after 30 s); at the end a RetroArch game is saved where it is (a state, as "Save here"), paused with the news — only "Quit the game" offered, "back to the game" refused by the core — and closed a minute later. |
 | 1.86 | X in a folder (a console, a collection, the Store's console): one of its games at random, selected and opened, never the one already selected; beside the home's Surprise me, which draws from every installed game. |
@@ -506,7 +507,7 @@ reuse is planned. Any reuse would require a GPL-3.0-compatible license (Borne is
 
 RomM remains the remote source of truth for accounts, permissions, library, metadata and synced saves.
 The target is the latest stable release; Borne declares a minimum supported version and cleanly refuses
-an older one. Development and tests run against RomM 5.4.1.
+an older one. Development and tests run against RomM 5.4.1 and 5.5.2.
 
 ### 6.2 Authentication and profile pairing
 

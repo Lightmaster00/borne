@@ -18,7 +18,7 @@ Rectangle {
     property bool secret: false
     property int limit: 80
     function open(t, initial, cb, hint, hidden, limit) {
-        title = t; nameKb.text = initial; callback = cb; nameEntry.limit = limit || 80
+        title = t; nameKb.text = initial; nameKb.caps = false; nameKb.shift = false; callback = cb; nameEntry.limit = limit || 80
         placeholder = hint || qsTr("Profile name"); secret = !!hidden
         visible = true
     }
@@ -49,7 +49,7 @@ Rectangle {
         }
         HintBar {
             theme: nameEntry.win.theme
-            hints: [["A", qsTr("Key"), "a", ""], ["B", qsTr("Erase"), "b", "⌫"], ["Start", qsTr("Confirm"), "start", qsTr("Enter")], ["Select", qsTr("Cancel"), "select", qsTr("Esc")]]
+            hints: [["A", qsTr("Key"), "a", ""], ["B", qsTr("Erase"), "b", "⌫"], ["L3", qsTr("Capitals"), "l3", ""], ["Start", qsTr("Confirm"), "start", qsTr("Enter")], ["Select", qsTr("Cancel"), "select", qsTr("Esc")]]
         }
     }
 }

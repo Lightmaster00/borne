@@ -1724,6 +1724,10 @@
         <source>no game running</source>
         <translation>起動中のゲームはありません</translation>
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation>RomMの応答を読み取れません（%1）</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4717,6 +4721,10 @@
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
+    <message>
+        <source>Capitals</source>
+        <translation>大文字</translation>
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>
@@ -5090,10 +5098,6 @@
         <translation>消去</translation>
     </message>
     <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
         <source>Space</source>
         <translation>スペース</translation>
     </message>
@@ -5104,6 +5108,10 @@
     <message>
         <source>Enter</source>
         <translation>Enter</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>大文字</translation>
     </message>
 </context>
 <context>

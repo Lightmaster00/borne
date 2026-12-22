@@ -113,8 +113,9 @@ fn complete(app: &Shared, client: &crate::romm::Client, profile_id: &str, token:
 
 /// Pairs a profile with the RomM account's own name and password, without the phone: Borne asks
 /// for a pairing code and approves it itself with the account's credentials (which are not kept).
-/// An administrator's profile also gets the right to list the server's accounts, for the next
-/// "Add a profile".
+/// On a RomM older than 5.5, an administrator's profile also gets the right to list the server's
+/// accounts, for the next "Add a profile"; RomM 5.5 gives it to no device, and refuses a request
+/// that asks for it: Borne then asks again without it (the account's name is typed).
 pub fn login(app: &Shared, profile_id: &str, username: &str, password: &str) -> Result<(), String> {
     use crate::romm::{RommError, SCOPES};
     let profile = app.db.profile(profile_id).ok_or("unknown profile")?;
@@ -123,7 +124,14 @@ pub fn login(app: &Shared, profile_id: &str, username: &str, password: &str) -> 
     let name = format!("Borne – {} ({})", hostname(), profile.name);
     let mut wide: Vec<&str> = SCOPES.to_vec();
     wide.push("users.read");
-    let init = client.device_init_with(&identifier, &name, &wide).map_err(|e| e.to_string())?;
+    let init = match client.device_init_with(&identifier, &name, &wide) {
+        Err(RommError::Http(400 | 422, _)) => {
+            wide.truncate(SCOPES.len());
+            client.device_init_with(&identifier, &name, SCOPES)
+        }
+        other => other,
+    }
+    .map_err(|e| e.to_string())?;
     let wrong = |e: RommError| match e {
         RommError::Unauthorized => "wrong user name or password".to_string(),
         e => e.to_string(),
@@ -183,4 +191,59 @@ pub fn qr_svg(url: &str) -> Option<String> {
             .light_color(svg::Color("#ffffff"))
             .build(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{Arc, Mutex};
+
+    /// A RomM that answers the sign-in, and refuses `users.read` to devices as 5.5 does when
+    /// `strict`. Returns its address and the scopes each request asked for.
+    fn romm(strict: bool) -> (String, Arc<Mutex<Vec<String>>>) {
+        let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", server.server_addr().to_ip().unwrap());
+        let asked = Arc::new(Mutex::new(vec![]));
+        let seen = asked.clone();
+        std::thread::spawn(move || {
+            for mut req in server.incoming_requests() {
+                let mut body = String::new();
+                let _ = req.as_reader().read_to_string(&mut body);
+                let path = req.url().split('?').next().unwrap_or("").to_string();
+                let (code, answer) = match path.as_str() {
+                    "/api/auth/device/init" => {
+                        seen.lock().unwrap().push(body.clone());
+                        if strict && body.contains("users.read") {
+                            (422, r#"{"detail":[{"msg":"Value error, A device can't hold these scopes: users.read"}]}"#)
+                        } else {
+                            (201, r#"{"device_code":"d","user_code":"U","verification_path_complete":"/p","expires_in":600,"interval":5}"#)
+                        }
+                    }
+                    "/api/auth/device/approve" => (200, "{}"),
+                    "/api/auth/device/token" => (200, r#"{"access_token":"rmm_t","device_id":"dev"}"#),
+                    "/api/users/me" => (200, r#"{"id":7,"username":"light"}"#),
+                    _ => (200, "[]"),
+                };
+                let _ = req.respond(tiny_http::Response::from_string(answer).with_status_code(code));
+            }
+        });
+        (url, asked)
+    }
+
+    #[test]
+    fn signs_in_whether_or_not_romm_lets_devices_list_accounts() {
+        for (strict, requests) in [(false, 1), (true, 2)] {
+            let dir = tempfile::tempdir().unwrap();
+            let app = crate::state::test_app(dir.path(), Default::default());
+            app.paths.ensure().unwrap();
+            let (url, asked) = romm(strict);
+            app.db.set_setting("romm_url", &url);
+            app.db.add_profile("p1", "Light").unwrap();
+            login(&app, "p1", "light", "pw").unwrap();
+            assert!(app.db.profile("p1").unwrap().paired);
+            let asked = asked.lock().unwrap();
+            assert_eq!(asked.len(), requests);
+            assert_eq!(asked.last().unwrap().contains("users.read"), !strict);
+        }
+    }
 }
