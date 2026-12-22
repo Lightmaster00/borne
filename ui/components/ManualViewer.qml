@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Pdf
 
 // A game's manual, from RomM, read on screen with the controller (Main.openManual).
@@ -22,6 +23,7 @@ Rectangle {
     visible: shown
     anchors.fill: parent
     color: viewer.theme.bg
+    WarmRoom { anchors.fill: parent; theme: viewer.theme; strength: 0.14 }
 
     function open(t, k, value) {
         title = t; kind = k; page = 0; zoom = 1
@@ -94,8 +96,12 @@ Rectangle {
         font { family: viewer.theme.fontFamily; pixelSize: 20 }
     }
 
+    ScrollFade { id: textFade; theme: viewer.theme; view: flick }
     Flickable {
         id: flick
+        layer.enabled: viewer.kind !== "pdf" && textFade.on
+        layer.textureSize: viewer.theme ? viewer.theme.tex(width, height) : Qt.size(0, 0)
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: textFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         anchors { left: parent.left; right: parent.right; top: heading.bottom; bottom: hints.top; topMargin: 24; bottomMargin: 24 }
         clip: true
         interactive: false
@@ -105,6 +111,8 @@ Rectangle {
         Behavior on contentX { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
         // The page fits the screen at zoom 1; drawn at the size shown, so it stays sharp zoomed.
+        // The paper: a PDF drawn without a ground of its own would be black on the dark room.
+        Rectangle { visible: pageImage.visible && pageImage.status === Image.Ready; x: pageImage.x; y: pageImage.y; width: pageImage.width; height: pageImage.height; color: "white" }
         PdfPageImage {
             id: pageImage
             visible: viewer.kind === "pdf"

@@ -2236,7 +2236,7 @@ Window {
         anchors.fill: parent
         z: 70
         visible: !!win.capture
-        color: Qt.rgba(0.02, 0.024, 0.04, 0.82)
+        color: Qt.rgba(0.028, 0.023, 0.026, 0.96)
         Column {
             anchors.centerIn: parent
             width: Math.min(parent.width - 160, 900)

@@ -54,7 +54,7 @@ Item {
     opacity: shown ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0.02, 0.024, 0.04, 0.96) }
+    WarmRoom { anchors.fill: parent; theme: code.theme }
 
     Column {
         id: body

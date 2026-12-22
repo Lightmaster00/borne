@@ -2105,6 +2105,10 @@
         <source>Skip</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Devices</name>
@@ -2897,6 +2901,18 @@
     </message>
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Decline</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -3895,6 +3911,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Choose</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3911,7 +3931,7 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>A: see it now</source>
+        <source>See it now</source>
         <translation type="unfinished" />
     </message>
 </context>

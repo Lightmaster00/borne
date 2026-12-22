@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 // Pairing a profile with RomM: a code and a QR code to approve from a phone or a computer.
 import QtQuick
 import Borne.Theme
+import "CoreText.js" as CoreText
 
 Item {
     id: screen
@@ -26,15 +27,18 @@ Item {
         else if (a === "a" && failed) retry()
     }
 
-    Rectangle { anchors.fill: parent; color: screen.theme.bg }
-
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 72
-        spacing: 40
+        y: screen.brandShown ? 56 : 100
+        // All of it above the buttons, whatever the interface size.
+        transformOrigin: Item.Top
+        scale: Math.min(1, (screen.height - y - 64 - 24) / Math.max(1, height))
+        spacing: 36
 
-        Brand { anchors.horizontalCenter: parent.horizontalCenter; size: 44; opacity: screen.brandShown ? 1 : 0 }
+        // The first start shows its own steps above.
+        Brand { visible: screen.brandShown; anchors.horizontalCenter: parent.horizontalCenter; size: 44 }
         Row {
+            visible: screen.brandShown
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
             Repeater {
@@ -90,7 +94,7 @@ Item {
                 Text {
                     visible: screen.state_ === "waiting"
                     text: screen.pairing ? screen.pairing.user_code : ""
-                    color: screen.theme.accentInk
+                    color: screen.theme.fg
                     font { family: screen.theme.displayFont; pixelSize: 88; weight: Font.ExtraBold; letterSpacing: 12 }
                     Accessible.name: qsTr("Pairing code %1").arg(text)
                 }
@@ -111,7 +115,7 @@ Item {
                             case "approved": return qsTr("Profile paired")
                             case "denied": return qsTr("Pairing refused in RomM. %1 to start again.").arg(screen.theme.key("a"))
                             case "expired": return qsTr("The code expired. %1 to get a new one.").arg(screen.theme.key("a"))
-                            default: return qsTr("Error: %1. %2 to retry.").arg(screen.pairing && screen.pairing.error ? screen.pairing.error : qsTr("unknown")).arg(screen.theme.key("a"))
+                            default: return qsTr("Error: %1. %2 to retry.").arg(screen.pairing && screen.pairing.error ? CoreText.tr(screen.pairing.error) : qsTr("unknown")).arg(screen.theme.key("a"))
                             }
                         }
                         color: screen.failed ? screen.theme.bad : screen.theme.fgMuted
@@ -153,7 +157,7 @@ Item {
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 64
-        color: screen.theme.bg
+        color: "transparent"
         Rectangle { width: parent.width; height: 1; color: screen.theme.raised }
         HintBar {
             x: 52; anchors.verticalCenter: parent.verticalCenter

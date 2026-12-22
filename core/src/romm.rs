@@ -675,6 +675,30 @@ pub fn percent_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
+
+    /// A server that answers each request with the next of `answers` (status line, body).
+    fn answering(answers: Vec<(&'static str, &'static str)>) -> String {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for (status, body) in answers {
+                let (mut c, _) = l.accept().unwrap();
+                let _ = c.read(&mut [0u8; 4096]);
+                let _ = write!(c, "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+            }
+        });
+        base
+    }
+
+    #[test]
+    fn a_file_gone_from_the_disk_is_told_from_one_unknown() {
+        let base = answering(vec![("404 Not Found", "<html>404 nginx</html>"), ("404 Not Found", r#"{"detail":"File not found"}"#)]);
+        let client = Client::new(&base, None);
+        let file: RomFile = serde_json::from_str(r#"{"id":7,"file_name":"Game [0100][v0].nsz"}"#).unwrap();
+        assert!(matches!(client.open_file(&file, 0), Err(RommError::Missing(n)) if n == "Game [0100][v0].nsz"));
+        assert!(matches!(client.open_file(&file, 0), Err(RommError::Http(404, d)) if d == "File not found"));
+    }
 
     #[test]
     fn roms_page_shapes() {

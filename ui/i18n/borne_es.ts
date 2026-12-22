@@ -2105,6 +2105,10 @@
         <source>Skip</source>
         <translation>Omitir</translation>
     </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
 </context>
 <context>
     <name>Devices</name>
@@ -2898,6 +2902,18 @@
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>Los amigos juegan juntos desde la página de cualquier juego. Una invitación llega sobre lo que estés viendo.</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Elegir</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Rechazar</translation>
     </message>
 </context>
 <context>
@@ -3895,6 +3911,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation>Quedan cinco minutos de juego hoy: guarda tu partida ahora</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>Elegir</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3911,8 +3931,8 @@
         <translation>Portadas: quedan %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A: verlo ahora</translation>
+        <source>See it now</source>
+        <translation>Verla ahora</translation>
     </message>
 </context>
 <context>

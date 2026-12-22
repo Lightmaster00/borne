@@ -2105,6 +2105,10 @@
         <source>Skip</source>
         <translation>スキップ</translation>
     </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
 </context>
 <context>
     <name>Devices</name>
@@ -2898,6 +2902,18 @@
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>フレンドはどのゲームのページからでもいっしょに遊べます。招待は画面の上に表示されます。</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>選ぶ</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒否</translation>
     </message>
 </context>
 <context>
@@ -3895,6 +3911,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation>今日のプレイ時間は残り5分です。今のうちにセーブしてください</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>選ぶ</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3911,8 +3931,8 @@
         <translation>カバー：残り %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A：今すぐ見る</translation>
+        <source>See it now</source>
+        <translation>今すぐ見る</translation>
     </message>
 </context>
 <context>

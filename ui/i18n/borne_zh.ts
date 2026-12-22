@@ -2105,6 +2105,10 @@
         <source>Skip</source>
         <translation>跳过</translation>
     </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
 </context>
 <context>
     <name>Devices</name>
@@ -2898,6 +2902,18 @@
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>好友可以从任意游戏页面一起游玩。邀请会显示在当前屏幕上方。</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>选择</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒绝</translation>
     </message>
 </context>
 <context>
@@ -3895,6 +3911,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation>今天还剩五分钟游戏时间：现在就存档吧</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>选择</translation>
+    </message>
 </context>
 <context>
     <name>ImportScreen</name>
@@ -3911,8 +3931,8 @@
         <translation>封面：剩余 %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A：立即查看</translation>
+        <source>See it now</source>
+        <translation>立即查看</translation>
     </message>
 </context>
 <context>

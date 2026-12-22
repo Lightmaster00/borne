@@ -47,6 +47,7 @@ Item {
         visible: start.win.view === "server" && start.win.overlay !== "settings"
         theme: start.win.theme
         brandShown: !start.win.onboarding
+        canCancel: !!(start.win.status && start.win.status.server_url)
         function connect(url) {
             busy = true
             start.win.api("POST", "/api/v1/server", { url: url }, function (r, err) {

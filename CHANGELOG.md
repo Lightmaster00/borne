@@ -16,6 +16,10 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 - On-screen keyboard: every sign a password may need (`!`, `$`, `*`, `+`…), shown on its key, given by capitals
 - Safer and clearer to use: "Cancel" comes first before deleting, a missing file's line opens on that file, a console with a Borne emulator no longer claims to have none, the buttons shown are the ones that do something, errors come in your language
 - A game whose file RomM no longer finds says so, and how to get it back
+- A PDF manual without a background of its own is read on white paper, no longer black on black
+- The Guide menu scrolls when a game has several discs, instead of going past the screen
+- A failed download tells its reason in full; only what is moving counts as in progress
+- A friend request can be declined or blocked, and an error adding a friend is shown
 
 ## 0.3.0 (2026-12-22)
 

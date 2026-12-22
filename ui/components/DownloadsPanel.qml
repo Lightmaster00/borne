@@ -29,6 +29,8 @@ Item {
     // In progress first (in their order), then the finished ones (the list comes most recent first).
     readonly property var ordered: downloads.filter(d => isActive(d)).concat(downloads.filter(d => !isActive(d)))
     readonly property int activeCount: downloads.filter(d => isActive(d)).length
+    // Moving or about to (a failed or paused one waits for the player).
+    readonly property int runningCount: downloads.filter(d => ["queued", "downloading", "verifying", "extracting"].indexOf(d.state) >= 0).length
     readonly property bool finishedAny: activeCount < downloads.length
 
     // Speed: bytes per second of each download, from the last two refreshes (smoothed).
@@ -147,7 +149,7 @@ Item {
         Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 260; radius: 28
-            opacity: panel.activeCount ? 0.5 : 0.2
+            opacity: panel.runningCount ? 0.5 : 0.2
             Behavior on opacity { NumberAnimation { duration: 600 } }
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(0.35, 0.55, 1, 0.22) }
@@ -172,7 +174,7 @@ Item {
                 Text {
                     id: sub
                     anchors.baseline: title.baseline
-                    text: panel.activeCount ? qsTr("%n in progress", "", panel.activeCount) + (panel.totalSpeed > 0 ? "  ·  " + panel.fmtSpeed(panel.totalSpeed) : "") : ""
+                    text: panel.runningCount ? qsTr("%n in progress", "", panel.runningCount) + (panel.totalSpeed > 0 ? "  ·  " + panel.fmtSpeed(panel.totalSpeed) : "") : ""
                     color: Qt.rgba(1, 1, 1, 0.85)
                     font { family: panel.theme.fontFamily; pixelSize: 22; weight: Font.Bold }
                 }
@@ -254,7 +256,7 @@ Item {
                         Rectangle {
                             id: card
                             y: rowItem.headed ? 46 : 0
-                            width: parent.width; height: 120
+                            width: parent.width; height: Math.max(120, words.height + 36)
                             radius: 20
                             color: rowItem.cur ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(1, 1, 1, rowItem.active ? 0.035 : 0)
                             border { width: rowItem.cur ? 2 : 0; color: Qt.rgba(1, 1, 1, 0.55) }
@@ -285,6 +287,7 @@ Item {
                             }
 
                             Column {
+                                id: words
                                 anchors { left: thumb.right; leftMargin: 22; right: btns.left; rightMargin: 24; verticalCenter: parent.verticalCenter }
                                 spacing: 9
                                 Item {
@@ -310,8 +313,11 @@ Item {
                                         font { family: panel.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
                                     }
                                 }
+                                // Why it failed and what to do, in full.
                                 Text {
                                     width: parent.width
+                                    wrapMode: rowItem.modelData.state === "failed" ? Text.WordWrap : Text.NoWrap
+                                    maximumLineCount: rowItem.modelData.state === "failed" ? 5 : 1
                                     elide: Text.ElideRight
                                     text: {
                                         const d = rowItem.modelData, g = rowItem.game, bits = []
