@@ -38,7 +38,7 @@ fn slept_for(wall: Option<Duration>, mono: Duration) -> Option<Duration> {
 }
 
 /// Downloads that failed because the network went away (the sleep cut them).
-fn cut_by_network(error: &str) -> bool {
+pub fn cut_by_network(error: &str) -> bool {
     let e = error.to_ascii_lowercase();
     ["unreachable", "interrupted", "timed out", "timeout", "connection", "network", "dns"].iter().any(|w| e.contains(w))
 }

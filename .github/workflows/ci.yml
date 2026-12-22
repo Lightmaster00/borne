@@ -68,6 +68,8 @@ jobs:
         run: |
           cargo build --release --manifest-path core/Cargo.toml
           python3 tests/perf_library.py core/target/release/borne 400
+      - name: Downloads with Borne closed
+        run: python3 tests/background_test.py core/target/release/borne
       - name: Every message of the core translated
         run: python3 scripts/ci/core_texts.py
       - name: Scripts

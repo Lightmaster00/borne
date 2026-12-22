@@ -17,6 +17,10 @@ APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 BIN="$HOME/.local/bin"
 
 if [ "${1:-}" = "--uninstall" ]; then
+  # The downloads with Borne closed (Settings → Games & saves).
+  CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+  systemctl --user disable --now borne-background.service 2>/dev/null || true
+  rm -f "$CONF/systemd/user/borne-background.service" "$CONF/autostart/borne-background.desktop"
   rm -rf "$DEST" "$(dirname "$DEST")/.borne-previous" "$APPS/borne.desktop" "$BIN/borne" \
     "${XDG_DATA_HOME:-$HOME/.local/share}/chimera/shortcuts/borne.yaml"
   echo "Borne removed. Your data stays in ${XDG_DATA_HOME:-$HOME/.local/share}/borne."

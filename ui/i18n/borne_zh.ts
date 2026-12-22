@@ -1732,6 +1732,14 @@
         <source>no Internet access, or the site does not answer</source>
         <translation>无法访问互联网，或该网站没有响应</translation>
     </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation>Flatpak 版本暂不支持</translation>
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation>此 Borne 副本不支持</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4667,6 +4675,14 @@
         <source>Surprise me</source>
         <translation>随便玩一个</translation>
     </message>
+    <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation>关闭 Borne 后下载会继续。</translation>
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation>下载将暂停，下次打开 Borne 时继续。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7162,6 +7178,14 @@
     <message>
         <source>3 h</source>
         <translation>3 小时</translation>
+    </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation>Borne 关闭时继续下载</translation>
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
+        <translation>Borne 随电脑静默启动，即使已关闭也会完成下载</translation>
     </message>
 </context>
 <context>

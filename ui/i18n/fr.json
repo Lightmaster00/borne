@@ -1742,5 +1742,11 @@
  "Capitals": "Majuscules",
  "%1 played": "%1 de jeu",
  "RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.": "RomM a ce jeu dans sa liste mais ne trouve plus son fichier : déplacé, renommé, ou son disque n’est pas là. Lance un scan de la bibliothèque dans RomM, puis réessaie.",
- "no Internet access, or the site does not answer": "pas d’accès à Internet, ou le site ne répond pas"
+ "no Internet access, or the site does not answer": "pas d’accès à Internet, ou le site ne répond pas",
+ "Downloads with Borne closed": "Téléchargements en arrière-plan",
+ "Borne starts quietly with the computer and finishes your downloads, even when it is closed": "Borne démarre discrètement avec l’ordinateur et termine tes téléchargements, même quand il est fermé",
+ "Your downloads go on with Borne closed.": "Tes téléchargements continuent quand Borne est fermé.",
+ "Your downloads wait, and go on the next time Borne opens.": "Tes téléchargements attendent, et reprennent à la prochaine ouverture de Borne.",
+ "not available in the Flatpak version yet": "pas encore disponible dans la version Flatpak",
+ "not available in this copy of Borne": "pas disponible dans cette copie de Borne"
 }

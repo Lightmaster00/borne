@@ -558,6 +558,11 @@ Item {
         if (id === "games") return [
             group(qsTr("Installation")),
             { id: "install", kind: "cards", selected: installMode },
+            { id: "background", kind: "chips", title: qsTr("Downloads with Borne closed"),
+              desc: settings && settings.background && settings.background.error ? CoreText.tr(settings.background.error)
+                    : qsTr("Borne starts quietly with the computer and finishes your downloads, even when it is closed"),
+              selected: settings && settings.background && (!settings.background.on || settings.background.error) ? "off" : "on",
+              items: settings && settings.background && settings.background.error ? onOff().filter(x => x.id === "off") : onOff() },
             { id: "cache", kind: "chips", title: qsTr("Space for network play"), desc: qsTr("Disk space Borne keeps for games played from the network (without downloading them), so they start faster next time"),
               selected: settings && settings.stream.cache_limit_mb ? String(Math.round(settings.stream.cache_limit_mb / 1024)) : "20",
               items: cacheSizes.map(g => ({ id: String(g), label: qsTr("%1 GB").arg(g) })) },
@@ -757,6 +762,7 @@ Item {
         else if (r.id === "cache") page.action("cache", Number(item.id) * 1024)
         else if (r.id === "channel") page.action("channel", item.id)
         else if (r.id === "auto") page.action("auto", item.id === "on")
+        else if (r.id === "background") page.action("background", item.id === "on")
         else if (r.id === "savesync") page.action("savesync", item.id === "on")
         else if (r.id === "shareplay") page.action("shareplay", item.id === "on")
         else if (r.id === "kid" || r.id === "kid-unrated" || r.id === "kid-netplay" || r.id === "ra-hardcore") page.action(r.id, item.id)

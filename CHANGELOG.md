@@ -6,6 +6,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Downloads go on with Borne closed, from the computer's start (Settings → Games & saves to turn it off)
 - Softer, livelier light: the selection's glow fades out on every side, the room's light drifts, covers fade before the menu and the footer
 - Covers look like objects: lit from above, the selected one swaying slowly under a sliding light
 - 3D cases keep their cover's true colours, and a cardboard box shows its flaps

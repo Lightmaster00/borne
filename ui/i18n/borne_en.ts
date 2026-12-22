@@ -1732,6 +1732,14 @@
         <source>no Internet access, or the site does not answer</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4667,6 +4675,14 @@
         <source>Surprise me</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7161,6 +7177,14 @@
     </message>
     <message>
         <source>3 h</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation type="unfinished" />
     </message>
 </context>
