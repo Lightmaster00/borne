@@ -1919,6 +1919,10 @@
         <source>Romance</source>
         <translation>恋爱</translation>
     </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改版 ROM</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -3417,6 +3421,18 @@
         <source>As it came</source>
         <translation>恢复原样</translation>
     </message>
+    <message>
+        <source>Made from</source>
+        <translation>原版游戏</translation>
+    </message>
+    <message>
+        <source>Hack of %1</source>
+        <translation>%1 的改版</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>改版</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3995,6 +4011,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>还没有收藏。在游戏页面点爱心即可加入。</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>改版</translation>
     </message>
 </context>
 <context>
@@ -7337,6 +7357,10 @@
     <message>
         <source>Surprise me</source>
         <translation>随便玩一个</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改版 ROM</translation>
     </message>
 </context>
 <context>

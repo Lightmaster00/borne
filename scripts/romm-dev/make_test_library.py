@@ -21,6 +21,10 @@ variants = [("nes", "Crystal Knights (Europe) (En,Fr,De)", ".nes"), ("nes", "Cry
 for system, n, ext in variants:
     data = b"NES\x1a\x02\x01\x01\x00" + bytes(8) + blob(40_960) if ext == ".nes" else blob(524_288)
     write(f"{root}/library/roms/{system}/{n}{ext}", data)
+# Hack-ROMs: one with the official game's own title, and two versions of another (one named as
+# RomM's patcher names its files).
+for n in ["Crystal Knights (USA) (Hack)", "Iron Odyssey (USA) (patched-Iron Odyssey Redux v1.2)", "Iron Odyssey Redux v1.3 (Hack)"]:
+    write(f"{root}/library/roms/nes/{n}.nes", b"NES\x1a\x02\x01\x01\x00" + bytes(8) + blob(40_960))
 # Compressed games (extraction on the Borne side must be tested)
 for n in ["Zip Adventure (Europe)", "Zip Arena (USA)"]:
     p = f"{root}/library/roms/genesis/{n}.zip"

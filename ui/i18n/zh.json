@@ -1704,5 +1704,9 @@
  "with a game": "有玩游戏的日子",
  "today's play time is used up": "今天的游戏时间已用完",
  "this game has no such disc": "这个游戏没有这张光盘",
- "no game running": "没有正在运行的游戏"
+ "no game running": "没有正在运行的游戏",
+ "Hack": "改版",
+ "Hack-ROMs": "改版 ROM",
+ "Hack of %1": "%1 的改版",
+ "Made from": "原版游戏"
 }

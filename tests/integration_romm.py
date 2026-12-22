@@ -149,12 +149,19 @@ try:
 
     print("Catalog")
     sync = wait_sync(api)
-    check(sync["error"] is None and sync["total"] == 33, "33 ROMs synced from RomM")
+    check(sync["error"] is None and sync["total"] == 36, "36 ROMs synced from RomM")
     wait(lambda: call(api, "GET", "/api/v1/status")[1]["sync"]["covers_pending"] == 0, 60, "covers")
     lib = call(api, "GET", "/api/v1/library")[1]
     covers = [g for g in lib if g["cover_local"] and os.path.exists(g["cover_local"])]
-    check(len(lib) == 29, "33 ROMs shown as 29 games (versions grouped)")
-    check(len(covers) == 29, "29 covers cached locally")
+    check(len(lib) == 31, "36 ROMs shown as 31 games (versions grouped)")
+    check(len(covers) == 31, "31 covers cached locally")
+    # Hack-ROMs: games of their own, even with the official game's title; the versions of one
+    # together, the latest shown, whichever way it was made.
+    hacks = {g["name"]: g for g in lib if g["hack"]}
+    check(set(hacks) == {"Crystal Knights", "Iron Odyssey Redux v1.3"}, "2 hack-ROMs, beside their official games")
+    check(hacks["Iron Odyssey Redux v1.3"]["version_count"] == 2, "a hack's two versions grouped (one from RomM's patcher)")
+    knights = [g for g in lib if g["name"] == "Crystal Knights" and not g["hack"]]
+    check(len(knights) == 1 and knights[0]["version_count"] == 3, "the official game keeps its own versions only")
     plats = call(api, "GET", "/api/v1/platforms")[1]
     check({p["slug"] for p in plats} >= {"nes", "genesis", "ngc", "ps2", "switch"}, "5 platforms")
 
@@ -488,7 +495,7 @@ try:
     s, _ = call(api, "POST", f"/api/v1/games/{fr['rom_id']}/play")
     check(s == 403, "a hidden game cannot be started")
     call(api, "PUT", f"/api/v1/profiles/{p2['id']}/kid", {"max_age": 7, "unrated": True, "code": "up,up,down,a"})
-    check(len(call(api, "GET", "/api/v1/library")[1]) == 29, "unrated games shown when allowed")
+    check(len(call(api, "GET", "/api/v1/library")[1]) == 31, "unrated games shown when allowed")
     s, _ = call(api, "POST", f"/api/v1/profiles/{p1['id']}/activate")
     check(s == 403 and call(api, "GET", "/api/v1/status")[1]["active_profile"]["id"] == p2["id"], "leaving the child profile asks the parent code")
     s, _ = call(api, "POST", f"/api/v1/profiles/{p1['id']}/activate", {"code": "down,down,down,down"})
@@ -660,7 +667,7 @@ try:
     s, _ = call(api, "POST", "/api/v1/debug/stick?x=1&y=0")
     check(s != 200, "debug input closed outside tests")
     lib = call(api, "GET", "/api/v1/library")[1]
-    check(len(lib) == 29 and sum(g["local_state"] == "local" for g in lib) >= 2, "catalog and local games available offline")
+    check(len(lib) == 31 and sum(g["local_state"] == "local" for g in lib) >= 2, "catalog and local games available offline")
     st = call(api, "GET", "/api/v1/status")[1]
     check(st["online"] is False, "offline state reported")
 

@@ -1919,6 +1919,10 @@
         <source>Romance</source>
         <translation>恋愛</translation>
     </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改造ROM</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -3417,6 +3421,18 @@
         <source>As it came</source>
         <translation>元の向きに</translation>
     </message>
+    <message>
+        <source>Made from</source>
+        <translation>元のゲーム</translation>
+    </message>
+    <message>
+        <source>Hack of %1</source>
+        <translation>%1 の改造版</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>改造</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3995,6 +4011,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>お気に入りはまだありません。ゲームページのハートで追加できます。</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>改造</translation>
     </message>
 </context>
 <context>
@@ -7337,6 +7357,10 @@
     <message>
         <source>Surprise me</source>
         <translation>おまかせ</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改造ROM</translation>
     </message>
 </context>
 <context>

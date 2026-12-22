@@ -400,6 +400,7 @@ function inCollection(c, g, now) {
     case "fav": return !!g.favourite
     case "multi": return maxPlayers(g) >= 2
     case "never": return !g.last_played
+    case "hack": return !!g.hack
     case "again": return !!g.last_played && (now || Date.now()) / 1000 - g.last_played > AGAIN_AFTER
     case "romm": return (c.groups || []).indexOf(g.group_key) >= 0
     case "console": return tabOf(g.platform_slug) === c.slug
@@ -408,9 +409,9 @@ function inCollection(c, g, now) {
 }
 
 // The home's collections: Favourites (always, so it says how to fill it), Two players, Never
-// played, To play again, the profile's RomM collections (`romm`: [{ key, name, groups }]), one
+// played, To play again, Hack-ROMs (games made by players), the profile's RomM collections (`romm`: [{ key, name, groups }]), one
 // per console with games ready here (in `consoles`' order), then Surprise me (a game at random).
-// [{ id, kind: "fav" | "multi" | "never" | "again" | "romm" | "console" | "random", slug, name,
+// [{ id, kind: "fav" | "multi" | "never" | "again" | "hack" | "romm" | "console" | "random", slug, name,
 //    count, covers: [up to 4 cover URLs], groups (romm) }]
 function collections(rows, consoles, romm, now) {
     const home = (rows || []).filter(ready).sort(compare("played"))
@@ -418,7 +419,8 @@ function collections(rows, consoles, romm, now) {
                                                                   covers: list.slice(0, 4).map(g => g.cover || ""), groups: groups || [] })
     const of = c => home.filter(g => inCollection(c, g, now))
     const out = [make("fav", "fav", "", qsTr("Favourites"), of({ kind: "fav" }))]
-    for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
+    for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")],
+                                ["hack", qsTr("Hack-ROMs")]]) {
         const list = of({ kind })
         if (list.length) out.push(make(kind, kind, "", name, list))
     }

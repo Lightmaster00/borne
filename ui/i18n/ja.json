@@ -1704,5 +1704,9 @@
  "with a game": "ゲームを遊んだ日",
  "today's play time is used up": "今日のプレイ時間を使い切りました",
  "this game has no such disc": "このゲームにそのディスクはありません",
- "no game running": "起動中のゲームはありません"
+ "no game running": "起動中のゲームはありません",
+ "Hack": "改造",
+ "Hack-ROMs": "改造ROM",
+ "Hack of %1": "%1 の改造版",
+ "Made from": "元のゲーム"
 }

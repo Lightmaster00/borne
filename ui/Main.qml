@@ -384,6 +384,7 @@ Window {
             trailer: g.video_remote && server ? server + encodeURI(g.video_remote) : "",
             local_state: g.local_state, dl_state: g.download_state || "", dl_received: g.download_received || 0,
             dl_total: g.download_total || 0, dl_error: g.download_error || "", hue: (g.rom_id * 47) % 360,
+            hack: !!g.hack,
             linked: !!g.linked, version_count: g.version_count || 1, other_installed: !!g.other_installed,
             group_key: g.group_key || "",
             favourite: !!g.favourite, last_played: g.last_played || 0, alt_names: g.alt_names || "",

@@ -73,18 +73,23 @@ pub fn resource_path(p: &str) -> String {
 
 pub fn map_rom(v: &Value) -> Option<GameUpsert> {
     let name = non_empty(&v["name"]).or_else(|| non_empty(&v["fs_name_no_tags"])).or_else(|| non_empty(&v["fs_name"]))?;
+    // A hack: its own title; and when RomM matched it to the official game, not that game's
+    // description and date (hacks.rs).
+    let hack = crate::hacks::title_of(v);
+    let borrowed = hack.as_deref().is_some_and(|t| crate::hacks::made_from(v, t).is_some());
+    let name = hack.clone().unwrap_or(name);
     Some(GameUpsert {
         rom_id: v["id"].as_i64()?,
         platform_id: v["platform_id"].as_i64().unwrap_or(0),
         platform_slug: safe_slug(&non_empty(&v["platform_slug"]).unwrap_or_default()),
         platform_name: non_empty(&v["platform_custom_name"]).or_else(|| non_empty(&v["platform_display_name"])).unwrap_or_default(),
-        sort_key: non_empty(&v["name_sort_key"]).unwrap_or_else(|| name.to_lowercase()),
+        sort_key: non_empty(&v["name_sort_key"]).filter(|_| hack.is_none()).unwrap_or_else(|| name.to_lowercase()),
         name,
         fs_name: non_empty(&v["fs_name"]).unwrap_or_default(),
         fs_size: v["fs_size_bytes"].as_i64().unwrap_or(0),
         multi_file: v["has_multiple_files"].as_bool().unwrap_or(false),
-        summary: non_empty(&v["summary"]),
-        year: v["metadatum"]["first_release_date"].as_i64().and_then(year_from_timestamp),
+        summary: non_empty(&v["summary"]).filter(|_| !borrowed),
+        year: v["metadatum"]["first_release_date"].as_i64().filter(|_| !borrowed).and_then(year_from_timestamp),
         genres: join_strings(&v["metadatum"]["genres"]),
         regions: join_strings(&v["regions"]),
         languages: join_strings(&v["languages"]),
@@ -101,7 +106,7 @@ pub fn map_rom(v: &Value) -> Option<GameUpsert> {
 
 /// The version of what Borne reads of a game (`extra_of`…): raised with each field added, so the
 /// library is read again once (see the fingerprint in `sync`).
-const FIELDS: u32 = 4;
+const FIELDS: u32 = 5;
 
 /// What the catalog was listed from: the fields read, RomM's number of games, its consoles.
 fn listing_fingerprint(total: usize, consoles: &[(i64, String, String, String, i64)]) -> String {
@@ -118,6 +123,8 @@ pub fn extra_of(v: &Value) -> Value {
             .unwrap_or_default()
     };
     let shots: Vec<String> = strings(&v["merged_screenshots"]).into_iter().take(8).collect();
+    // A hack RomM matched to the official game: the game it is made from (hacks.rs).
+    let hack_of = crate::hacks::title_of(v).and_then(|t| crate::hacks::made_from(v, &t));
     serde_json::json!({
         "companies": strings(&v["metadatum"]["companies"]),
         "franchises": strings(&v["metadatum"]["franchises"]),
@@ -146,7 +153,8 @@ pub fn extra_of(v: &Value) -> Value {
             "crc": non_empty(&v["crc_hash"]),
             "md5": non_empty(&v["md5_hash"]),
         },
-        "release": v["metadatum"]["first_release_date"].as_i64(),
+        "release": v["metadatum"]["first_release_date"].as_i64().filter(|_| hack_of.is_none()),
+        "hack_of": hack_of,
     })
 }
 
@@ -480,6 +488,40 @@ mod tests {
         assert_eq!(year_from_timestamp(946_684_800_000), Some(2000));
         assert_eq!(year_from_timestamp(509_587_200), Some(1986));
         assert_eq!(year_from_timestamp(0), None);
+    }
+
+    /// A hack RomM matched to the official game stays a game of its own, with its own title.
+    #[test]
+    fn a_hack_matched_to_the_official_game() {
+        let rom = |id: i64, fs: &str| {
+            map_rom(&serde_json::json!({
+                "id": id, "platform_slug": "gba", "name": "Pokémon FireRed Version", "igdb_id": 1514, "fs_name": fs,
+                "name_sort_key": "pokemon firered version", "summary": "The official story.",
+                "metadatum": { "first_release_date": 1075334400000i64 }
+            }))
+            .unwrap()
+        };
+        let official = rom(1, "Pokemon FireRed (USA).gba");
+        let hack = rom(2, "Pokemon Radical Red v4.1 (Hack).gba");
+        assert_ne!(official.group_key, hack.group_key);
+        assert_eq!(hack.name, "Pokemon Radical Red v4.1");
+        assert_eq!((hack.summary, hack.year), (None, None));
+        let extra: Value = serde_json::from_str(&hack.extra.unwrap()).unwrap();
+        assert_eq!(extra["hack_of"], "Pokémon FireRed Version");
+        assert!(extra["release"].is_null());
+        assert_eq!(official.name, "Pokémon FireRed Version");
+        // Nor joined afterwards by a shared title or ScreenScraper id.
+        let rows = vec![
+            (1, "gba".to_string(), official.group_key, "Pokemon FireRed (USA).gba".to_string(), Some("7".to_string())),
+            (
+                3,
+                "gba".to_string(),
+                crate::hacks::key("gba", "Pokemon FireRed"),
+                "Pokemon FireRed (Hack).gba".to_string(),
+                Some("7".to_string()),
+            ),
+        ];
+        assert!(crate::library::merge_groups(&rows).is_empty());
     }
 
     #[test]

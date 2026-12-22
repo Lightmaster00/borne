@@ -27,8 +27,17 @@ pub fn normalize_title(s: &str) -> String {
     out.trim_end().to_string()
 }
 
+/// Whether RomM matched this game to a metadata source.
+pub fn matched(v: &Value) -> bool {
+    IDENTITY_FIELDS.iter().any(|f| v[*f].as_i64().is_some())
+}
+
 pub fn group_key(v: &Value) -> String {
     let platform = v["platform_slug"].as_str().unwrap_or("");
+    // A hack is a game of its own, even matched to the official one.
+    if let Some(title) = crate::hacks::title_of(v) {
+        return crate::hacks::key(platform, &title);
+    }
     for field in IDENTITY_FIELDS {
         if let Some(id) = v[field].as_i64() {
             return format!("{platform}:{field}:{id}");
@@ -130,12 +139,14 @@ pub fn merge_groups(rows: &[(i64, String, String, String, Option<String>)]) -> V
     }
     let mut first: HashMap<String, usize> = HashMap::new();
     for (i, (_, platform, key, fs_name, ss)) in rows.iter().enumerate() {
+        // A hack never joins the official game, whatever name or id they share.
+        let hack = crate::hacks::is_hack(key);
         let title = title_key(fs_name);
         let mut links = vec![format!("k|{key}")];
-        if !title.is_empty() {
+        if !title.is_empty() && !hack {
             links.push(format!("t|{platform}|{title}"));
         }
-        if let Some(id) = ss {
+        if let Some(id) = ss.as_ref().filter(|_| !hack) {
             links.push(format!("s|{platform}|{id}"));
         }
         for l in links {
@@ -261,7 +272,9 @@ pub fn pick<'a>(versions: &'a [GameRow], chosen: Option<i64>, lang: &str) -> &'a
     if let Some(v) = chosen.and_then(|id| versions.iter().find(|g| g.rom_id == id)) {
         return v;
     }
-    versions.iter().max_by_key(|g| (score(g, lang), -g.rom_id)).expect("a group has at least one version")
+    // A hack's versions: the latest one, unless another is installed.
+    let version = |g: &GameRow| if crate::hacks::is_hack(&g.group_key) { crate::hacks::version_of(&g.fs_name) } else { vec![] };
+    versions.iter().max_by_key(|g| (score(g, lang), version(g), -g.rom_id)).expect("a group has at least one version")
 }
 
 /// One entry per group, in catalog order. `prefs`: group_key -> chosen rom_id.
@@ -349,6 +362,7 @@ pub fn version_json(g: &GameRow) -> Value {
     let mut v = json!(g);
     v["langs"] = json!(languages_of(g));
     v["extra"] = json!(is_extra(g));
+    v["hack"] = json!(crate::hacks::is_hack(&g.group_key));
     v
 }
 

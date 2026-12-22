@@ -215,6 +215,7 @@ Item {
         if (g.last_played) add(qsTr("Last played"), agoText(g.last_played))
         if (facts) add(qsTr("Modes"), list(facts.game_modes))
         if (facts) add(qsTr("Age rating"), list(facts.age_ratings))
+        if (g.hack && facts) add(qsTr("Made from"), facts.hack_of)
         add(qsTr("Regions"), (g.regions || "").split(",").map(x => regionName(x.trim())).filter(x => x).join(", "))
         add(qsTr("Languages"), gameLanguages.filter(l => l.version === g.rom_id).map(l => languageName(l.code)).join(", "))
         add(qsTr("Versions"), playable.length > 1 ? String(playable.length) : "")
@@ -462,6 +463,15 @@ Item {
                     color: "#ffffff"
                     font { family: page.theme.displayFont; pixelSize: 22; weight: Font.ExtraBold }
                 }
+            }
+            Rectangle { visible: hackMark.visible; anchors.verticalCenter: parent.verticalCenter; width: 1.5; height: 22; color: Qt.rgba(1, 1, 1, 0.35) }
+            Text {
+                id: hackMark
+                visible: !!page.game && page.game.hack
+                anchors.verticalCenter: parent.verticalCenter
+                text: page.facts && page.facts.hack_of ? qsTr("Hack of %1").arg(page.facts.hack_of) : qsTr("Hack")
+                color: "#ffffff"
+                font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.ExtraBold }
             }
             // Where it was opened from, unless that is its console (already shown).
             readonly property bool crumbShown: page.crumb !== "" && page.crumb !== page.consoleName

@@ -374,6 +374,10 @@ pub fn localize_listing(app: &Shared, v: &mut Value, lang: &str) {
 }
 
 fn localize_in(rec: &Value, v: &mut Value, lang: &str) {
+    // A hack given the official game's box by the player keeps its own title and description.
+    if v["group_key"].as_str().is_some_and(crate::hacks::is_hack) {
+        return;
+    }
     if let Some(t) = title_in(rec, lang) {
         v["name"] = json!(t);
     }
@@ -491,6 +495,11 @@ fn lookup(app: &Shared, c: &Credentials, versions: &[crate::db::GameRow]) -> Res
     let systems: Value = app.db.setting("ss_systems").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
     // A match the user chose by hand wins over everything.
     let chosen = versions.first().and_then(|g| app.db.setting(&format!("ss_match.{}", g.group_key))).and_then(|v| v.parse::<i64>().ok());
+    // A hack is only looked up when the player picked its game: ScreenScraper would answer with the
+    // official one (same name, same size).
+    if chosen.is_none() && versions.first().is_some_and(|g| crate::hacks::is_hack(&g.group_key)) {
+        return Ok(None);
+    }
     for g in versions {
         let extra: Value = app.db.game_extra(g.rom_id).and_then(|e| serde_json::from_str(&e).ok()).unwrap_or(Value::Null);
         let ss = &extra["ss"];

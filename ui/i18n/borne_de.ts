@@ -1919,6 +1919,10 @@
         <source>Romance</source>
         <translation>Romanze</translation>
     </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>ROM-Hacks</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -3417,6 +3421,18 @@
         <source>As it came</source>
         <translation>Wie zu Beginn</translation>
     </message>
+    <message>
+        <source>Made from</source>
+        <translation>Basiert auf</translation>
+    </message>
+    <message>
+        <source>Hack of %1</source>
+        <translation>Hack von %1</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>Hack</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3995,6 +4011,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>Noch keine Favoriten. Auf der Seite eines Spiels fügt das Herz es hier hinzu.</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>Hack</translation>
     </message>
 </context>
 <context>
@@ -7337,6 +7357,10 @@
     <message>
         <source>Surprise me</source>
         <translation>Überrasch mich</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>ROM-Hacks</translation>
     </message>
 </context>
 <context>

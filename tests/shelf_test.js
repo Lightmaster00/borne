@@ -152,6 +152,10 @@ assert.strictEqual(S.layouts().length, 3)
     assert.ok(cols.every(c => c.covers.length <= 4))
     const fav = rows.filter(g => S.ready(g) && g.favourite).length
     assert.strictEqual(cols[0].count, fav)
+    // Hack-ROMs: a collection only when there are some ready here.
+    assert.ok(!cols.some(c => c.kind === "hack"))
+    const hacked = rows.map(g => g.rom_id === r0.rom_id ? Object.assign({}, g, { hack: true }) : g)
+    assert.strictEqual(S.collections(hacked, consoles).find(c => c.kind === "hack").count, 1)
     // Favourites stays even when empty.
     assert.strictEqual(S.collections(rows.map(g => Object.assign({}, g, { favourite: false })), consoles)[0].count, 0)
     const cards = S.storeCards(rows, consoles)

@@ -92,10 +92,10 @@ jobs:
           echo "scan asked: $code $(head -c 300 /tmp/answer)"
           for i in $(seq 1 120); do
             n=$(curl -s -u light:borne-dev "http://127.0.0.1:8080/api/roms?limit=1" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total', 0))" 2>/dev/null || echo 0)
-            [ "$n" -ge 33 ] && { echo "scanned: $n ROMs"; break; }
+            [ "$n" -ge 36 ] && { echo "scanned: $n ROMs"; break; }
             sleep 3
           done
-          [ "${n:-0}" -ge 33 ] || { echo "::error::RomM scanned $n ROMs, 33 expected"; docker logs romm | tail -80; exit 1; }
+          [ "${n:-0}" -ge 36 ] || { echo "::error::RomM scanned $n ROMs, 36 expected"; docker logs romm | tail -80; exit 1; }
       - name: Covers (plain pictures, the test library has no metadata provider)
         run: python3 scripts/romm-dev/add_covers.py http://127.0.0.1:8080 light borne-dev
       - name: Borne against RomM

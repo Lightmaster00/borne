@@ -538,6 +538,20 @@ Item {
     // ================= pieces =================
 
     // A cover with rounded corners: the image, else the title on the game's colour; "See all".
+    // On a hack-ROM's cover, which is often the official game's: what tells them apart.
+    component HackTag: Rectangle {
+        width: hackText.implicitWidth + 20; height: 26; radius: 13
+        color: Qt.rgba(0.04, 0.04, 0.055, 0.78)
+        border { width: 1.5; color: Qt.rgba(1, 1, 1, 0.7) }
+        Text {
+            id: hackText
+            anchors.centerIn: parent
+            text: qsTr("Hack")
+            color: "#ffffff"
+            font { family: root.theme.fontFamily; pixelSize: 13; weight: Font.ExtraBold }
+        }
+    }
+
     component Cover: Item {
         id: cov
         property var g: null
@@ -632,6 +646,7 @@ Item {
                 font { family: root.theme.fontFamily; pixelSize: 14; weight: Font.ExtraBold }
             }
         }
+        HackTag { visible: !cov.all && !!cov.g && cov.g.hack; anchors { left: parent.left; bottom: parent.bottom; margins: 14 } }
         Accessible.role: Accessible.Button
         Accessible.name: all ? qsTr("See all") : g ? g.name : ""
     }
@@ -654,7 +669,7 @@ Item {
         Accessible.name: c.name
         // Each kind's sign and colour; a console's are its logo and its tint.
         readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"],
-                                       again: ["clock", "#B7802A"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["heart", ""]
+                                       again: ["clock", "#B7802A"], hack: ["wand", "#B4508F"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["heart", ""]
         readonly property color hue: c.kind === "console" ? Cases.tint(c.slug) : sign[1]
         FocusGlow { on: fo.on; tint: fo.hue; ringColor: root.theme.fg; radius: 22; gap: 9; line: 4; motion: root.motion }
         Rectangle {
@@ -1160,6 +1175,7 @@ Item {
             }
         }
         Rectangle { id: tileMask; width: tile.width; height: tile.t.h; radius: 12; visible: false; layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0); layer.enabled: tile.visible }
+        HackTag { visible: !!tile.g && tile.g.hack; x: 10; y: tile.t.h - height - 12 }
         Column {
             visible: tile.t.caption
             y: tile.t.h + 12

@@ -16,7 +16,7 @@ cd romm && uv python install 3.14 && uv sync --all-extras --dev
 sudo mysql -e "CREATE DATABASE romm; CREATE USER 'romm'@'localhost' IDENTIFIED BY 'rommdev';
                GRANT ALL ON romm.* TO 'romm'@'localhost';"
 
-# Test library (29 dummy games: NES, Mega Drive including 2 zips and 1 large file, GameCube, PS2, Switch)
+# Test library (36 dummy ROMs: NES with 3 hack-ROMs, Mega Drive including 2 zips and 1 large file, GameCube, PS2, Switch)
 python3 ../borne/scripts/romm-dev/make_test_library.py ~/romm-data
 ```
 

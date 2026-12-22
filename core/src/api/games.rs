@@ -123,6 +123,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                             "age_ratings": extra["age_ratings"],
                             "rating": extra["rating"],
                             "release": extra["release"],
+                            // A hack: the official game it is made from, when RomM knows it.
+                            "hack_of": extra["hack_of"],
                             "screenshots": shots,
                             // A manual on RomM, this version's or another's (GET …/manual).
                             "manual": std::iter::once(rom_id)
