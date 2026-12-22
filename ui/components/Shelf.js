@@ -415,7 +415,7 @@ function inCollection(c, g, now) {
 function collections(rows, consoles, romm, now) {
     const home = (rows || []).filter(ready).sort(compare("played"))
     const make = (id, kind, slug, name, list, logo, groups) => ({ id, kind, slug, name, logo: logo || "", count: list.length,
-                                                                  covers: list.slice(0, 4).map(g => g.cover || ""), groups: groups || [] })
+                                                                  covers: list.filter(g => g.cover).slice(0, 4).map(g => g.cover), groups: groups || [] })
     const of = c => home.filter(g => inCollection(c, g, now))
     const out = [make("fav", "fav", "", qsTr("Favourites"), of({ kind: "fav" }))]
     for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
@@ -457,7 +457,7 @@ function storeCards(rows, consoles) {
     return (consoles || []).filter(c => store[c.slug] && store[c.slug].length).map(c => {
         const list = store[c.slug].sort(newest)
         return { slug: c.slug, name: c.name, logo: c.logo || "", photo: c.photo || "", count: list.length, installed: installed[c.slug] || 0,
-                 covers: list.slice(0, 3).map(g => g.cover || ""), first: list[0].rom_id,
+                 covers: list.filter(g => g.cover).slice(0, 3).map(g => g.cover), first: list[0].rom_id,
                  made: madeBy(c.slug) ? madeBy(c.slug) + (madeIn(c.slug) ? ", " + madeIn(c.slug) : "") : "",
                  year: madeIn(c.slug) || 0 }
     })

@@ -4,6 +4,13 @@ Each release's notes are also on the [releases page](https://github.com/Lightmas
 the `dev` pre-release is rebuilt on every change of `main`. What Borne does in detail is in
 [`docs/SPEC.md`](docs/SPEC.md) (its change log lists every step).
 
+## Next (in `dev`)
+
+- Softer, livelier light: the selection's glow fades out on every side, the room's light drifts, covers fade before the menu and the footer
+- Covers look like objects: lit from above, the selected one swaying slowly under a sliding light
+- 3D cases keep their cover's true colours, and a cardboard box shows its flaps
+- A game without a cover gets one drawn for it, on the shelves and on its 3D case
+
 ## 0.3.0 (2026-12-22)
 
 Play together, keep every save, and let the youngest play safely: Borne grows up for the living room.
