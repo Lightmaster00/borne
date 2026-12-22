@@ -158,7 +158,7 @@ try:
     # Hack-ROMs: games of their own, even with the official game's title; the versions of one
     # together, the latest shown, whichever way it was made.
     hacks = {g["name"]: g for g in lib if g["hack"]}
-    check(set(hacks) == {"Crystal Knights", "Iron Odyssey Redux v1.3"}, "2 hack-ROMs, beside their official games")
+    check(set(hacks) == {"Crystal Knights", "Iron Odyssey Redux v1.3"}, f"2 hack-ROMs, beside their official games ({', '.join(sorted(hacks))})")
     check(hacks["Iron Odyssey Redux v1.3"]["version_count"] == 2, "a hack's two versions grouped (one from RomM's patcher)")
     knights = [g for g in lib if g["name"] == "Crystal Knights" and not g["hack"]]
     check(len(knights) == 1 and knights[0]["version_count"] == 3, "the official game keeps its own versions only")

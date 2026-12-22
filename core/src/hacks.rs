@@ -196,6 +196,22 @@ mod tests {
     }
 
     #[test]
+    fn the_latest_version_shown_unless_another_is_installed() {
+        let row = |id: i64, fs: &str, regions: &str| crate::db::GameRow {
+            rom_id: id,
+            fs_name: fs.into(),
+            group_key: "nes:hack:redux".into(),
+            regions: Some(regions.into()),
+            ..Default::default()
+        };
+        // The older one names a region, as a file of RomM's patcher does: the latest still wins.
+        let mut v = vec![row(1, "Odyssey (USA) (patched-Redux v1.2).nes", "USA"), row(2, "Redux v1.3 (Hack).nes", "")];
+        assert_eq!(crate::library::pick(&v, None, "en").rom_id, 2);
+        v[0].local_state = "local".into();
+        assert_eq!(crate::library::pick(&v, None, "en").rom_id, 1);
+    }
+
+    #[test]
     fn the_game_a_hack_is_made_from() {
         let v = json!({ "name": "Pokémon FireRed Version", "igdb_id": 1514 });
         assert_eq!(made_from(&v, "Pokemon Radical Red").as_deref(), Some("Pokémon FireRed Version"));

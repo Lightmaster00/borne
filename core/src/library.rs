@@ -272,9 +272,12 @@ pub fn pick<'a>(versions: &'a [GameRow], chosen: Option<i64>, lang: &str) -> &'a
     if let Some(v) = chosen.and_then(|id| versions.iter().find(|g| g.rom_id == id)) {
         return v;
     }
-    // A hack's versions: the latest one, unless another is installed.
-    let version = |g: &GameRow| if crate::hacks::is_hack(&g.group_key) { crate::hacks::version_of(&g.fs_name) } else { vec![] };
-    versions.iter().max_by_key(|g| (score(g, lang), version(g), -g.rom_id)).expect("a group has at least one version")
+    // A hack's versions: one installed, else the latest, before any region or language.
+    let hack = |g: &GameRow| {
+        let here = g.local_state == "local" || g.linked;
+        crate::hacks::is_hack(&g.group_key).then(|| (here, crate::hacks::version_of(&g.fs_name)))
+    };
+    versions.iter().max_by_key(|g| (hack(g), score(g, lang), -g.rom_id)).expect("a group has at least one version")
 }
 
 /// One entry per group, in catalog order. `prefs`: group_key -> chosen rom_id.
