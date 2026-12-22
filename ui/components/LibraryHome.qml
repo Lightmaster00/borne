@@ -646,7 +646,7 @@ Item {
                 font { family: root.theme.fontFamily; pixelSize: 14; weight: Font.ExtraBold }
             }
         }
-        HackTag { visible: !cov.all && !!cov.g && cov.g.hack; anchors { left: parent.left; bottom: parent.bottom; margins: 14 } }
+        HackTag { visible: !cov.all && !!cov.g && cov.g.hack; anchors { left: parent.left; top: parent.top; margins: 14 } }
         Accessible.role: Accessible.Button
         Accessible.name: all ? qsTr("See all") : g ? g.name : ""
     }
@@ -1175,7 +1175,7 @@ Item {
             }
         }
         Rectangle { id: tileMask; width: tile.width; height: tile.t.h; radius: 12; visible: false; layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0); layer.enabled: tile.visible }
-        HackTag { visible: !!tile.g && tile.g.hack; x: 10; y: tile.t.h - height - 12 }
+        HackTag { visible: !!tile.g && tile.g.hack; x: 10; y: 10 }
         Column {
             visible: tile.t.caption
             y: tile.t.h + 12
