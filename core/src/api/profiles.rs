@@ -128,10 +128,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             }
             // The profile: the one given, else the one already bound to this account, else a new
             // one.
-            let existing = body["profile_id"]
-                .as_str()
-                .and_then(|id| app.db.profile(id))
-                .or_else(|| app.db.profiles().into_iter().find(|p| p.romm_user.as_deref() == Some(username.as_str())));
+            let existing = body["profile_id"].as_str().and_then(|id| app.db.profile(id)).or_else(|| {
+                app.db.profiles().into_iter().find(|p| p.romm_user.as_deref().is_some_and(|u| u.to_lowercase() == username.to_lowercase()))
+            });
             let (id, created) = match existing {
                 Some(p) => (p.id, false),
                 None => {

@@ -809,7 +809,19 @@ Window {
                                            && !nameEntry.visible && !sortMenu.visible
                                            && libModel.count > 0 && ambience.videoShown && !videoRested
     onAttractAllowedChanged: if (!attractAllowed) attract = false
+    // X pressed while the video was starting again: full screen once it plays.
+    property bool attractNext: false
+    Connections {
+        target: ambience
+        function onVideoShownChanged() {
+            if (!ambience.videoShown || !win.attractNext) return
+            win.attractNext = false
+            if (win.overlay === "game") Qt.callLater(function () { win.attract = true })
+        }
+    }
+    onPageTrailerChanged: attractNext = false
     function touch() {
+        attractNext = false
         lastActivity = Date.now()
         if (!attract) return false
         attract = false
