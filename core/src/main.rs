@@ -60,6 +60,7 @@ mod paths;
 mod perf;
 mod playlog;
 mod power;
+mod ps2;
 mod quitkey;
 mod romm;
 mod savesync;

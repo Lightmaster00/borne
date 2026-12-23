@@ -125,7 +125,7 @@ pub(super) fn command(
         cheats.extend(crate::gamesettings::emu_retroarch(&options));
         cheats.extend(crate::gamesettings::retroarch_language(&language));
         let remaps = app.paths.profiles().join(&profile).join("remaps");
-        cheats.extend(crate::controls::retroarch(app, &group, &remaps, e.core.as_deref().unwrap_or(""), &e.name, rom));
+        cheats.extend(crate::controls::retroarch(app, &group, &remaps, e.core.as_deref().unwrap_or(""), &e.name, rom, &language));
         // Where the player left off: written when the game ends (with its picture), loaded only
         // when asked (Continue on the game's page, see play_from).
         cheats.push(("savestate_auto_save".into(), "true".into()));
@@ -240,6 +240,7 @@ pub(super) fn command(
     crate::gamesettings::controllers_as(&p.id, &data_dir(app, &profile, &p.id), &userdir, &players, &src, &device, multitap)?;
     let _ = lang;
     let lang_dolphin = if system == "ngc" { dolphin_language(&language).unwrap_or("") } else { "" };
+    let lang_wii = if system == "wii" { wii_language(&language) } else { "" };
     let renamed = renamed_rom(app, p, rom)?;
     let rom = renamed.as_deref().unwrap_or(rom);
     let mut args: Vec<String> = vec![];
@@ -268,6 +269,7 @@ pub(super) fn command(
             .replace("{userdir}", &userdir.to_string_lossy())
             .replace("{data}", &data_dir(app, &profile, &p.id).to_string_lossy())
             .replace("{lang_dolphin}", lang_dolphin)
+            .replace("{lang_wii}", lang_wii)
             .replace(
                 "{upscale3}",
                 &display.get("upscale").and_then(|v| v.as_str()).and_then(|v| v.parse::<u32>().ok()).unwrap_or(1).min(3).to_string(),
@@ -365,6 +367,11 @@ pub(super) fn command(
         Found::Flatpak(_) => None,
     };
     crate::systemfiles::prepare(app, system, &p.id, &data_dir(app, &profile, &p.id), exe, &xdg_env(app, &profile, &p.id))?;
+    // The PlayStation 2 keeps its language beside its BIOS.
+    if p.id == "pcsx2" {
+        let regions = app.db.game(rom_id).and_then(|g| g.regions).unwrap_or_default();
+        crate::ps2::console(app, &data_dir(app, &profile, &p.id), &regions, &language)?;
+    }
     Ok(cmd)
 }
 

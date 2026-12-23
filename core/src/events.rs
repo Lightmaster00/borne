@@ -43,6 +43,9 @@ pub fn start(token: String, hub: Broadcaster) -> std::io::Result<u16> {
                         Err(r)
                     }
                 };
+                // Each press goes at once: two messages in a row, the second waited for the first's
+                // acknowledgement (up to 40 ms).
+                let _ = stream.set_nodelay(true);
                 // A client that never finishes the handshake must not hold a thread forever.
                 let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(5)));
                 let Ok(mut ws) = tungstenite::accept_hdr(stream, check) else {

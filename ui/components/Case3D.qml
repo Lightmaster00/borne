@@ -75,8 +75,9 @@ Item {
     // The closed case's size on screen: its height by its proportions (Cases.fair).
     readonly property real shownH: Math.min(boxH, Math.max(1, height) * 0.92) * Cases.fair(ar)
     readonly property real shownW: shownH * ar
-    // Its pictures at that size, neither enlarged nor reduced much: 1024 to 2048 px tall.
-    readonly property int texH: Math.max(1024, Math.min(2048, Math.round(boxH * density * (density < 1.5 ? 2 : 1.4) * Cases.fair(ar))))
+    // Its pictures at the screen's pixels, 1024 to 2048 px tall: one size for a screen, whatever the
+    // page's layout is doing (each change of it had every picture read again).
+    readonly property int texH: Math.max(1024, Math.min(2048, Math.round(600 * density * (density < 1.5 ? 2 : 1.4))))
 
     // ---------- the contents: a disc, or a cartridge at its picture's proportions ----------
     readonly property real physAr: physImg.status === Image.Ready && physImg.implicitHeight > 0 ? physImg.implicitWidth / physImg.implicitHeight : 0
@@ -94,7 +95,7 @@ Item {
     property real openT: 0
     property bool animate: true
     Behavior on openT { enabled: box.animate; NumberAnimation { duration: 3200 * (box.theme ? box.theme.motion : 1); easing.type: Easing.Linear } }
-    onOpenChanged: openT = open ? 1 : 0
+    onOpenChanged: { if (open) buildOpen(); openT = open ? 1 : 0 }
     function phase(t, a, b) { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
     // Out past 1, then back: a lid that swings open against its stop.
     function settle(t, a, b) {
@@ -139,14 +140,14 @@ Item {
         width: Math.round(box.texH * box.mw / box.mh); height: box.texH
         color: box.game && box.theme ? box.theme.tone(box.game.hue) : "#333"
         // No cover: the one Borne draws.
-        BareCover { anchors.fill: parent; visible: frontImg.status !== Image.Ready; theme: box.theme; game: box.game }
-        Image { id: frontImg; anchors.fill: parent; source: box.frontUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH }
+        BareCover { anchors.fill: parent; visible: box.frontUrl === "" || frontImg.status === Image.Error; theme: box.theme; game: box.game }
+        Image { id: frontImg; retainWhileLoading: true; anchors.fill: parent; source: box.frontUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH }
         Folds {}
     }
     property Item backPrint: Rectangle {
         width: box.frontPrint.width; height: box.texH
         color: box.cardboard ? box.capColor : box.plastic
-        Image { anchors.fill: parent; source: box.backUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH }
+        Image { anchors.fill: parent; retainWhileLoading: true; source: box.backUrl; fillMode: Image.Stretch; asynchronous: true; sourceSize.height: box.texH }
         Folds {}
     }
     property Item spinePrint: Rectangle {
@@ -167,6 +168,7 @@ Item {
                 height: box.sideLying ? parent.width : parent.height
                 rotation: box.sideLying ? 90 : 0
                 source: box.sideUrl
+                retainWhileLoading: true
                 mipmap: true
                 fillMode: Image.Stretch
                 asynchronous: true
@@ -246,28 +248,40 @@ Item {
         m.positions = data.positions; m.normals = data.normals; m.uv0s = data.uv0s; m.uv1s = data.uv1s; m.indexes = data.indexes
         for (let g = 0; g < 4; g++) { subs[g].offset = data.groups[g][0]; subs[g].count = data.groups[g][1] }
     }
-    function build() {
+    // What the closed case shows, as soon as its size is known; what only an open one shows (its
+    // two halves' prints, what it holds), when it opens. Each made once for a size.
+    property string closedKey: ""
+    property string openKey: ""
+    function buildClosed() {
+        if (!game) return
         const w = mw, h = mh, d = md, r = radius
-        fill(whole, [w0, w1, w2, w3], RB.build(w, h, d, r))
+        const key = [w, h, d, r, make].join()
+        if (key === closedKey) return
+        closedKey = key
+        openKey = ""
+        if (cardboard) { fill(whole, [w0, w1, w2, w3], RB.build(w, h, d, r)); return }
+        // The two halves of the case, a hair apart: the groove that runs round it.
+        const hd = d / 2 - 0.22, half = RB.build(w, h, hd, Math.min(r, hd / 2 - 0.05))
+        fill(half1, [a0, a1, a2, a3], half)
+        fill(half2, [b0, b1, b2, b3], half)
+        fill(insert, [i0, i1, i2, i3], RB.wrap(w, h, d, r, { mx: lipX, my: lipY, off: 0.16 }))
+        fill(seamMesh, [e0, e1, e2, e3], RB.wrap(w, h, d, r, { mx: lipX - 0.45, my: lipY - 0.45, off: 0.07 }))
+        fill(sleeveMesh, [v0, v1, v2, v3], RB.wrap(w, h, d, r, { mx: lipX - 0.8, my: lipY - 0.8, off: 0.4 }))
+        // A CD case's clear plastic, all round its dark tray.
+        if (jewel) fill(clearMesh, [k0, k1, k2, k3], RB.build(w + 4, h + 4, d + 2, 1.4))
+    }
+    function buildOpen() {
+        buildClosed()
+        const w = mw, h = mh, d = md, r = radius
+        const key = [w, h, d, make, isDisc, discD, cartW, cartH, labelW, labelH].join()
+        if (key === openKey) return
+        openKey = key
         if (cardboard) {
             fill(half1, [a0, a1, a2, a3], RB.build(w, h, d, r, { noTop: true }))
-            fill(half2, [b0, b1, b2, b3], RB.build(w, 1.2, d, 0.5, { ny: 2 }))
+            fill(half2, [b0, b1, b2, b3], RB.build(w, 1.2, d, 0.5))
         } else {
-            // The two halves of the case, a hair apart: the groove that runs round it.
-            const hd = d / 2 - 0.22, hr = Math.min(r, hd / 2 - 0.05)
-            fill(half1, [a0, a1, a2, a3], RB.build(w, h, hd, hr))
-            fill(half2, [b0, b1, b2, b3], RB.build(w, h, hd, hr))
-        }
-        if (!cardboard) {
-            const m = { mx: lipX, my: lipY, off: 0.16 }, seam = { mx: lipX - 0.45, my: lipY - 0.45, off: 0.07 }
-            const part = (o, p) => Object.assign({ part: p }, o)
-            fill(insert, [i0, i1, i2, i3], RB.wrap(w, h, d, r, m))
-            fill(insertTray, [t0, t1, t2, t3], RB.wrap(w, h, d, r, part(m, "tray")))
-            fill(insertLid, [d0, d1, d2, d3], RB.wrap(w, h, d, r, part(m, "lid")))
-            fill(seamMesh, [e0, e1, e2, e3], RB.wrap(w, h, d, r, seam))
-            fill(sleeveMesh, [v0, v1, v2, v3], RB.wrap(w, h, d, r, { mx: lipX - 0.8, my: lipY - 0.8, off: 0.4 }))
-            // A CD case's clear plastic, all round its dark tray.
-            if (jewel) fill(clearMesh, [k0, k1, k2, k3], RB.build(w + 4, h + 4, d + 2, 1.4))
+            fill(insertTray, [t0, t1, t2, t3], RB.wrap(w, h, d, r, { mx: lipX, my: lipY, off: 0.16, part: "tray" }))
+            fill(insertLid, [d0, d1, d2, d3], RB.wrap(w, h, d, r, { mx: lipX, my: lipY, off: 0.16, part: "lid" }))
         }
         if (isDisc) {
             fill(content, [c0, c1, c2, c3], RB.disc(discD / 2, 7.5, 1.2, discD * 0.14))
@@ -275,22 +289,28 @@ Item {
             fill(hubMesh, [h0, h1, h2, h3], RB.disc(8.6, 6.4, 4, 6.5))
             fill(seatMesh, [s0, s1, s2, s3], RB.disc(discD / 2 + 2.5, discD / 2 + 1.2, 1.6, discD / 2 + 1.25))
         } else {
-            fill(content, [c0, c1, c2, c3], RB.build(cartW, cartH, media.d, Math.min(2.5, media.d * 0.3), { nx: 12, ny: 12, nz: 2 }))
-            fill(labelMesh, [l0, l1, l2, l3], RB.build(labelW, labelH, 0.5, Math.min(1.5, labelW * 0.04), { nx: 6, ny: 6, nz: 1 }))
+            fill(content, [c0, c1, c2, c3], RB.build(cartW, cartH, media.d, Math.min(2.5, media.d * 0.3)))
+            fill(labelMesh, [l0, l1, l2, l3], RB.build(labelW, labelH, 0.5, Math.min(1.5, labelW * 0.04)))
         }
     }
-    Timer { id: rebuild; interval: 0; onTriggered: box.build() }
-    onMwChanged: rebuild.restart()
-    onMhChanged: rebuild.restart()
-    onMdChanged: rebuild.restart()
-    onRadiusChanged: rebuild.restart()
-    onCartWChanged: rebuild.restart()
-    onCartHChanged: rebuild.restart()
-    onIsDiscChanged: rebuild.restart()
-    onCardboardChanged: rebuild.restart()
-    onLabelWChanged: rebuild.restart()
-    onLabelHChanged: rebuild.restart()
-    Component.onCompleted: build()
+    Timer { id: rebuild; interval: 0; onTriggered: box.open || box.openT > 0 ? box.buildOpen() : box.buildClosed() }
+    // Every size the meshes are made from; their functions do nothing when it did not change.
+    readonly property string sizes: [mw, mh, md, radius, make, isDisc, discD, cartW, cartH, labelW, labelH].join()
+    onSizesChanged: rebuild.restart()
+    onGameChanged: rebuild.restart()
+    Component.onCompleted: buildClosed()
+
+    // Another game: hidden until its cover is read, then shown at once, whole (its drawn cover, or
+    // the last game's, flashed first).
+    readonly property int gameId: game ? game.rom_id : -1
+    property bool shown: false
+    onGameIdChanged: { shown = false; settled.restart() }
+    readonly property bool frontDone: frontUrl === "" || frontImg.status === Image.Ready || frontImg.status === Image.Error
+    // A moment first: the cover's address and its status change one after the other.
+    Timer { id: settled; interval: 60; running: true; onTriggered: if (box.frontDone) box.shown = true }
+    onFrontDoneChanged: if (frontDone && !shown) settled.restart()
+    // A cover that never comes: the case all the same.
+    Timer { interval: 2500; running: !box.shown; onTriggered: box.shown = true }
 
     // A plastic case's printed insert: whole, or its two halves (the case open); the thin dark seam
     // round it, where the sleeve presses it on the plastic.
@@ -420,6 +440,8 @@ Item {
 
     View3D {
         anchors.fill: parent
+        opacity: box.shown ? 1 : 0
+        Behavior on opacity { enabled: box.shown; NumberAnimation { duration: 220 } }
         explicitTextureWidth: Math.min(4096, Math.ceil(width * box.sharp))
         explicitTextureHeight: Math.min(4096, Math.ceil(height * box.sharp))
         environment: SceneEnvironment {
@@ -543,10 +565,10 @@ Item {
                 }
                 // Moulded in the tray: the hub's ring of teeth and the disc's seat round it; or a
                 // cartridge's slot, a raised frame.
-                Model { visible: box.isDisc; z: 2; geometry: hubMesh; materials: [trayDetail, trayDetail, trayDetail, trayDetail] }
-                Model { visible: box.isDisc; z: 0.8; geometry: seatMesh; materials: [trayDetail, trayDetail, trayDetail, trayDetail] }
+                Model { visible: box.isDisc && box.openT > 0; z: 2; geometry: hubMesh; materials: [trayDetail, trayDetail, trayDetail, trayDetail] }
+                Model { visible: box.isDisc && box.openT > 0; z: 0.8; geometry: seatMesh; materials: [trayDetail, trayDetail, trayDetail, trayDetail] }
                 Repeater3D {
-                    model: box.isDisc ? 12 : 0
+                    model: box.isDisc && box.openT > 0 ? 12 : 0
                     delegate: Node {
                         required property int index
                         eulerRotation.z: index * 30

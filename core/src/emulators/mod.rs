@@ -572,5 +572,6 @@ mod tests {
     fn dolphin_language_numbers() {
         assert_eq!(dolphin_language("fr"), Some("2"));
         assert_eq!(dolphin_language("ja"), None);
+        assert_eq!((wii_language("fr"), wii_language("pt")), ("3", "1"));
     }
 }

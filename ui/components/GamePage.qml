@@ -748,12 +748,16 @@ Item {
         // ---------- the case, in 3D ----------
         Item {
             id: caseArea
+            // The page faded out (its video in full screen): nothing is drawn, nor turns, under it.
+            visible: page.opacity > 0
             // Open (the secret code): over the whole page, the page dimmed under it.
             readonly property bool wide: page.caseOpen && box3d.modelled
             x: wide ? 0 : body.leftX + body.textW + 40
-            y: wide ? 0 : 120
+            y: wide ? 0 : page.galleryCount > 0 ? 120 : 210
             width: wide ? body.width : body.width - (body.leftX + body.textW + 40) - 100
-            height: wide ? body.height - 90 : (page.galleryCount > 0 ? 760 : 940) - 120
+            // One size closed, whether there are screenshots or not (they are known a moment after the
+            // page opens): only its place changes, never the picture it is drawn in.
+            height: wide ? body.height - 90 : 640
             z: wide ? 20 : 0
             Behavior on x { NumberAnimation { duration: 700 * page.theme.motion; easing.type: Easing.InOutCubic } }
             Behavior on y { NumberAnimation { duration: 700 * page.theme.motion; easing.type: Easing.InOutCubic } }
@@ -763,7 +767,7 @@ Item {
             property real bob
             SequentialAnimation on bob {
                 loops: Animation.Infinite
-                running: page.visible && !page.paused && page.theme.motion > 0.5 && page.theme.live
+                running: caseArea.visible && page.visible && !page.paused && page.theme.motion > 0.5 && page.theme.live
                 NumberAnimation { from: 0; to: -8; duration: 3200; easing.type: Easing.InOutSine }
                 NumberAnimation { from: -8; to: 0; duration: 3200; easing.type: Easing.InOutSine }
             }
@@ -775,7 +779,7 @@ Item {
                 opacity: caseArea.wide ? 0 : 0.85
                 Behavior on opacity { NumberAnimation { duration: 500 * page.theme.motion } }
                 FocusGlow {
-                    on: page.visible && !!page.game && parent.width > 0
+                    on: caseArea.visible && !!page.game && parent.width > 0 && (!box3d.modelled || box3d.item.shown)
                     ring: false
                     tint: page.tint
                     motion: page.theme.motion

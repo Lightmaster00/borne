@@ -64,6 +64,9 @@ pub struct PadState {
     /// The pad that last pressed a button (its place in `pads`): the one in the player's hands,
     /// given to the game when no pad was chosen for it.
     pub last: Option<usize>,
+    /// Pads (their places) that only repeat another one: the same controller seen twice, itself
+    /// and as Steam's virtual pad. One player, not two.
+    pub mirrors: Vec<usize>,
 }
 
 pub type SharedPadState = Arc<Mutex<PadState>>;
@@ -159,6 +162,83 @@ pub fn steam_hidden() -> Vec<(u16, u16)> {
         .collect()
 }
 
+/// How Steam lays out a Nintendo pad's A and B on its virtual pad: by their letters, unless the
+/// presses show otherwise.
+static STEAM_BY_PLACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn steam_by_letters() -> bool {
+    !STEAM_BY_PLACE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The same press heard on the real pad and on Steam's virtual one, whichever comes first.
+#[derive(Default)]
+struct SteamLayout {
+    real: Option<(Button, Instant)>,
+    virt: Option<(Button, Instant)>,
+}
+
+impl SteamLayout {
+    /// Two presses closer than this are the same one.
+    const SAME: Duration = Duration::from_millis(60);
+
+    /// A press of A or B (their places); Some(by place) once heard on both pads.
+    fn heard(&mut self, real: bool, b: Button, at: Instant) -> Option<bool> {
+        if !matches!(b, Button::South | Button::East) {
+            return None;
+        }
+        // A second press on the same pad before the other pad's: too quick to tell them apart.
+        let slot = if real { &mut self.real } else { &mut self.virt };
+        let doubtful = slot.is_some_and(|(_, t)| at.duration_since(t) < Self::SAME);
+        *slot = if doubtful { None } else { Some((b, at)) };
+        let (Some((r, tr)), Some((v, tv))) = (self.real, self.virt) else { return None };
+        let gap = if tr > tv { tr - tv } else { tv - tr };
+        if gap > Self::SAME {
+            return None;
+        }
+        (self.real, self.virt) = (None, None);
+        Some(r == v)
+    }
+}
+
+/// Which pads are one controller seen twice, from their presses: each press of one heard on the
+/// other at the same moment.
+#[derive(Default)]
+struct Twins {
+    /// Each pad's last press, and whether another pad had it too.
+    last: HashMap<usize, (Instant, Option<usize>)>,
+    /// Presses in a row two pads had together, the smaller id first.
+    together: HashMap<(usize, usize), u32>,
+}
+
+impl Twins {
+    const SAME: Duration = Duration::from_millis(40);
+    /// Two players may press together once, not three times in a row and never apart.
+    const SURE: u32 = 3;
+
+    /// A press on `pad`; true when what is known of the pairs changed.
+    fn heard(&mut self, pad: usize, at: Instant) -> bool {
+        let before = self.pairs();
+        // Its press before, alone: not a pad that repeats another.
+        if let Some((_, None)) = self.last.get(&pad) {
+            self.together.retain(|(a, b), _| *a != pad && *b != pad);
+        }
+        let twin =
+            self.last.iter().find(|(p, (t, with))| **p != pad && with.is_none() && at.duration_since(*t) <= Self::SAME).map(|(p, _)| *p);
+        if let Some(t) = twin {
+            *self.together.entry((pad.min(t), pad.max(t))).or_default() += 1;
+            self.last.insert(t, (at, Some(pad)));
+        }
+        self.last.insert(pad, (at, twin));
+        before != self.pairs()
+    }
+
+    fn pairs(&self) -> Vec<(usize, usize)> {
+        let mut v: Vec<_> = self.together.iter().filter(|(_, n)| **n >= Self::SURE).map(|(p, _)| *p).collect();
+        v.sort();
+        v
+    }
+}
+
 /// A Nintendo pad's face buttons by their letters: A is on the right (East), B at the bottom,
 /// X on top, Y on the left.
 fn by_label(b: Button) -> Button {
@@ -239,6 +319,15 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
             // The pads' list is read again only when one comes or goes.
             let mut pads_changed = true;
             let mut steam_pad = false;
+            let mut layout = SteamLayout::default();
+            let mut twins = Twins::default();
+            // The pads that repeat another (their gilrs ids): the real one when the other is
+            // Steam's, else the later one.
+            let mirrors = |gilrs: &Gilrs, twins: &Twins| -> Vec<usize> {
+                let steam = |id: usize| gilrs.gamepads().any(|(i, g)| usize::from(i) == id && g.vendor_id() == Some(0x28de));
+                twins.pairs().into_iter().map(|(a, b)| if steam(b) && !steam(a) { a } else { b }).collect()
+            };
+            let mut mirrored: Vec<usize> = vec![];
             loop {
                 if pads_changed {
                     pads_changed = false;
@@ -247,6 +336,9 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                     s.pads = gilrs.gamepads().map(|(_, g)| g.name().to_string()).collect();
                     s.guids = gilrs.gamepads().map(|(_, g)| g.uuid().iter().map(|b| format!("{b:02x}")).collect()).collect();
                     s.ids = gilrs.gamepads().map(|(_, g)| (g.vendor_id().unwrap_or(0), g.product_id().unwrap_or(0))).collect();
+                    twins = Twins::default();
+                    mirrored.clear();
+                    s.mirrors.clear();
                     s.os_names = gilrs.gamepads().map(|(_, g)| g.os_name().to_string()).collect();
                     *KNOWN.lock().unwrap_or_else(|e| e.into_inner()) =
                         s.pads.iter().zip(&s.os_names).zip(&s.ids).map(|((n, o), i)| (n.clone(), o.clone(), *i)).collect();
@@ -270,7 +362,29 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                     }
                     let gp = gilrs.gamepad(ev.id);
                     let ids = (gp.vendor_id().unwrap_or(0), gp.product_id().unwrap_or(0));
+                    if let EventType::ButtonPressed(b, _) = ev.event {
+                        let real = ids.0 == 0x057e;
+                        if steam_pad && (real || ids.0 == 0x28de) {
+                            if let Some(by_place) = layout.heard(real, b, Instant::now()) {
+                                STEAM_BY_PLACE.store(by_place, std::sync::atomic::Ordering::Relaxed);
+                            }
+                        }
+                    }
                     if steam_pad && hidden.contains(&ids) {
+                        continue;
+                    }
+                    if matches!(ev.event, EventType::ButtonPressed(..)) && twins.heard(usize::from(ev.id), Instant::now()) {
+                        mirrored = mirrors(&gilrs, &twins);
+                        let places = gilrs
+                            .gamepads()
+                            .enumerate()
+                            .filter(|(_, (id, _))| mirrored.contains(&usize::from(*id)))
+                            .map(|(i, _)| i)
+                            .collect();
+                        state.lock().unwrap_or_else(|e| e.into_inner()).mirrors = places;
+                    }
+                    // Its presses would count twice.
+                    if mirrored.contains(&usize::from(ev.id)) {
                         continue;
                     }
                     // A Nintendo pad (Switch Pro, Joy-Con) heard directly: its buttons by their
@@ -382,6 +496,46 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_controller_seen_twice_is_one_player() {
+        let t = Instant::now();
+        let ms = |n| t + Duration::from_millis(n);
+        let mut w = Twins::default();
+        for i in 0..3u64 {
+            assert!(w.pairs().is_empty());
+            w.heard(4, ms(i * 500));
+            w.heard(1, ms(i * 500 + 9));
+        }
+        assert_eq!(w.pairs(), [(1, 4)]);
+        // One pressed alone twice: two players after all.
+        w.heard(4, ms(5000));
+        w.heard(4, ms(5500));
+        assert!(w.pairs().is_empty());
+        // Two players who press apart never become one.
+        let mut w = Twins::default();
+        for i in 0..20u64 {
+            w.heard((i % 2) as usize, ms(i * 100));
+        }
+        assert!(w.pairs().is_empty());
+    }
+
+    #[test]
+    fn steam_layout_is_seen_from_a_press() {
+        let t = Instant::now();
+        let ms = |n| t + Duration::from_millis(n);
+        let mut l = SteamLayout::default();
+        // The Nintendo A (right) comes out as the virtual A (bottom): by the letters.
+        assert_eq!(l.heard(true, Button::East, ms(0)), None);
+        assert_eq!(l.heard(false, Button::South, ms(8)), Some(false));
+        // The virtual pad first, the same place: by place.
+        assert_eq!(l.heard(false, Button::East, ms(500)), None);
+        assert_eq!(l.heard(true, Button::East, ms(510)), Some(true));
+        // Two different presses, or other buttons, say nothing.
+        assert_eq!(l.heard(true, Button::East, ms(1000)), None);
+        assert_eq!(l.heard(false, Button::South, ms(1200)), None);
+        assert_eq!(l.heard(false, Button::West, ms(1201)), None);
+    }
 
     #[test]
     fn power_info_becomes_what_the_interface_shows() {

@@ -70,10 +70,16 @@ fn files(app: &Shared, console: &str, item: &str) -> Vec<PathBuf> {
         .flatten()
         .flatten()
         .map(|e| e.path())
-        .filter(|p| p.is_file() && !p.to_string_lossy().ends_with(".part"))
+        // PCSX2 keeps the console's memory beside its BIOS (.nvm, .mec): not files of the player's.
+        .filter(|p| p.is_file() && ![".part", ".nvm", ".mec"].iter().any(|x| p.to_string_lossy().ends_with(x)))
         .collect();
     v.sort();
     v
+}
+
+/// The PlayStation 2 BIOS files here.
+pub fn ps2_bios(app: &Shared) -> Vec<PathBuf> {
+    files(app, "ps2", "bios")
 }
 
 static TASK: Mutex<Option<Value>> = Mutex::new(None);
@@ -720,12 +726,11 @@ pub fn prepare(
     if console == "ps2" && program == "pcsx2" {
         let ini = data.join("PCSX2/inis/PCSX2.ini");
         let bios = dir(app, "ps2", "bios");
-        let first = files(app, "ps2", "bios").into_iter().next().and_then(|f| f.file_name().map(|n| n.to_string_lossy().into_owned()));
-        let mut values = vec![("UI", "SetupWizardIncomplete", "false"), ("Folders", "Bios", bios.to_str().unwrap_or_default())];
-        if let Some(name) = first.as_deref() {
-            values.push(("Filenames", "BIOS", name));
-        }
-        crate::emulators::ini_set(&ini, &values)?;
+        // Which one of them: ps2.rs, by the game's region.
+        crate::emulators::ini_set(
+            &ini,
+            &[("UI", "SetupWizardIncomplete", "false"), ("Folders", "Bios", bios.to_str().unwrap_or_default())],
+        )?;
     }
     if console == "psx" && program == "duckstation" {
         let ini = data.join("data/duckstation/settings.ini");
