@@ -94,6 +94,26 @@ fn ryujinx_pad() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// Borne asks before quitting; Eden and Azahar must not ask again (their own settings' names).
+#[test]
+fn quitting_is_asked_once() {
+    let d = std::env::temp_dir().join(format!("borne-quit-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    for (program, folder, line) in [("eden", "eden", "confirmStop = 2"), ("azahar", "azahar-emu", "confirmClose = false")] {
+        let ini =
+            if cfg!(target_os = "macos") { d.join("config/qt-config.ini") } else { d.join("config").join(folder).join("qt-config.ini") };
+        // As the emulator leaves it: its default, asking.
+        let key = line.split(' ').next().unwrap();
+        std::fs::create_dir_all(ini.parent().unwrap()).unwrap();
+        std::fs::write(&ini, format!("[UI]\n{key}\\default=true\n{key}=0\n")).unwrap();
+        apply(program, &d, &d, &Default::default()).unwrap();
+        let t = std::fs::read_to_string(&ini).unwrap();
+        assert!(t.contains(line) && t.contains(&format!("{key}\\default = false")), "{t}");
+        assert_eq!(t.matches(&format!("{key}\\default")).count(), 1, "{t}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 #[test]
 fn switch_and_ps3_pads() {
     let d = std::env::temp_dir().join(format!("borne-pads-{}", std::process::id()));
