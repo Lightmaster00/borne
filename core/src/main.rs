@@ -36,6 +36,7 @@ mod diag;
 mod discover;
 mod discs;
 mod downloads;
+mod elsewhere;
 mod emuinstall;
 mod emulators;
 mod equipment;
@@ -271,6 +272,7 @@ fn main() {
     stream::start(&app);
     update::start(&app);
     wake::watch(&app);
+    elsewhere::watch(&app);
     {
         let app = app.clone();
         std::thread::spawn(move || {

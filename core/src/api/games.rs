@@ -268,7 +268,11 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             Err(_) => err(req, 400, "invalid identifier"),
         },
         (Method::Get, ["api", "v1", "games", id, "states"]) => match id.parse::<i64>() {
-            Ok(rom_id) => ok(req, json!(crate::emulators::states(app, rom_id))),
+            Ok(rom_id) => {
+                // Those another device left since come behind (event "states").
+                crate::elsewhere::look(app, rom_id);
+                ok(req, json!(crate::emulators::states(app, rom_id)))
+            }
             Err(_) => err(req, 400, "invalid identifier"),
         },
         (Method::Get, ["api", "v1", "games", id, "states", name, "picture"]) => {

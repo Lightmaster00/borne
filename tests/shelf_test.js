@@ -217,4 +217,17 @@ assert.strictEqual(S.layouts().length, 3)
     assert.strictEqual(JSON.stringify(kinds.map(c => [c.kind, c.count])), JSON.stringify([["todo", 2], ["finished", 1]]))
 }
 
+// Played on another device and not here: a collection of its own, the last played first.
+{
+    const now = 1_800_000_000, day = 86400
+    const g = (id, local_state, days, more) => Object.assign({ rom_id: id, name: "G" + id, platform_slug: "gba", local_state, last_played: days === null ? 0 : now - days * day }, more)
+    const rows = [g(1, "", 5), g(2, "", 1), g(3, "local", 1), g(4, "", 40), g(5, "", null), g(6, "", 1, { missing: true })]
+    const c = S.collections(rows, [], [], now * 1000).find(c => c.kind === "elsewhere")
+    assert.strictEqual(c.count, 2)
+    const l = S.build(rows, opt({ tab: "home", layout: "grid", sort: "played", collection: { kind: "elsewhere" }, consoles: [], now: now * 1000 }))
+    assert.strictEqual(l.tiles.map(t => rows[t.idx].rom_id).join(), "2,1")
+    assert.ok(!S.collections([rows[2]], [], [], now * 1000).some(c => c.kind === "elsewhere"))
+    assert.strictEqual(S.resumeOffer(rows[2], [{ name: "a", slot: "auto", modified: now - 60, device: "steamdeck" }], now).device, "steamdeck")
+}
+
 console.log("shelf: ok")

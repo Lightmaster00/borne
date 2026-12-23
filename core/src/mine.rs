@@ -257,7 +257,6 @@ fn send_favourite(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::{BufRead, BufReader, Read, Write};
     use std::sync::Arc;
 
     /// RomM's side: the favourites (None: no collection yet), each game's word, what it refuses.
@@ -311,29 +310,10 @@ mod tests {
     }
 
     fn serve(state: Arc<Mutex<Romm>>) -> String {
-        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let base = format!("http://{}", l.local_addr().unwrap());
-        std::thread::spawn(move || {
-            for c in l.incoming().flatten() {
-                let mut r = BufReader::new(c);
-                let (mut first, mut len, mut line) = (String::new(), 0, String::new());
-                r.read_line(&mut first).unwrap();
-                while r.read_line(&mut line).unwrap() > 2 {
-                    if let Some(n) = line.to_ascii_lowercase().strip_prefix("content-length:") {
-                        len = n.trim().parse().unwrap();
-                    }
-                    line.clear();
-                }
-                let mut body = vec![0; len];
-                r.read_exact(&mut body).unwrap();
-                let mut p = first.split(' ');
-                let (m, path) = (p.next().unwrap(), p.next().unwrap());
-                let (code, v) = answer(&mut state.lock().unwrap(), m, path, &String::from_utf8_lossy(&body));
-                let v = v.to_string();
-                let _ = write!(r.get_mut(), "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{v}", v.len());
-            }
-        });
-        base
+        crate::romm::fake(move |m, path, body| {
+            let (code, v) = answer(&mut state.lock().unwrap(), m, path, &String::from_utf8_lossy(body));
+            (code, v.to_string().into_bytes())
+        })
     }
 
     /// Four games, the first with two versions (1 and 10).

@@ -1799,5 +1799,15 @@
  "not enough room on the disk for all these games: choose fewer, or remove some": "これらのゲームをすべて入れる空き容量がありません。数を減らすか、削除してください",
  "the system refused": "システムに拒否されました",
  "this computer does not let Borne do that": "このコンピューターでは Borne からはできません",
- "Completed": "クリア済み"
+ "Completed": "クリア済み",
+ "left off on %1": "%1 で中断",
+ "left off on another device": "別の端末で中断",
+ "just now": "たった今",
+ "%n min ago": [
+  "%n 分前"
+ ],
+ "%n h ago": [
+  "%n 時間前"
+ ],
+ "To pick up here": "ここで続きから"
 }

@@ -990,6 +990,19 @@ impl Db {
         );
     }
 
+    /// Played last on another device, later than here (a minute's margin: the clocks differ, and
+    /// RomM notes a game played here a moment after). True when it changes something.
+    pub fn played_elsewhere(&self, profile: &str, group_key: &str, when: i64) -> bool {
+        self.c()
+            .execute(
+                "INSERT INTO play_stats(profile_id, group_key, last_played, seconds) VALUES (?1, ?2, ?3, 0)
+                 ON CONFLICT(profile_id, group_key) DO UPDATE SET last_played = ?3 WHERE COALESCE(last_played, 0) < ?3 - 60",
+                params![profile, group_key, when],
+            )
+            .unwrap_or(0)
+            > 0
+    }
+
     /// A session of a game ended, kept with its date (`play_sessions`).
     pub fn record_session(&self, profile: &str, group_key: &str, platform: &str, seconds: i64) {
         let _ = self.c().execute(

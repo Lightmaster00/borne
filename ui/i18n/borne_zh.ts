@@ -7693,6 +7693,30 @@
         <source>Completed</source>
         <translation>已通关</translation>
     </message>
+    <message>
+        <source>just now</source>
+        <translation>刚刚</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min ago</source>
+        <translation><numerusform>%n 分钟前</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n h ago</source>
+        <translation><numerusform>%n 小时前</numerusform></translation>
+    </message>
+    <message>
+        <source>left off on %1</source>
+        <translation>上次在 %1 上停下</translation>
+    </message>
+    <message>
+        <source>left off on another device</source>
+        <translation>上次在另一台设备上停下</translation>
+    </message>
+    <message>
+        <source>To pick up here</source>
+        <translation>在此继续</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>

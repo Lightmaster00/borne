@@ -1843,5 +1843,17 @@
  "not enough room on the disk for all these games: choose fewer, or remove some": "pas assez de place sur le disque pour tous ces jeux : choisis-en moins, ou supprimes-en",
  "the system refused": "le système a refusé",
  "this computer does not let Borne do that": "cet ordinateur ne laisse pas Borne le faire",
- "Completed": "Terminé"
+ "Completed": "Terminé",
+ "left off on %1": "laissé sur %1",
+ "left off on another device": "laissé sur un autre appareil",
+ "just now": "à l’instant",
+ "%n min ago": [
+  "il y a %n min",
+  "il y a %n min"
+ ],
+ "%n h ago": [
+  "il y a %n h",
+  "il y a %n h"
+ ],
+ "To pick up here": "À reprendre ici"
 }

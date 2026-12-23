@@ -1843,5 +1843,17 @@
  "not enough room on the disk for all these games: choose fewer, or remove some": "nicht genug Platz für all diese Spiele: Wähle weniger oder entferne welche",
  "the system refused": "das System hat abgelehnt",
  "this computer does not let Borne do that": "dieser Computer erlaubt Borne das nicht",
- "Completed": "Durchgespielt"
+ "Completed": "Durchgespielt",
+ "left off on %1": "aufgehört auf %1",
+ "left off on another device": "aufgehört auf einem anderen Gerät",
+ "just now": "gerade eben",
+ "%n min ago": [
+  "vor %n Min.",
+  "vor %n Min."
+ ],
+ "%n h ago": [
+  "vor %n Std.",
+  "vor %n Std."
+ ],
+ "To pick up here": "Hier weiterspielen"
 }

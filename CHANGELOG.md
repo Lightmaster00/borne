@@ -6,6 +6,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Go on from another device: the game you left on one is offered to resume on the other, at the same spot, with its picture and where you left it; the games not installed here have a collection on the home
 - Say where you are with a game (to play, playing, finished, dropped): on its page, a collection each on the home, shared with RomM
 - Favourites shared with RomM, both ways (a profile already paired is paired once more for it)
 - Download several games at once: L3 in a console of the Store, or the rest of a RomM collection from its folder; put a waiting game first

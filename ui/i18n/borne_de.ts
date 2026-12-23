@@ -7693,6 +7693,30 @@
         <source>Completed</source>
         <translation>Durchgespielt</translation>
     </message>
+    <message>
+        <source>just now</source>
+        <translation>gerade eben</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min ago</source>
+        <translation><numerusform>vor %n Min.</numerusform><numerusform>vor %n Min.</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n h ago</source>
+        <translation><numerusform>vor %n Std.</numerusform><numerusform>vor %n Std.</numerusform></translation>
+    </message>
+    <message>
+        <source>left off on %1</source>
+        <translation>aufgehört auf %1</translation>
+    </message>
+    <message>
+        <source>left off on another device</source>
+        <translation>aufgehört auf einem anderen Gerät</translation>
+    </message>
+    <message>
+        <source>To pick up here</source>
+        <translation>Hier weiterspielen</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>

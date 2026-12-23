@@ -1799,5 +1799,15 @@
  "not enough room on the disk for all these games: choose fewer, or remove some": "磁盘空间不足以容纳这些游戏：请少选几款或删除一些",
  "the system refused": "系统拒绝了请求",
  "this computer does not let Borne do that": "此电脑不允许 Borne 执行该操作",
- "Completed": "已通关"
+ "Completed": "已通关",
+ "left off on %1": "上次在 %1 上停下",
+ "left off on another device": "上次在另一台设备上停下",
+ "just now": "刚刚",
+ "%n min ago": [
+  "%n 分钟前"
+ ],
+ "%n h ago": [
+  "%n 小时前"
+ ],
+ "To pick up here": "在此继续"
 }

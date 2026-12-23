@@ -7693,6 +7693,30 @@
         <source>Completed</source>
         <translation>Terminado</translation>
     </message>
+    <message>
+        <source>just now</source>
+        <translation>agora mesmo</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min ago</source>
+        <translation><numerusform>há %n min</numerusform><numerusform>há %n min</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n h ago</source>
+        <translation><numerusform>há %n h</numerusform><numerusform>há %n h</numerusform></translation>
+    </message>
+    <message>
+        <source>left off on %1</source>
+        <translation>deixado em %1</translation>
+    </message>
+    <message>
+        <source>left off on another device</source>
+        <translation>deixado noutro dispositivo</translation>
+    </message>
+    <message>
+        <source>To pick up here</source>
+        <translation>Para continuar aqui</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
