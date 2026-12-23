@@ -210,4 +210,11 @@ assert.strictEqual(S.layouts().length, 3)
     assert.strictEqual(o.state, null)
 }
 
+// Where the player is with a game: a collection each, shown when it has games.
+{
+    const g = (id, status) => ({ rom_id: id, name: "G" + id, platform_slug: "gba", local_state: "local", status, players: "1", last_played: 1 })
+    const kinds = S.collections([g(1, "todo"), g(2, "todo"), g(3, "finished"), g(4, "dropped"), g(5, "")], [], [], 2000).filter(c => ["todo", "playing", "finished"].indexOf(c.kind) >= 0)
+    assert.strictEqual(JSON.stringify(kinds.map(c => [c.kind, c.count])), JSON.stringify([["todo", 2], ["finished", 1]]))
+}
+
 console.log("shelf: ok")

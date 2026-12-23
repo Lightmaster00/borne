@@ -31,6 +31,7 @@
 //!   GET    /api/v1/screenscraper/search?q=&platform=   ScreenScraper games by name, to correct a match
 //!   GET|POST /api/v1/games/<id>/screenscraper     box regions available / correct {ss_id} or {region}
 //!   POST   /api/v1/games/<id>/favourite             {on}: in or out of the profile's favourites
+//!   POST   /api/v1/games/<id>/status                {status}: todo, playing, finished, dropped, or "" (shared with RomM)
 //!   POST   /api/v1/profiles/login                adds or signs in a profile: {username, password}
 //!   GET    /api/v1/romm/accounts                 the server's accounts (needs an administrator's profile)
 //!   GET    /api/v1/pairing  ·  DELETE /api/v1/pairing  ·  GET /api/v1/pairing/qr.svg
@@ -98,6 +99,10 @@
 //!   POST   /api/v1/update/download               downloads and verifies it
 //!   POST   /api/v1/update/apply                  installs it; Borne restarts when the UI quits
 //!   GET    /api/v1/downloads  ·  DELETE /api/v1/downloads/<id> (cancel)  ·  DELETE /api/v1/downloads (clear finished)
+//!   POST   /api/v1/downloads {roms}             several games at once
+//!   POST   /api/v1/downloads/<id>/first         before the others in the queue
+//!   GET    /api/v1/storage  ·  POST /api/v1/storage/delete {roms}   what the installed games take; removes several
+//!   GET|POST /api/v1/power {action: sleep | off | off_after_downloads | cancel}
 //!   POST   /api/v1/downloads/<id>/pause  ·  POST /api/v1/downloads/<id>/resume
 //!   POST   /api/v1/downloads/<id>/restart (from zero)  ·  GET /api/v1/downloads/<id>/report
 //!   POST   /api/v1/romm/test                   asks the RomM server again (connection test)
@@ -309,6 +314,7 @@ fn settings(app: &Shared) -> Value {
             "save_sync": crate::savesync::enabled(app),
             "share_play": crate::playlog::enabled(app),
             "downloads_playing": crate::downloads::Beside::of(app).id(),
+            "favourites_denied": crate::mine::denied(app),
             "background": { "on": crate::background::enabled(app), "error": crate::background::unavailable() },
             "dev": crate::devmode::view(app),
             "system_pics": crate::screenscraper::system_pics(app),

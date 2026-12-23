@@ -95,6 +95,22 @@ CREATE TABLE IF NOT EXISTS play_stats (
     favourite INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (profile_id, group_key)
 );
+-- Where each profile is with a game (mine.rs): todo, playing, finished, dropped.
+CREATE TABLE IF NOT EXISTS game_status (
+    profile_id TEXT NOT NULL,
+    group_key TEXT NOT NULL,
+    status TEXT NOT NULL,
+    PRIMARY KEY (profile_id, group_key)
+);
+-- What a profile said of a game that RomM does not know yet (kind: status, fav).
+CREATE TABLE IF NOT EXISTS romm_outbox (
+    profile_id TEXT NOT NULL,
+    group_key TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    value TEXT NOT NULL,
+    rom_id INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, group_key, kind)
+);
 -- Per-profile choices on a game group: the version to play and the emulator language.
 CREATE TABLE IF NOT EXISTS game_prefs (
     profile_id TEXT NOT NULL,
@@ -175,6 +191,10 @@ fn migrate(conn: &Connection) -> rusqlite::Result<()> {
     if !dcols.iter().any(|c| c == "error_kind") {
         conn.execute_batch("ALTER TABLE downloads ADD COLUMN error_kind TEXT")?;
     }
+    // Its place in the queue, when the player put it first (negative: before the others).
+    if !dcols.iter().any(|c| c == "rank") {
+        conn.execute_batch("ALTER TABLE downloads ADD COLUMN rank INTEGER NOT NULL DEFAULT 0")?;
+    }
     conn.execute_batch("CREATE INDEX IF NOT EXISTS games_group ON games(group_key)")?;
     // Sources removed in later versions: LaunchBox (index and images), Wikidata / Wikipedia facts.
     conn.execute_batch(
@@ -218,6 +238,15 @@ pub fn iso_utc(t: i64) -> String {
 pub struct Db {
     w: Arc<Mutex<Connection>>,
     r: Arc<Mutex<Connection>>,
+}
+
+/// A word of the player RomM does not know yet (mine.rs).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Outgoing {
+    pub group_key: String,
+    pub kind: String,
+    pub value: String,
+    pub rom_id: i64,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -729,7 +758,7 @@ impl Db {
                 params![old, new],
             )?;
             tx.execute("DELETE FROM play_stats WHERE group_key = ?1", [old])?;
-            for table in ["play_sessions", "game_prefs", "media", "ss_records"] {
+            for table in ["play_sessions", "game_prefs", "game_status", "romm_outbox", "media", "ss_records"] {
                 tx.execute(&format!("UPDATE OR IGNORE {table} SET group_key = ?2 WHERE group_key = ?1"), params![old, new])?;
             }
             for (head, more) in GROUP_SETTINGS {
@@ -1047,6 +1076,43 @@ impl Db {
             .unwrap_or_default()
     }
 
+    /// group key → where the profile is with the game.
+    pub fn statuses(&self, profile: &str) -> HashMap<String, String> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT group_key, status FROM game_status WHERE profile_id = ?1").unwrap();
+        st.query_map([profile], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().filter_map(Result::ok).collect()
+    }
+    pub fn set_status(&self, profile: &str, group_key: &str, status: &str) {
+        let c = self.c();
+        let _ = if status.is_empty() {
+            c.execute("DELETE FROM game_status WHERE profile_id = ?1 AND group_key = ?2", [profile, group_key])
+        } else {
+            c.execute("INSERT OR REPLACE INTO game_status(profile_id, group_key, status) VALUES (?1, ?2, ?3)", [profile, group_key, status])
+        };
+    }
+    /// Kept until RomM has it; the last word on a game replaces the one before.
+    pub fn outbox_put(&self, profile: &str, group_key: &str, kind: &str, value: &str, rom_id: i64) {
+        let _ = self.c().execute(
+            "INSERT OR REPLACE INTO romm_outbox(profile_id, group_key, kind, value, rom_id) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![profile, group_key, kind, value, rom_id],
+        );
+    }
+    pub fn outbox(&self, profile: &str) -> Vec<Outgoing> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT group_key, kind, value, rom_id FROM romm_outbox WHERE profile_id = ?1 ORDER BY rowid").unwrap();
+        st.query_map([profile], |r| Ok(Outgoing { group_key: r.get(0)?, kind: r.get(1)?, value: r.get(2)?, rom_id: r.get(3)? }))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect()
+    }
+    /// Sent. A word changed meanwhile stays, to send in its turn.
+    pub fn outbox_done(&self, profile: &str, o: &Outgoing) {
+        let _ = self.c().execute(
+            "DELETE FROM romm_outbox WHERE profile_id = ?1 AND group_key = ?2 AND kind = ?3 AND value = ?4",
+            params![profile, o.group_key, o.kind, o.value],
+        );
+    }
+
     /// Every profile's version and language choices, for a configuration backup.
     pub fn all_game_prefs(&self) -> Vec<(String, String, Option<i64>, Option<String>)> {
         let c = self.r();
@@ -1149,13 +1215,23 @@ impl Db {
             let _ = c.execute("UPDATE downloads SET state = 'queued' WHERE id = ?1 AND state = 'paused'", [id]);
             return Ok(id);
         }
+        // Tried again: its failure leaves the list.
+        let _ = c.execute("DELETE FROM downloads WHERE rom_id = ?1 AND state = 'failed'", [rom_id]);
         c.execute("INSERT INTO downloads(rom_id, state, created_at, updated_at) VALUES (?1, 'queued', ?2, ?2)", params![rom_id, now()])
             .map_err(|e| e.to_string())?;
         Ok(c.last_insert_rowid())
     }
+    /// A queued download before all the others. False when it is not in the queue.
+    pub fn download_first(&self, id: i64) -> bool {
+        let sql =
+            "UPDATE downloads SET rank = (SELECT MIN(rank) FROM downloads WHERE state = 'queued') - 1 WHERE id = ?1 AND state = 'queued'";
+        self.c().execute(sql, [id]).unwrap_or(0) > 0
+    }
     pub fn next_queued_download(&self) -> Option<(i64, i64)> {
         self.r()
-            .query_row("SELECT id, rom_id FROM downloads WHERE state = 'queued' ORDER BY id LIMIT 1", [], |r| Ok((r.get(0)?, r.get(1)?)))
+            .query_row("SELECT id, rom_id FROM downloads WHERE state = 'queued' ORDER BY rank, id LIMIT 1", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
             .optional()
             .ok()
             .flatten()
@@ -1209,6 +1285,7 @@ impl Db {
                  WHERE d.state NOT IN ('done','cancelled') OR d.updated_at > ?1
                  ORDER BY CASE WHEN d.state IN ('downloading','verifying','extracting') THEN 0 WHEN d.state = 'queued' THEN 1
                                WHEN d.state IN ('done','cancelled') THEN 3 ELSE 2 END,
+                          CASE WHEN d.state = 'queued' THEN d.rank ELSE 0 END,
                           CASE WHEN d.state IN ('downloading','verifying','extracting','queued') THEN d.id ELSE -d.id END
                  LIMIT 50",
             )
@@ -1285,6 +1362,10 @@ mod tests {
         }
         let l = db.downloads();
         assert_eq!(l[..4].iter().map(|d| d.rom_id).collect::<Vec<_>>(), [3, 4, 5, 8]);
+        // Put first, the last one put first being the first; the one moving stays at the top.
+        assert!(db.download_first(ids[60]) && db.download_first(ids[8]) && !db.download_first(ids[2]));
+        assert_eq!(db.downloads()[..4].iter().map(|d| d.rom_id).collect::<Vec<_>>(), [3, 9, 61, 4]);
+        assert_eq!(db.next_queued_download().unwrap().1, 9);
         for id in &ids[7..] {
             db.update_download(*id, "cancelled", 0, 10, None);
         }
@@ -1302,5 +1383,8 @@ mod tests {
         db.update_download(a, "downloading", 5, 10, None);
         assert_eq!(db.requeue_interrupted(), 1);
         assert_eq!(db.next_queued_download(), Some((a, 1)));
+        db.update_download(a, "failed", 5, 10, Some("connection reset"));
+        let again = db.enqueue_download(1).unwrap();
+        assert_eq!(db.downloads().iter().map(|d| (d.id, d.state.as_str())).collect::<Vec<_>>(), [(again, "queued")]);
     }
 }

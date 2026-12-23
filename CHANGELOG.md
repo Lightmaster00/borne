@@ -6,6 +6,11 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Say where you are with a game (to play, playing, finished, dropped): on its page, a collection each on the home, shared with RomM
+- Favourites shared with RomM, both ways (a profile already paired is paired once more for it)
+- Download several games at once: L3 in a console of the Store, or the rest of a RomM collection from its folder; put a waiting game first
+- Storage: what each game takes, when you last played it, several removed at once (Settings → Games & saves)
+- Sleep or turn off the computer from Borne, at once or when the downloads are finished
 - A console's picture that never arrived in the Store, or was lost, is asked for again
 - A game whose file is gone from RomM is now really dimmed in the Store and explained on its page
 - Downloads page: the game being downloaded is at the top, then the ones waiting, in their order

@@ -68,6 +68,9 @@ Item {
     property int current: 0
     property string folderLine: ""
     property string folderFoot: ""
+    // Several games marked at once, in the Store (Main.picking): { rom id: true }.
+    property bool picking: false
+    property var picked: ({})
     property string emptyText: ""
     property var keyLabel: function (a) { return a }
     // Short console names (Main.shortNames), for the kicker.
@@ -556,7 +559,7 @@ Item {
             Row {
                 y: 12
                 spacing: 12
-                KeyCap { anchors.verticalCenter: parent.verticalCenter; theme: root.theme; size: 28; text: root.keyLabel("y") }
+                KeyCap { visible: !root.picking || Object.keys(root.picked).length > 0; anchors.verticalCenter: parent.verticalCenter; theme: root.theme; size: 28; text: root.keyLabel("y") }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.folderFoot
@@ -688,7 +691,9 @@ Item {
         Rectangle {
             visible: cov.badge !== ""
             // At the foot: the head of a box carries its console's name.
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
+            // Without a cover, its title is there: at the head then.
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: covImg.status === Image.Ready ? parent.height - height - 18 : 18
             width: badgeText.implicitWidth + 32; height: 32; radius: 16
             color: Qt.rgba(0.04, 0.04, 0.055, 0.6)
             border { width: 1.5; color: Qt.rgba(1, 1, 1, 0.7) }
@@ -721,7 +726,7 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: c.name
         // Each kind's sign and colour; a console's are its logo and its tint.
-        readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"],
+        readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"], todo: ["flag", "#A8772E"], playing: ["load", "#3D8F6B"], finished: ["trophy", "#8A6BC9"],
                                        again: ["clock", "#B7802A"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["stack", ""]
         readonly property color hue: c.kind === "console" ? Cases.tint(c.slug) : sign[1]
         FocusGlow { on: fo.on; tint: fo.hue; ringColor: root.theme.fg; radius: 22; gap: 9; line: 4; motion: root.motion }
@@ -1169,6 +1174,7 @@ Item {
         property var t
         property var g
         property bool cur: false
+        readonly property bool on: root.picking && !!g && !!root.picked[g.rom_id]
         property real shift: 0
         x: t.x; y: t.y + shift
         width: t.w; height: t.h + (t.caption ? 52 : 0)
@@ -1188,11 +1194,11 @@ Item {
         Accessible.name: g ? g.name : ""
         Item {
             width: tile.width; height: tile.t.h
-            opacity: tile.g && Shelf.gone(tile.g) ? 0.45 : 1
             FocusGlow { on: tile.cur; tint: tile.g ? Cases.tint(tile.g.platform_slug) : root.theme.fg; ringColor: root.theme.fg; radius: 12; gap: 9; line: 4; motion: root.motion; source: tile.g ? tile.g.cover : "" }
         }
         Item {
             width: tile.width; height: tile.t.h
+            opacity: tile.g && Shelf.gone(tile.g) ? 0.35 : 1
             layer.enabled: tile.visible
             layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
             layer.effect: MultiEffect { maskEnabled: true; maskSource: tileMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
@@ -1209,6 +1215,7 @@ Item {
                 Behavior on opacity { NumberAnimation { duration: 300 } }
             }
             CoverFinish { lit: tile.cur; motion: root.motion }
+            Rectangle { anchors.fill: parent; visible: root.picking && !tile.on; color: Qt.rgba(0, 0, 0, 0.45) }
             Rectangle {
                 visible: !!tile.g && ["queued", "downloading", "verifying", "extracting"].indexOf(tile.g.dl_state) >= 0
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -1220,6 +1227,15 @@ Item {
                     color: root.theme.fg
                 }
             }
+        }
+        // Marked, or to mark.
+        Rectangle {
+            visible: root.picking && !!tile.g && !Shelf.gone(tile.g)
+            anchors { right: parent.right; top: parent.top; margins: 12 }
+            width: 38; height: 38; radius: 19
+            color: tile.on ? root.theme.fg : Qt.rgba(0.04, 0.04, 0.06, 0.6)
+            border { width: 2.5; color: root.theme.fg }
+            Icon { visible: tile.on; anchors.centerIn: parent; name: "check"; size: 26; color: "#14141A" }
         }
         Rectangle { id: tileMask; width: tile.width; height: tile.t.h; radius: 12; visible: false; layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0); layer.enabled: tile.visible }
         Column {

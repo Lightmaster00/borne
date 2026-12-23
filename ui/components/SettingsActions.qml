@@ -389,6 +389,8 @@ QtObject {
         else if (id === "profile") { actions.win.leaveCode = actions.parentCode; actions.win.overlay = ""; actions.win.showProfiles() }
         else if (id === "diag") actions.diag.open()
         else if (id === "friends-open") actions.friends.open()
+        else if (id === "storage") { actions.win.overlay = ""; actions.win.openStorage() }
+        else if (id === "repair") { actions.win.overlay = ""; actions.win.startPairing(actions.win.activeProfile) }
         else if (id === "device-check") actions.deviceCheck.open()
         else if (id === "quit") Qt.quit()
         else if (id === "report") {

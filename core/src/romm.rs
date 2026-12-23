@@ -22,6 +22,8 @@ pub const SCOPES: &[&str] = &[
     "devices.write",
     "firmware.read",
     "collections.read",
+    // The favourites (mine.rs).
+    "collections.write",
 ];
 
 #[derive(Debug)]
@@ -385,6 +387,10 @@ impl Client {
     /// (key, name, rom ids). A RomM without smart collections: only the others.
     pub fn collections(&self) -> Result<Vec<(String, String, Vec<i64>)>> {
         let read = |v: &Value, prefix: &str| -> Option<(String, String, Vec<i64>)> {
+            // The favourites are Borne's own collection (mine.rs).
+            if v["is_favorite"] == true {
+                return None;
+            }
             let id = v["id"].as_i64().map(|i| i.to_string()).or_else(|| v["id"].as_str().map(String::from))?;
             let name = v["name"].as_str()?.trim().to_string();
             let roms: Vec<i64> = v["rom_ids"].as_array()?.iter().filter_map(Value::as_i64).collect();
@@ -398,6 +404,85 @@ impl Client {
             out.extend(a.iter().filter_map(|v| read(v, "s")));
         }
         Ok(out)
+    }
+
+    /// What the player said of their games (`rom_user`: status, playing, to play), for the games
+    /// they said something of.
+    pub fn rom_users(&self) -> Result<Vec<Value>> {
+        let said: String = ["now_playing", "backlogged", "incomplete", "finished", "completed_100", "retired", "never_playing"]
+            .iter()
+            .map(|s| format!("&statuses={s}"))
+            .collect();
+        let mut out = vec![];
+        let mut offset = 0;
+        loop {
+            let v = self.get_json_with(&self.list, &format!("/api/roms?limit=250&offset={offset}{said}"))?;
+            let (items, total) = parse_roms_page(v, offset, 250)?;
+            offset += items.len();
+            let done = items.is_empty() || offset >= total;
+            out.extend(items.into_iter().map(|mut r| {
+                let mut u = r["rom_user"].take();
+                u["rom_id"] = r["id"].clone();
+                u
+            }));
+            if done {
+                return Ok(out);
+            }
+        }
+    }
+
+    pub fn set_rom_user(&self, rom_id: i64, fields: &Value) -> Result<()> {
+        let req = self.api.put(format!("{}/api/roms/{rom_id}/props", self.base));
+        self.send_change(req, fields)
+    }
+
+    /// The account's favourites: the collection's id and its games. None: it has none yet.
+    pub fn favourites(&self) -> Result<Option<(i64, Vec<i64>)>> {
+        let me = self.me()?.0;
+        let v = self.get_json("/api/collections")?;
+        let list = v.as_array().ok_or_else(|| RommError::Parse("expected a list of collections".into()))?;
+        Ok(list.iter().find(|c| c["is_favorite"] == true && c["user_id"].as_i64() == Some(me)).and_then(|c| {
+            Some((c["id"].as_i64()?, c["rom_ids"].as_array().map(|a| a.iter().filter_map(Value::as_i64).collect()).unwrap_or_default()))
+        }))
+    }
+
+    /// Creates it, as RomM's own page does at the first favourite.
+    pub fn create_favourites(&self) -> Result<i64> {
+        let mut req = self.api.post(format!("{}/api/collections?is_favorite=true", self.base));
+        if let Some(a) = self.auth() {
+            req = req.header("Authorization", a);
+        }
+        let mut resp = req.send_form([("name", "Favorites")]).map_err(map_transport)?;
+        let code = resp.status().as_u16();
+        let text = resp.body_mut().read_to_string().unwrap_or_default();
+        if !(200..300).contains(&code) {
+            return Err(status_error(code, &text));
+        }
+        let v: Value = serde_json::from_str(&text).map_err(|e| RommError::Parse(e.to_string()))?;
+        v["id"].as_i64().ok_or_else(|| RommError::Parse("a collection without an id".into()))
+    }
+
+    /// Adds games to a collection, or takes them out.
+    pub fn change_collection(&self, id: i64, roms: &[i64], add: bool) -> Result<()> {
+        let url = format!("{}/api/collections/{id}/roms", self.base);
+        let body = serde_json::json!({ "rom_ids": roms });
+        if add {
+            self.send_change(self.api.post(url), &body)
+        } else {
+            self.send_change(self.api.delete(url).force_send_body(), &body)
+        }
+    }
+
+    fn send_change(&self, mut req: ureq::RequestBuilder<ureq::typestate::WithBody>, body: &Value) -> Result<()> {
+        if let Some(a) = self.auth() {
+            req = req.header("Authorization", a);
+        }
+        let mut resp = req.send_json(body).map_err(map_transport)?;
+        let code = resp.status().as_u16();
+        if !(200..300).contains(&code) {
+            return Err(status_error(code, &resp.body_mut().read_to_string().unwrap_or_default()));
+        }
+        Ok(())
     }
 
     /// The firmware (BIOS, keys…) RomM keeps for a platform.

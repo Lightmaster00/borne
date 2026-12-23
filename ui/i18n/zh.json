@@ -1732,5 +1732,72 @@
  "On the hack-ROMs' side. A new version starts from the save of the one before": "位于改版 ROM 一侧。新版本会从上一版本的存档继续",
  "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "由玩家基于官方游戏制作：将作为独立游戏移到改版 ROM 一侧",
  "Now with your hack-ROMs.": "已移到你的改版 ROM。",
- "Now with your games.": "已移到你的游戏。"
+ "Now with your games.": "已移到你的游戏。",
+ "%1 given back. Your saves stay, and the games can be downloaded again from RomM.": "将释放 %1。存档会保留，游戏可随时从 RomM 重新下载。",
+ "%1 · A to change it": "%1 · 按 A 更改",
+ "%n game(s) added to your downloads.": [
+  "已将 %n 款游戏加入下载。"
+ ],
+ "%n game(s) installed": [
+  "已安装 %n 款游戏"
+ ],
+ "%n game(s) marked": [
+  "已选 %n 款游戏"
+ ],
+ "%n game(s) removed from this device.": [
+  "已从此设备删除 %n 款游戏。"
+ ],
+ "All": "全选",
+ "Download %n game(s)": [
+  "下载 %n 款游戏"
+ ],
+ "Download the rest": "下载其余游戏",
+ "Download the rest of “%1”?": "下载“%1”的其余游戏？",
+ "Dropped": "已弃玩",
+ "Favourites shared with RomM": "与 RomM 共享的收藏",
+ "Free: %1": "可用：%1",
+ "Go first": "优先下载",
+ "Heaviest first": "从大到小",
+ "Longest unplayed first": "最久未玩优先",
+ "Mark": "选中",
+ "Unmark": "取消选中",
+ "Mark the games to download": "选择要下载的游戏",
+ "No game installed yet": "尚未安装游戏",
+ "No longer turn off after the downloads": "取消下载后关机",
+ "None": "全不选",
+ "None of these": "以上都不是",
+ "Now": "当前",
+ "Pair again": "重新配对",
+ "Played %1": "上次游玩：%1",
+ "Playing": "正在玩",
+ "Quit or turn off?": "退出还是关机？",
+ "Remove %n game(s)": [
+  "删除 %n 款游戏"
+ ],
+ "Remove %n game(s) from this device?": [
+  "从此设备删除 %n 款游戏？"
+ ],
+ "Select several": "多选",
+ "Sleep": "睡眠",
+ "Stay on": "保持开机",
+ "The computer stays on.": "电脑将保持开机。",
+ "The computer turns off in %n second(s).": [
+  "电脑将在 %n 秒后关机。"
+ ],
+ "The computer will turn off once your downloads are finished. Leave Borne open.": "下载完成后电脑将关机。请保持 Borne 打开。",
+ "This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.": "此档案在 Borne 请求该权限之前配对：重新配对即可共享。在此之前它们保留在此设备上。",
+ "To play": "想玩",
+ "To play, playing, finished…": "想玩、正在玩、已通关…",
+ "Turn off now": "立即关机",
+ "Turn off once the downloads are finished": "下载完成后关机",
+ "Turn off the computer": "关闭电脑",
+ "What each installed game takes, when you last played it, and removing several at once": "每款已安装游戏的大小、上次游玩时间，以及批量删除",
+ "Where are you with it?": "玩到哪里了？",
+ "Where you are with it": "游玩进度",
+ "Your downloads are finished": "下载已完成",
+ "Your games: %1": "你的游戏：%1",
+ "not enough room on the disk for all these games: choose fewer, or remove some": "磁盘空间不足以容纳这些游戏：请少选几款或删除一些",
+ "the system refused": "系统拒绝了请求",
+ "this computer does not let Borne do that": "此电脑不允许 Borne 执行该操作",
+ "Completed": "已通关"
 }

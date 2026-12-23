@@ -1768,5 +1768,80 @@
  "On the hack-ROMs' side. A new version starts from the save of the one before": "En el lado de los hacks de ROM. Una versión nueva parte de la partida guardada de la anterior",
  "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "Hecho por jugadores a partir de un juego oficial: pasa al lado de los hacks de ROM, por separado",
  "Now with your hack-ROMs.": "Ahora con tus hacks de ROM.",
- "Now with your games.": "Ahora con tus juegos."
+ "Now with your games.": "Ahora con tus juegos.",
+ "%1 given back. Your saves stay, and the games can be downloaded again from RomM.": "Se recuperan %1. Tus partidas guardadas se conservan y los juegos se pueden volver a descargar de RomM.",
+ "%1 · A to change it": "%1 · A para cambiarlo",
+ "%n game(s) added to your downloads.": [
+  "%n juego añadido a tus descargas.",
+  "%n juegos añadidos a tus descargas."
+ ],
+ "%n game(s) installed": [
+  "%n juego instalado",
+  "%n juegos instalados"
+ ],
+ "%n game(s) marked": [
+  "%n juego marcado",
+  "%n juegos marcados"
+ ],
+ "%n game(s) removed from this device.": [
+  "%n juego eliminado de este dispositivo.",
+  "%n juegos eliminados de este dispositivo."
+ ],
+ "All": "Todos",
+ "Download %n game(s)": [
+  "Descargar %n juego",
+  "Descargar %n juegos"
+ ],
+ "Download the rest": "Descargar el resto",
+ "Download the rest of “%1”?": "¿Descargar el resto de «%1»?",
+ "Dropped": "Abandonado",
+ "Favourites shared with RomM": "Favoritos compartidos con RomM",
+ "Free: %1": "Libre: %1",
+ "Go first": "Primero",
+ "Heaviest first": "Los más pesados primero",
+ "Longest unplayed first": "Los menos jugados últimamente primero",
+ "Mark": "Marcar",
+ "Unmark": "Desmarcar",
+ "Mark the games to download": "Marca los juegos que quieras descargar",
+ "No game installed yet": "Aún no hay juegos instalados",
+ "No longer turn off after the downloads": "Ya no apagar tras las descargas",
+ "None": "Ninguno",
+ "None of these": "Ninguno de estos",
+ "Now": "Actual",
+ "Pair again": "Volver a vincular",
+ "Played %1": "Jugado: %1",
+ "Playing": "Jugando",
+ "Quit or turn off?": "¿Salir o apagar?",
+ "Remove %n game(s)": [
+  "Eliminar %n juego",
+  "Eliminar %n juegos"
+ ],
+ "Remove %n game(s) from this device?": [
+  "¿Eliminar %n juego de este dispositivo?",
+  "¿Eliminar %n juegos de este dispositivo?"
+ ],
+ "Select several": "Selección múltiple",
+ "Sleep": "Suspender",
+ "Stay on": "Seguir encendido",
+ "The computer stays on.": "El ordenador sigue encendido.",
+ "The computer turns off in %n second(s).": [
+  "El ordenador se apaga en %n segundo.",
+  "El ordenador se apaga en %n segundos."
+ ],
+ "The computer will turn off once your downloads are finished. Leave Borne open.": "El ordenador se apagará cuando terminen tus descargas. Deja Borne abierto.",
+ "This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.": "Este perfil se vinculó antes de que Borne pidiera ese acceso: vuelve a vincularlo para compartirlos. Mientras tanto, se quedan en este dispositivo.",
+ "To play": "Por jugar",
+ "To play, playing, finished…": "Por jugar, jugando, terminado…",
+ "Turn off now": "Apagar ahora",
+ "Turn off once the downloads are finished": "Apagar cuando terminen las descargas",
+ "Turn off the computer": "Apagar el ordenador",
+ "What each installed game takes, when you last played it, and removing several at once": "Lo que ocupa cada juego instalado, cuándo lo jugaste por última vez y eliminar varios a la vez",
+ "Where are you with it?": "¿Cómo lo llevas?",
+ "Where you are with it": "Cómo lo llevas",
+ "Your downloads are finished": "Tus descargas han terminado",
+ "Your games: %1": "Tus juegos: %1",
+ "not enough room on the disk for all these games: choose fewer, or remove some": "no hay sitio en el disco para todos estos juegos: elige menos o elimina algunos",
+ "the system refused": "el sistema lo ha rechazado",
+ "this computer does not let Borne do that": "este ordenador no permite que Borne lo haga",
+ "Completed": "Terminado"
 }

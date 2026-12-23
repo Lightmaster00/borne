@@ -1740,6 +1740,18 @@
         <source>not available in this copy of Borne</source>
         <translation>この Borne では利用できません</translation>
     </message>
+    <message>
+        <source>not enough room on the disk for all these games: choose fewer, or remove some</source>
+        <translation>これらのゲームをすべて入れる空き容量がありません。数を減らすか、削除してください</translation>
+    </message>
+    <message>
+        <source>the system refused</source>
+        <translation>システムに拒否されました</translation>
+    </message>
+    <message>
+        <source>this computer does not let Borne do that</source>
+        <translation>このコンピューターでは Borne からはできません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2661,6 +2673,10 @@
         <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
         <translation>RomM の一覧にはありますが、ファイルが見つかりません（移動、名前の変更、またはディスクの未接続）。RomM でライブラリをスキャンしてから、もう一度お試しください。</translation>
     </message>
+    <message>
+        <source>Go first</source>
+        <translation>先にする</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -3017,6 +3033,22 @@
     <message>
         <source>Sync started.</source>
         <translation>同期を開始しました。</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>現在</translation>
+    </message>
+    <message>
+        <source>Where are you with it?</source>
+        <translation>進み具合は？</translation>
+    </message>
+    <message>
+        <source>None of these</source>
+        <translation>どれでもない</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
     </message>
 </context>
 <context>
@@ -3480,6 +3512,18 @@
     <message>
         <source>RomM no longer finds its file: scan the library there, then ask again</source>
         <translation>RomM がファイルを見つけられません：RomM でライブラリをスキャンしてから再確認してください</translation>
+    </message>
+    <message>
+        <source>Where you are with it</source>
+        <translation>進み具合</translation>
+    </message>
+    <message>
+        <source>%1 · A to change it</source>
+        <translation>%1 · A で変更</translation>
+    </message>
+    <message>
+        <source>To play, playing, finished…</source>
+        <translation>これから、プレイ中、クリア済み…</translation>
     </message>
 </context>
 <context>
@@ -4299,10 +4343,6 @@
         <translation>Borne を終了しますか？</translation>
     </message>
     <message>
-        <source>Quit</source>
-        <translation>終了</translation>
-    </message>
-    <message>
         <source>Order of the consoles</source>
         <translation>ゲーム機の並び順</translation>
     </message>
@@ -4769,6 +4809,110 @@
     <message>
         <source>Hack-ROMs</source>
         <translation>改造ROM</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) added to your downloads.</source>
+        <translation><numerusform>%n 本のゲームをダウンロードに追加しました。</numerusform></translation>
+    </message>
+    <message>
+        <source>Download the rest of “%1”?</source>
+        <translation>「%1」の残りをダウンロードしますか？</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>ダウンロード</translation>
+    </message>
+    <message>
+        <source>Sleep</source>
+        <translation>スリープ</translation>
+    </message>
+    <message>
+        <source>Turn off the computer</source>
+        <translation>コンピューターの電源を切る</translation>
+    </message>
+    <message>
+        <source>No longer turn off after the downloads</source>
+        <translation>ダウンロード後の電源オフを取り消す</translation>
+    </message>
+    <message>
+        <source>Turn off once the downloads are finished</source>
+        <translation>ダウンロードが終わったら電源を切る</translation>
+    </message>
+    <message>
+        <source>Quit or turn off?</source>
+        <translation>終了しますか、電源を切りますか？</translation>
+    </message>
+    <message>
+        <source>The computer will turn off once your downloads are finished. Leave Borne open.</source>
+        <translation>ダウンロードが終わると電源が切れます。Borne は開いたままにしてください。</translation>
+    </message>
+    <message>
+        <source>The computer stays on.</source>
+        <translation>電源は切りません。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Download %n game(s)</source>
+        <translation><numerusform>%n 本をダウンロード</numerusform></translation>
+    </message>
+    <message>
+        <source>Mark the games to download</source>
+        <translation>ダウンロードするゲームを選択</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>ストレージ</translation>
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation>選択解除</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>選択</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>Select several</source>
+        <translation>複数選択</translation>
+    </message>
+    <message>
+        <source>Download the rest</source>
+        <translation>残りをダウンロード</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s) from this device?</source>
+        <translation><numerusform>この端末から %n 本のゲームを削除しますか？</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 given back. Your saves stay, and the games can be downloaded again from RomM.</source>
+        <translation>%1 が空きます。セーブデータは残り、ゲームは RomM から再ダウンロードできます。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) removed from this device.</source>
+        <translation><numerusform>この端末から %n 本のゲームを削除しました。</numerusform></translation>
+    </message>
+    <message>
+        <source>Your downloads are finished</source>
+        <translation>ダウンロードが終わりました</translation>
+    </message>
+    <message numerus="yes">
+        <source>The computer turns off in %n second(s).</source>
+        <translation><numerusform>%n 秒後に電源が切れます。</numerusform></translation>
+    </message>
+    <message>
+        <source>Stay on</source>
+        <translation>電源を切らない</translation>
+    </message>
+    <message>
+        <source>Turn off now</source>
+        <translation>今すぐ電源を切る</translation>
     </message>
 </context>
 <context>
@@ -7294,6 +7438,26 @@
         <source>Full speed</source>
         <translation>最高速度</translation>
     </message>
+    <message>
+        <source>Storage</source>
+        <translation>ストレージ</translation>
+    </message>
+    <message>
+        <source>What each installed game takes, when you last played it, and removing several at once</source>
+        <translation>各ゲームの容量、最後に遊んだ日、まとめて削除</translation>
+    </message>
+    <message>
+        <source>Favourites shared with RomM</source>
+        <translation>RomM と共有するお気に入り</translation>
+    </message>
+    <message>
+        <source>This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.</source>
+        <translation>このプロフィールは Borne がこの権限を求める前にペアリングされました。共有するには再ペアリングしてください。それまではこの端末に残ります。</translation>
+    </message>
+    <message>
+        <source>Pair again</source>
+        <translation>再ペアリング</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7513,6 +7677,22 @@
         <source>Not on the server any more</source>
         <translation>サーバーにありません</translation>
     </message>
+    <message>
+        <source>To play</source>
+        <translation>これから遊ぶ</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>プレイ中</translation>
+    </message>
+    <message>
+        <source>Dropped</source>
+        <translation>中断</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>クリア済み</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7629,6 +7809,73 @@
     <message>
         <source>Consoles</source>
         <translation>ゲーム機</translation>
+    </message>
+</context>
+<context>
+    <name>StoragePanel</name>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation>選択解除</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>選択</translation>
+    </message>
+    <message>
+        <source>Heaviest first</source>
+        <translation>大きい順</translation>
+    </message>
+    <message>
+        <source>Longest unplayed first</source>
+        <translation>長く遊んでいない順</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s)</source>
+        <translation><numerusform>%n 本を削除</numerusform></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>ストレージ</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) marked</source>
+        <translation><numerusform>%n 本を選択中</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) installed</source>
+        <translation><numerusform>インストール済み %n 本</numerusform></translation>
+    </message>
+    <message>
+        <source>Your games: %1</source>
+        <translation>ゲーム：%1</translation>
+    </message>
+    <message>
+        <source>Free: %1</source>
+        <translation>空き：%1</translation>
+    </message>
+    <message>
+        <source>No game installed yet</source>
+        <translation>まだゲームがありません</translation>
+    </message>
+    <message>
+        <source>Played %1</source>
+        <translation>最後のプレイ：%1</translation>
+    </message>
+    <message>
+        <source>Never played</source>
+        <translation>未プレイ</translation>
     </message>
 </context>
 <context>

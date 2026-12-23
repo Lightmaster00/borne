@@ -8,12 +8,17 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         (Method::Post, ["api", "v1", "games", id, "favourite"]) => {
             let body = body_json(&mut req);
             let on = body["on"].as_bool().unwrap_or(true);
-            match (id.parse::<i64>().ok().and_then(|i| app.db.game(i)), app.active_profile()) {
-                (Some(g), Some(p)) => {
-                    app.db.set_favourite(&p.id, &g.group_key, on);
-                    ok(req, json!({ "favourite": on }))
-                }
-                _ => err(req, 404, "unknown game or no profile"),
+            match crate::mine::set_favourite(app, id.parse().unwrap_or(0), on) {
+                Ok(()) => ok(req, json!({ "favourite": on })),
+                Err(e) => err(req, 404, &e),
+            }
+        }
+        // Where the player is with it: {status: "todo" | "playing" | "finished" | "dropped" | ""}.
+        (Method::Post, ["api", "v1", "games", id, "status"]) => {
+            let status = body_json(&mut req)["status"].as_str().unwrap_or("").to_string();
+            match crate::mine::set_status(app, id.parse().unwrap_or(0), &status) {
+                Ok(()) => ok(req, json!({ "status": status })),
+                Err(e) => err(req, 400, &e),
             }
         }
         (Method::Get, ["api", "v1", "games", id]) => {
@@ -26,6 +31,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     let (last, secs, fav) =
                         app.active_profile().and_then(|p| app.db.play_stats(&p.id).get(&g.group_key).cloned()).unwrap_or((None, 0, false));
                     game["favourite"] = json!(fav);
+                    game["status"] =
+                        json!(app.active_profile().and_then(|p| app.db.statuses(&p.id).remove(&g.group_key)).unwrap_or_default());
                     game["last_played"] = json!(last);
                     game["play_seconds"] = json!(secs);
                     game["missing"] = json!(app.db.game_extra(g.rom_id).is_some_and(|e| catalog::is_missing(&e)));

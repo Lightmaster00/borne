@@ -1768,5 +1768,80 @@
  "On the hack-ROMs' side. A new version starts from the save of the one before": "Auf der Seite der ROM-Hacks. Eine neue Version beginnt mit dem Spielstand der vorigen",
  "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "Von Spielern aus einem offiziellen Spiel gemacht: Es kommt als eigenes Spiel zu den ROM-Hacks",
  "Now with your hack-ROMs.": "Jetzt bei deinen ROM-Hacks.",
- "Now with your games.": "Jetzt bei deinen Spielen."
+ "Now with your games.": "Jetzt bei deinen Spielen.",
+ "%1 given back. Your saves stay, and the games can be downloaded again from RomM.": "%1 werden frei. Deine Spielstände bleiben, und die Spiele können erneut von RomM geladen werden.",
+ "%1 · A to change it": "%1 · A zum Ändern",
+ "%n game(s) added to your downloads.": [
+  "%n Spiel zu deinen Downloads hinzugefügt.",
+  "%n Spiele zu deinen Downloads hinzugefügt."
+ ],
+ "%n game(s) installed": [
+  "%n Spiel installiert",
+  "%n Spiele installiert"
+ ],
+ "%n game(s) marked": [
+  "%n Spiel markiert",
+  "%n Spiele markiert"
+ ],
+ "%n game(s) removed from this device.": [
+  "%n Spiel von diesem Gerät entfernt.",
+  "%n Spiele von diesem Gerät entfernt."
+ ],
+ "All": "Alle",
+ "Download %n game(s)": [
+  "%n Spiel herunterladen",
+  "%n Spiele herunterladen"
+ ],
+ "Download the rest": "Rest herunterladen",
+ "Download the rest of “%1”?": "Den Rest von „%1“ herunterladen?",
+ "Dropped": "Abgebrochen",
+ "Favourites shared with RomM": "Mit RomM geteilte Favoriten",
+ "Free: %1": "Frei: %1",
+ "Go first": "Zuerst",
+ "Heaviest first": "Größte zuerst",
+ "Longest unplayed first": "Am längsten nicht gespielt zuerst",
+ "Mark": "Markieren",
+ "Unmark": "Markierung aufheben",
+ "Mark the games to download": "Markiere die Spiele zum Herunterladen",
+ "No game installed yet": "Noch kein Spiel installiert",
+ "No longer turn off after the downloads": "Nach den Downloads nicht mehr ausschalten",
+ "None": "Keine",
+ "None of these": "Nichts davon",
+ "Now": "Aktuell",
+ "Pair again": "Neu koppeln",
+ "Played %1": "Gespielt: %1",
+ "Playing": "Spiele ich gerade",
+ "Quit or turn off?": "Beenden oder ausschalten?",
+ "Remove %n game(s)": [
+  "%n Spiel entfernen",
+  "%n Spiele entfernen"
+ ],
+ "Remove %n game(s) from this device?": [
+  "%n Spiel von diesem Gerät entfernen?",
+  "%n Spiele von diesem Gerät entfernen?"
+ ],
+ "Select several": "Mehrere auswählen",
+ "Sleep": "Ruhezustand",
+ "Stay on": "Anlassen",
+ "The computer stays on.": "Der Computer bleibt an.",
+ "The computer turns off in %n second(s).": [
+  "Der Computer schaltet sich in %n Sekunde aus.",
+  "Der Computer schaltet sich in %n Sekunden aus."
+ ],
+ "The computer will turn off once your downloads are finished. Leave Borne open.": "Der Computer schaltet sich aus, sobald deine Downloads fertig sind. Lass Borne geöffnet.",
+ "This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.": "Dieses Profil wurde gekoppelt, bevor Borne danach fragte: Kopple es neu, um sie zu teilen. Bis dahin bleiben sie auf diesem Gerät.",
+ "To play": "Noch zu spielen",
+ "To play, playing, finished…": "Zu spielen, dabei, beendet…",
+ "Turn off now": "Jetzt ausschalten",
+ "Turn off once the downloads are finished": "Ausschalten, sobald die Downloads fertig sind",
+ "Turn off the computer": "Computer ausschalten",
+ "What each installed game takes, when you last played it, and removing several at once": "Was jedes installierte Spiel belegt, wann du es zuletzt gespielt hast, und mehrere auf einmal entfernen",
+ "Where are you with it?": "Wie weit bist du?",
+ "Where you are with it": "Dein Stand",
+ "Your downloads are finished": "Deine Downloads sind fertig",
+ "Your games: %1": "Deine Spiele: %1",
+ "not enough room on the disk for all these games: choose fewer, or remove some": "nicht genug Platz für all diese Spiele: Wähle weniger oder entferne welche",
+ "the system refused": "das System hat abgelehnt",
+ "this computer does not let Borne do that": "dieser Computer erlaubt Borne das nicht",
+ "Completed": "Durchgespielt"
 }
