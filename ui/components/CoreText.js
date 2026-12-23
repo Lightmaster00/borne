@@ -10,6 +10,8 @@ function entries() {
         // Games and playing
         ["a game is already running", qsTr("a game is already running")],
         ["not available in the Flatpak version yet", qsTr("not available in the Flatpak version yet")],
+        ["not available for this computer", qsTr("not available for this computer")],
+        ["FFmpeg is not installed on this computer", qsTr("FFmpeg is not installed on this computer")],
         ["not available in this copy of Borne", qsTr("not available in this copy of Borne")],
         ["the Switch keys (prod.keys) cannot read this game: their header_key is wrong or damaged; take prod.keys again from your Switch", qsTr("the Switch keys (prod.keys) cannot read this game: their header_key is wrong or damaged; take prod.keys again from your Switch")],
         ["this game needs newer Switch keys (master key {}; yours stop at {}): take prod.keys and the firmware again from a Switch updated since the game came out", qsTr("this game needs newer Switch keys (master key %1; yours stop at %2): take prod.keys and the firmware again from a Switch updated since the game came out")],

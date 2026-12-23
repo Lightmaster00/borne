@@ -1855,5 +1855,11 @@
   "vor %n Std.",
   "vor %n Std."
  ],
- "To pick up here": "Hier weiterspielen"
+ "To pick up here": "Hier weiterspielen",
+ "FFmpeg is not installed on this computer": "FFmpeg ist auf diesem Computer nicht installiert",
+ "Getting ready: the programs it needs are being downloaded…": "Vorbereitung: Die nötigen Programme werden heruntergeladen…",
+ "Not ready: %1": "Nicht bereit: %1",
+ "Videos in HD": "Videos in HD",
+ "When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.": "Ist das Video eines Spiels grob, wird sein Trailer beim ersten Öffnen der Seite von YouTube geholt, bis 1080p. Die Bedingungen von YouTube erlauben das Herunterladen von Videos nicht: Die Entscheidung liegt bei dir.",
+ "not available for this computer": "für diesen Computer nicht verfügbar"
 }

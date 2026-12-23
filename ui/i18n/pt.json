@@ -1855,5 +1855,11 @@
   "há %n h",
   "há %n h"
  ],
- "To pick up here": "Para continuar aqui"
+ "To pick up here": "Para continuar aqui",
+ "FFmpeg is not installed on this computer": "O FFmpeg não está instalado neste computador",
+ "Getting ready: the programs it needs are being downloaded…": "A preparar: os programas necessários estão a ser transferidos…",
+ "Not ready: %1": "Não está pronto: %1",
+ "Videos in HD": "Vídeos em HD",
+ "When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.": "Quando o vídeo de um jogo é de baixa qualidade, o seu trailer é obtido do YouTube, até 1080p, na primeira vez que abres a sua página. Os termos do YouTube não permitem transferir os seus vídeos: a escolha é tua.",
+ "not available for this computer": "não disponível para este computador"
 }

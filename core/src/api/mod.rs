@@ -84,7 +84,7 @@
 //!   POST   /api/v1/emulators/auto-update {on}     updates installed by themselves (default on)
 //!   POST   /api/v1/games/<rom_id>/gameplay        gameplay video: ScreenScraper's, else the trailer → {path}
 //!   GET    /api/v1/settings                      install mode, virtual mount state
-//!   POST   /api/v1/settings  {install_mode?, stream_cache_mb?, update_channel?, update_auto?, save_sync?, share_play?, background?,
+//!   POST   /api/v1/settings  {install_mode?, stream_cache_mb?, update_channel?, update_auto?, save_sync?, hd_videos?, share_play?, background?,
 //!                                                 downloads_playing? (slow, pause, full)}
 //! Updates
 //!   GET    /api/v1/update                        current build, channel, state of the update
@@ -312,6 +312,7 @@ fn settings(app: &Shared) -> Value {
             "system_files": crate::systemfiles::status(app),
             "display": crate::gamesettings::view(app, crate::gamesettings::Scope::All, ""),
             "save_sync": crate::savesync::enabled(app),
+            "hd_videos": crate::hdvideo::view(app),
             "share_play": crate::playlog::enabled(app),
             "downloads_playing": crate::downloads::Beside::of(app).id(),
             "favourites_denied": crate::mine::denied(app),

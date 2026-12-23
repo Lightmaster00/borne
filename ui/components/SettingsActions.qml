@@ -185,6 +185,7 @@ QtObject {
         else if (id === "auto") post({ update_auto: payload })
         else if (id === "dlplaying") post({ downloads_playing: payload })
         else if (id === "background") post({ background: payload })
+        else if (id === "hdvideos") post({ hd_videos: payload })
         else if (id === "savesync") post({ save_sync: payload })
         else if (id === "shareplay") post({ share_play: payload })
         else if (id === "kid" || id === "kid-unrated" || id === "kid-time") actions.setKid(id, payload)

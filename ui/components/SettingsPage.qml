@@ -96,9 +96,21 @@ Item {
             pref("bgVideo", qsTr("Video behind the library"), qsTr("The selected game's video plays by itself, muted, behind the covers"), on),
             pref("attractDelay", qsTr("Video in full screen"), qsTr("Without a press for this long, the page fades out and leaves the game's video, with its sound on a game's page"),
                  [[5, secs(5)], [15, secs(15)], [30, secs(30)], [60, secs(60)], [0, qsTr("Never")]]),
-            pref("pageVideo", qsTr("Videos on the game page"), qsTr("A game's trailer starts on its page after a moment"), on)
+            pref("pageVideo", qsTr("Videos on the game page"), qsTr("A game's trailer starts on its page after a moment"), on),
+            hdVideosRow()
         ]
         return rows
+    }
+    // Trailers from YouTube in place of coarse videos (core/src/hdvideo.rs): off until chosen.
+    function hdVideosRow() {
+        const v = settings && settings.hd_videos ? settings.hd_videos : null
+        const on = !!(v && v.on && !v.error)
+        const desc = v && v.error ? CoreText.tr(v.error)
+                   : on && v.state === "preparing" ? qsTr("Getting ready: the programs it needs are being downloaded…")
+                   : on && v.state ? qsTr("Not ready: %1").arg(CoreText.tr(v.state))
+                   : qsTr("When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.")
+        return { id: "hdvideos", kind: "chips", title: qsTr("Videos in HD"), desc: desc, selected: on ? "on" : "off",
+                 items: v && v.error ? onOff().filter(x => x.id === "off") : onOff() }
     }
     function languageRows() {
         return [
@@ -773,6 +785,7 @@ Item {
         else if (r.id === "auto") page.action("auto", item.id === "on")
         else if (r.id === "dlplaying") page.action("dlplaying", item.id)
         else if (r.id === "background") page.action("background", item.id === "on")
+        else if (r.id === "hdvideos") page.action("hdvideos", item.id === "on")
         else if (r.id === "savesync") page.action("savesync", item.id === "on")
         else if (r.id === "shareplay") page.action("shareplay", item.id === "on")
         else if (r.id === "kid" || r.id === "kid-unrated" || r.id === "kid-netplay" || r.id === "ra-hardcore") page.action(r.id, item.id)

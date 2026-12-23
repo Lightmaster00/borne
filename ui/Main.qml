@@ -743,7 +743,7 @@ Window {
         pageTrailer = ""
         pageTrailerState = "loading"
         const gameplay = function () {
-            api("POST", "/api/v1/games/" + g.rom_id + "/gameplay", {}, function (r, err) {
+            api("POST", "/api/v1/games/" + g.rom_id + "/gameplay", { page: true }, function (r, err) {
                 if (pageTrailerFor !== g.rom_id) return
                 if (r && r.path) { pageTrailer = fileUrl(r.path, 0); pageTrailerState = "ready" }
                 else pageTrailerState = "error: " + (err || "")
@@ -757,6 +757,16 @@ Window {
         })
     }
     property int pageTrailerFor: -1
+    // A better video arrived for the page shown (Videos in HD): in place of the coarse one, not
+    // under the eyes of someone watching it in full screen.
+    function onBetterVideo(m) {
+        if (pageTrailerFor !== m.rom_id || overlay !== "game") return
+        if (attract) { betterVideo = m; return }
+        betterVideo = null
+        pageTrailer = fileUrl(m.path, 0); pageTrailerState = "ready"
+    }
+    property var betterVideo: null
+    onAttractChanged: if (!attract && betterVideo) onBetterVideo(betterVideo)
     // Video background: once the selection rests, the core fetches a video of the game being
     // played (ScreenScraper's gameplay capture, else RomM's trailer) and the library plays it.
     property string bgVideo: ""
@@ -1739,6 +1749,7 @@ Window {
             // The save of the game just ended, sent after it (another game can start meanwhile).
             else if (m.type === "saves") win.onSaves(m)
             else if (m.type === "emulators" || m.type === "systemfiles") { if (win.overlay === "settings" || settingsActions.emuAsked !== "") settingsActions.loadSettings() }
+            else if (m.type === "video") win.onBetterVideo(m)
             else if (m.type === "facts") { if (win.page && win.overlay === "game") win.loadFacts(win.page.game.rom_id) }
             else if (m.type === "update") settingsActions.onUpdateEvent(m.update)
             else if (m.type === "screenscraper") { if (win.overlay === "settings") settingsActions.loadSettings() }
