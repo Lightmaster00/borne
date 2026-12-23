@@ -1198,13 +1198,19 @@ impl Db {
     pub fn requeue_interrupted(&self) -> usize {
         self.c().execute("UPDATE downloads SET state = 'queued' WHERE state IN ('downloading','verifying','extracting')", []).unwrap_or(0)
     }
+    /// The downloads as the player reads them: the one moving, the queue in its order, the paused
+    /// and failed ones, then the finished ones of the last hour, the latest first.
     pub fn downloads(&self) -> Vec<Download> {
         let c = self.r();
         let mut st = c
             .prepare(
                 "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error, d.error_kind
                  FROM downloads d LEFT JOIN games g ON g.rom_id = d.rom_id
-                 WHERE d.state NOT IN ('done','cancelled') OR d.updated_at > ?1 ORDER BY d.id DESC LIMIT 50",
+                 WHERE d.state NOT IN ('done','cancelled') OR d.updated_at > ?1
+                 ORDER BY CASE WHEN d.state IN ('downloading','verifying','extracting') THEN 0 WHEN d.state = 'queued' THEN 1
+                               WHEN d.state IN ('done','cancelled') THEN 3 ELSE 2 END,
+                          CASE WHEN d.state IN ('downloading','verifying','extracting','queued') THEN d.id ELSE -d.id END
+                 LIMIT 50",
             )
             .unwrap();
         st.query_map([now() - 3600], |r| {
@@ -1267,6 +1273,23 @@ mod tests {
         assert_eq!(db.game(1).unwrap().local_state, "remote");
         assert_eq!(db.games(None, Some("alp"), false).len(), 1);
         assert_eq!(db.games(None, None, true).len(), 1);
+    }
+
+    #[test]
+    fn the_download_moving_comes_first_then_the_queue() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Db::open(&dir.path().join("t.db")).unwrap();
+        let ids: Vec<i64> = (1..=70).map(|rom| db.enqueue_download(rom).unwrap()).collect();
+        for (i, state) in [(0, "done"), (1, "failed"), (2, "downloading"), (5, "paused"), (6, "done")] {
+            db.update_download(ids[i], state, 0, 10, None);
+        }
+        let l = db.downloads();
+        assert_eq!(l[..4].iter().map(|d| d.rom_id).collect::<Vec<_>>(), [3, 4, 5, 8]);
+        for id in &ids[7..] {
+            db.update_download(*id, "cancelled", 0, 10, None);
+        }
+        let l = db.downloads();
+        assert_eq!(l[..7].iter().map(|d| d.rom_id).collect::<Vec<_>>(), [3, 4, 5, 6, 2, 70, 69]);
     }
 
     #[test]

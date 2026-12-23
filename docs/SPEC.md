@@ -566,7 +566,8 @@ games, retry, test the connection, retry from scratch, resume where it stopped, 
 report — `GET /api/v1/downloads/<id>/report`, no token, no personal path; `POST
 /api/v1/romm/test` asks the server again).
 - Downloads page (`DownloadsPanel.qml`, R3 / Tab or the rail; since 1.15 a glass page beside the
-  rail, at a folder's place): the downloads in progress, then the finished ones, each with its cover,
+  rail, at a folder's place): the download under way at the top, the queue in its order, the paused
+  and failed ones, then the finished ones (`Db::downloads`), the selection staying on its game; each with its cover,
   console, size, percent, speed and time left (measured between two refreshes) and a bar with a
   running light; per download a Pause (Resume when paused, Retry when failed) and a Cancel button
   (◀ ▶ to choose, A to press); X clears finished and cancelled ones (`DELETE /api/v1/downloads`).

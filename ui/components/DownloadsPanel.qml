@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
-// The Downloads page: a glass panel beside the rail, like a folder of the home. The downloads in
-// progress first, then the finished ones; each with its cover, its console, its progress (percent,
+// The Downloads page: a glass panel beside the rail, like a folder of the home. The download under
+// way at the top, the queue below it, the paused and failed ones, then the finished ones; each with its cover, its console, its progress (percent,
 // speed) and its buttons (pause / resume / retry, cancel). X clears the finished ones.
 // Gamepad: up/down between downloads, left/right between a row's buttons, A to press, B to close.
 // The buttons' hints are shown by the app's foot bar (hints).
@@ -17,6 +17,8 @@ Item {
     property real motion: 1
     property int index: 0              // in `ordered`
     property int pick: 0               // the button chosen in the row
+    property int selectedId: -1        // the download it stands on
+    onIndexChanged: selectedId = downloads[index] ? downloads[index].id : -1
     property bool shown: false
     signal act(var dl, string what)    // pause, resume, retry, cancel
     signal clear()
@@ -26,8 +28,8 @@ Item {
     Behavior on opacity { NumberAnimation { duration: 320 * panel.motion } }
 
     function isActive(d) { return ["queued", "downloading", "verifying", "extracting", "paused", "failed"].indexOf(d.state) >= 0 }
-    // In progress first (in their order), then the finished ones (the list comes most recent first).
-    readonly property var ordered: downloads.filter(d => isActive(d)).concat(downloads.filter(d => !isActive(d)))
+    // The core gives them in the order they are read (Db::downloads).
+    readonly property var ordered: downloads
     readonly property int activeCount: downloads.filter(d => isActive(d)).length
     // Moving or about to (a failed or paused one waits for the player).
     readonly property int runningCount: downloads.filter(d => ["queued", "downloading", "verifying", "extracting"].indexOf(d.state) >= 0).length
@@ -47,8 +49,15 @@ Item {
             seen[d.id] = { r: d.received, t: now }
         }
         lastSeen = seen; speeds = sp
-        const o = ordered || []   // not yet bound while the page is built
-        if (index >= o.length) index = Math.max(0, o.length - 1)
+        // The selection stays on its download when the order changes: A must never land on another
+        // game. At the top, it stays at the top, on the one under way.
+        const o = downloads
+        const was = selectedId
+        const at = index > 0 ? o.findIndex(d => d.id === was) : -1
+        if (at >= 0) index = at
+        else if (index >= o.length) index = Math.max(0, o.length - 1)
+        const here = o[index] ? o[index].id : -1
+        if (here !== was) { pick = 0; selectedId = here }
         pick = Math.min(pick, Math.max(0, buttonsOf(o[index]).length - 1))
     }
     readonly property real totalSpeed: Object.keys(speeds).reduce((a, k) => a + speeds[k], 0)
