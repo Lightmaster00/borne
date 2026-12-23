@@ -161,7 +161,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
         }
         (Method::Post, ["api", "v1", "games", id, "trailer"]) => match id.parse::<i64>() {
-            Ok(rom_id) => match trailer(app, rom_id) {
+            // Asked by the game's page only: a better one may be fetched behind (hdvideo.rs).
+            Ok(rom_id) => match crate::hdvideo::best(app, rom_id, trailer(app, rom_id), true) {
                 Ok(path) => ok(req, json!({ "path": path })),
                 Err(e) => err(req, 404, &e),
             },
@@ -377,11 +378,15 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
             None => err(req, 404, "unknown game"),
         },
+        // ({page: true} from the game's page: a better video may be fetched behind, hdvideo.rs.)
         (Method::Post, ["api", "v1", "games", id, "gameplay"]) => match id.parse::<i64>() {
-            Ok(rom_id) => match gameplay(app, rom_id) {
-                Ok(path) => ok(req, json!({ "path": path })),
-                Err(e) => err(req, 404, &e),
-            },
+            Ok(rom_id) => {
+                let page = body_json(&mut req)["page"] == true;
+                match crate::hdvideo::best(app, rom_id, gameplay(app, rom_id), page) {
+                    Ok(path) => ok(req, json!({ "path": path })),
+                    Err(e) => err(req, 404, &e),
+                }
+            }
             Err(_) => err(req, 400, "invalid identifier"),
         },
         (Method::Get, ["api", "v1", "games", id, "screenscraper"]) => match id.parse::<i64>().ok().and_then(|i| app.db.game(i)) {
@@ -594,7 +599,7 @@ pub(super) fn trailer(app: &Shared, rom_id: i64) -> Result<PathBuf, String> {
         e.to_string()
     })?;
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
-    prune_videos(&dir, 2 * 1024 * 1024 * 1024);
+    crate::hdvideo::prune(&dir, crate::hdvideo::keep(app));
     Ok(path)
 }
 
@@ -643,32 +648,10 @@ pub(super) fn gameplay(app: &Shared, rom_id: i64) -> Result<PathBuf, String> {
     let dir = app.paths.videos();
     match crate::screenscraper::video(app, &g.group_key, &dir) {
         Ok(p) => {
-            prune_videos(&dir, 2 * 1024 * 1024 * 1024);
+            crate::hdvideo::prune(&dir, crate::hdvideo::keep(app));
             Ok(p)
         }
         Err(ss) => trailer(app, rom_id).map_err(|t| format!("{ss}; {t}")),
-    }
-}
-
-pub(super) fn prune_videos(dir: &std::path::Path, max: u64) {
-    let mut files: Vec<(std::time::SystemTime, u64, PathBuf)> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| {
-            let m = e.metadata().ok()?;
-            Some((m.modified().ok()?, m.len(), e.path()))
-        })
-        .collect();
-    let mut total: u64 = files.iter().map(|f| f.1).sum();
-    files.sort();
-    for (_, len, p) in files {
-        if total <= max {
-            break;
-        }
-        if std::fs::remove_file(&p).is_ok() {
-            total -= len;
-        }
     }
 }
 

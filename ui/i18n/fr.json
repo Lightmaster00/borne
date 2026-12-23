@@ -1855,5 +1855,11 @@
   "il y a %n h",
   "il y a %n h"
  ],
- "To pick up here": "À reprendre ici"
+ "To pick up here": "À reprendre ici",
+ "FFmpeg is not installed on this computer": "FFmpeg n’est pas installé sur cet ordinateur",
+ "Getting ready: the programs it needs are being downloaded…": "Préparation : les programmes nécessaires se téléchargent…",
+ "Not ready: %1": "Pas prêt : %1",
+ "Videos in HD": "Vidéos en HD",
+ "When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.": "Quand la vidéo d’un jeu est de mauvaise qualité, sa bande-annonce est prise sur YouTube, jusqu’en 1080p, à la première ouverture de sa fiche. Les conditions de YouTube n’autorisent pas le téléchargement de ses vidéos : c’est ton choix.",
+ "not available for this computer": "pas disponible pour cet ordinateur"
 }

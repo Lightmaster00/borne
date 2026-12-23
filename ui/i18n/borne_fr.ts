@@ -1752,6 +1752,14 @@
         <source>this computer does not let Borne do that</source>
         <translation>cet ordinateur ne laisse pas Borne le faire</translation>
     </message>
+    <message>
+        <source>not available for this computer</source>
+        <translation>pas disponible pour cet ordinateur</translation>
+    </message>
+    <message>
+        <source>FFmpeg is not installed on this computer</source>
+        <translation>FFmpeg n’est pas installé sur cet ordinateur</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -7457,6 +7465,22 @@
     <message>
         <source>Pair again</source>
         <translation>Appairer à nouveau</translation>
+    </message>
+    <message>
+        <source>Getting ready: the programs it needs are being downloaded…</source>
+        <translation>Préparation : les programmes nécessaires se téléchargent…</translation>
+    </message>
+    <message>
+        <source>Not ready: %1</source>
+        <translation>Pas prêt : %1</translation>
+    </message>
+    <message>
+        <source>When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.</source>
+        <translation>Quand la vidéo d’un jeu est de mauvaise qualité, sa bande-annonce est prise sur YouTube, jusqu’en 1080p, à la première ouverture de sa fiche. Les conditions de YouTube n’autorisent pas le téléchargement de ses vidéos : c’est ton choix.</translation>
+    </message>
+    <message>
+        <source>Videos in HD</source>
+        <translation>Vidéos en HD</translation>
     </message>
 </context>
 <context>

@@ -45,6 +45,7 @@ mod friends;
 mod gamesettings;
 mod hacks;
 mod hardware;
+mod hdvideo;
 mod hygiene;
 mod kids;
 mod library;

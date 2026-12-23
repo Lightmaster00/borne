@@ -1752,6 +1752,14 @@
         <source>this computer does not let Borne do that</source>
         <translation>このコンピューターでは Borne からはできません</translation>
     </message>
+    <message>
+        <source>not available for this computer</source>
+        <translation>このコンピューターでは利用できません</translation>
+    </message>
+    <message>
+        <source>FFmpeg is not installed on this computer</source>
+        <translation>このコンピューターにはFFmpegがインストールされていません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -7457,6 +7465,22 @@
     <message>
         <source>Pair again</source>
         <translation>再ペアリング</translation>
+    </message>
+    <message>
+        <source>Getting ready: the programs it needs are being downloaded…</source>
+        <translation>準備中：必要なプログラムをダウンロードしています…</translation>
+    </message>
+    <message>
+        <source>Not ready: %1</source>
+        <translation>準備できていません：%1</translation>
+    </message>
+    <message>
+        <source>When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.</source>
+        <translation>ゲームの動画の画質が低いとき、そのページを初めて開いた際に、YouTubeから予告編を最大1080pで取得します。YouTubeの規約は動画のダウンロードを認めていません。使うかどうかはあなたの判断です。</translation>
+    </message>
+    <message>
+        <source>Videos in HD</source>
+        <translation>HD動画</translation>
     </message>
 </context>
 <context>

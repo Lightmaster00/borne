@@ -1752,6 +1752,14 @@
         <source>this computer does not let Borne do that</source>
         <translation>此电脑不允许 Borne 执行该操作</translation>
     </message>
+    <message>
+        <source>not available for this computer</source>
+        <translation>不适用于这台电脑</translation>
+    </message>
+    <message>
+        <source>FFmpeg is not installed on this computer</source>
+        <translation>这台电脑未安装 FFmpeg</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -7457,6 +7465,22 @@
     <message>
         <source>Pair again</source>
         <translation>重新配对</translation>
+    </message>
+    <message>
+        <source>Getting ready: the programs it needs are being downloaded…</source>
+        <translation>准备中：正在下载所需程序…</translation>
+    </message>
+    <message>
+        <source>Not ready: %1</source>
+        <translation>尚未就绪：%1</translation>
+    </message>
+    <message>
+        <source>When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.</source>
+        <translation>当游戏视频画质较低时，首次打开其页面会从 YouTube 获取预告片，最高 1080p。YouTube 的条款不允许下载其视频：是否使用由你决定。</translation>
+    </message>
+    <message>
+        <source>Videos in HD</source>
+        <translation>高清视频</translation>
     </message>
 </context>
 <context>

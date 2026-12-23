@@ -51,3 +51,5 @@ launchd did not start it
 the registry refused it
 downloads_playing: slow, pause or full
 status: todo, playing, finished, dropped or empty
+no folder
+yt-dlp: {}

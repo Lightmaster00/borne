@@ -151,6 +151,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                 let app = app.clone();
                 std::thread::spawn(move || crate::background::apply(&app));
             }
+            if let Some(a) = body["hd_videos"].as_bool() {
+                crate::hdvideo::set(app, a);
+            }
             if let Some(a) = body["save_sync"].as_bool() {
                 app.db.set_setting("save_sync", if a { "on" } else { "off" });
             }

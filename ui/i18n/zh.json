@@ -1809,5 +1809,11 @@
  "%n h ago": [
   "%n 小时前"
  ],
- "To pick up here": "在此继续"
+ "To pick up here": "在此继续",
+ "FFmpeg is not installed on this computer": "这台电脑未安装 FFmpeg",
+ "Getting ready: the programs it needs are being downloaded…": "准备中：正在下载所需程序…",
+ "Not ready: %1": "尚未就绪：%1",
+ "Videos in HD": "高清视频",
+ "When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.": "当游戏视频画质较低时，首次打开其页面会从 YouTube 获取预告片，最高 1080p。YouTube 的条款不允许下载其视频：是否使用由你决定。",
+ "not available for this computer": "不适用于这台电脑"
 }
