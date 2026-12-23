@@ -49,3 +49,4 @@ systemd refused the service
 systemd did not start the service
 launchd did not start it
 the registry refused it
+downloads_playing: slow, pause or full

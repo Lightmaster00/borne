@@ -421,6 +421,68 @@ fn sha1_file(path: &Path, flag: &AtomicBool) -> std::io::Result<Option<String>> 
     Ok(Some(h.digest().to_string()))
 }
 
+/// The space a game takes while it is installed: its files, and for one that is unpacked what
+/// comes out of it, both there until the end.
+fn space_needed(platform: &str, files: &[RomFile]) -> u64 {
+    let size = |f: &RomFile| f.file_size_bytes.max(0) as u64;
+    let total: u64 = files.iter().map(size).sum();
+    let unpacked = match files {
+        [only] if extractable(Path::new(&only.file_name)) && !keeps_archive(platform, Path::new(&only.file_name)) => {
+            let listed: u64 = only.archive_members.iter().flatten().map(|m| m.size.max(0) as u64).sum();
+            // Not listed (an older RomM): as large again, as a rule of thumb.
+            if listed > 0 {
+                listed
+            } else {
+                total
+            }
+        }
+        // An .nsz comes out up to about twice its size.
+        _ if platform == "switch" => {
+            files.iter().filter(|f| f.file_name.to_ascii_lowercase().ends_with(".nsz")).map(|f| size(f).saturating_mul(2)).sum()
+        }
+        _ => 0,
+    };
+    total.saturating_add(unpacked)
+}
+
+/// What a download does while a game is played (Settings → Games & saves; slow by default).
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Beside {
+    Full,
+    Slow,
+    Pause,
+}
+
+/// 2 MB/s: neither the disk nor an online game feels it, and an evening of play still brings a
+/// few games.
+const SLOW_BYTES_PER_SEC: f64 = 2.0 * 1024.0 * 1024.0;
+
+impl Beside {
+    pub fn of(app: &Shared) -> Self {
+        match app.db.setting("downloads_playing").as_deref() {
+            Some("full") => Beside::Full,
+            Some("pause") => Beside::Pause,
+            _ => Beside::Slow,
+        }
+    }
+    pub fn id(self) -> &'static str {
+        match self {
+            Beside::Full => "full",
+            Beside::Slow => "slow",
+            Beside::Pause => "pause",
+        }
+    }
+}
+
+/// Waits for the end of the game being played, unless downloads are left at full speed. True when
+/// the download was cancelled or paused meanwhile.
+fn wait_for_the_game(app: &Shared, flag: &AtomicBool) -> bool {
+    while !flag.load(Ordering::SeqCst) && crate::emulators::playing() && Beside::of(app) != Beside::Full {
+        std::thread::sleep(Duration::from_millis(500));
+    }
+    flag.load(Ordering::SeqCst)
+}
+
 fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Outcome, String> {
     let game = app.db.game(rom_id).ok_or("unknown game")?;
     let client = app.client().ok_or("no paired profile or server offline")?;
@@ -430,13 +492,16 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
     if files.is_empty() {
         return Err("RomM lists no game file for this title".into());
     }
+    // RomM's last scan did not find one of them: said now, not after hours of the others.
+    if let Some(f) = files.iter().find(|f| f.missing_from_fs) {
+        return Err(crate::romm::RommError::Missing(f.file_name.clone()).to_string());
+    }
     let total: i64 = files.iter().map(|f| f.file_size_bytes).sum();
 
     let staging = app.paths.library().join(".staging").join(rom_id.to_string());
     std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
-    // Margin: an extracted zip can double the space needed during the install.
     let already: u64 = walk_size(&staging);
-    let needed = (total as u64).saturating_mul(2).saturating_sub(already) + 64 * 1024 * 1024;
+    let needed = space_needed(&game.platform_slug, &files).saturating_sub(already) + 64 * 1024 * 1024;
     if let Some(free) = crate::sys::free_space(&staging) {
         if free < needed {
             return Err(format!("not enough disk space: {} MB needed, {} MB free", needed / 1_048_576, free / 1_048_576));
@@ -449,6 +514,10 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
     let started = Instant::now();
     let mut last_emit = Instant::now() - Duration::from_secs(1);
     let mut bytes_this_run: u64 = 0;
+    // Beside a game being played (Settings → Games & saves): what was read since it slowed down.
+    let mut slowed: Option<(Instant, u64)> = None;
+    let mut looked = Instant::now() - Duration::from_secs(1);
+    let mut beside = Beside::Full;
     app.db.update_download(id, "downloading", 0, total, None);
 
     for f in &files {
@@ -484,9 +553,23 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
             let mut out = BufWriter::with_capacity(1 << 20, file);
             let mut buf = vec![0u8; 256 * 1024];
             let mut got = from as i64;
+            let mut held = false;
             loop {
                 if flag.load(Ordering::SeqCst) {
                     return Ok(Outcome::Cancelled);
+                }
+                if looked.elapsed() > Duration::from_millis(500) {
+                    looked = Instant::now();
+                    beside = if crate::emulators::playing() { Beside::of(app) } else { Beside::Full };
+                    if beside != Beside::Slow {
+                        slowed = None;
+                    }
+                }
+                // The connection is closed rather than left waiting (the server would cut it): the
+                // rest is asked for once the game ends.
+                if beside == Beside::Pause {
+                    held = true;
+                    break;
                 }
                 let n = reader.read(&mut buf).map_err(|e| format!("transfer interrupted: {e}"))?;
                 if n == 0 {
@@ -495,6 +578,14 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
                 out.write_all(&buf[..n]).map_err(|e| format!("cannot write: {e}"))?;
                 got += n as i64;
                 bytes_this_run += n as u64;
+                if beside == Beside::Slow {
+                    let (since, read) = slowed.get_or_insert((Instant::now(), 0));
+                    *read += n as u64;
+                    let expected = Duration::from_secs_f64(*read as f64 / SLOW_BYTES_PER_SEC);
+                    if let Some(wait) = expected.checked_sub(since.elapsed()) {
+                        std::thread::sleep(wait.min(Duration::from_secs(1)));
+                    }
+                }
                 if throttle_kbps > 0 {
                     let expected = Duration::from_secs_f64(bytes_this_run as f64 / (throttle_kbps as f64 * 1024.0));
                     if let Some(wait) = expected.checked_sub(started.elapsed()) {
@@ -511,6 +602,18 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
             }
             out.flush().map_err(|e| e.to_string())?;
             drop(out);
+            if held {
+                drop(reader);
+                if wait_for_the_game(app, flag) {
+                    return Ok(Outcome::Cancelled);
+                }
+                looked = Instant::now() - Duration::from_secs(1);
+                continue;
+            }
+            // Reading it all again, then unpacking it, weighs on the disk and the processor.
+            if wait_for_the_game(app, flag) {
+                return Ok(Outcome::Cancelled);
+            }
 
             // Verification: size, then the SHA-1 provided by RomM.
             app.db.update_download(id, "verifying", received_before + got, total, None);
@@ -557,6 +660,9 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
         received_before += f.file_size_bytes.max(len);
     }
 
+    if wait_for_the_game(app, flag) {
+        return Ok(Outcome::Cancelled);
+    }
     // Extract archives for the systems that need it.
     let mut install_root = staging.clone();
     if files.len() == 1 {
@@ -881,6 +987,21 @@ mod tests {
     }
 
     #[test]
+    fn only_what_is_unpacked_asks_for_more_space() {
+        let file = |name: &str, size: i64, inside: &[i64]| -> RomFile {
+            serde_json::from_value(serde_json::json!({ "id": 1, "file_name": name, "file_size_bytes": size,
+                "archive_members": inside.iter().map(|s| serde_json::json!({ "name": "x", "size": s })).collect::<Vec<_>>() }))
+            .unwrap()
+        };
+        assert_eq!(space_needed("ps2", &[file("Game.iso", 100, &[])]), 100, "copied as it is");
+        assert_eq!(space_needed("ps2", &[file("Game.zip", 60, &[90, 10])]), 160, "the archive and what it holds");
+        assert_eq!(space_needed("ps2", &[file("Game.zip", 60, &[])]), 120, "its contents not listed");
+        assert_eq!(space_needed("arcade", &[file("game.zip", 60, &[90])]), 60, "played from its archive");
+        assert_eq!(space_needed("switch", &[file("Game.nsp", 100, &[]), file("dlc.nsz", 10, &[])]), 130);
+        assert_eq!(space_needed("psx", &[file("a.zip", 5, &[]), file("b.zip", 5, &[])]), 10, "several files: kept as they are");
+    }
+
+    #[test]
     fn zip_slip_is_refused_and_normal_zip_extracts() {
         let dir = tempfile::tempdir().unwrap();
         let good = dir.path().join("good.zip");
@@ -969,6 +1090,111 @@ mod tests {
         // And asking to keep a temporary one makes it kept.
         assert_eq!(enqueue(&app, 1).unwrap(), a);
         assert!(!crate::stream::is_temporary(&app, 1));
+    }
+
+    /// A small RomM holding one game of `body`; a game "starts" here once `after` bytes went out.
+    /// Its address, and where each request for the file began.
+    fn romm_with(body: Arc<Vec<u8>>, after: usize, playing: Arc<AtomicBool>) -> (String, Arc<std::sync::Mutex<Vec<usize>>>) {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        let starts = Arc::new(std::sync::Mutex::new(vec![]));
+        let seen = starts.clone();
+        std::thread::spawn(move || {
+            for c in l.incoming() {
+                let mut c = c.unwrap();
+                let mut head = vec![];
+                let mut b = [0u8; 1];
+                while !head.ends_with(b"\r\n\r\n") && c.read(&mut b).unwrap_or(0) == 1 {
+                    head.push(b[0]);
+                }
+                let head = String::from_utf8_lossy(&head).to_ascii_lowercase();
+                if !head.contains("/files/content/") {
+                    let v = serde_json::json!({ "id": 1, "fs_name": "Game.iso", "fs_path": "roms/ps2", "files": [
+                        { "id": 1, "file_name": "Game.iso", "file_size_bytes": body.len() }] })
+                    .to_string();
+                    let _ = write!(c, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{v}", v.len());
+                    continue;
+                }
+                let at = head.split("bytes=").nth(1).and_then(|r| r.split('-').next()).and_then(|n| n.parse::<usize>().ok());
+                let from = at.unwrap_or(0);
+                seen.lock().unwrap().push(from);
+                let status = if at.is_some() { "206 Partial Content" } else { "200 OK" };
+                let _ = write!(c, "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len() - from);
+                for (i, piece) in body[from..].chunks(64 << 10).enumerate() {
+                    if from == 0 && i * (64 << 10) == after {
+                        playing.store(true, Ordering::SeqCst);
+                    }
+                    if c.write_all(piece).is_err() {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+            }
+        });
+        (base, starts)
+    }
+
+    /// Downloads a game of `size` bytes, a game being played meanwhile for `play`: how long it
+    /// took, where each request began, and whether the game came whole.
+    fn download_beside_a_game(setting: &str, size: usize, play: Duration) -> (Duration, Vec<usize>, bool) {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        app.paths.ensure().unwrap();
+        let body: Arc<Vec<u8>> = Arc::new((0..size).map(|i| (i / 1000) as u8).collect());
+        let playing = Arc::new(AtomicBool::new(false));
+        let (base, starts) = romm_with(body.clone(), 2 << 20, playing.clone());
+        app.db.set_setting("romm_url", &base);
+        app.db.set_setting("downloads_playing", setting);
+        app.db.add_profile("p1", "Light").unwrap();
+        app.db.set_paired("p1", "light", 1, "d");
+        app.db.set_setting("active_profile", "p1");
+        crate::secrets::store(&app.paths, "p1", "rmm_test").unwrap();
+        let game = crate::db::GameUpsert {
+            rom_id: 1,
+            platform_id: 1,
+            platform_slug: "ps2".into(),
+            platform_name: "PS2".into(),
+            name: "Game".into(),
+            sort_key: "game".into(),
+            fs_name: "Game.iso".into(),
+            fs_size: size as i64,
+            ..Default::default()
+        };
+        app.db.upsert_games(&[game], 1);
+        let id = app.db.enqueue_download(1).unwrap();
+        crate::emulators::PRETEND.with(|p| *p.borrow_mut() = Some(playing.clone()));
+        std::thread::spawn(move || {
+            while !playing.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            std::thread::sleep(play);
+            playing.store(false, Ordering::SeqCst);
+        });
+        let t = Instant::now();
+        let done = download(&app, id, 1, &AtomicBool::new(false));
+        crate::emulators::PRETEND.with(|p| *p.borrow_mut() = None);
+        let whole = matches!(done, Ok(Outcome::Done)) && std::fs::read(app.paths.library().join("ps2/1/Game.iso")).unwrap() == *body;
+        let starts = starts.lock().unwrap().clone();
+        (t.elapsed(), starts, whole)
+    }
+
+    #[test]
+    fn a_download_waits_for_the_end_of_the_game() {
+        let (took, starts, whole) = download_beside_a_game("pause", 16 << 20, Duration::from_secs(3));
+        assert!(whole);
+        assert!(took >= Duration::from_secs(3), "{took:?}");
+        assert!(starts.len() == 2 && starts[1] >= 1 << 20, "asked again from where it stopped: {starts:?}");
+    }
+
+    #[test]
+    fn a_download_slows_down_beside_a_game_and_goes_on() {
+        // Two seconds of play at 2 MB/s, then the rest at once.
+        let (took, starts, whole) = download_beside_a_game("slow", 24 << 20, Duration::from_secs(3));
+        let (full, _, _) = download_beside_a_game("full", 24 << 20, Duration::from_secs(3));
+        assert!(whole);
+        assert_eq!(starts, vec![0], "never cut");
+        assert!(took > full + Duration::from_secs(1), "slowed: {took:?}, at full speed {full:?}");
     }
 
     #[test]

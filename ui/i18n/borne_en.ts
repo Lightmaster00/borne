@@ -3002,6 +3002,10 @@
         <source>Forgotten.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Sync started.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3443,6 +3447,14 @@
     </message>
     <message>
         <source>As it came</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Ask RomM again</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM no longer finds its file: scan the library there, then ask again</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7187,6 +7199,26 @@
         <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Downloads while you play</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Slower by default, so that neither the game nor an online match feels them</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Full speed</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7400,6 +7432,10 @@
     </message>
     <message>
         <source>%1 played</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Not on the server any more</source>
         <translation type="unfinished" />
     </message>
 </context>

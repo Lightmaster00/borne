@@ -6,6 +6,9 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Downloads slow down while you play, or wait for the end of the game: your choice (Settings → Games & saves)
+- A download asks only for the space it takes: twice the size is no longer needed for a game that is not unpacked
+- A game whose file is gone from RomM shows it before you try to download it
 - Downloads go on with Borne closed, from the computer's start (Settings → Games & saves to turn it off)
 - Softer, livelier light: the selection's glow fades out on every side, the room's light drifts, covers fade before the menu and the footer
 - Covers look like objects: lit from above, the selected one swaying slowly under a sliding light

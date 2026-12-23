@@ -1748,5 +1748,12 @@
  "Your downloads go on with Borne closed.": "As tuas transferências continuam com o Borne fechado.",
  "Your downloads wait, and go on the next time Borne opens.": "As tuas transferências esperam e continuam da próxima vez que o Borne abrir.",
  "not available in the Flatpak version yet": "ainda não disponível na versão Flatpak",
- "not available in this copy of Borne": "não disponível nesta cópia do Borne"
+ "not available in this copy of Borne": "não disponível nesta cópia do Borne",
+ "Ask RomM again": "Perguntar de novo ao RomM",
+ "RomM no longer finds its file: scan the library there, then ask again": "O RomM já não encontra o ficheiro: analise lá a biblioteca e pergunte de novo",
+ "Not on the server any more": "Já não está no servidor",
+ "Downloads while you play": "Transferências enquanto jogas",
+ "Slower by default, so that neither the game nor an online match feels them": "Mais lentas por predefinição, para que nem o jogo nem uma partida online as sintam",
+ "Slower": "Mais lentas",
+ "Full speed": "Velocidade máxima"
 }
