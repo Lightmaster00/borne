@@ -6,6 +6,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- The first game of the home opens its page like the others, instead of starting at once ("Continue" is the page's first button)
 - Videos in HD (Settings → Library, off by default): a game whose video is coarse gets its trailer from YouTube, up to 1080p, the first time its page is opened. YouTube's terms do not allow downloading its videos: it is the player's choice. Needs FFmpeg on the computer
 - Saves: a console set up again brings a Switch game's save back from RomM before its first start (it started without it), and a save RomM holds that this device never saw is never replaced without asking
 - A game still open when Borne is closed (from Steam, or the power cut) has its save sent to RomM: before Borne quits, else in the background or at the next start

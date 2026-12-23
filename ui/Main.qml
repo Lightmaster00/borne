@@ -1275,11 +1275,9 @@ Window {
         if (homeZone === "rail") { const r = railItems[railIndex]; if (r) railAction(r.id); return }
         if (libTab === "store") { if (wall[wallIndex]) enterConsole(wall[wallIndex].slug); return }
         if (homeZone === "shelf") { openCollection(collections[shelfIndex]); return }
-        if (rowGame) {
-            // The resume card: A relaunches the game where it left off, not its page.
-            if (resumeActive()) { play(rowGame, false, resumeCard.state || ""); return }
-            openGame(rowGame.rom_id)
-        } else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: hackSide ? qsTr("All my hack-ROMs") : qsTr("All my games") })
+        // Every game opens its page, the resume card's too: "Continue" is its first button there.
+        if (rowGame) openGame(rowGame.rom_id)
+        else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: hackSide ? qsTr("All my hack-ROMs") : qsTr("All my games") })
     }
     // The arrows outside a folder.
     function moveHome(a) {
@@ -2103,7 +2101,7 @@ Window {
                     return h
                 }
                 if (win.homeZone === "shelf") return [["A", qsTr("Open"), "a"]].concat(side, [["▲", qsTr("Recently played"), "up"], ["Y", qsTr("Order"), "y"], ["B", qsTr("Menu"), "b"]])
-                if (win.resumeActive()) return [["A", win.resumeCard.state ? qsTr("Resume") : qsTr("Continue"), "a"]].concat(side, [["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Ignore"), "b"]])
+                if (win.resumeActive()) return [["A", qsTr("Open"), "a"]].concat(side, [["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Ignore"), "b"]])
                 return [["A", qsTr("Open"), "a"]].concat(side, [["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Menu"), "b"]])
             }
         }
