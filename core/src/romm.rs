@@ -100,6 +100,9 @@ pub struct RomFile {
     /// not over the archive itself.
     #[serde(default)]
     pub archive_members: Option<Vec<ArchiveMember>>,
+    /// Not found on RomM's disk by its last scan.
+    #[serde(default)]
+    pub missing_from_fs: bool,
 }
 
 #[derive(Deserialize, Debug, Clone, Serialize)]

@@ -134,6 +134,12 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             if let Some(a) = body["share_play"].as_bool() {
                 app.db.set_setting("share_play", if a { "on" } else { "off" });
             }
+            if let Some(m) = body["downloads_playing"].as_str() {
+                if !["slow", "pause", "full"].contains(&m) {
+                    return err(req, 400, "downloads_playing: slow, pause or full");
+                }
+                app.db.set_setting("downloads_playing", m);
+            }
             if let Some(a) = body["background"].as_bool() {
                 app.db.set_setting("background", if a { "on" } else { "off" });
                 let app = app.clone();

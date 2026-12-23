@@ -3002,6 +3002,10 @@
         <source>Forgotten.</source>
         <translation>Vergessen.</translation>
     </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>Synchronisierung gestartet.</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3444,6 +3448,14 @@
     <message>
         <source>As it came</source>
         <translation>Wie zu Beginn</translation>
+    </message>
+    <message>
+        <source>Ask RomM again</source>
+        <translation>RomM erneut fragen</translation>
+    </message>
+    <message>
+        <source>RomM no longer finds its file: scan the library there, then ask again</source>
+        <translation>RomM findet die Datei nicht mehr: scanne dort die Bibliothek und frage erneut</translation>
     </message>
 </context>
 <context>
@@ -7187,6 +7199,26 @@
         <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation>Borne startet unauffällig mit dem Computer und beendet deine Downloads, auch wenn es geschlossen ist</translation>
     </message>
+    <message>
+        <source>Downloads while you play</source>
+        <translation>Downloads während des Spielens</translation>
+    </message>
+    <message>
+        <source>Slower by default, so that neither the game nor an online match feels them</source>
+        <translation>Standardmäßig langsamer, damit weder das Spiel noch eine Online-Partie sie spürt</translation>
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation>Langsamer</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>Pausiert</translation>
+    </message>
+    <message>
+        <source>Full speed</source>
+        <translation>Volle Geschwindigkeit</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7401,6 +7433,10 @@
     <message>
         <source>%1 played</source>
         <translation>%1 gespielt</translation>
+    </message>
+    <message>
+        <source>Not on the server any more</source>
+        <translation>Nicht mehr auf dem Server</translation>
     </message>
 </context>
 <context>

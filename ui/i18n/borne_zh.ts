@@ -3002,6 +3002,10 @@
         <source>Forgotten.</source>
         <translation>已取消。</translation>
     </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>已开始同步。</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3444,6 +3448,14 @@
     <message>
         <source>As it came</source>
         <translation>恢复原样</translation>
+    </message>
+    <message>
+        <source>Ask RomM again</source>
+        <translation>再次询问 RomM</translation>
+    </message>
+    <message>
+        <source>RomM no longer finds its file: scan the library there, then ask again</source>
+        <translation>RomM 找不到其文件：请在 RomM 中扫描游戏库，然后再次询问</translation>
     </message>
 </context>
 <context>
@@ -7187,6 +7199,26 @@
         <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation>Borne 随电脑静默启动，即使已关闭也会完成下载</translation>
     </message>
+    <message>
+        <source>Downloads while you play</source>
+        <translation>游戏时的下载</translation>
+    </message>
+    <message>
+        <source>Slower by default, so that neither the game nor an online match feels them</source>
+        <translation>默认减速，不影响游戏或联机对战</translation>
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation>减速</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <source>Full speed</source>
+        <translation>全速</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7401,6 +7433,10 @@
     <message>
         <source>%1 played</source>
         <translation>已玩 %1</translation>
+    </message>
+    <message>
+        <source>Not on the server any more</source>
+        <translation>服务器上已不存在</translation>
     </message>
 </context>
 <context>

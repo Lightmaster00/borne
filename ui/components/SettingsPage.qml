@@ -563,6 +563,9 @@ Item {
                     : qsTr("Borne starts quietly with the computer and finishes your downloads, even when it is closed"),
               selected: settings && settings.background && (!settings.background.on || settings.background.error) ? "off" : "on",
               items: settings && settings.background && settings.background.error ? onOff().filter(x => x.id === "off") : onOff() },
+            { id: "dlplaying", kind: "chips", title: qsTr("Downloads while you play"), desc: qsTr("Slower by default, so that neither the game nor an online match feels them"),
+              selected: settings && settings.downloads_playing ? settings.downloads_playing : "slow",
+              items: [{ id: "slow", label: qsTr("Slower") }, { id: "pause", label: qsTr("Paused") }, { id: "full", label: qsTr("Full speed") }] },
             { id: "cache", kind: "chips", title: qsTr("Space for network play"), desc: qsTr("Disk space Borne keeps for games played from the network (without downloading them), so they start faster next time"),
               selected: settings && settings.stream.cache_limit_mb ? String(Math.round(settings.stream.cache_limit_mb / 1024)) : "20",
               items: cacheSizes.map(g => ({ id: String(g), label: qsTr("%1 GB").arg(g) })) },
@@ -762,6 +765,7 @@ Item {
         else if (r.id === "cache") page.action("cache", Number(item.id) * 1024)
         else if (r.id === "channel") page.action("channel", item.id)
         else if (r.id === "auto") page.action("auto", item.id === "on")
+        else if (r.id === "dlplaying") page.action("dlplaying", item.id)
         else if (r.id === "background") page.action("background", item.id === "on")
         else if (r.id === "savesync") page.action("savesync", item.id === "on")
         else if (r.id === "shareplay") page.action("shareplay", item.id === "on")
