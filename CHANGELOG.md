@@ -6,6 +6,8 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- A console's picture that never arrived in the Store, or was lost, is asked for again
+- A game whose file is gone from RomM is now really dimmed in the Store and explained on its page
 - Downloads page: the game being downloaded is at the top, then the ones waiting, in their order
 - Downloads slow down while you play, or wait for the end of the game: your choice (Settings → Games & saves)
 - A download asks only for the space it takes: twice the size is no longer needed for a game that is not unpacked
