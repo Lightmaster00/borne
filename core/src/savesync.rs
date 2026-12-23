@@ -204,13 +204,28 @@ fn first_switch_user(data: &Path, profile: &str) -> Result<(), String> {
     crate::paths::write_atomic(&path, b).map_err(|e| e.to_string())
 }
 
-/// The game's save folder in Eden / Citron's emulated console, once a console user exists.
+/// The game's save folder in Eden / Citron's emulated console, once a console user exists. The
+/// console's own user first. Super Smash Bros. Ultimate makes a second folder under a garbled user
+/// (its id shifted by seven bytes), with nothing in it but a size: never taken for the save.
 fn switch_save_dir(data: &Path, tid: &str) -> Option<PathBuf> {
     let base = data.join("nand/user/save/0000000000000000");
-    let users: Vec<PathBuf> = std::fs::read_dir(&base).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+    let mut users: Vec<PathBuf> =
+        std::fs::read_dir(&base).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+    users.sort();
+    let mine = switch_user(data).map(|u| base.join(u));
+    let played = |u: &PathBuf| has_save(&u.join(tid));
     let real = |u: &&PathBuf| !u.file_name().map(|n| n.to_string_lossy().chars().all(|c| c == '0')).unwrap_or(true);
-    let first = || switch_user(data).map(|u| base.join(u));
-    users.iter().find(|u| u.join(tid).is_dir()).cloned().or_else(first).or_else(|| users.iter().find(real).cloned()).map(|u| u.join(tid))
+    mine.clone()
+        .filter(played)
+        .or_else(|| users.iter().find(|u| played(u)).cloned())
+        .or(mine)
+        .or_else(|| users.iter().find(real).cloned())
+        .map(|u| u.join(tid))
+}
+
+/// Whether a Switch save's folder holds a save (not only the size the emulator writes beside it).
+fn has_save(dir: &Path) -> bool {
+    walk(dir).iter().any(|f| f.file_name().map(|n| n != ".yuzu_save_size").unwrap_or(false))
 }
 
 /// Dolphin's memory card for this game (Borne points slot A to it).
@@ -443,11 +458,13 @@ fn hash(item: &Item) -> Option<String> {
     if !item.folder {
         return std::fs::read(&item.local).ok().map(|b| crate::emuinstall::sha256_bytes(&b));
     }
-    if !item.local.is_dir() {
+    // A folder with no file is no save: nothing to send, and RomM's can be brought back.
+    let files = walk(&item.local);
+    if files.is_empty() || files.iter().all(|f| f.file_name().map(|n| n == ".yuzu_save_size").unwrap_or(false)) {
         return None;
     }
     let mut all = vec![];
-    for f in walk(&item.local) {
+    for f in files {
         all.extend_from_slice(f.strip_prefix(&item.local).unwrap().to_string_lossy().as_bytes());
         all.extend(std::fs::read(&f).unwrap_or_default());
     }
@@ -1032,8 +1049,36 @@ mod tests {
         // A game's saves already there under another user: those.
         let old = d.join("nand/user/save/0000000000000000/AA/01006A800016E000");
         std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("system_data.bin"), b"x").unwrap();
         assert_eq!(switch_save_dir(&d, "01006A800016E000"), Some(old));
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Seen on a console: Smash Bros' save under the console's user, and a folder under a garbled one.
+    #[test]
+    fn smash_bros_garbled_second_user_is_not_its_save() {
+        let d = tempfile::tempdir().unwrap();
+        let tid = "01006A800016E000";
+        let base = d.path().join("nand/user/save/0000000000000000");
+        let (user, garbled) = ("4A8E427FE27F25ECDEBEC2103BCEB342", "ECDEBEC2103BCEB34200000000000000");
+        // In both orders of their names: the folders are not listed in a set order.
+        for (user, garbled) in [(user, garbled), ("FA8E427FE27F25ECDEBEC2103BCEB342", garbled)] {
+            let _ = std::fs::remove_dir_all(d.path().join("nand"));
+            let mut b = vec![0u8; 0x650];
+            for i in 0..16 {
+                b[0x10 + i] = u8::from_str_radix(&user[30 - i * 2..32 - i * 2], 16).unwrap();
+            }
+            std::fs::create_dir_all(d.path().join(SWITCH_USERS).parent().unwrap()).unwrap();
+            std::fs::write(d.path().join(SWITCH_USERS), b).unwrap();
+            std::fs::create_dir_all(base.join(garbled).join(tid)).unwrap();
+            std::fs::write(base.join(garbled).join(tid).join(".yuzu_save_size"), [0u8; 16]).unwrap();
+            assert_eq!(switch_save_dir(d.path(), tid), Some(base.join(user).join(tid)));
+            std::fs::create_dir_all(base.join(user).join(tid)).unwrap();
+            std::fs::write(base.join(user).join(tid).join("system_data.bin"), b"fighters").unwrap();
+            assert_eq!(switch_save_dir(d.path(), tid), Some(base.join(user).join(tid)));
+            let it = |u: &str| Item { kind: "saves", local: base.join(u).join(tid), remote_name: format!("{tid}.zip"), folder: true };
+            assert!(hash(&it(garbled)).is_none() && hash(&it(user)).is_some());
+        }
     }
 
     /// A console just set up again, RomM holding the game's save from before.
