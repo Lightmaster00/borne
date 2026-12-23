@@ -14,6 +14,7 @@ import "ConsoleNeeds.js" as Needs
 import "CoreText.js" as CoreText
 import "Cases.js" as Cases
 import "Devices.js" as Devices
+import "Shelf.js" as Shelf
 import Borne.Theme
 
 Item {
@@ -211,7 +212,7 @@ Item {
         add(qsTr("Players"), playersText(g.players))
         if (facts && facts.rating > 0) add(qsTr("Players' rating"), qsTr("%1 / 100").arg(Math.round(facts.rating)))
         const h = (g.play_seconds || 0) / 3600
-        add(qsTr("Your play time"), h >= 1 ? qsTr("%1 h").arg(Math.round(h * 10) / 10) : h > 0 ? qsTr("%1 min").arg(Math.max(1, Math.round(h * 60))) : qsTr("Not played yet"))
+        add(qsTr("Your play time"), h > 0 ? Shelf.playTime(g.play_seconds) : qsTr("Not played yet"))
         if (g.last_played) add(qsTr("Last played"), agoText(g.last_played))
         if (facts) add(qsTr("Modes"), list(facts.game_modes))
         if (facts) add(qsTr("Age rating"), list(facts.age_ratings))
@@ -266,7 +267,7 @@ Item {
         if (!g) return ""
         if (a.id === "play") {
             const h = (g.play_seconds || 0) / 3600
-            return h > 0 ? qsTr("%1 played · last time %2").arg(h >= 1 ? qsTr("%1 h").arg(Math.round(h * 10) / 10) : qsTr("%1 min").arg(Math.max(1, Math.round(h * 60))))
+            return h > 0 ? qsTr("%1 played · last time %2").arg(Shelf.playTime(g.play_seconds))
                                                              .arg(agoText(g.last_played).toLowerCase())
                          : qsTr("Never played")
         }
@@ -795,14 +796,17 @@ Item {
                 color: Qt.rgba(1, 1, 1, 0.8)
                 font { family: page.theme.fontFamily; pixelSize: 18; weight: Font.ExtraBold }
             }
+            // A margin round it, so the selected one's light is never cut in a rectangle.
             Item {
-                y: 26
-                width: parent.width; height: 188
-                clip: true
+                id: shots
+                readonly property real pad: 60
+                x: -pad; y: 26 - pad
+                width: parent.width + pad; height: 188 + 2 * pad
+                clip: page.galleryCount * 278 > parent.width - 24
                 Row {
-                    x: 24 - Math.max(0, (page.galleryIndex + 1) * 274 - (parent.width - 60))
-                    y: 22
-                    spacing: 18
+                    x: shots.pad + 24 - Math.max(0, (page.galleryIndex + 1) * 278 - (shots.width - shots.pad - 60))
+                    y: shots.pad + 22
+                    spacing: 22
                     Behavior on x { NumberAnimation { duration: 400 * page.theme.motion; easing.type: Easing.OutCubic } }
                     Repeater {
                         model: page.galleryCount
@@ -843,16 +847,29 @@ Item {
     // ---------- a screenshot in large ----------
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0.02, 0.02, 0.03, 0.94)
+        color: Qt.rgba(0.024, 0.02, 0.022, 0.975)
         opacity: page.shotOpen ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 300 * page.theme.motion } }
         Image {
+            id: bigShot
             anchors { fill: parent; leftMargin: 160; rightMargin: 120; topMargin: 110; bottomMargin: 130 }
+            layer.enabled: status === Image.Ready
+            layer.textureSize: page.theme ? page.theme.tex(width, height) : Qt.size(0, 0)
+            layer.effect: MultiEffect { maskEnabled: true; maskSource: bigMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
             source: page.shotOpen && page.shotOf(page.galleryIndex) >= 0 ? page.shotBase + page.shotOf(page.galleryIndex) : ""
             fillMode: Image.PreserveAspectFit
             asynchronous: true
             sourceSize.width: 1600
+        }
+        // Rounded like the rest, on the picture itself (it keeps its proportions).
+        Item {
+            id: bigMask
+            anchors.fill: bigShot
+            visible: false
+            layer.enabled: true
+            layer.textureSize: page.theme ? page.theme.tex(width, height) : Qt.size(0, 0)
+            Rectangle { anchors.centerIn: parent; width: bigShot.paintedWidth; height: bigShot.paintedHeight; radius: 22 }
         }
     }
 }

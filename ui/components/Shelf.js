@@ -68,9 +68,11 @@ function ago(secs, now) {
     return qsTr("%n year(s) ago", "", Math.round(d / 365))
 }
 
-function hours(secs) {
-    const h = secs / 3600
-    return h >= 10 ? Math.round(h) : Math.round(h * 10) / 10
+// A time, the way people say it: "45 min", "3 h", "12 h 05".
+function playTime(secs) {
+    const m = secs > 0 ? Math.max(1, Math.round(secs / 60)) : 0
+    if (m < 60) return qsTr("%1 min").arg(m)
+    return m % 60 ? qsTr("%1 h %2").arg(Math.floor(m / 60)).arg(String(m % 60).padStart(2, "0")) : qsTr("%1 h").arg(m / 60)
 }
 
 // The orders offered, each with how it groups the games. home: offered in My library; store: in
@@ -122,7 +124,7 @@ function subOf(sort, g, tab, filtered, now, fmtSize) {
     if (tab === "store" && sort !== "year") return fmtSize(g.fs_size)
     switch (sort) {
     case "played": return g.last_played ? ago(g.last_played, now) : qsTr("Never played")
-    case "time": return g.play_seconds > 0 ? qsTr("%1 h played").arg(hours(g.play_seconds)) : qsTr("Never played")
+    case "time": return g.play_seconds > 0 ? qsTr("%1 played").arg(playTime(g.play_seconds)) : qsTr("Never played")
     case "year": return g.year > 0 ? String(g.year) : ""
     default: return filtered ? (g.year > 0 ? String(g.year) : "") : (g.platform_name || "")
     }
@@ -420,7 +422,7 @@ function inCollection(c, g, now) {
 function collections(rows, consoles, romm, now) {
     const home = (rows || []).filter(ready).sort(compare("played"))
     const make = (id, kind, slug, name, list, logo, groups) => ({ id, kind, slug, name, logo: logo || "", count: list.length,
-                                                                  covers: list.slice(0, 4).map(g => g.cover || ""), groups: groups || [] })
+                                                                  covers: list.filter(g => g.cover).slice(0, 4).map(g => g.cover), groups: groups || [] })
     const of = c => home.filter(g => inCollection(c, g, now))
     const out = [make("fav", "fav", "", qsTr("Favourites"), of({ kind: "fav" }))]
     for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
@@ -462,7 +464,7 @@ function storeCards(rows, consoles) {
     return (consoles || []).filter(c => store[c.slug] && store[c.slug].length).map(c => {
         const list = store[c.slug].sort(newest)
         return { slug: c.slug, name: c.name, logo: c.logo || "", photo: c.photo || "", count: list.length, installed: installed[c.slug] || 0,
-                 covers: list.slice(0, 3).map(g => g.cover || ""), first: list[0].rom_id,
+                 covers: list.filter(g => g.cover).slice(0, 3).map(g => g.cover), first: list[0].rom_id,
                  made: madeBy(c.slug) ? madeBy(c.slug) + (madeIn(c.slug) ? ", " + madeIn(c.slug) : "") : "",
                  year: madeIn(c.slug) || 0 }
     })

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 // Short, non-blocking notifications. Errors stay longer and are announced as alerts.
 import QtQuick
 import Borne.Theme
+import "CoreText.js" as CoreText
 
 Column {
     id: toasts
@@ -9,9 +10,17 @@ Column {
     spacing: 10
     width: 440
 
+    add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic } }
+    move: Transition { NumberAnimation { property: "y"; duration: 260; easing.type: Easing.OutCubic } }
+
     ListModel { id: items }
 
     function show(text, kind) {
+        // The core's errors come in English: said in the interface's language, wherever from.
+        if (kind === "error") text = CoreText.tr(text)
+        // The same again: it stays, rather than piling up.
+        const last = items.count ? items.get(items.count - 1) : null
+        if (last && last.text === text) { items.setProperty(items.count - 1, "born", Date.now()); return }
         items.append({ text: text, kind: kind || "info", born: Date.now() })
         if (items.count > 4) items.remove(0)
     }
@@ -41,7 +50,7 @@ Column {
             Rectangle {
                 x: 20; y: 23
                 width: 10; height: 10; radius: 5
-                color: item.kind === "error" ? toasts.theme.bad : toasts.theme.accent
+                color: item.kind === "error" ? toasts.theme.bad : toasts.theme.accentInk
             }
             Text {
                 id: t

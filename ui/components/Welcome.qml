@@ -28,10 +28,10 @@ Item {
         return true
     }
 
-    Rectangle { anchors.fill: parent; color: welcome.theme.bg }
-
     Row {
-        anchors.centerIn: parent
+        // Between the steps and the buttons, smaller when a large interface size leaves less room.
+        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -14 }
+        scale: Math.min(1, (welcome.height - 230) / Math.max(1, height))
         spacing: 110
 
         Column {

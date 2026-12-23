@@ -1724,6 +1724,22 @@
         <source>no game running</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2099,6 +2115,10 @@
     </message>
     <message>
         <source>Skip</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1: %2</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -2637,6 +2657,10 @@
         <source>%n h left</source>
         <translation><numerusform>%n h left</numerusform><numerusform>%n h left</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -2889,6 +2913,18 @@
     </message>
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Decline</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -3199,14 +3235,6 @@
     </message>
     <message>
         <source>Players' rating</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 min</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3907,6 +3935,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Choose</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>HomeChrome</name>
@@ -3934,7 +3966,7 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>A: see it now</source>
+        <source>See it now</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4004,14 +4036,6 @@
         <translation><numerusform>%n game ready to play</numerusform><numerusform>%n games ready to play, the last played first</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Collections</source>
         <translation type="unfinished" />
     </message>
@@ -4021,6 +4045,10 @@
     </message>
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 played</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -4679,6 +4707,14 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>All my hack-ROMs</source>
         <translation type="unfinished" />
     </message>
@@ -4762,6 +4798,10 @@
     </message>
     <message>
         <source>Esc</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Capitals</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5125,10 +5165,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Shift</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Space</source>
         <translation type="unfinished" />
     </message>
@@ -5150,6 +5186,14 @@
     </message>
     <message>
         <source>RomM servers found: %1. The first is filled in; press Start to connect.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7182,6 +7226,14 @@
         <source>3 h</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7294,10 +7346,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Favourites</source>
         <translation type="unfinished" />
     </message>
@@ -7385,6 +7433,22 @@
         <source>Surprise me</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7415,18 +7479,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation type="unfinished" />
-    </message>
     <message>
         <source>Year</source>
         <translation type="unfinished" />

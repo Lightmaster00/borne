@@ -35,6 +35,30 @@ Item {
     property int framesDecoded: 0
     readonly property color accent: theme.accent
 
+    // A pool of light: an oval as large as its item, fading out from its middle.
+    component Pool: Item {
+        id: pool
+        property color tone: "#ffffff"
+        Shape {
+            id: disc
+            readonly property real d: 1000
+            width: d; height: d
+            transform: Scale { xScale: pool.width / disc.d; yScale: pool.height / disc.d }
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: -1
+                fillGradient: RadialGradient {
+                    centerX: 500; centerY: 500; focalX: 500; focalY: 500; centerRadius: 500; focalRadius: 0
+                    GradientStop { position: 0; color: pool.tone }
+                    GradientStop { position: 0.3; color: Qt.rgba(pool.tone.r, pool.tone.g, pool.tone.b, pool.tone.a * 0.8) }
+                    GradientStop { position: 0.65; color: Qt.rgba(pool.tone.r, pool.tone.g, pool.tone.b, pool.tone.a * 0.28) }
+                    GradientStop { position: 1; color: Qt.rgba(pool.tone.r, pool.tone.g, pool.tone.b, 0) }
+                }
+                PathRectangle { x: 0; y: 0; width: 1000; height: 1000 }
+            }
+        }
+    }
+
     // ---------- without art: a dark room taking its light from what is in front ----------
     // Where the light gathers (stage pixels), and the picture it takes its colours from (the
     // console's photo, else the game's cover).
@@ -48,8 +72,8 @@ Item {
         anchors.fill: parent
         gradient: Gradient {
             orientation: Gradient.Vertical
-            GradientStop { position: 0.0; color: Qt.rgba(amb.tint.r * 0.10 + 0.020, amb.tint.g * 0.10 + 0.020, amb.tint.b * 0.10 + 0.026, 1) }
-            GradientStop { position: 1.0; color: Qt.rgba(amb.tint.r * 0.03 + 0.012, amb.tint.g * 0.03 + 0.012, amb.tint.b * 0.03 + 0.016, 1) }
+            GradientStop { position: 0.0; color: Qt.rgba(amb.tint.r * 0.10 + 0.030, amb.tint.g * 0.10 + 0.024, amb.tint.b * 0.10 + 0.024, 1) }
+            GradientStop { position: 1.0; color: Qt.rgba(amb.tint.r * 0.03 + 0.018, amb.tint.g * 0.03 + 0.014, amb.tint.b * 0.03 + 0.014, 1) }
         }
     }
     Item {
@@ -75,53 +99,48 @@ Item {
             id: glowBox
             width: lights.width * lights.spread
             height: lights.height * (0.9 + 0.4 * amb.look.soft / 100)
-            x: amb.lightX - width / 2
-            y: lights.height * 0.42 - height / 2
-            opacity: amb.look.glow / 100
+            // The light is alive: it drifts and breathes, very slowly (the blurred picture itself
+            // is not drawn again, only moved).
+            property real drift
+            SequentialAnimation on drift {
+                loops: Animation.Infinite
+                running: lights.visible && amb.visible && !amb.paused && (!amb.theme || (amb.theme.live && amb.theme.motion > 0.5)) && Qt.application.state === Qt.ApplicationActive
+                NumberAnimation { from: -1; to: 1; duration: 11000; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 1; to: -1; duration: 11000; easing.type: Easing.InOutSine }
+            }
+            x: amb.lightX - width / 2 + lights.width * 0.025 * drift
+            y: lights.height * (0.42 + 0.015 * drift) - height / 2
+            opacity: amb.look.glow / 100 * (1.12 + 0.1 * drift)
             layer.enabled: true
             layer.effect: MultiEffect {
                 blurEnabled: true; blur: 1.0; blurMax: 64; blurMultiplier: 1 + amb.look.soft / 50
                 saturation: 0.25
-                maskEnabled: true; maskSource: glowMask; maskThresholdMin: 0.0; maskSpreadAtMin: 1.0
+                maskEnabled: true; maskSource: glowMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0
             }
             // The console's colour, under the picture (and alone when there is none).
-            Rectangle {
-                anchors.centerIn: parent
-                width: parent.width * 0.6; height: parent.height * 0.6; radius: width / 2
-                color: Qt.rgba(amb.tint.r, amb.tint.g, amb.tint.b, 0.55)
-            }
+            // Fading out from its middle: one pool of light with the picture's, not a second spot.
+            Pool { anchors.fill: parent; tone: Qt.rgba(amb.tint.r, amb.tint.g, amb.tint.b, 0.62) }
             component Glow: Image {
                 property bool front: false
                 anchors.centerIn: parent
-                width: parent.width * 0.62; height: parent.height * 0.62
-                fillMode: Image.PreserveAspectFit
+                width: parent.width * 0.7; height: parent.height * 0.62
+                fillMode: Image.Stretch
                 sourceSize.width: 48
                 smooth: true
                 asynchronous: true
-                opacity: front && status === Image.Ready ? 1 : 0
+                opacity: front && status === Image.Ready ? 0.8 : 0
                 Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.InOutQuad } }
             }
             Glow { id: glowA; front: lights.useA }
             Glow { id: glowB; front: !lights.useA }
         }
         // The glow fades out softly at its edges.
-        Shape {
+        Item {
             id: glowMask
             width: glowBox.width; height: glowBox.height
             visible: false
             layer.enabled: true
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeWidth: -1
-                fillGradient: RadialGradient {
-                    centerX: glowMask.width / 2; centerY: glowMask.height / 2; focalX: centerX; focalY: centerY
-                    centerRadius: Math.min(glowMask.width, glowMask.height) * 0.5; focalRadius: 0
-                    GradientStop { position: 0; color: "white" }
-                    GradientStop { position: 0.6; color: Qt.rgba(1, 1, 1, 0.5) }
-                    GradientStop { position: 1; color: "transparent" }
-                }
-                PathRectangle { x: 0; y: 0; width: glowMask.width; height: glowMask.height }
-            }
+            Pool { anchors.fill: parent; tone: "#ffffff" }
         }
     }
     // The edges of the room, darker.
@@ -249,10 +268,10 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 600 } }
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Qt.rgba(0.02, 0.024, 0.035, 0.88) }
-                GradientStop { position: 0.38; color: Qt.rgba(0.02, 0.024, 0.035, 0.55) }
-                GradientStop { position: 0.7; color: Qt.rgba(0.02, 0.024, 0.035, 0.08) }
-                GradientStop { position: 1.0; color: Qt.rgba(0.02, 0.024, 0.035, 0.0) }
+                GradientStop { position: 0.0; color: Qt.rgba(0.028, 0.023, 0.026, 0.88) }
+                GradientStop { position: 0.38; color: Qt.rgba(0.028, 0.023, 0.026, 0.55) }
+                GradientStop { position: 0.7; color: Qt.rgba(0.028, 0.023, 0.026, 0.08) }
+                GradientStop { position: 1.0; color: Qt.rgba(0.028, 0.023, 0.026, 0.0) }
             }
         }
         Rectangle {
@@ -260,15 +279,15 @@ Item {
             height: parent.height * 0.62
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 0.5; color: Qt.rgba(0.02, 0.024, 0.035, 0.6) }
-                GradientStop { position: 1; color: Qt.rgba(0.02, 0.024, 0.035, 0.96) }
+                GradientStop { position: 0.5; color: Qt.rgba(0.028, 0.023, 0.026, 0.6) }
+                GradientStop { position: 1; color: Qt.rgba(0.028, 0.023, 0.026, 0.96) }
             }
         }
         Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: parent.height * 0.22
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(0.02, 0.024, 0.035, 0.6) }
+                GradientStop { position: 0; color: Qt.rgba(0.028, 0.023, 0.026, 0.6) }
                 GradientStop { position: 1; color: "transparent" }
             }
         }

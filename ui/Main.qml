@@ -599,7 +599,7 @@ Window {
     }
     function deleteLocal(g) {
         menu.open(qsTr("Delete “%1” from this device?").arg(g.name), qsTr("The game stays available on RomM and can be downloaded again."),
-                  [{ id: "yes", label: qsTr("Delete from this device") }, { id: "no", label: qsTr("Cancel") }], function (c) {
+                  [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Delete from this device") }], function (c) {
             if (c !== "yes") return
             api("DELETE", "/api/v1/games/" + g.rom_id + "/local", null, function (r, err) {
                 if (err) { toasts.show(CoreText.tr(err), "error"); return }
@@ -1079,6 +1079,12 @@ Window {
         { id: "settings", label: qsTr("Settings"), icon: "settings" },
         { id: "quit", label: qsTr("Quit Borne"), icon: "power" }
     ]
+    // What becomes of the downloads under way once Borne is closed.
+    function quitNote() {
+        if (!rows.some(g => ["queued", "downloading", "verifying", "extracting"].indexOf(g.dl_state) >= 0)) return ""
+        const b = settings ? settings.background : null
+        return b && b.on && !b.error ? qsTr("Your downloads go on with Borne closed.") : qsTr("Your downloads wait, and go on the next time Borne opens.")
+    }
     function railAction(id) {
         if (id === "home") setTab("home")
         else if (id === "store") setTab("store")
@@ -1087,7 +1093,7 @@ Window {
         else if (id === "search") openSearch("", false)
         else if (id === "settings") settingsActions.settingsMenu()
         else if (id === "profile") { sfx.play("back"); showProfiles() }
-        else if (id === "quit") menu.open(qsTr("Quit Borne?"), "", [{ id: "yes", label: qsTr("Quit") }, { id: "no", label: qsTr("Cancel") }],
+        else if (id === "quit") menu.open(qsTr("Quit Borne?"), quitNote(), [{ id: "yes", label: qsTr("Quit") }, { id: "no", label: qsTr("Cancel") }],
                                           function (c) { if (c === "yes") Qt.quit() })
     }
     // Your order: the Store's console selected one place left (-1) or right (+1).
@@ -1266,7 +1272,7 @@ Window {
                 api("PUT", "/api/v1/profiles/" + p.id, { name: name }, function (r, err) { if (err) toasts.show(err, "error"); showProfiles() })
             })
             else if (c === "delete") menu.open(qsTr("Delete profile “%1”?").arg(p.name), qsTr("Its RomM pairing will be forgotten on this device."),
-                                               [{ id: "yes", label: qsTr("Delete") }, { id: "no", label: qsTr("Cancel") }], function (c2) {
+                                               [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Delete") }], function (c2) {
                 if (c2 === "yes") api("DELETE", "/api/v1/profiles/" + p.id, null, function () { showProfiles() })
             })
         })
@@ -1916,7 +1922,7 @@ Window {
                     return h
                 }
                 const side = win.hasHacks ? [["X", win.hackSide ? qsTr("Games") : qsTr("Hack-ROMs"), "x"]] : []
-                if (win.homeZone === "rail") return [["A", qsTr("Choose"), "a"], ["▶", win.hackSide ? qsTr("Hack-ROMs") : qsTr("Games"), "right"]].concat(side, [["LB RB", qsTr("Home / Store"), "lb"]])
+                if (win.homeZone === "rail") return [["A", qsTr("Choose"), "a"]].concat(side, [["LB RB", qsTr("Home / Store"), "lb"], ["B", win.hackSide ? qsTr("Hack-ROMs") : qsTr("Games"), "b"]])
                 if (win.libTab === "store") {
                     if (!win.wall.length) return side.concat([["LB RB", qsTr("Home / Store"), "lb"]])
                     const h = [["A", qsTr("See its games"), "a"], ["Y", qsTr("Order"), "y"]]
@@ -2100,7 +2106,7 @@ Window {
             height: besideRail ? home.panelH : stage.height - y - 96
             z: 23
             radius: 28
-            color: Qt.rgba(0.07, 0.075, 0.095, 0.9)
+            color: Qt.rgba(0.076, 0.074, 0.09, 0.96)
             border { width: 1; color: Qt.rgba(1, 1, 1, 0.13) }
             opacity: shown ? 1 : 0
             visible: opacity > 0
@@ -2263,7 +2269,7 @@ Window {
         anchors.fill: parent
         z: 70
         visible: !!win.capture
-        color: Qt.rgba(0.02, 0.024, 0.04, 0.82)
+        color: Qt.rgba(0.028, 0.023, 0.026, 0.96)
         Column {
             anchors.centerIn: parent
             width: Math.min(parent.width - 160, 900)

@@ -54,11 +54,11 @@
     <name>ConsoleNeeds</name>
     <message>
         <source>Many games are played on the lower touch screen: there is none here, the pointer moves with the right stick (slower, some games are hard).</source>
-        <translation>Beaucoup de jeux se jouent sur l'écran tactile du bas : il n'y en a pas ici, le pointeur se déplace au stick droit (plus lent, certains jeux sont difficiles).</translation>
+        <translation>Beaucoup de jeux se jouent sur l'écran tactile du bas : il n'y en a pas ici, le pointeur se déplace au stick droit (plus lent, certains jeux sont difficiles).</translation>
     </message>
     <message>
         <source>Touch screen: the lower screen is touched directly.</source>
-        <translation>Écran tactile : l'écran du bas se touche directement.</translation>
+        <translation>Écran tactile : l'écran du bas se touche directement.</translation>
     </message>
     <message>
         <source>Two screens, shown side by side or one above the other.</source>
@@ -66,51 +66,51 @@
     </message>
     <message>
         <source>Some games are played by tilting the console: they need a pad with motion sensors (Switch Pro, DualShock 4, DualSense, Steam Deck).</source>
-        <translation>Certains jeux se jouent en inclinant la console : il faut une manette avec capteurs de mouvement (Switch Pro, DualShock 4, DualSense, Steam Deck).</translation>
+        <translation>Certains jeux se jouent en inclinant la console : il faut une manette avec capteurs de mouvement (Switch Pro, DualShock 4, DualSense, Steam Deck).</translation>
     </message>
     <message>
         <source>Motion: your pad has motion sensors.</source>
-        <translation>Mouvements : ta manette a des capteurs de mouvement.</translation>
+        <translation>Mouvements : ta manette a des capteurs de mouvement.</translation>
     </message>
     <message>
         <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with the right stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
-        <translation>La plupart des jeux Wii se jouent avec une Wiimote pointée vers l'écran : sans elle, le pointeur se déplace au stick droit et beaucoup de jeux sont pénibles. L'idéal : une Wiimote avec une barre de capteurs ou une DolphinBar.</translation>
+        <translation>La plupart des jeux Wii se jouent avec une Wiimote pointée vers l'écran : sans elle, le pointeur se déplace au stick droit et beaucoup de jeux sont pénibles. L'idéal : une Wiimote avec une barre de capteurs ou une DolphinBar.</translation>
     </message>
     <message>
         <source>Wii Remote: found.</source>
-        <translation>Wiimote : trouvée.</translation>
+        <translation>Wiimote : trouvée.</translation>
     </message>
     <message>
         <source>Wii games ask you to shake the Remote: a pad with motion sensors or a Wii Remote is needed for those moves.</source>
-        <translation>Les jeux Wii font secouer la Wiimote : il faut une manette avec capteurs de mouvement ou une Wiimote pour ces gestes.</translation>
+        <translation>Les jeux Wii font secouer la Wiimote : il faut une manette avec capteurs de mouvement ou une Wiimote pour ces gestes.</translation>
     </message>
     <message>
         <source>Shaking: your pad has motion sensors.</source>
-        <translation>Secouer : ta manette a des capteurs de mouvement.</translation>
+        <translation>Secouer : ta manette a des capteurs de mouvement.</translation>
     </message>
     <message>
         <source>Many Wii U games use the GamePad's touch screen: there is none here, the pointer moves with the right stick.</source>
-        <translation>Beaucoup de jeux Wii U utilisent l'écran tactile du GamePad : il n'y en a pas ici, le pointeur se déplace au stick droit.</translation>
+        <translation>Beaucoup de jeux Wii U utilisent l'écran tactile du GamePad : il n'y en a pas ici, le pointeur se déplace au stick droit.</translation>
     </message>
     <message>
         <source>Touch screen: the GamePad's screen is touched directly.</source>
-        <translation>Écran tactile : l'écran du GamePad se touche directement.</translation>
+        <translation>Écran tactile : l'écran du GamePad se touche directement.</translation>
     </message>
     <message>
         <source>Some Switch games need Joy-Con (motion, two halves held apart): they cannot be played on a pad without motion sensors.</source>
-        <translation>Certains jeux Switch demandent des Joy-Con (mouvements, deux moitiés séparées) : ils ne se jouent pas sur une manette sans capteurs de mouvement.</translation>
+        <translation>Certains jeux Switch demandent des Joy-Con (mouvements, deux moitiés séparées) : ils ne se jouent pas sur une manette sans capteurs de mouvement.</translation>
     </message>
     <message>
         <source>A few Switch games are played only on the touch screen: not playable here.</source>
-        <translation>Quelques jeux Switch se jouent uniquement à l'écran tactile : injouables ici.</translation>
+        <translation>Quelques jeux Switch se jouent uniquement à l'écran tactile : injouables ici.</translation>
     </message>
     <message>
         <source>Touch screen: found.</source>
-        <translation>Écran tactile : présent.</translation>
+        <translation>Écran tactile : présent.</translation>
     </message>
     <message>
         <source>Some PS Vita games use the front touch screen or the rear touch pad: there is none here, the right stick stands in for them.</source>
-        <translation>Certains jeux PS Vita utilisent l'écran tactile avant ou le pavé arrière : il n'y en a pas ici, le stick droit les remplace.</translation>
+        <translation>Certains jeux PS Vita utilisent l'écran tactile avant ou le pavé arrière : il n'y en a pas ici, le stick droit les remplace.</translation>
     </message>
     <message>
         <source>a guitar controller</source>
@@ -178,23 +178,23 @@
     </message>
     <message>
         <source>This game is made for %1, which its emulator cannot stand in for: it most likely cannot be played here.</source>
-        <translation>Ce jeu est conçu pour %1, que son émulateur ne sait pas remplacer : il ne pourra très probablement pas être joué ici.</translation>
+        <translation>Ce jeu est conçu pour %1, que son émulateur ne sait pas remplacer : il ne pourra très probablement pas être joué ici.</translation>
     </message>
     <message>
         <source>Made for %1: found.</source>
-        <translation>Conçu pour %1 : trouvé.</translation>
+        <translation>Conçu pour %1 : trouvé.</translation>
     </message>
     <message>
         <source>This game is made for %1: none was found. It plays with a pad, less comfortably.</source>
-        <translation>Ce jeu est conçu pour %1 : aucun n'a été trouvé. Il se joue à la manette, moins confortablement.</translation>
+        <translation>Ce jeu est conçu pour %1 : aucun n'a été trouvé. Il se joue à la manette, moins confortablement.</translation>
     </message>
     <message>
         <source>This game needs %1. Borne cannot see one (it connects to the emulator directly): without it, the game cannot be played.</source>
-        <translation>Ce jeu demande %1. Borne ne peut pas le voir (il se connecte directement à l'émulateur) : sans lui, le jeu ne peut pas être joué.</translation>
+        <translation>Ce jeu demande %1. Borne ne peut pas le voir (il se connecte directement à l'émulateur) : sans lui, le jeu ne peut pas être joué.</translation>
     </message>
     <message>
         <source>This game needs %1: none was found, and without it the game cannot be played.</source>
-        <translation>Ce jeu demande %1 : rien de tel n'a été trouvé, et sans cela le jeu ne peut pas être joué.</translation>
+        <translation>Ce jeu demande %1 : rien de tel n'a été trouvé, et sans cela le jeu ne peut pas être joué.</translation>
     </message>
     <message>
         <source>the processor, %1</source>
@@ -222,23 +222,23 @@
     </message>
     <message>
         <source>This computer is below what %1 games need: %2. This game may run too slowly, or not start.</source>
-        <translation>Cet ordinateur est en dessous de ce que demandent les jeux %1 : %2. Ce jeu risque d’être trop lent, ou de ne pas démarrer.</translation>
+        <translation>Cet ordinateur est en dessous de ce que demandent les jeux %1 : %2. Ce jeu risque d’être trop lent, ou de ne pas démarrer.</translation>
     </message>
     <message>
         <source>This game may slow down here, as the heaviest %1 games do: %2.</source>
-        <translation>Ce jeu peut ralentir ici, comme les jeux %1 les plus lourds : %2.</translation>
+        <translation>Ce jeu peut ralentir ici, comme les jeux %1 les plus lourds : %2.</translation>
     </message>
     <message>
         <source>Heavy to emulate: this computer is below what these games need (%1). They may run too slowly, or not start.</source>
-        <translation>Lourde à émuler : cet ordinateur est en dessous de ce que demandent ces jeux (%1). Ils risquent d’être trop lents, ou de ne pas démarrer.</translation>
+        <translation>Lourde à émuler : cet ordinateur est en dessous de ce que demandent ces jeux (%1). Ils risquent d’être trop lents, ou de ne pas démarrer.</translation>
     </message>
     <message>
         <source>Power: most games run here; the heaviest may slow down (%1).</source>
-        <translation>Puissance : la plupart des jeux tournent ici ; les plus lourds peuvent ralentir (%1).</translation>
+        <translation>Puissance : la plupart des jeux tournent ici ; les plus lourds peuvent ralentir (%1).</translation>
     </message>
     <message>
         <source>Power: this computer runs these games well.</source>
-        <translation>Puissance : cet ordinateur fait bien tourner ces jeux.</translation>
+        <translation>Puissance : cet ordinateur fait bien tourner ces jeux.</translation>
     </message>
     <message>
         <source>Works here</source>
@@ -289,11 +289,11 @@
     </message>
     <message>
         <source>Borne cannot start these games yet: no emulator for this console.</source>
-        <translation>Borne ne peut pas encore lancer ces jeux : aucun émulateur pour cette console.</translation>
+        <translation>Borne ne peut pas encore lancer ces jeux : aucun émulateur pour cette console.</translation>
     </message>
     <message>
         <source>Nothing particular: a pad is enough.</source>
-        <translation>Rien de particulier : une manette suffit.</translation>
+        <translation>Rien de particulier : une manette suffit.</translation>
     </message>
     <message>
         <source>Show or leave out</source>
@@ -419,7 +419,7 @@
     </message>
     <message>
         <source>On your controller: %1</source>
-        <translation>Sur ta manette : %1</translation>
+        <translation>Sur ta manette : %1</translation>
     </message>
     <message>
         <source>On no button</source>
@@ -459,7 +459,7 @@
     </message>
     <message>
         <source>Swapped: A and B, X and Y trade places, for a Nintendo layout (A on the right) on another controller, or the other way round</source>
-        <translation>Échangés : A et B, X et Y changent de place, pour la disposition Nintendo (A à droite) sur une autre manette, ou l’inverse</translation>
+        <translation>Échangés : A et B, X et Y changent de place, pour la disposition Nintendo (A à droite) sur une autre manette, ou l’inverse</translation>
     </message>
     <message>
         <source>A↔B, X↔Y swapped</source>
@@ -479,7 +479,7 @@
     </message>
     <message>
         <source>The console's controller shown to its games; each game can take another</source>
-        <translation>La manette de la console présentée à ses jeux ; chaque jeu peut en prendre une autre</translation>
+        <translation>La manette de la console présentée à ses jeux ; chaque jeu peut en prendre une autre</translation>
     </message>
 </context>
 <context>
@@ -490,11 +490,11 @@
     </message>
     <message>
         <source>a game is running: quit it first</source>
-        <translation>un jeu est lancé : quitte-le d’abord</translation>
+        <translation>un jeu est lancé : quitte-le d’abord</translation>
     </message>
     <message>
         <source>the downloaded copy is missing: download the game again</source>
-        <translation>la copie téléchargée a disparu : télécharge le jeu à nouveau</translation>
+        <translation>la copie téléchargée a disparu : télécharge le jeu à nouveau</translation>
     </message>
     <message>
         <source>download the game or play it from the network first</source>
@@ -502,7 +502,7 @@
     </message>
     <message>
         <source>download the game first: its exact version is read from the file</source>
-        <translation>télécharge d’abord le jeu : sa version exacte est lue dans le fichier</translation>
+        <translation>télécharge d’abord le jeu : sa version exacte est lue dans le fichier</translation>
     </message>
     <message>
         <source>Borne cannot run %1 games yet</source>
@@ -558,11 +558,11 @@
     </message>
     <message>
         <source>not enough disk space: %1 MB needed, %2 MB free</source>
-        <translation>pas assez d’espace disque : %1 Mo nécessaires, %2 Mo libres</translation>
+        <translation>pas assez d’espace disque : %1 Mo nécessaires, %2 Mo libres</translation>
     </message>
     <message>
         <source>corrupted file: %1 (SHA-1 mismatch twice)</source>
-        <translation>fichier corrompu : %1 (SHA-1 différent deux fois)</translation>
+        <translation>fichier corrompu : %1 (SHA-1 différent deux fois)</translation>
     </message>
     <message>
         <source>download failed (HTTP %1)</source>
@@ -578,7 +578,7 @@
     </message>
     <message>
         <source>transfer interrupted: %1</source>
-        <translation>transfert interrompu : %1</translation>
+        <translation>transfert interrompu : %1</translation>
     </message>
     <message>
         <source>the virtual mount is only available on Linux</source>
@@ -590,7 +590,7 @@
     </message>
     <message>
         <source>network play unavailable (%1); FUSE (fusermount3) is required</source>
-        <translation>jeu depuis le réseau indisponible (%1) ; FUSE (fusermount3) est nécessaire</translation>
+        <translation>jeu depuis le réseau indisponible (%1) ; FUSE (fusermount3) est nécessaire</translation>
     </message>
     <message>
         <source>no trailer in RomM for this game</source>
@@ -626,7 +626,7 @@
     </message>
     <message>
         <source>the archive could not be extracted: %1</source>
-        <translation>l’archive n’a pas pu être extraite : %1</translation>
+        <translation>l’archive n’a pas pu être extraite : %1</translation>
     </message>
     <message>
         <source>no program in the download</source>
@@ -650,7 +650,7 @@
     </message>
     <message>
         <source>RPCS3 could not install the firmware: %1</source>
-        <translation>RPCS3 n’a pas pu installer le firmware : %1</translation>
+        <translation>RPCS3 n’a pas pu installer le firmware : %1</translation>
     </message>
     <message>
         <source>the game ID could not be read from this file</source>
@@ -706,7 +706,7 @@
     </message>
     <message>
         <source>this file is %1 bytes, %2 expected: is it the right file?</source>
-        <translation>ce fichier fait %1 octets, %2 attendus : est-ce le bon fichier ?</translation>
+        <translation>ce fichier fait %1 octets, %2 attendus : est-ce le bon fichier ?</translation>
     </message>
     <message>
         <source>the download stopped on an internal error (%1)</source>
@@ -722,7 +722,7 @@
     </message>
     <message>
         <source>no .nca file in this archive: it is not a Switch firmware</source>
-        <translation>aucun fichier .nca dans cette archive : ce n’est pas un firmware Switch</translation>
+        <translation>aucun fichier .nca dans cette archive : ce n’est pas un firmware Switch</translation>
     </message>
     <message>
         <source>this is not a PS3 update file (PS3UPDAT.PUP)</source>
@@ -738,15 +738,15 @@
     </message>
     <message>
         <source>the link cannot be reached: %1</source>
-        <translation>le lien est injoignable : %1</translation>
+        <translation>le lien est injoignable : %1</translation>
     </message>
     <message>
         <source>the file could not be read: %1</source>
-        <translation>le fichier n’a pas pu être lu : %1</translation>
+        <translation>le fichier n’a pas pu être lu : %1</translation>
     </message>
     <message>
         <source>no file chooser on this system: type the file's path</source>
-        <translation>pas de sélecteur de fichiers sur ce système : tape le chemin du fichier</translation>
+        <translation>pas de sélecteur de fichiers sur ce système : tape le chemin du fichier</translation>
     </message>
     <message>
         <source>no file chosen</source>
@@ -786,7 +786,7 @@
     </message>
     <message>
         <source>access denied by RomM: pair again</source>
-        <translation>accès refusé par RomM : appaire à nouveau</translation>
+        <translation>accès refusé par RomM : appaire à nouveau</translation>
     </message>
     <message>
         <source>no RomM server configured</source>
@@ -822,7 +822,7 @@
     </message>
     <message>
         <source>the server's HTTPS certificate is not trusted by this system; install its certificate authority or use http (%1)</source>
-        <translation>le certificat HTTPS du serveur n’est pas reconnu par ce système ; installe son autorité de certification ou utilise http (%1)</translation>
+        <translation>le certificat HTTPS du serveur n’est pas reconnu par ce système ; installe son autorité de certification ou utilise http (%1)</translation>
     </message>
     <message>
         <source>invalid address</source>
@@ -842,7 +842,7 @@
     </message>
     <message>
         <source>RomM answered %1: %2</source>
-        <translation>RomM a répondu %1 : %2</translation>
+        <translation>RomM a répondu %1 : %2</translation>
     </message>
     <message>
         <source>no ScreenScraper account</source>
@@ -850,7 +850,7 @@
     </message>
     <message>
         <source>credentials refused: check the account and the password</source>
-        <translation>identifiants refusés : vérifie le compte et le mot de passe</translation>
+        <translation>identifiants refusés : vérifie le compte et le mot de passe</translation>
     </message>
     <message>
         <source>ScreenScraper unreachable (network)</source>
@@ -910,15 +910,15 @@
     </message>
     <message>
         <source>this copy was built locally; updates come with the builds published on GitHub</source>
-        <translation>cette copie a été compilée localement ; les mises à jour viennent des versions publiées sur GitHub</translation>
+        <translation>cette copie a été compilée localement ; les mises à jour viennent des versions publiées sur GitHub</translation>
     </message>
     <message>
         <source>macOS runs Borne from a temporary read-only copy: move Borne.app to Applications and open it again</source>
-        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplace Borne.app dans Applications et rouvre-le</translation>
+        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplace Borne.app dans Applications et rouvre-le</translation>
     </message>
     <message>
         <source>installed with Flatpak: update it with Flatpak</source>
-        <translation>installé avec Flatpak : mets-le à jour avec Flatpak</translation>
+        <translation>installé avec Flatpak : mets-le à jour avec Flatpak</translation>
     </message>
     <message>
         <source>installation folder not recognized</source>
@@ -930,7 +930,7 @@
     </message>
     <message>
         <source>sent later: %1</source>
-        <translation>envoyé plus tard : %1</translation>
+        <translation>envoyé plus tard : %1</translation>
     </message>
     <message>
         <source>save sent to RomM</source>
@@ -938,7 +938,7 @@
     </message>
     <message>
         <source>%1 could not start the game: %2</source>
-        <translation>%1 n’a pas pu lancer le jeu : %2</translation>
+        <translation>%1 n’a pas pu lancer le jeu : %2</translation>
     </message>
     <message>
         <source>the game's file on RomM is empty</source>
@@ -950,23 +950,23 @@
     </message>
     <message>
         <source>RomM does not answer: the game cannot be played from the network now</source>
-        <translation>RomM ne répond pas : le jeu ne peut pas être lancé depuis le réseau pour l’instant</translation>
+        <translation>RomM ne répond pas : le jeu ne peut pas être lancé depuis le réseau pour l’instant</translation>
     </message>
     <message>
         <source>RomM cannot find %1 on its disk: scan the library in RomM</source>
-        <translation>RomM ne trouve pas %1 sur son disque : un scan de la bibliothèque dans RomM le retrouvera</translation>
+        <translation>RomM ne trouve pas %1 sur son disque : un scan de la bibliothèque dans RomM le retrouvera</translation>
     </message>
     <message>
         <source>no stable version published yet: choose the dev channel</source>
-        <translation>aucune version stable publiée pour l’instant : choisis le canal dev</translation>
+        <translation>aucune version stable publiée pour l’instant : choisis le canal dev</translation>
     </message>
     <message>
         <source>the game is compressed on RomM: it is downloaded to be played</source>
-        <translation>le jeu est compressé sur RomM : il est téléchargé pour être joué</translation>
+        <translation>le jeu est compressé sur RomM : il est téléchargé pour être joué</translation>
     </message>
     <message>
         <source>the file holds no playable program: the Switch keys (prod.keys) are older than the game, or the file is an update or a DLC</source>
-        <translation>le fichier ne contient pas de programme jouable : les clés Switch (prod.keys) sont plus anciennes que le jeu, ou le fichier est une mise à jour ou un DLC</translation>
+        <translation>le fichier ne contient pas de programme jouable : les clés Switch (prod.keys) sont plus anciennes que le jeu, ou le fichier est une mise à jour ou un DLC</translation>
     </message>
     <message>
         <source>the Switch keys (prod.keys) are missing</source>
@@ -974,15 +974,15 @@
     </message>
     <message>
         <source>the emulator does not take this file (a .cia must be installed first: a .3ds or .cci copy starts directly)</source>
-        <translation>l’émulateur ne prend pas ce fichier (un .cia doit d’abord être installé : une copie .3ds ou .cci démarre directement)</translation>
+        <translation>l’émulateur ne prend pas ce fichier (un .cia doit d’abord être installé : une copie .3ds ou .cci démarre directement)</translation>
     </message>
     <message>
         <source>the game file is encrypted: the emulator needs a decrypted copy</source>
-        <translation>le fichier du jeu est chiffré : l’émulateur a besoin d’une copie déchiffrée</translation>
+        <translation>le fichier du jeu est chiffré : l’émulateur a besoin d’une copie déchiffrée</translation>
     </message>
     <message>
         <source>%1 could not install the game: %2</source>
-        <translation>%1 n’a pas pu installer le jeu : %2</translation>
+        <translation>%1 n’a pas pu installer le jeu : %2</translation>
     </message>
     <message>
         <source>the .cia file is not readable</source>
@@ -990,11 +990,11 @@
     </message>
     <message>
         <source>this arcade game is not in the version the emulator expects (a ROM is missing or different): use a set made for FinalBurn Neo</source>
-        <translation>ce jeu d’arcade n’est pas dans la version attendue par l’émulateur (une ROM manque ou diffère) : utilise un set prévu pour FinalBurn Neo</translation>
+        <translation>ce jeu d’arcade n’est pas dans la version attendue par l’émulateur (une ROM manque ou diffère) : utilise un set prévu pour FinalBurn Neo</translation>
     </message>
     <message>
         <source>%1 stopped at once: %2</source>
-        <translation>%1 s’est arrêté aussitôt : %2</translation>
+        <translation>%1 s’est arrêté aussitôt : %2</translation>
     </message>
     <message>
         <source>%1 stopped at once (%2)</source>
@@ -1002,27 +1002,27 @@
     </message>
     <message>
         <source>%1 could not start: %2</source>
-        <translation>%1 n’a pas pu démarrer : %2</translation>
+        <translation>%1 n’a pas pu démarrer : %2</translation>
     </message>
     <message>
         <source>Azahar could not start: %1</source>
-        <translation>Azahar n’a pas pu démarrer : %1</translation>
+        <translation>Azahar n’a pas pu démarrer : %1</translation>
     </message>
     <message>
         <source>could not prepare the game file: %1</source>
-        <translation>le fichier du jeu n’a pas pu être préparé : %1</translation>
+        <translation>le fichier du jeu n’a pas pu être préparé : %1</translation>
     </message>
     <message>
         <source>%1 cannot be installed by Borne: choose its program</source>
-        <translation>%1 ne peut pas être installé par Borne : choisis son programme</translation>
+        <translation>%1 ne peut pas être installé par Borne : choisis son programme</translation>
     </message>
     <message>
         <source>download failed: %1</source>
-        <translation>échec du téléchargement : %1</translation>
+        <translation>échec du téléchargement : %1</translation>
     </message>
     <message>
         <source>download interrupted: %1</source>
-        <translation>téléchargement interrompu : %1</translation>
+        <translation>téléchargement interrompu : %1</translation>
     </message>
     <message>
         <source>download answered %1</source>
@@ -1030,7 +1030,7 @@
     </message>
     <message>
         <source>this backup was made by a newer Borne: update Borne first</source>
-        <translation>cette sauvegarde vient d'un Borne plus récent : mets Borne à jour d'abord</translation>
+        <translation>cette sauvegarde vient d'un Borne plus récent : mets Borne à jour d'abord</translation>
     </message>
     <message>
         <source>no configuration in this file</source>
@@ -1134,11 +1134,11 @@
     </message>
     <message>
         <source>unreadable archive: %1</source>
-        <translation>archive illisible : %1</translation>
+        <translation>archive illisible : %1</translation>
     </message>
     <message>
         <source>corrupted file in the archive: %1</source>
-        <translation>fichier corrompu dans l’archive : %1</translation>
+        <translation>fichier corrompu dans l’archive : %1</translation>
     </message>
     <message>
         <source>wrong size for %1 (%2 instead of %3)</source>
@@ -1146,7 +1146,7 @@
     </message>
     <message>
         <source>%1 missing from the archive: %2</source>
-        <translation>%1 manque dans l’archive : %2</translation>
+        <translation>%1 manque dans l’archive : %2</translation>
     </message>
     <message>
         <source>no game file found after install</source>
@@ -1154,11 +1154,11 @@
     </message>
     <message>
         <source>cannot write: %1</source>
-        <translation>écriture impossible : %1</translation>
+        <translation>écriture impossible : %1</translation>
     </message>
     <message>
         <source>%1: no core in the archive</source>
-        <translation>%1 : aucun cœur dans l’archive</translation>
+        <translation>%1 : aucun cœur dans l’archive</translation>
     </message>
     <message>
         <source>no RetroArch version on the buildbot</source>
@@ -1198,7 +1198,7 @@
     </message>
     <message>
         <source>update refused: its signature is missing or wrong</source>
-        <translation>mise à jour refusée : sa signature manque ou est fausse</translation>
+        <translation>mise à jour refusée : sa signature manque ou est fausse</translation>
     </message>
     <message>
         <source>unreadable image (%1)</source>
@@ -1226,7 +1226,7 @@
     </message>
     <message>
         <source>close Steam first: it rewrites its shortcuts when it quits</source>
-        <translation>ferme d'abord Steam : il réécrit ses raccourcis en quittant</translation>
+        <translation>ferme d'abord Steam : il réécrit ses raccourcis en quittant</translation>
     </message>
     <message>
         <source>Steam's shortcuts file could not be read</source>
@@ -1234,47 +1234,47 @@
     </message>
     <message>
         <source>no Steam account on this computer yet: open Steam and sign in once</source>
-        <translation>aucun compte Steam sur cet ordinateur : ouvre Steam et connecte-toi une fois</translation>
+        <translation>aucun compte Steam sur cet ordinateur : ouvre Steam et connecte-toi une fois</translation>
     </message>
     <message>
         <source>the game cannot be read: the Switch keys (prod.keys) and firmware are older than the game; take them again from an up-to-date Switch</source>
-        <translation>le jeu ne peut pas être lu : les clés Switch (prod.keys) et le firmware sont plus anciens que le jeu ; reprends-les sur une Switch à jour</translation>
+        <translation>le jeu ne peut pas être lu : les clés Switch (prod.keys) et le firmware sont plus anciens que le jeu ; reprends-les sur une Switch à jour</translation>
     </message>
     <message>
         <source>the game stopped on a 3DS error: it needs the 3DS system files (in Azahar: File → Set Up System Files, from a 3DS), or the game file is damaged or still encrypted</source>
-        <translation>le jeu s’est arrêté sur une erreur 3DS : il lui faut les fichiers système de la 3DS (dans Azahar : Fichier → Configurer les fichiers système, depuis une 3DS), ou le fichier du jeu est abîmé ou encore chiffré</translation>
+        <translation>le jeu s’est arrêté sur une erreur 3DS : il lui faut les fichiers système de la 3DS (dans Azahar : Fichier → Configurer les fichiers système, depuis une 3DS), ou le fichier du jeu est abîmé ou encore chiffré</translation>
     </message>
     <message>
         <source>the Switch firmware is missing: add it in Settings → Consoles → Switch</source>
-        <translation>le firmware Switch manque : ajoute-le dans Paramètres → Consoles → Switch</translation>
+        <translation>le firmware Switch manque : ajoute-le dans Paramètres → Consoles → Switch</translation>
     </message>
     <message>
         <source>this file is an update of the game, not the game: add the base game to this game on RomM</source>
-        <translation>ce fichier est une mise à jour du jeu, pas le jeu : ajoute le jeu de base à ce jeu sur RomM</translation>
+        <translation>ce fichier est une mise à jour du jeu, pas le jeu : ajoute le jeu de base à ce jeu sur RomM</translation>
     </message>
     <message>
         <source>this file is a DLC of the game, not the game: add the base game to this game on RomM</source>
-        <translation>ce fichier est un DLC du jeu, pas le jeu : ajoute le jeu de base à ce jeu sur RomM</translation>
+        <translation>ce fichier est un DLC du jeu, pas le jeu : ajoute le jeu de base à ce jeu sur RomM</translation>
     </message>
     <message>
         <source>the Switch keys (prod.keys) cannot read this game: their header_key is wrong or damaged; take prod.keys again from your Switch</source>
-        <translation>les clés Switch (prod.keys) ne peuvent pas lire ce jeu : leur header_key est faux ou abîmé ; reprends prod.keys sur ta Switch</translation>
+        <translation>les clés Switch (prod.keys) ne peuvent pas lire ce jeu : leur header_key est faux ou abîmé ; reprends prod.keys sur ta Switch</translation>
     </message>
     <message>
         <source>this game needs newer Switch keys (master key %1; yours stop at %2): take prod.keys and the firmware again from a Switch updated since the game came out</source>
-        <translation>ce jeu demande des clés Switch plus récentes (master key %1 ; les tiennes s’arrêtent à %2) : reprends prod.keys et le firmware sur une Switch mise à jour depuis la sortie du jeu</translation>
+        <translation>ce jeu demande des clés Switch plus récentes (master key %1 ; les tiennes s’arrêtent à %2) : reprends prod.keys et le firmware sur une Switch mise à jour depuis la sortie du jeu</translation>
     </message>
     <message>
         <source>this file holds an update, not the game itself: add the base game to this game on RomM</source>
-        <translation>ce fichier contient une mise à jour, pas le jeu lui-même : ajoute le jeu de base à ce jeu sur RomM</translation>
+        <translation>ce fichier contient une mise à jour, pas le jeu lui-même : ajoute le jeu de base à ce jeu sur RomM</translation>
     </message>
     <message>
         <source>this file holds a DLC, not the game itself: add the base game to this game on RomM</source>
-        <translation>ce fichier contient un DLC, pas le jeu lui-même : ajoute le jeu de base à ce jeu sur RomM</translation>
+        <translation>ce fichier contient un DLC, pas le jeu lui-même : ajoute le jeu de base à ce jeu sur RomM</translation>
     </message>
     <message>
         <source>this file holds no game, not the game itself: add the base game to this game on RomM</source>
-        <translation>ce fichier ne contient aucun jeu : ajoute le jeu de base à ce jeu sur RomM</translation>
+        <translation>ce fichier ne contient aucun jeu : ajoute le jeu de base à ce jeu sur RomM</translation>
     </message>
     <message>
         <source>this is not a keys file (lines of name = key, or of 32-digit keys, expected)</source>
@@ -1282,11 +1282,11 @@
     </message>
     <message>
         <source>the .nsz package could not be unpacked: %1</source>
-        <translation>le paquet .nsz n’a pas pu être décompressé : %1</translation>
+        <translation>le paquet .nsz n’a pas pu être décompressé : %1</translation>
     </message>
     <message>
         <source>this 3DS game file is encrypted: Azahar plays decrypted game files only. Put a decrypted copy of the game on RomM</source>
-        <translation>ce fichier de jeu 3DS est chiffré : Azahar ne lit que les fichiers déchiffrés. Mets une copie déchiffrée du jeu sur RomM</translation>
+        <translation>ce fichier de jeu 3DS est chiffré : Azahar ne lit que les fichiers déchiffrés. Mets une copie déchiffrée du jeu sur RomM</translation>
     </message>
     <message>
         <source>no RetroArch build for this computer on the buildbot</source>
@@ -1294,11 +1294,11 @@
     </message>
     <message>
         <source>this copy is encrypted: Azahar cannot play it. Put a decrypted copy of the game on RomM</source>
-        <translation>cette copie est chiffrée : Azahar ne peut pas la lire. Mets une copie déchiffrée du jeu sur RomM</translation>
+        <translation>cette copie est chiffrée : Azahar ne peut pas la lire. Mets une copie déchiffrée du jeu sur RomM</translation>
     </message>
     <message>
         <source>decrypted copy: Azahar can play it</source>
-        <translation>copie déchiffrée : Azahar peut la lire</translation>
+        <translation>copie déchiffrée : Azahar peut la lire</translation>
     </message>
     <message>
         <source>%1 is not on the download server (404)</source>
@@ -1310,11 +1310,11 @@
     </message>
     <message>
         <source>RetroArch core not installed: %1</source>
-        <translation>cœur RetroArch non installé : %1</translation>
+        <translation>cœur RetroArch non installé : %1</translation>
     </message>
     <message>
         <source>%1 crashed (signal %2): a known problem of this emulator on Mac. Choose Ryubing for this game or for the Switch (Game settings → Emulator)</source>
-        <translation>%1 a planté (signal %2) : un problème connu de cet émulateur sur Mac. Choisis Ryubing pour ce jeu ou pour la Switch (Réglages du jeu → Émulateur)</translation>
+        <translation>%1 a planté (signal %2) : un problème connu de cet émulateur sur Mac. Choisis Ryubing pour ce jeu ou pour la Switch (Réglages du jeu → Émulateur)</translation>
     </message>
     <message>
         <source>%1 crashed (signal %2)</source>
@@ -1322,11 +1322,11 @@
     </message>
     <message>
         <source>this PS Vita game is a .pkg without its license (zRIF): Vita3K cannot install it. Put on RomM a zip of the dumped game (NoNpDrm) or a .vpk, or add its zRIF in a text file inside the zip</source>
-        <translation>ce jeu PS Vita est un .pkg sans sa licence (zRIF) : Vita3K ne peut pas l’installer. Mets sur RomM un zip du jeu dumpé (NoNpDrm) ou un .vpk, ou ajoute son zRIF dans un fichier texte du zip</translation>
+        <translation>ce jeu PS Vita est un .pkg sans sa licence (zRIF) : Vita3K ne peut pas l’installer. Mets sur RomM un zip du jeu dumpé (NoNpDrm) ou un .vpk, ou ajoute son zRIF dans un fichier texte du zip</translation>
     </message>
     <message>
         <source>Vita3K could not install this .pkg with its license (zRIF): its log is in the diagnostic report</source>
-        <translation>Vita3K n’a pas pu installer ce .pkg avec sa licence (zRIF) : son journal est dans le rapport de diagnostic</translation>
+        <translation>Vita3K n’a pas pu installer ce .pkg avec sa licence (zRIF) : son journal est dans le rapport de diagnostic</translation>
     </message>
     <message>
         <source>Vita3K could not install the game from this file (its log is in the diagnostic report). A PS Vita game must be a .vpk, a zip of the dumped game, or a .pkg with its license</source>
@@ -1338,7 +1338,7 @@
     </message>
     <message>
         <source>the PS Vita game could not be extracted: %1</source>
-        <translation>le jeu PS Vita n’a pas pu être extrait : %1</translation>
+        <translation>le jeu PS Vita n’a pas pu être extrait : %1</translation>
     </message>
     <message>
         <source>no PS Vita game (sce_sys/param.sfo) in this zip</source>
@@ -1346,31 +1346,31 @@
     </message>
     <message>
         <source>decrypted game: Vita3K can play it</source>
-        <translation>jeu déchiffré : Vita3K peut le lancer</translation>
+        <translation>jeu déchiffré : Vita3K peut le lancer</translation>
     </message>
     <message>
         <source>the game's license (work.bin) is there: Vita3K can play it</source>
-        <translation>la licence du jeu (work.bin) est présente : Vita3K peut le lancer</translation>
+        <translation>la licence du jeu (work.bin) est présente : Vita3K peut le lancer</translation>
     </message>
     <message>
         <source>this dump has no license (sce_sys/package/work.bin): Vita3K cannot open it. Put on RomM a NoNpDrm dump with its work.bin, or the .pkg with its zRIF key</source>
-        <translation>cette copie n’a pas de licence (sce_sys/package/work.bin) : Vita3K ne peut pas l’ouvrir. Mets sur RomM une copie NoNpDrm avec son work.bin, ou le .pkg avec sa clé zRIF</translation>
+        <translation>cette copie n’a pas de licence (sce_sys/package/work.bin) : Vita3K ne peut pas l’ouvrir. Mets sur RomM une copie NoNpDrm avec son work.bin, ou le .pkg avec sa clé zRIF</translation>
     </message>
     <message>
         <source>%1 is not available for this computer: choose its program in Settings → Updates</source>
-        <translation>%1 n’existe pas pour cet ordinateur : choisis son programme dans Paramètres → Mises à jour</translation>
+        <translation>%1 n’existe pas pour cet ordinateur : choisis son programme dans Paramètres → Mises à jour</translation>
     </message>
     <message>
         <source>%1 is missing: add it in Settings → Consoles</source>
-        <translation>%1 manque : ajoute-le dans Paramètres → Consoles</translation>
+        <translation>%1 manque : ajoute-le dans Paramètres → Consoles</translation>
     </message>
     <message>
         <source>install Dolphin first (Settings → Updates): its own code list is used</source>
-        <translation>installe d’abord Dolphin (Paramètres → Mises à jour) : sa propre liste de codes est utilisée</translation>
+        <translation>installe d’abord Dolphin (Paramètres → Mises à jour) : sa propre liste de codes est utilisée</translation>
     </message>
     <message>
         <source>%1 crashed (signal %2): its log is in the diagnostic report (Settings → Help)</source>
-        <translation>%1 a planté (signal %2) : son journal est dans le rapport de diagnostic (Paramètres → Aide)</translation>
+        <translation>%1 a planté (signal %2) : son journal est dans le rapport de diagnostic (Paramètres → Aide)</translation>
     </message>
     <message>
         <source>no emulator for this console</source>
@@ -1402,7 +1402,7 @@
     </message>
     <message>
         <source>file path refused: %1</source>
-        <translation>chemin de fichier refusé : %1</translation>
+        <translation>chemin de fichier refusé : %1</translation>
     </message>
     <message>
         <source>archive entry refused</source>
@@ -1410,11 +1410,11 @@
     </message>
     <message>
         <source>archive entry refused: %1</source>
-        <translation>élément d'archive refusé : %1</translation>
+        <translation>élément d'archive refusé : %1</translation>
     </message>
     <message>
         <source>directory outside the library: deletion refused</source>
-        <translation>dossier hors de la bibliothèque : suppression refusée</translation>
+        <translation>dossier hors de la bibliothèque : suppression refusée</translation>
     </message>
     <message>
         <source>no download address</source>
@@ -1442,11 +1442,11 @@
     </message>
     <message>
         <source>refused: not an https address</source>
-        <translation>refusé : pas une adresse https</translation>
+        <translation>refusé : pas une adresse https</translation>
     </message>
     <message>
         <source>archive link refused: %1</source>
-        <translation>lien d'archive refusé : %1</translation>
+        <translation>lien d'archive refusé : %1</translation>
     </message>
     <message>
         <source>the disk image could not be opened</source>
@@ -1462,11 +1462,11 @@
     </message>
     <message>
         <source>the AppImage could not be opened: %1</source>
-        <translation>l'AppImage n'a pas pu être ouverte : %1</translation>
+        <translation>l'AppImage n'a pas pu être ouverte : %1</translation>
     </message>
     <message>
         <source>the .pkg could not be taken out of the zip: %1</source>
-        <translation>le .pkg n'a pas pu être extrait du zip : %1</translation>
+        <translation>le .pkg n'a pas pu être extrait du zip : %1</translation>
     </message>
     <message>
         <source>developer mode is off</source>
@@ -1478,11 +1478,11 @@
     </message>
     <message>
         <source>%1: unreadable zstd data: %2</source>
-        <translation>%1 : données zstd illisibles : %2</translation>
+        <translation>%1 : données zstd illisibles : %2</translation>
     </message>
     <message>
         <source>%1: its compressed data cannot be read (%2)</source>
-        <translation>%1 : ses données compressées ne peuvent pas être lues (%2)</translation>
+        <translation>%1 : ses données compressées ne peuvent pas être lues (%2)</translation>
     </message>
     <message>
         <source>this is not a Switch package (PFS0 expected)</source>
@@ -1494,11 +1494,11 @@
     </message>
     <message>
         <source>the package's header is damaged: %1</source>
-        <translation>l'en-tête du paquet est endommagé : %1</translation>
+        <translation>l'en-tête du paquet est endommagé : %1</translation>
     </message>
     <message>
         <source>token not saved: %1</source>
-        <translation>jeton non enregistré : %1</translation>
+        <translation>jeton non enregistré : %1</translation>
     </message>
     <message>
         <source>no Escape key on this keyboard map</source>
@@ -1534,7 +1534,7 @@
     </message>
     <message>
         <source>ScreenScraper did not send the video: %1</source>
-        <translation>ScreenScraper n'a pas envoyé la vidéo : %1</translation>
+        <translation>ScreenScraper n'a pas envoyé la vidéo : %1</translation>
     </message>
     <message>
         <source>this path is not a file</source>
@@ -1562,11 +1562,11 @@
     </message>
     <message>
         <source>RomM: %1</source>
-        <translation>RomM : %1</translation>
+        <translation>RomM : %1</translation>
     </message>
     <message>
         <source>Vita3K could not install the firmware: %1</source>
-        <translation>Vita3K n'a pas pu installer le firmware : %1</translation>
+        <translation>Vita3K n'a pas pu installer le firmware : %1</translation>
     </message>
     <message>
         <source>Vita3K could not install the PS Vita firmware</source>
@@ -1578,11 +1578,11 @@
     </message>
     <message>
         <source>the update points to an unexpected address: refused</source>
-        <translation>la mise à jour pointe vers une adresse inattendue : refusée</translation>
+        <translation>la mise à jour pointe vers une adresse inattendue : refusée</translation>
     </message>
     <message>
         <source>the downloaded file is larger than announced: refused</source>
-        <translation>le fichier téléchargé est plus gros qu'annoncé : refusé</translation>
+        <translation>le fichier téléchargé est plus gros qu'annoncé : refusé</translation>
     </message>
     <message>
         <source>the update does not contain Borne</source>
@@ -1598,7 +1598,7 @@
     </message>
     <message>
         <source>cannot prepare the save state: %1</source>
-        <translation>impossible de préparer la sauvegarde d’état : %1</translation>
+        <translation>impossible de préparer la sauvegarde d’état : %1</translation>
     </message>
     <message>
         <source>no manual in RomM for this game</source>
@@ -1658,7 +1658,7 @@
     </message>
     <message>
         <source>action: pull or push</source>
-        <translation>action : pull ou push</translation>
+        <translation>action : pull ou push</translation>
     </message>
     <message>
         <source>this game is not for this profile</source>
@@ -1674,7 +1674,7 @@
     </message>
     <message>
         <source>max_age: 3, 7, 12 or 16</source>
-        <translation>âge : 3, 7, 12 ou 16</translation>
+        <translation>âge : 3, 7, 12 ou 16</translation>
     </message>
     <message>
         <source>unknown command</source>
@@ -1690,11 +1690,11 @@
     </message>
     <message>
         <source>an AppImage does not change itself: download the new one from the releases</source>
-        <translation>une AppImage ne se modifie pas elle-même : télécharge la nouvelle depuis les releases</translation>
+        <translation>une AppImage ne se modifie pas elle-même : télécharge la nouvelle depuis les releases</translation>
     </message>
     <message>
         <source>Borne has no emulator for %1 games: add yours in Settings › Consoles</source>
-        <translation>Borne n’a pas d’émulateur pour les jeux %1 : ajoute le tien dans Paramètres → Consoles</translation>
+        <translation>Borne n’a pas d’émulateur pour les jeux %1 : ajoute le tien dans Paramètres → Consoles</translation>
     </message>
     <message>
         <source>a 3D model is a .glb, .gltf or .obj file</source>
@@ -1723,6 +1723,22 @@
     <message>
         <source>no game running</source>
         <translation>aucun jeu en cours</translation>
+    </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation>réponse de RomM illisible (%1)</translation>
+    </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>pas d’accès à Internet, ou le site ne répond pas</translation>
+    </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation>pas encore disponible dans la version Flatpak</translation>
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation>pas disponible dans cette copie de Borne</translation>
     </message>
 </context>
 <context>
@@ -1928,23 +1944,23 @@
     <name>DesignTuner</name>
     <message>
         <source>Background: colour from the picture</source>
-        <translation>Fond : couleur tirée de l'image</translation>
+        <translation>Fond : couleur tirée de l'image</translation>
     </message>
     <message>
         <source>Background: softness</source>
-        <translation>Fond : douceur</translation>
+        <translation>Fond : douceur</translation>
     </message>
     <message>
         <source>Background: dark edges</source>
-        <translation>Fond : bords sombres</translation>
+        <translation>Fond : bords sombres</translation>
     </message>
     <message>
         <source>Background: grain</source>
-        <translation>Fond : grain</translation>
+        <translation>Fond : grain</translation>
     </message>
     <message>
         <source>Cards: style</source>
-        <translation>Cartes : style</translation>
+        <translation>Cartes : style</translation>
     </message>
     <message>
         <source>Studio</source>
@@ -1960,15 +1976,15 @@
     </message>
     <message>
         <source>Cards: light</source>
-        <translation>Cartes : lumière</translation>
+        <translation>Cartes : lumière</translation>
     </message>
     <message>
         <source>Cards: floor</source>
-        <translation>Cartes : sol</translation>
+        <translation>Cartes : sol</translation>
     </message>
     <message>
         <source>Cards: shadow under the console</source>
-        <translation>Cartes : ombre sous la console</translation>
+        <translation>Cartes : ombre sous la console</translation>
     </message>
     <message>
         <source>Light and cards</source>
@@ -1976,19 +1992,19 @@
     </message>
     <message>
         <source>▲ ▼ choose · ◀ ▶ change · X Borne's value · LB RB Home / Store · LT RT consoles · B close</source>
-        <translation>▲ ▼ choisir · ◀ ▶ changer · X valeur de Borne · LB RB Accueil / Store · LT RT consoles · B fermer</translation>
+        <translation>▲ ▼ choisir · ◀ ▶ changer · X valeur de Borne · LB RB Accueil / Boutique · LT RT consoles · B fermer</translation>
     </message>
     <message>
         <source>Transition: speed (%)</source>
-        <translation>Transition : vitesse (%)</translation>
+        <translation>Transition : vitesse (%)</translation>
     </message>
     <message>
         <source>Transition: bounce</source>
-        <translation>Transition : rebond</translation>
+        <translation>Transition : rebond</translation>
     </message>
     <message>
         <source>Transition: console's delay</source>
-        <translation>Transition : retard de la console</translation>
+        <translation>Transition : retard de la console</translation>
     </message>
 </context>
 <context>
@@ -1999,11 +2015,11 @@
     </message>
     <message>
         <source>Borne plays a short sound. Did you hear it?</source>
-        <translation>Borne joue un son bref. Tu l’as entendu ?</translation>
+        <translation>Borne joue un son bref. Tu l’as entendu ?</translation>
     </message>
     <message>
         <source>Borne's sounds are off (Settings → Screen and sound): this step is skipped.</source>
-        <translation>Les sons de Borne sont coupés (Paramètres → Écran et son) : cette étape est passée.</translation>
+        <translation>Les sons de Borne sont coupés (Paramètres → Écran et son) : cette étape est passée.</translation>
     </message>
     <message>
         <source>Play it again</source>
@@ -2015,7 +2031,7 @@
     </message>
     <message>
         <source>Can you see the four corner marks, none cut by the edges of the screen?</source>
-        <translation>Tu vois les quatre repères dans les coins, aucun coupé par les bords de l’écran ?</translation>
+        <translation>Tu vois les quatre repères dans les coins, aucun coupé par les bords de l’écran ?</translation>
     </message>
     <message>
         <source>Sharp text</source>
@@ -2023,7 +2039,7 @@
     </message>
     <message>
         <source>Are these lines sharp, down to the smallest, not blurred?</source>
-        <translation>Ces lignes sont-elles nettes, jusqu’à la plus petite, sans flou ?</translation>
+        <translation>Ces lignes sont-elles nettes, jusqu’à la plus petite, sans flou ?</translation>
     </message>
     <message>
         <source>Every button</source>
@@ -2031,7 +2047,7 @@
     </message>
     <message>
         <source>Press each button once. One does nothing? Press any button three times in a row.</source>
-        <translation>Appuie une fois sur chaque bouton. L’un ne fait rien ? Appuie trois fois de suite sur n’importe quel bouton.</translation>
+        <translation>Appuie une fois sur chaque bouton. L’un ne fait rien ? Appuie trois fois de suite sur n’importe quel bouton.</translation>
     </message>
     <message>
         <source>Every direction</source>
@@ -2039,7 +2055,7 @@
     </message>
     <message>
         <source>Push the stick, then the D-pad, in each direction. One does nothing? Press any button three times in a row.</source>
-        <translation>Pousse le stick, puis la croix, dans chaque direction. L’une ne fait rien ? Appuie trois fois de suite sur n’importe quel bouton.</translation>
+        <translation>Pousse le stick, puis la croix, dans chaque direction. L’une ne fait rien ? Appuie trois fois de suite sur n’importe quel bouton.</translation>
     </message>
     <message>
         <source>sounds off</source>
@@ -2101,6 +2117,10 @@
         <source>Skip</source>
         <translation>Passer</translation>
     </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1 : %2</translation>
+    </message>
 </context>
 <context>
     <name>Devices</name>
@@ -2154,7 +2174,7 @@
     </message>
     <message>
         <source>Most Wii games: stick on the Nunchuk, pointer on the right stick</source>
-        <translation>La plupart des jeux Wii : stick sur le Nunchuk, pointeur sur le stick droit</translation>
+        <translation>La plupart des jeux Wii : stick sur le Nunchuk, pointeur sur le stick droit</translation>
     </message>
     <message>
         <source>Pointer games without a Nunchuk</source>
@@ -2162,7 +2182,7 @@
     </message>
     <message>
         <source>Played like a NES pad: 1 and 2 on the bottom and left buttons</source>
-        <translation>Jouée comme une manette NES : 1 et 2 sur les boutons du bas et de gauche</translation>
+        <translation>Jouée comme une manette NES : 1 et 2 sur les boutons du bas et de gauche</translation>
     </message>
     <message>
         <source>Games that take the Classic Controller, Virtual Console</source>
@@ -2174,11 +2194,11 @@
     </message>
     <message>
         <source>This game does not take the Pro Controller: it plays with a pair of Joy-Con, which Borne shows it.</source>
-        <translation>Ce jeu ne prend pas la Manette Pro : il se joue avec deux Joy-Con, que Borne lui présente.</translation>
+        <translation>Ce jeu ne prend pas la Manette Pro : il se joue avec deux Joy-Con, que Borne lui présente.</translation>
     </message>
     <message>
         <source>This game is played with the Wii Remote held sideways: Borne shows it one, 1 and 2 on your bottom and left buttons.</source>
-        <translation>Ce jeu se joue la Wiimote à l’horizontale : Borne lui en présente une, 1 et 2 sur tes boutons du bas et de gauche.</translation>
+        <translation>Ce jeu se joue la Wiimote à l’horizontale : Borne lui en présente une, 1 et 2 sur tes boutons du bas et de gauche.</translation>
     </message>
     <message>
         <source>B (trigger)</source>
@@ -2198,7 +2218,7 @@
     </message>
     <message>
         <source>This game does not take the Pro Controller: Borne runs it as a Switch held in hand (undocked), where it plays with the buttons alone.</source>
-        <translation>Ce jeu n'accepte pas la manette Pro : Borne le lance comme une Switch tenue en main (hors dock), où il se joue avec les boutons seuls.</translation>
+        <translation>Ce jeu n'accepte pas la manette Pro : Borne le lance comme une Switch tenue en main (hors dock), où il se joue avec les boutons seuls.</translation>
     </message>
 </context>
 <context>
@@ -2273,7 +2293,7 @@
     </message>
     <message>
         <source>Saved: %1</source>
-        <translation>Enregistré : %1</translation>
+        <translation>Enregistré : %1</translation>
     </message>
     <message>
         <source>VRAM before</source>
@@ -2436,11 +2456,11 @@
     </message>
     <message>
         <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer</source>
-        <translation>Consoles 3D (GameCube, Wii, PS1, PS2) : plus net, demande un ordinateur plus puissant</translation>
+        <translation>Consoles 3D (GameCube, Wii, PS1, PS2) : plus net, demande un ordinateur plus puissant</translation>
     </message>
     <message>
         <source>2D consoles: even pixels, with borders</source>
-        <translation>Consoles 2D : pixels réguliers, avec des bordures</translation>
+        <translation>Consoles 2D : pixels réguliers, avec des bordures</translation>
     </message>
     <message>
         <source>Shows the frame rate while playing</source>
@@ -2448,7 +2468,7 @@
     </message>
     <message>
         <source>RetroArch games on a wide screen: a decorative frame around the picture. Off by itself on a 4:3 screen, under a CRT shader or when stretched.</source>
-        <translation>Jeux RetroArch sur un écran large : un cadre décoratif autour de l’image. Désactivé d’office sur un écran 4:3, sous un shader CRT ou quand l’image est étirée.</translation>
+        <translation>Jeux RetroArch sur un écran large : un cadre décoratif autour de l’image. Désactivé d’office sur un écran 4:3, sous un shader CRT ou quand l’image est étirée.</translation>
     </message>
     <message>
         <source>Game's own</source>
@@ -2476,7 +2496,7 @@
     </message>
     <message>
         <source>2D consoles: crisp pixels, smoothed, or the look of an old TV</source>
-        <translation>Consoles 2D : pixels nets, lissés, ou l'aspect d'une vieille télé</translation>
+        <translation>Consoles 2D : pixels nets, lissés, ou l'aspect d'une vieille télé</translation>
     </message>
     <message>
         <source>CRT TV</source>
@@ -2559,7 +2579,7 @@
     </message>
     <message>
         <source>The disk is full: free some space, or remove installed games you no longer play.</source>
-        <translation>Le disque est plein : libère de l’espace, ou retire les jeux installés que tu ne joues plus.</translation>
+        <translation>Le disque est plein : libère de l’espace, ou retire les jeux installés que tu ne joues plus.</translation>
     </message>
     <message>
         <source>The RomM server does not answer. Check the network and the server, then try again.</source>
@@ -2571,7 +2591,7 @@
     </message>
     <message>
         <source>The file on RomM itself is damaged: upload this game to RomM again.</source>
-        <translation>Le fichier sur RomM lui-même est abîmé : téléverse à nouveau ce jeu sur RomM.</translation>
+        <translation>Le fichier sur RomM lui-même est abîmé : téléverse à nouveau ce jeu sur RomM.</translation>
     </message>
     <message>
         <source>The connection stopped in the middle of the download. Resume where it stopped.</source>
@@ -2579,7 +2599,7 @@
     </message>
     <message>
         <source>An unexpected error in Borne. Try again; if it goes on, copy the report.</source>
-        <translation>Erreur imprévue de Borne. Réessaie ; si cela continue, copie le rapport.</translation>
+        <translation>Erreur imprévue de Borne. Réessaie ; si cela continue, copie le rapport.</translation>
     </message>
     <message>
         <source>Manage installed games</source>
@@ -2615,7 +2635,7 @@
     </message>
     <message>
         <source>The games you install from the Store appear here.</source>
-        <translation>Les jeux que tu installes depuis le Store apparaissent ici.</translation>
+        <translation>Les jeux que tu installes depuis la Boutique apparaissent ici.</translation>
     </message>
     <message>
         <source>In progress</source>
@@ -2636,6 +2656,10 @@
     <message numerus="yes">
         <source>%n h left</source>
         <translation><numerusform>%n h restante</numerusform><numerusform>%n h restantes</numerusform></translation>
+    </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>RomM a ce jeu dans sa liste mais ne trouve plus son fichier : déplacé, renommé, ou son disque n’est pas là. Lance un scan de la bibliothèque dans RomM, puis réessaie.</translation>
     </message>
 </context>
 <context>
@@ -2678,23 +2702,23 @@
     </message>
     <message>
         <source>Go back in time during play; uses a little more memory</source>
-        <translation>Revenir en arrière pendant la partie ; utilise un peu plus de mémoire</translation>
+        <translation>Revenir en arrière pendant la partie ; utilise un peu plus de mémoire</translation>
     </message>
     <message>
         <source>Cuts input lag by a frame or two; needs a stronger computer</source>
-        <translation>Réduit la latence d’une ou deux images ; demande un ordinateur plus puissant</translation>
+        <translation>Réduit la latence d’une ou deux images ; demande un ordinateur plus puissant</translation>
     </message>
     <message>
         <source>A 16:9 picture where the game allows it; can show glitches at the edges</source>
-        <translation>Une image en 16:9 quand le jeu le permet ; peut montrer des défauts sur les bords</translation>
+        <translation>Une image en 16:9 quand le jeu le permet ; peut montrer des défauts sur les bords</translation>
     </message>
     <message>
         <source>Smoother for games that slow down; needs a stronger computer</source>
-        <translation>Plus fluide pour les jeux qui ralentissent ; demande un ordinateur plus puissant</translation>
+        <translation>Plus fluide pour les jeux qui ralentissent ; demande un ordinateur plus puissant</translation>
     </message>
     <message>
         <source>Software: slower, but exact where the graphics are wrong</source>
-        <translation>Logiciel : plus lent, mais exact quand les graphismes sont faux</translation>
+        <translation>Logiciel : plus lent, mais exact quand les graphismes sont faux</translation>
     </message>
     <message>
         <source>Steadier 3D, without wobbling polygons</source>
@@ -2710,7 +2734,7 @@
     </message>
     <message>
         <source>Fixes missing graphics in some games; slower</source>
-        <translation>Corrige des graphismes manquants dans certains jeux ; plus lent</translation>
+        <translation>Corrige des graphismes manquants dans certains jeux ; plus lent</translation>
     </message>
     <message>
         <source>Off</source>
@@ -2778,11 +2802,11 @@
     </message>
     <message>
         <source>DSi: for DSi-only games and their extras; needs the DSi system files</source>
-        <translation>DSi : pour les jeux réservés à la DSi et leurs bonus ; demande les fichiers système de la DSi</translation>
+        <translation>DSi : pour les jeux réservés à la DSi et leurs bonus ; demande les fichiers système de la DSi</translation>
     </message>
     <message>
         <source>Much faster on most computers; turn off if the game misbehaves</source>
-        <translation>Bien plus rapide sur la plupart des ordinateurs ; à couper si le jeu se comporte mal</translation>
+        <translation>Bien plus rapide sur la plupart des ordinateurs ; à couper si le jeu se comporte mal</translation>
     </message>
     <message>
         <source>Xbox Live Arcade games as the full version, not the trial</source>
@@ -2790,11 +2814,11 @@
     </message>
     <message>
         <source>No tearing; off can lower input lag</source>
-        <translation>Sans déchirement de l’image ; désactivée, la latence peut baisser</translation>
+        <translation>Sans déchirement de l’image ; désactivée, la latence peut baisser</translation>
     </message>
     <message>
         <source>Some games look better on a PS4 Pro; needs a stronger computer</source>
-        <translation>Certains jeux sont plus beaux sur PS4 Pro ; demande un ordinateur plus puissant</translation>
+        <translation>Certains jeux sont plus beaux sur PS4 Pro ; demande un ordinateur plus puissant</translation>
     </message>
     <message>
         <source>A notice on screen when a trophy is won</source>
@@ -2891,6 +2915,18 @@
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>Les amis jouent ensemble depuis la page n'importe quel jeu. Une invitation arrive par-dessus ce qui est affiché.</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>Choisir</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Retour</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Refuser</translation>
+    </message>
 </context>
 <context>
     <name>GameActions</name>
@@ -2924,7 +2960,7 @@
     </message>
     <message>
         <source>No video for this game: %1</source>
-        <translation>Pas de vidéo pour ce jeu : %1</translation>
+        <translation>Pas de vidéo pour ce jeu : %1</translation>
     </message>
     <message>
         <source>none found</source>
@@ -2960,11 +2996,11 @@
     </message>
     <message>
         <source>Noted: it works well here.</source>
-        <translation>Noté : il marche bien ici.</translation>
+        <translation>Noté : il marche bien ici.</translation>
     </message>
     <message>
         <source>Noted: it has problems here.</source>
-        <translation>Noté : il a des problèmes ici.</translation>
+        <translation>Noté : il a des problèmes ici.</translation>
     </message>
     <message>
         <source>Forgotten.</source>
@@ -3095,7 +3131,7 @@
     </message>
     <message>
         <source>Download failed: %1</source>
-        <translation>Échec du téléchargement : %1</translation>
+        <translation>Échec du téléchargement : %1</translation>
     </message>
     <message>
         <source>Installed on this device</source>
@@ -3103,7 +3139,7 @@
     </message>
     <message>
         <source>Played from the network: nothing stored on this device</source>
-        <translation>Joué depuis le réseau : rien n'est stocké sur cet appareil</translation>
+        <translation>Joué depuis le réseau : rien n'est stocké sur cet appareil</translation>
     </message>
     <message>
         <source>Local files not found</source>
@@ -3200,14 +3236,6 @@
     <message>
         <source>Players' rating</source>
         <translation>Note des joueurs</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
     </message>
     <message>
         <source>Your play time</source>
@@ -3307,7 +3335,7 @@
     </message>
     <message>
         <source>Studio:</source>
-        <translation>Studio :</translation>
+        <translation>Studio :</translation>
     </message>
     <message>
         <source>rated %1</source>
@@ -3315,11 +3343,11 @@
     </message>
     <message>
         <source>Released:</source>
-        <translation>Sortie :</translation>
+        <translation>Sortie :</translation>
     </message>
     <message>
         <source>Players:</source>
-        <translation>Joueurs :</translation>
+        <translation>Joueurs :</translation>
     </message>
     <message>
         <source>Screenshot %1 of %2 · A to see it in large</source>
@@ -3379,7 +3407,7 @@
     </message>
     <message>
         <source>Not enough room on the disk to download it: %1 needed, %2 free.</source>
-        <translation>Pas assez de place sur le disque pour le télécharger : %1 nécessaires, %2 libres.</translation>
+        <translation>Pas assez de place sur le disque pour le télécharger : %1 nécessaires, %2 libres.</translation>
     </message>
     <message>
         <source>Processor</source>
@@ -3510,7 +3538,7 @@
     </message>
     <message>
         <source>This emulator has no option of its own here: the picture settings apply.</source>
-        <translation>Cet émulateur n’a pas d’option propre ici : les réglages d’image s’appliquent.</translation>
+        <translation>Cet émulateur n’a pas d’option propre ici : les réglages d’image s’appliquent.</translation>
     </message>
     <message>
         <source>This game's options</source>
@@ -3526,7 +3554,7 @@
     </message>
     <message>
         <source>now: %1</source>
-        <translation>actuellement : %1</translation>
+        <translation>actuellement : %1</translation>
     </message>
     <message>
         <source>Choose a file</source>
@@ -3606,7 +3634,7 @@
     </message>
     <message>
         <source>Not the right game?</source>
-        <translation>Ce n’est pas le bon jeu ?</translation>
+        <translation>Ce n’est pas le bon jeu ?</translation>
     </message>
     <message>
         <source>Search ScreenScraper by name and choose the right one</source>
@@ -3622,7 +3650,7 @@
     </message>
     <message>
         <source>Saves stay on RomM; the game can be downloaded again</source>
-        <translation>Les sauvegardes restent sur RomM ; le jeu peut être retéléchargé</translation>
+        <translation>Les sauvegardes restent sur RomM ; le jeu peut être retéléchargé</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -3730,7 +3758,7 @@
     </message>
     <message>
         <source>Images and video come from ScreenScraper; choose another edition's box or search for the right game.</source>
-        <translation>Images et vidéo viennent de ScreenScraper : choisis la boîte d’une autre édition ou cherche le bon jeu.</translation>
+        <translation>Images et vidéo viennent de ScreenScraper : choisis la boîte d’une autre édition ou cherche le bon jeu.</translation>
     </message>
     <message>
         <source>Saves stay on RomM whatever you remove here.</source>
@@ -3762,7 +3790,7 @@
     </message>
     <message>
         <source>The one launched; the others stay on the server</source>
-        <translation>Celle qui est lancée ; les autres restent sur le serveur</translation>
+        <translation>Celle qui est lancée ; les autres restent sur le serveur</translation>
     </message>
     <message>
         <source>For this game only. Without a choice, Borne takes the version and the language set in Settings → Language.</source>
@@ -3778,7 +3806,7 @@
     </message>
     <message>
         <source>Set in the emulator; may start the version in this language. Known in this game: %1</source>
-        <translation>Réglée dans l'émulateur ; peut lancer la version dans cette langue. Connues dans ce jeu : %1</translation>
+        <translation>Réglée dans l'émulateur ; peut lancer la version dans cette langue. Connues dans ce jeu : %1</translation>
     </message>
     <message>
         <source>Set in the emulator, if the game has it</source>
@@ -3794,7 +3822,7 @@
     </message>
     <message>
         <source>Once you have played it: shown on its page, and in the diagnostic report</source>
-        <translation>Une fois que tu y as joué : affiché sur sa page et dans le rapport de diagnostic</translation>
+        <translation>Une fois que tu y as joué : affiché sur sa page et dans le rapport de diagnostic</translation>
     </message>
     <message>
         <source>Not said</source>
@@ -3865,7 +3893,7 @@
     </message>
     <message>
         <source>Select + Start again: quit at once</source>
-        <translation>Select + Start à nouveau : quitter tout de suite</translation>
+        <translation>Select + Start à nouveau : quitter tout de suite</translation>
     </message>
     <message>
         <source>Start again with the controllers here now</source>
@@ -3873,7 +3901,7 @@
     </message>
     <message>
         <source>Save in the game first: it starts again from the beginning</source>
-        <translation>Sauvegarde d’abord dans le jeu : il repart du début</translation>
+        <translation>Sauvegarde d’abord dans le jeu : il repart du début</translation>
     </message>
     <message>
         <source>Take a screenshot</source>
@@ -3885,7 +3913,7 @@
     </message>
     <message>
         <source>Saved where you were: you will start again from there</source>
-        <translation>Sauvegardé là où tu en étais : tu repartiras de là</translation>
+        <translation>Sauvegardé là où tu en étais : tu repartiras de là</translation>
     </message>
     <message>
         <source>Borne closes it in a minute</source>
@@ -3905,7 +3933,11 @@
     </message>
     <message>
         <source>Five minutes of play left today: save your game now</source>
-        <translation>Plus que cinq minutes de jeu aujourd’hui : sauvegarde ta partie maintenant</translation>
+        <translation>Plus que cinq minutes de jeu aujourd’hui : sauvegarde ta partie maintenant</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Choisir</translation>
     </message>
 </context>
 <context>
@@ -3927,15 +3959,15 @@
     </message>
     <message>
         <source>Games from RomM: %1 of %2</source>
-        <translation>Jeux de RomM : %1 sur %2</translation>
+        <translation>Jeux de RomM : %1 sur %2</translation>
     </message>
     <message>
         <source>Covers: %1 left</source>
-        <translation>Jaquettes : encore %1</translation>
+        <translation>Jaquettes : encore %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A : la voir tout de suite</translation>
+        <source>See it now</source>
+        <translation>La voir tout de suite</translation>
     </message>
 </context>
 <context>
@@ -3958,11 +3990,11 @@
     </message>
     <message>
         <source>Pause: the Guide menu</source>
-        <translation>Pause : le menu Guide</translation>
+        <translation>Pause : le menu Guide</translation>
     </message>
     <message>
         <source>Together: pause, the Guide menu</source>
-        <translation>Ensemble : pause, le menu Guide</translation>
+        <translation>Ensemble : pause, le menu Guide</translation>
     </message>
 </context>
 <context>
@@ -4004,14 +4036,6 @@
         <translation><numerusform>%n jeu prêt à jouer, le dernier joué d’abord</numerusform><numerusform>%n jeux prêts à jouer, les derniers joués d’abord</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h de jeu</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>%1 min de jeu</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>Collections</translation>
     </message>
@@ -4022,6 +4046,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>Pas encore de favori. Sur la fiche d’un jeu, le cœur l’ajoute ici.</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de jeu</translation>
     </message>
     <message>
         <source>All your hack-ROMs</source>
@@ -4052,7 +4080,7 @@
     </message>
     <message>
         <source>Library unavailable: %1</source>
-        <translation>Bibliothèque indisponible : %1</translation>
+        <translation>Bibliothèque indisponible : %1</translation>
     </message>
     <message>
         <source>The game</source>
@@ -4064,7 +4092,7 @@
     </message>
     <message>
         <source>%1: %2</source>
-        <translation>%1 : %2</translation>
+        <translation>%1 : %2</translation>
     </message>
     <message>
         <source>download failed</source>
@@ -4076,7 +4104,7 @@
     </message>
     <message>
         <source>Delete “%1” from this device?</source>
-        <translation>Supprimer « %1 » de cet appareil ?</translation>
+        <translation>Supprimer « %1 » de cet appareil ?</translation>
     </message>
     <message>
         <source>The game stays available on RomM and can be downloaded again.</source>
@@ -4104,7 +4132,7 @@
     </message>
     <message>
         <source>RomM account: %1</source>
-        <translation>Compte RomM : %1</translation>
+        <translation>Compte RomM : %1</translation>
     </message>
     <message>
         <source>Profile not paired</source>
@@ -4136,7 +4164,7 @@
     </message>
     <message>
         <source>Delete profile “%1”?</source>
-        <translation>Supprimer le profil « %1 » ?</translation>
+        <translation>Supprimer le profil « %1 » ?</translation>
     </message>
     <message>
         <source>Its RomM pairing will be forgotten on this device.</source>
@@ -4152,11 +4180,11 @@
     </message>
     <message>
         <source>Sync: %1</source>
-        <translation>Synchronisation : %1</translation>
+        <translation>Synchronisation : %1</translation>
     </message>
     <message>
         <source>Profile “%1” paired with RomM.</source>
-        <translation>Profil « %1 » appairé à RomM.</translation>
+        <translation>Profil « %1 » appairé à RomM.</translation>
     </message>
     <message>
         <source>Syncing %1/%2</source>
@@ -4188,7 +4216,7 @@
     </message>
     <message>
         <source>Incompatible API version: core %1, UI 1</source>
-        <translation>Version d'API incompatible : cœur %1, interface 1</translation>
+        <translation>Version d'API incompatible : cœur %1, interface 1</translation>
     </message>
     <message>
         <source>Borne core unreachable</source>
@@ -4204,7 +4232,7 @@
     </message>
     <message>
         <source>The library could not be synced: %1</source>
-        <translation>La bibliothèque n'a pas pu être synchronisée : %1</translation>
+        <translation>La bibliothèque n'a pas pu être synchronisée : %1</translation>
     </message>
     <message numerus="yes">
         <source>Safe mode: trailers and sounds off (the UI crashed %n time(s))</source>
@@ -4260,7 +4288,7 @@
     </message>
     <message>
         <source>RomM unreachable: the save will be sent later.</source>
-        <translation>RomM injoignable : la sauvegarde sera envoyée plus tard.</translation>
+        <translation>RomM injoignable : la sauvegarde sera envoyée plus tard.</translation>
     </message>
     <message>
         <source>Sign in with the password</source>
@@ -4332,11 +4360,11 @@
     </message>
     <message>
         <source>RomM: %1</source>
-        <translation>RomM : %1</translation>
+        <translation>RomM : %1</translation>
     </message>
     <message>
         <source>RomM answers: version %1.</source>
-        <translation>RomM répond : version %1.</translation>
+        <translation>RomM répond : version %1.</translation>
     </message>
     <message>
         <source>The RomM server does not answer yet.</source>
@@ -4360,15 +4388,15 @@
     </message>
     <message>
         <source>%1 is compressed on RomM: it is downloaded first and starts as soon as it is ready.</source>
-        <translation>%1 est compressé sur RomM : il est d’abord téléchargé et démarre dès qu’il est prêt.</translation>
+        <translation>%1 est compressé sur RomM : il est d’abord téléchargé et démarre dès qu’il est prêt.</translation>
     </message>
     <message>
         <source>%1 is compressed on RomM: it is downloaded instead.</source>
-        <translation>%1 est compressé sur RomM : il est téléchargé à la place.</translation>
+        <translation>%1 est compressé sur RomM : il est téléchargé à la place.</translation>
     </message>
     <message>
         <source>%1 is downloaded to be played: a temporary copy, removed first when space is needed.</source>
-        <translation>%1 est téléchargé pour être joué : une copie temporaire, supprimée en premier quand la place manque.</translation>
+        <translation>%1 est téléchargé pour être joué : une copie temporaire, supprimée en premier quand la place manque.</translation>
     </message>
     <message>
         <source>Sending the save to RomM…</source>
@@ -4376,11 +4404,11 @@
     </message>
     <message>
         <source>Covers: %1 left</source>
-        <translation>Jaquettes : encore %1</translation>
+        <translation>Jaquettes : encore %1</translation>
     </message>
     <message>
         <source>Before playing %1</source>
-        <translation>Avant de jouer : %1</translation>
+        <translation>Avant de jouer : %1</translation>
     </message>
     <message>
         <source>Not now</source>
@@ -4396,19 +4424,19 @@
     </message>
     <message>
         <source>No button pressed: nothing changed.</source>
-        <translation>Aucun bouton pressé : rien n’a changé.</translation>
+        <translation>Aucun bouton pressé : rien n’a changé.</translation>
     </message>
     <message>
         <source>Press the button that should do “%1”</source>
-        <translation>Appuie sur le bouton qui doit faire « %1 »</translation>
+        <translation>Appuie sur le bouton qui doit faire « %1 »</translation>
     </message>
     <message>
         <source>On your controller. The button it replaces takes the old place. Nothing pressed in ten seconds: nothing changes.</source>
-        <translation>Sur ta manette. Le bouton qu’il remplace prend son ancienne place. Rien pendant dix secondes : rien ne change.</translation>
+        <translation>Sur ta manette. Le bouton qu’il remplace prend son ancienne place. Rien pendant dix secondes : rien ne change.</translation>
     </message>
     <message>
         <source>Preparing %1: its compressed package (.nsz) is unpacked once for the emulator. The game starts as soon as it is ready.</source>
-        <translation>Préparation de %1 : son paquet compressé (.nsz) est décompressé une fois pour l’émulateur. Le jeu se lance dès qu’il est prêt.</translation>
+        <translation>Préparation de %1 : son paquet compressé (.nsz) est décompressé une fois pour l’émulateur. Le jeu se lance dès qu’il est prêt.</translation>
     </message>
     <message>
         <source>%1 is installed after %2, which is being installed now. The game starts as soon as it is ready.</source>
@@ -4416,7 +4444,7 @@
     </message>
     <message>
         <source>No game installed yet. Open the Store with %1 to download one.</source>
-        <translation>Aucun jeu installé pour l’instant. Ouvre la boutique avec %1 pour en télécharger un.</translation>
+        <translation>Aucun jeu installé pour l’instant. Ouvre la Boutique avec %1 pour en télécharger un.</translation>
     </message>
     <message>
         <source>Every game of your server is installed here.</source>
@@ -4488,7 +4516,7 @@
     </message>
     <message>
         <source>Quit Borne?</source>
-        <translation>Quitter Borne ?</translation>
+        <translation>Quitter Borne ?</translation>
     </message>
     <message>
         <source>Quit</source>
@@ -4504,7 +4532,7 @@
     </message>
     <message>
         <source>Consoles: %1</source>
-        <translation>Consoles : %1</translation>
+        <translation>Consoles : %1</translation>
     </message>
     <message numerus="yes">
         <source>%n game(s) to discover</source>
@@ -4516,7 +4544,7 @@
     </message>
     <message>
         <source>Sort: %1</source>
-        <translation>Tri : %1</translation>
+        <translation>Tri : %1</translation>
     </message>
     <message>
         <source>Sort</source>
@@ -4568,7 +4596,7 @@
     </message>
     <message>
         <source>Asked once for this game. If Borne is wrong, play anyway: it will not ask again.</source>
-        <translation>Demandé une fois pour ce jeu. Si Borne se trompe, joue quand même : il ne redemandera pas.</translation>
+        <translation>Demandé une fois pour ce jeu. Si Borne se trompe, joue quand même : il ne redemandera pas.</translation>
     </message>
     <message numerus="yes">
         <source>RetroArch: %n setting(s) of your own kept, added on top of Borne's before each game.</source>
@@ -4576,7 +4604,7 @@
     </message>
     <message>
         <source>The consoles of your library this emulator plays: it is offered beside Borne's for them, and for each of their games. A to choose, Start to confirm.</source>
-        <translation>Les consoles de ta bibliothèque que cet émulateur joue : il est proposé à côté de ceux de Borne pour elles, et pour chacun de leurs jeux. A pour choisir, Start pour confirmer.</translation>
+        <translation>Les consoles de ta bibliothèque que cet émulateur joue : il est proposé à côté de ceux de Borne pour elles, et pour chacun de leurs jeux. A pour choisir, Start pour confirmer.</translation>
     </message>
     <message>
         <source>ScreenScraper has no other picture of this console.</source>
@@ -4600,7 +4628,7 @@
     </message>
     <message>
         <source>Picture %1 of %2: %3</source>
-        <translation>Image %1 sur %2 : %3</translation>
+        <translation>Image %1 sur %2 : %3</translation>
     </message>
     <message>
         <source>Picture</source>
@@ -4624,7 +4652,7 @@
     </message>
     <message>
         <source>RomM unreachable: Borne asks again before the next game.</source>
-        <translation>RomM injoignable : Borne redemandera avant la prochaine partie.</translation>
+        <translation>RomM injoignable : Borne redemandera avant la prochaine partie.</translation>
     </message>
     <message>
         <source>Save kept. The other copy is in the archive.</source>
@@ -4636,7 +4664,7 @@
     </message>
     <message>
         <source>Everything is ready. Have fun!</source>
-        <translation>Tout est prêt. Bon jeu !</translation>
+        <translation>Tout est prêt. Bon jeu !</translation>
     </message>
     <message>
         <source>RomM lists no achievements for this game</source>
@@ -4644,7 +4672,7 @@
     </message>
     <message>
         <source>%1 added: it plays these games now</source>
-        <translation>%1 ajouté : il lance ces jeux maintenant</translation>
+        <translation>%1 ajouté : il lance ces jeux maintenant</translation>
     </message>
     <message>
         <source>Turn it</source>
@@ -4679,12 +4707,20 @@
         <translation>Surprends-moi</translation>
     </message>
     <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation>Tes téléchargements continuent quand Borne est fermé.</translation>
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation>Tes téléchargements attendent, et reprennent à la prochaine ouverture de Borne.</translation>
+    </message>
+    <message>
         <source>All my hack-ROMs</source>
         <translation>Toutes mes hack-roms</translation>
     </message>
     <message>
         <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
-        <translation>Aucune hack-rom installée pour l’instant. Ouvre la boutique avec %1 pour en télécharger une.</translation>
+        <translation>Aucune hack-rom installée pour l’instant. Ouvre la Boutique avec %1 pour en télécharger une.</translation>
     </message>
     <message>
         <source>Every hack-ROM of your server is installed here.</source>
@@ -4764,6 +4800,10 @@
         <source>Esc</source>
         <translation>Échap</translation>
     </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Majuscules</translation>
+    </message>
 </context>
 <context>
     <name>OnScreenKeyboard</name>
@@ -4816,7 +4856,7 @@
     </message>
     <message>
         <source>Approve “%1” from RomM</source>
-        <translation>Approuve « %1 » depuis RomM</translation>
+        <translation>Approuve « %1 » depuis RomM</translation>
     </message>
     <message>
         <source>Scan the QR code with your phone, or open the address below and sign in with this profile's RomM account, then confirm the code.</source>
@@ -4836,7 +4876,7 @@
     </message>
     <message>
         <source>No place to enter the code in RomM? Pairing by code needs a recent RomM: update the server, then try again.</source>
-        <translation>Pas d'endroit où saisir le code dans RomM ? L'appairage par code demande un RomM récent : mets le serveur à jour, puis réessaie.</translation>
+        <translation>Pas d'endroit où saisir le code dans RomM ? L'appairage par code demande un RomM récent : mets le serveur à jour, puis réessaie.</translation>
     </message>
     <message>
         <source>Pairing refused in RomM. %1 to start again.</source>
@@ -4848,7 +4888,7 @@
     </message>
     <message>
         <source>Error: %1. %2 to retry.</source>
-        <translation>Erreur : %1. %2 pour réessayer.</translation>
+        <translation>Erreur : %1. %2 pour réessayer.</translation>
     </message>
 </context>
 <context>
@@ -4875,7 +4915,7 @@
     </message>
     <message>
         <source>Four presses among the directions, A, X and Y. It keeps a child profile's limits: only you can change them or leave the profile.</source>
-        <translation>Quatre appuis parmi les directions, A, X et Y. Il protège les limites d’un profil enfant : toi seul peux les changer ou quitter le profil.</translation>
+        <translation>Quatre appuis parmi les directions, A, X et Y. Il protège les limites d’un profil enfant : toi seul peux les changer ou quitter le profil.</translation>
     </message>
     <message>
         <source>Press the same four buttons to confirm.</source>
@@ -4894,7 +4934,7 @@
     <name>ProfilePicker</name>
     <message>
         <source>Who's playing?</source>
-        <translation>Qui joue ?</translation>
+        <translation>Qui joue ?</translation>
     </message>
     <message>
         <source>Add</source>
@@ -4902,7 +4942,7 @@
     </message>
     <message>
         <source>RomM: %1</source>
-        <translation>RomM : %1</translation>
+        <translation>RomM : %1</translation>
     </message>
     <message>
         <source>Not paired</source>
@@ -4941,7 +4981,7 @@
     <name>QuitConfirm</name>
     <message>
         <source>Quit %1?</source>
-        <translation>Quitter %1 ?</translation>
+        <translation>Quitter %1 ?</translation>
     </message>
     <message>
         <source>The game is paused. What was not saved in the game is lost when you quit.</source>
@@ -4957,7 +4997,7 @@
     </message>
     <message>
         <source>Select + Start again: quit at once</source>
-        <translation>Select + Start à nouveau : quitter tout de suite</translation>
+        <translation>Select + Start à nouveau : quitter tout de suite</translation>
     </message>
 </context>
 <context>
@@ -4980,11 +5020,11 @@
     </message>
     <message>
         <source>Which save do you keep?</source>
-        <translation>Quelle sauvegarde garder ?</translation>
+        <translation>Quelle sauvegarde garder ?</translation>
     </message>
     <message>
         <source>%1 was saved here and on another device since they were last in step. The other copy is not lost: Borne keeps it in the profile's archive.</source>
-        <translation>%1 a été sauvegardé ici et sur un autre appareil depuis leur dernière synchronisation. L’autre copie n’est pas perdue : Borne la garde dans les archives du profil.</translation>
+        <translation>%1 a été sauvegardé ici et sur un autre appareil depuis leur dernière synchronisation. L’autre copie n’est pas perdue : Borne la garde dans les archives du profil.</translation>
     </message>
     <message>
         <source>This device</source>
@@ -5087,7 +5127,7 @@
     </message>
     <message>
         <source>Type a title, or what you want to play: a genre, a console, “horror”, “4 players”. Or pick criteria above the keyboard (up, or X). The library follows the highlighted game.</source>
-        <translation>Tape un titre, ou ce que tu veux jouer : un genre, une console, « horreur », « 4 joueurs ». Ou choisis des critères au-dessus du clavier (haut, ou X). La ludothèque suit le jeu en surbrillance.</translation>
+        <translation>Tape un titre, ou ce que tu veux jouer : un genre, une console, « horreur », « 4 joueurs ». Ou choisis des critères au-dessus du clavier (haut, ou X). La ludothèque suit le jeu en surbrillance.</translation>
     </message>
     <message>
         <source>Pick</source>
@@ -5125,10 +5165,6 @@
         <translation>Effacer</translation>
     </message>
     <message>
-        <source>Shift</source>
-        <translation>Majuscules</translation>
-    </message>
-    <message>
         <source>Space</source>
         <translation>Espace</translation>
     </message>
@@ -5146,11 +5182,19 @@
     </message>
     <message>
         <source>RomM found on your network: %1. Press Start to connect.</source>
-        <translation>RomM trouvé sur ton réseau : %1. Appuie sur Start pour te connecter.</translation>
+        <translation>RomM trouvé sur ton réseau : %1. Appuie sur Start pour te connecter.</translation>
     </message>
     <message>
         <source>RomM servers found: %1. The first is filled in; press Start to connect.</source>
-        <translation>Serveurs RomM trouvés : %1. Le premier est rempli ; appuie sur Start pour te connecter.</translation>
+        <translation>Serveurs RomM trouvés : %1. Le premier est rempli ; appuie sur Start pour te connecter.</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Majuscules</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>
@@ -5165,7 +5209,7 @@
     </message>
     <message>
         <source>ScreenScraper: %1</source>
-        <translation>ScreenScraper : %1</translation>
+        <translation>ScreenScraper : %1</translation>
     </message>
     <message>
         <source>ScreenScraper connected. Fetching the games' media…</source>
@@ -5181,7 +5225,7 @@
     </message>
     <message>
         <source>%1: %2</source>
-        <translation>%1 : %2</translation>
+        <translation>%1 : %2</translation>
     </message>
     <message>
         <source>%1 is already up to date (version %2).</source>
@@ -5213,7 +5257,7 @@
     </message>
     <message>
         <source>Playing from the network is unavailable here: %1</source>
-        <translation>Jouer depuis le réseau n'est pas disponible ici : %1</translation>
+        <translation>Jouer depuis le réseau n'est pas disponible ici : %1</translation>
     </message>
     <message>
         <source>Borne asks again before those games.</source>
@@ -5229,7 +5273,7 @@
     </message>
     <message>
         <source>RomM has no file that fits for this console: add it to RomM's BIOS for the platform, or give it here.</source>
-        <translation>RomM n'a aucun fichier qui convient pour cette console : ajoute-le aux BIOS de la plateforme dans RomM, ou donne-le ici.</translation>
+        <translation>RomM n'a aucun fichier qui convient pour cette console : ajoute-le aux BIOS de la plateforme dans RomM, ou donne-le ici.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -5261,7 +5305,7 @@
     </message>
     <message>
         <source>Remove this file?</source>
-        <translation>Retirer ce fichier ?</translation>
+        <translation>Retirer ce fichier ?</translation>
     </message>
     <message>
         <source>The games that need it will not start until it is added again.</source>
@@ -5293,7 +5337,7 @@
     </message>
     <message>
         <source>Developer mode is on: see Settings → Developer.</source>
-        <translation>Le mode développeur est activé : voir Paramètres → Développeur.</translation>
+        <translation>Le mode développeur est activé : voir Paramètres → Développeur.</translation>
     </message>
     <message>
         <source>Full path of the picture</source>
@@ -5317,7 +5361,7 @@
     </message>
     <message>
         <source>Arguments ({rom}: the game's file)</source>
-        <translation>Arguments ({rom} : le fichier du jeu)</translation>
+        <translation>Arguments ({rom} : le fichier du jeu)</translation>
     </message>
     <message>
         <source>Consoles %1 plays</source>
@@ -5341,7 +5385,7 @@
     </message>
     <message>
         <source>Report saved: %1</source>
-        <translation>Rapport enregistré : %1</translation>
+        <translation>Rapport enregistré : %1</translation>
     </message>
     <message>
         <source>Where to save the backup</source>
@@ -5349,7 +5393,7 @@
     </message>
     <message>
         <source>Backup saved: %1</source>
-        <translation>Sauvegarde enregistrée : %1</translation>
+        <translation>Sauvegarde enregistrée : %1</translation>
     </message>
     <message>
         <source>Path of the configuration backup</source>
@@ -5361,11 +5405,11 @@
     </message>
     <message>
         <source>Installing the update: Borne restarts…</source>
-        <translation>Installation de la mise à jour : Borne redémarre…</translation>
+        <translation>Installation de la mise à jour : Borne redémarre…</translation>
     </message>
     <message>
         <source>Version %1 is available: Settings → Updates.</source>
-        <translation>La version %1 est disponible : Paramètres → Mises à jour.</translation>
+        <translation>La version %1 est disponible : Paramètres → Mises à jour.</translation>
     </message>
     <message>
         <source>Europe</source>
@@ -5425,11 +5469,11 @@
     </message>
     <message>
         <source>Nothing found for “%1”.</source>
-        <translation>Rien trouvé pour « %1 ».</translation>
+        <translation>Rien trouvé pour « %1 ».</translation>
     </message>
     <message>
         <source>Which game is it?</source>
-        <translation>Quel jeu est-ce ?</translation>
+        <translation>Quel jeu est-ce ?</translation>
     </message>
     <message numerus="yes">
         <source>%n result(s) for “%1”</source>
@@ -5509,11 +5553,11 @@
     </message>
     <message>
         <source>RetroAchievements: %1</source>
-        <translation>RetroAchievements : %1</translation>
+        <translation>RetroAchievements : %1</translation>
     </message>
     <message>
         <source>RetroAchievements: RetroArch signs in as %1 at the next game.</source>
-        <translation>RetroAchievements : RetroArch se connecte en tant que %1 à la prochaine partie.</translation>
+        <translation>RetroAchievements : RetroArch se connecte en tant que %1 à la prochaine partie.</translation>
     </message>
     <message>
         <source>Its model is on its card in the Store.</source>
@@ -5572,7 +5616,7 @@
     </message>
     <message>
         <source>Borne cannot install it itself here (%1): download it from GitHub.</source>
-        <translation>Borne ne peut pas l’installer lui-même ici (%1) : télécharge-la depuis GitHub.</translation>
+        <translation>Borne ne peut pas l’installer lui-même ici (%1) : télécharge-la depuis GitHub.</translation>
     </message>
     <message>
         <source>Version %1 is available.</source>
@@ -5580,7 +5624,7 @@
     </message>
     <message>
         <source>Latest build of this channel: %1 (the one installed).</source>
-        <translation>Dernière build de ce canal : %1 (celle qui est installée).</translation>
+        <translation>Dernière build de ce canal : %1 (celle qui est installée).</translation>
     </message>
     <message>
         <source>Downloaded and verified. Borne restarts to install it.</source>
@@ -5592,7 +5636,7 @@
     </message>
     <message>
         <source>Update failed: %1</source>
-        <translation>Échec de la mise à jour : %1</translation>
+        <translation>Échec de la mise à jour : %1</translation>
     </message>
     <message>
         <source>Downloading… %1%</source>
@@ -5612,7 +5656,7 @@
     </message>
     <message>
         <source>Installation failed: %1</source>
-        <translation>Échec de l'installation : %1</translation>
+        <translation>Échec de l'installation : %1</translation>
     </message>
     <message>
         <source>Installed by Borne (Flathub), kept up to date</source>
@@ -5624,11 +5668,11 @@
     </message>
     <message>
         <source>Found: %1</source>
-        <translation>Trouvé : %1</translation>
+        <translation>Trouvé : %1</translation>
     </message>
     <message>
         <source>Not found: choose its program (Borne does not download it)</source>
-        <translation>Introuvable : choisis son programme (Borne ne le télécharge pas)</translation>
+        <translation>Introuvable : choisis son programme (Borne ne le télécharge pas)</translation>
     </message>
     <message>
         <source>Downloaded by Borne when a console needs it</source>
@@ -5660,7 +5704,7 @@
     </message>
     <message>
         <source>This build of Borne has no ScreenScraper developer access: the official builds include it. Images still come from RomM.</source>
-        <translation>Cette version de Borne n’a pas d’accès développeur ScreenScraper : les versions officielles l’incluent. Les images viennent toujours de RomM.</translation>
+        <translation>Cette version de Borne n’a pas d’accès développeur ScreenScraper : les versions officielles l’incluent. Les images viennent toujours de RomM.</translation>
     </message>
     <message>
         <source>Borne asks ScreenScraper itself for each game's case (front, spine, back), cartridge, logo and artwork, without going through RomM. Connect your ScreenScraper account (free on screenscraper.fr).</source>
@@ -5676,7 +5720,7 @@
     </message>
     <message>
         <source>Paused: %1 / %2 games, %3 found</source>
-        <translation>En pause : %1 / %2 jeux, %3 trouvés</translation>
+        <translation>En pause : %1 / %2 jeux, %3 trouvés</translation>
     </message>
     <message>
         <source>Asking ScreenScraper… %1 / %2 games, %3 found</source>
@@ -5688,11 +5732,11 @@
     </message>
     <message>
         <source>Stopped: %1</source>
-        <translation>Arrêté : %1</translation>
+        <translation>Arrêté : %1</translation>
     </message>
     <message>
         <source>%1 of %2 games found on ScreenScraper (%3 not asked yet). Their images take precedence over RomM's; new games are fetched after each sync.</source>
-        <translation>%1 jeux sur %2 trouvés sur ScreenScraper (%3 pas encore demandés). Leurs images priment sur celles de RomM ; les nouveaux jeux sont récupérés après chaque synchro.</translation>
+        <translation>%1 jeux sur %2 trouvés sur ScreenScraper (%3 pas encore demandés). Leurs images priment sur celles de RomM ; les nouveaux jeux sont récupérés après chaque synchro.</translation>
     </message>
     <message>
         <source>Fetched after each sync for new games.</source>
@@ -5732,7 +5776,7 @@
     </message>
     <message>
         <source>Here: %1</source>
-        <translation>Présent : %1</translation>
+        <translation>Présent : %1</translation>
     </message>
     <message>
         <source>Missing — needed to play</source>
@@ -5744,7 +5788,7 @@
     </message>
     <message>
         <source>Not added: %1</source>
-        <translation>Non ajouté : %1</translation>
+        <translation>Non ajouté : %1</translation>
     </message>
     <message>
         <source>From RomM</source>
@@ -5808,7 +5852,7 @@
     </message>
     <message>
         <source>Stable gets tested releases; Development gets every build</source>
-        <translation>Stable reçoit les versions testées ; Développement reçoit chaque build</translation>
+        <translation>Stable reçoit les versions testées ; Développement reçoit chaque build</translation>
     </message>
     <message>
         <source>Interface sounds</source>
@@ -5892,7 +5936,7 @@
     </message>
     <message>
         <source>Saved: %1</source>
-        <translation>Enregistré : %1</translation>
+        <translation>Enregistré : %1</translation>
     </message>
     <message>
         <source>Saves the log and settings, without passwords or tokens, to share when something goes wrong</source>
@@ -5916,7 +5960,7 @@
     </message>
     <message>
         <source>Last sync failed: %1</source>
-        <translation>Échec de la dernière synchro : %1</translation>
+        <translation>Échec de la dernière synchro : %1</translation>
     </message>
     <message>
         <source>Keep your settings</source>
@@ -5928,7 +5972,7 @@
     </message>
     <message>
         <source>One file with everything you set in Borne: the settings, the controllers' bindings, the profiles (to pair again), each game's version and language. Games, saves, BIOS and tokens stay on this machine.</source>
-        <translation>Un seul fichier avec tout ce que tu règles dans Borne : les réglages, les commandes des manettes, les profils (à réappairer), la version et la langue de chaque jeu. Les jeux, les sauvegardes, les BIOS et les jetons restent sur cette machine.</translation>
+        <translation>Un seul fichier avec tout ce que tu règles dans Borne : les réglages, les commandes des manettes, les profils (à réappairer), la version et la langue de chaque jeu. Les jeux, les sauvegardes, les BIOS et les jetons restent sur cette machine.</translation>
     </message>
     <message>
         <source>Export</source>
@@ -5940,7 +5984,7 @@
     </message>
     <message>
         <source>Puts a backup's settings back. A newer Borne's backup is refused; an older one is migrated.</source>
-        <translation>Remet les réglages d'une sauvegarde. Une sauvegarde d'un Borne plus récent est refusée ; une plus ancienne est migrée.</translation>
+        <translation>Remet les réglages d'une sauvegarde. Une sauvegarde d'un Borne plus récent est refusée ; une plus ancienne est migrée.</translation>
     </message>
     <message>
         <source>Playing together</source>
@@ -5956,7 +6000,7 @@
     </message>
     <message>
         <source>Playing together over the network, off until allowed: turning it on asks the parent code.</source>
-        <translation>Jouer ensemble sur le réseau, désactivé jusqu'à autorisation : l'activer demande le code parental.</translation>
+        <translation>Jouer ensemble sur le réseau, désactivé jusqu'à autorisation : l'activer demande le code parental.</translation>
     </message>
     <message>
         <source>Synced at %1</source>
@@ -6008,7 +6052,7 @@
     </message>
     <message>
         <source>Keeps the disk free; a small cache speeds up replays</source>
-        <translation>Garde le disque libre ; un petit cache accélère les relances</translation>
+        <translation>Garde le disque libre ; un petit cache accélère les relances</translation>
     </message>
     <message>
         <source>Needs the server reachable during play</source>
@@ -6016,7 +6060,7 @@
     </message>
     <message>
         <source>Unavailable here: %1</source>
-        <translation>Indisponible ici : %1</translation>
+        <translation>Indisponible ici : %1</translation>
     </message>
     <message>
         <source>Choose</source>
@@ -6036,7 +6080,7 @@
     </message>
     <message>
         <source>Each profile's saves follow it: taken from RomM before a game when newer, sent after it. Replaced saves are archived.</source>
-        <translation>Les sauvegardes suivent chaque profil : reprises depuis RomM avant une partie si elles sont plus récentes, envoyées après. Les sauvegardes remplacées sont archivées.</translation>
+        <translation>Les sauvegardes suivent chaque profil : reprises depuis RomM avant une partie si elles sont plus récentes, envoyées après. Les sauvegardes remplacées sont archivées.</translation>
     </message>
     <message>
         <source>Games found, per console</source>
@@ -6044,7 +6088,7 @@
     </message>
     <message>
         <source>Which games ScreenScraper recognised, and those it did not: open one to correct its match</source>
-        <translation>Les jeux que ScreenScraper a reconnus, et les autres : ouvres-en un pour corriger la correspondance</translation>
+        <translation>Les jeux que ScreenScraper a reconnus, et les autres : ouvres-en un pour corriger la correspondance</translation>
     </message>
     <message>
         <source>See the report</source>
@@ -6104,15 +6148,15 @@
     </message>
     <message>
         <source>this copy was built locally; updates come with the builds published on GitHub</source>
-        <translation>cette copie a été compilée localement ; les mises à jour viennent des versions publiées sur GitHub</translation>
+        <translation>cette copie a été compilée localement ; les mises à jour viennent des versions publiées sur GitHub</translation>
     </message>
     <message>
         <source>macOS runs Borne from a temporary read-only copy: move Borne.app to Applications and open it again</source>
-        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplace Borne.app dans Applications et rouvre-le</translation>
+        <translation>macOS lance Borne depuis une copie temporaire en lecture seule : déplace Borne.app dans Applications et rouvre-le</translation>
     </message>
     <message>
         <source>installed with Flatpak: update it with Flatpak</source>
-        <translation>installé avec Flatpak : mets-le à jour avec Flatpak</translation>
+        <translation>installé avec Flatpak : mets-le à jour avec Flatpak</translation>
     </message>
     <message>
         <source>installation folder not recognized</source>
@@ -6136,7 +6180,7 @@
     </message>
     <message>
         <source>Installed version: %1</source>
-        <translation>Version installée : %1</translation>
+        <translation>Version installée : %1</translation>
     </message>
     <message>
         <source>Measurements</source>
@@ -6196,7 +6240,7 @@
     </message>
     <message>
         <source>Reduced: shorter movements and fades</source>
-        <translation>Réduites : mouvements et fondus plus courts</translation>
+        <translation>Réduites : mouvements et fondus plus courts</translation>
     </message>
     <message>
         <source>Normal</source>
@@ -6268,11 +6312,11 @@
     </message>
     <message>
         <source>Only what changed is downloaded: %1.</source>
-        <translation>Seul ce qui a changé est téléchargé : %1.</translation>
+        <translation>Seul ce qui a changé est téléchargé : %1.</translation>
     </message>
     <message>
         <source>Download: %1.</source>
-        <translation>Téléchargement : %1.</translation>
+        <translation>Téléchargement : %1.</translation>
     </message>
     <message>
         <source>Downloading the update… %1 of %2</source>
@@ -6288,11 +6332,11 @@
     </message>
     <message>
         <source>Borne downloads the game you pick as a temporary copy; the least recently played go first when the cache is full.</source>
-        <translation>Borne télécharge le jeu choisi en copie temporaire ; les moins récemment joués partent en premier quand le cache est plein.</translation>
+        <translation>Borne télécharge le jeu choisi en copie temporaire ; les moins récemment joués partent en premier quand le cache est plein.</translation>
     </message>
     <message>
         <source>Nothing to tidy: the space used stays under the cache size</source>
-        <translation>Rien à ranger : l’espace utilisé reste sous la taille du cache</translation>
+        <translation>Rien à ranger : l’espace utilisé reste sous la taille du cache</translation>
     </message>
     <message>
         <source>Games you play often stay ready</source>
@@ -6316,11 +6360,11 @@
     </message>
     <message>
         <source>%1 not found: choose its program</source>
-        <translation>%1 introuvable : choisis son programme</translation>
+        <translation>%1 introuvable : choisis son programme</translation>
     </message>
     <message>
         <source>Missing: %1</source>
-        <translation>Manquant : %1</translation>
+        <translation>Manquant : %1</translation>
     </message>
     <message>
         <source>system files ready</source>
@@ -6340,7 +6384,7 @@
     </message>
     <message>
         <source>The server cannot be reached: games already here still play</source>
-        <translation>Le serveur est injoignable : les jeux déjà présents restent jouables</translation>
+        <translation>Le serveur est injoignable : les jeux déjà présents restent jouables</translation>
     </message>
     <message>
         <source>Offline</source>
@@ -6352,7 +6396,7 @@
     </message>
     <message>
         <source>Downloaded: restart to install it</source>
-        <translation>Téléchargée : redémarre pour l'installer</translation>
+        <translation>Téléchargée : redémarre pour l'installer</translation>
     </message>
     <message>
         <source>A new version is available</source>
@@ -6380,7 +6424,7 @@
     </message>
     <message>
         <source>Everything is ready: every console of the library has its emulator and the files it needs.</source>
-        <translation>Tout est prêt : chaque console de la bibliothèque a son émulateur et les fichiers dont elle a besoin.</translation>
+        <translation>Tout est prêt : chaque console de la bibliothèque a son émulateur et les fichiers dont elle a besoin.</translation>
     </message>
     <message>
         <source>At a glance</source>
@@ -6396,7 +6440,7 @@
     </message>
     <message>
         <source>None yet: sync the library</source>
-        <translation>Aucune pour l'instant : synchronise la bibliothèque</translation>
+        <translation>Aucune pour l'instant : synchronise la bibliothèque</translation>
     </message>
     <message>
         <source>Played from the network</source>
@@ -6452,7 +6496,7 @@
     </message>
     <message>
         <source>Also used for: %1. A game can have its own, from its page.</source>
-        <translation>Utilisé aussi pour : %1. Un jeu peut avoir les siennes, depuis sa page.</translation>
+        <translation>Utilisé aussi pour : %1. Un jeu peut avoir les siennes, depuis sa page.</translation>
     </message>
     <message>
         <source>Borne's choice</source>
@@ -6472,7 +6516,7 @@
     </message>
     <message>
         <source>For: %1</source>
-        <translation>Pour : %1</translation>
+        <translation>Pour : %1</translation>
     </message>
     <message>
         <source>Also on this computer</source>
@@ -6488,11 +6532,11 @@
     </message>
     <message>
         <source>Player %1: %2</source>
-        <translation>Joueur %1 : %2</translation>
+        <translation>Joueur %1 : %2</translation>
     </message>
     <message>
         <source>No controller connected: the keyboard plays.</source>
-        <translation>Aucune manette connectée : le clavier joue.</translation>
+        <translation>Aucune manette connectée : le clavier joue.</translation>
     </message>
     <message>
         <source>For every game</source>
@@ -6524,7 +6568,7 @@
     </message>
     <message>
         <source>Everything about each console of your library: the emulator that plays it, that emulator's options, the picture and the system files. A game can still have its own settings, from its page.</source>
-        <translation>Tout sur chaque console de ta bibliothèque : l'émulateur qui la fait tourner, ses options, l'image et les fichiers système. Un jeu peut toujours avoir ses propres réglages, depuis sa page.</translation>
+        <translation>Tout sur chaque console de ta bibliothèque : l'émulateur qui la fait tourner, ses options, l'image et les fichiers système. Un jeu peut toujours avoir ses propres réglages, depuis sa page.</translation>
     </message>
     <message>
         <source>Installation, saves, picture</source>
@@ -6556,7 +6600,7 @@
     </message>
     <message>
         <source>These settings apply to every game of this console; a game can have its own, from its page.</source>
-        <translation>Ces réglages s'appliquent à tous les jeux de cette console ; un jeu peut avoir les siens, depuis sa page.</translation>
+        <translation>Ces réglages s'appliquent à tous les jeux de cette console ; un jeu peut avoir les siens, depuis sa page.</translation>
     </message>
     <message>
         <source>Steam</source>
@@ -6576,7 +6620,7 @@
     </message>
     <message>
         <source>Added through ChimeraOS: Borne is in your Steam library after the next Steam session start, with its artwork.</source>
-        <translation>Ajouté via ChimeraOS : Borne apparaît dans ta bibliothèque Steam au prochain démarrage de la session Steam, avec ses visuels.</translation>
+        <translation>Ajouté via ChimeraOS : Borne apparaît dans ta bibliothèque Steam au prochain démarrage de la session Steam, avec ses visuels.</translation>
     </message>
     <message>
         <source>ChimeraOS adds Borne to your Steam library, with its artwork, at the next Steam session start.</source>
@@ -6588,7 +6632,7 @@
     </message>
     <message>
         <source>Steam rewrites its list when it quits: close Steam, then add Borne (from the desktop).</source>
-        <translation>Steam réécrit sa liste en quittant : ferme Steam, puis ajoute Borne (depuis le bureau).</translation>
+        <translation>Steam réécrit sa liste en quittant : ferme Steam, puis ajoute Borne (depuis le bureau).</translation>
     </message>
     <message>
         <source>Adds Borne to your Steam library as a non-Steam game, with its artwork.</source>
@@ -6624,11 +6668,11 @@
     </message>
     <message>
         <source>Add or leave out consoles of your RomM library; what their games need of this computer is said for each</source>
-        <translation>Ajoute ou retire des consoles de ta bibliothèque RomM ; ce que leurs jeux demandent à cet ordinateur est indiqué pour chacune</translation>
+        <translation>Ajoute ou retire des consoles de ta bibliothèque RomM ; ce que leurs jeux demandent à cet ordinateur est indiqué pour chacune</translation>
     </message>
     <message>
         <source>Borne is up to date: version %1 is the latest of this channel.</source>
-        <translation>Borne est à jour : la version %1 est la dernière de ce canal.</translation>
+        <translation>Borne est à jour : la version %1 est la dernière de ce canal.</translation>
     </message>
     <message>
         <source>Checked at %1.</source>
@@ -6636,7 +6680,7 @@
     </message>
     <message>
         <source>Not checked yet: Borne looks by itself shortly after it starts, or press Check now.</source>
-        <translation>Pas encore vérifié : Borne cherche tout seul peu après son démarrage, ou appuie sur Vérifier maintenant.</translation>
+        <translation>Pas encore vérifié : Borne cherche tout seul peu après son démarrage, ou appuie sur Vérifier maintenant.</translation>
     </message>
     <message>
         <source>every game</source>
@@ -6684,7 +6728,7 @@
     </message>
     <message>
         <source>One game in another version or language: open its page, then Y (Game settings) → Version and language.</source>
-        <translation>Un jeu dans une autre version ou langue : ouvre sa fiche, puis Y (Réglages du jeu) → Version et langue.</translation>
+        <translation>Un jeu dans une autre version ou langue : ouvre sa fiche, puis Y (Réglages du jeu) → Version et langue.</translation>
     </message>
     <message>
         <source>Screen</source>
@@ -6744,7 +6788,7 @@
     </message>
     <message>
         <source>In the collections and the Store (also with Y); your own order: LT and RT on a console of the Store</source>
-        <translation>Dans les collections et la Boutique (aussi avec Y) ; ton propre ordre : LT et RT sur une console de la Boutique</translation>
+        <translation>Dans les collections et la Boutique (aussi avec Y) ; ton propre ordre : LT et RT sur une console de la Boutique</translation>
     </message>
     <message>
         <source>Consoles' order, videos</source>
@@ -6752,7 +6796,7 @@
     </message>
     <message>
         <source>How your games are shown: the order of the consoles, the clock and the videos.</source>
-        <translation>Comment tes jeux sont présentés : l’ordre des consoles, l’heure et les vidéos.</translation>
+        <translation>Comment tes jeux sont présentés : l’ordre des consoles, l’heure et les vidéos.</translation>
     </message>
     <message>
         <source>Maker, then release</source>
@@ -6796,7 +6840,7 @@
     </message>
     <message>
         <source>Already up to date: version %1 is the latest</source>
-        <translation>Déjà à jour : la version %1 est la dernière</translation>
+        <translation>Déjà à jour : la version %1 est la dernière</translation>
     </message>
     <message>
         <source>Updated with Flathub</source>
@@ -6812,7 +6856,7 @@
     </message>
     <message>
         <source>Installed: version %1</source>
-        <translation>Installé : version %1</translation>
+        <translation>Installé : version %1</translation>
     </message>
     <message>
         <source>Questions before playing</source>
@@ -6820,7 +6864,7 @@
     </message>
     <message>
         <source>Before a game made for an accessory Borne does not find (a guitar, a Balance Board, PlayStation VR…), or a console's first game when this computer lacks what it needs, Borne asks once. Never a lock: Play anyway is remembered.</source>
-        <translation>Avant un jeu conçu pour un accessoire que Borne ne trouve pas (une guitare, une Balance Board, le PlayStation VR…), ou avant le premier jeu d'une console quand cet ordinateur n'a pas ce qu'il lui faut, Borne demande une fois. Jamais de blocage : « Jouer quand même » est retenu.</translation>
+        <translation>Avant un jeu conçu pour un accessoire que Borne ne trouve pas (une guitare, une Balance Board, le PlayStation VR…), ou avant le premier jeu d'une console quand cet ordinateur n'a pas ce qu'il lui faut, Borne demande une fois. Jamais de blocage : « Jouer quand même » est retenu.</translation>
     </message>
     <message>
         <source>Ask again</source>
@@ -6836,7 +6880,7 @@
     </message>
     <message>
         <source>Open an emulator on its own interface with Borne's setup and change what you like, give it extra arguments, or add emulators of your own. Borne copies an emulator's settings before opening it: Undo my changes puts them back. Turned off (Help), Borne plays as before and keeps what you did here for next time.</source>
-        <translation>Ouvre un émulateur sur sa propre interface avec la configuration de Borne et change ce que tu veux, donne-lui des arguments en plus, ou ajoute tes propres émulateurs. Borne copie les réglages d'un émulateur avant de l'ouvrir : « Annuler mes changements » les remet. Désactivé (Aide), Borne joue comme avant et garde ce que tu as fait ici pour la prochaine fois.</translation>
+        <translation>Ouvre un émulateur sur sa propre interface avec la configuration de Borne et change ce que tu veux, donne-lui des arguments en plus, ou ajoute tes propres émulateurs. Borne copie les réglages d'un émulateur avant de l'ouvrir : « Annuler mes changements » les remet. Désactivé (Aide), Borne joue comme avant et garde ce que tu as fait ici pour la prochaine fois.</translation>
     </message>
     <message>
         <source>Borne's emulators</source>
@@ -6844,7 +6888,7 @@
     </message>
     <message>
         <source>No emulator is installed yet: they appear here once Borne has installed them (or you gave their program).</source>
-        <translation>Aucun émulateur installé pour l'instant : ils apparaissent ici une fois installés par Borne (ou quand tu as donné leur programme).</translation>
+        <translation>Aucun émulateur installé pour l'instant : ils apparaissent ici une fois installés par Borne (ou quand tu as donné leur programme).</translation>
     </message>
     <message>
         <source>Settings in %1</source>
@@ -6852,7 +6896,7 @@
     </message>
     <message>
         <source>Extra arguments: %1</source>
-        <translation>Arguments en plus : %1</translation>
+        <translation>Arguments en plus : %1</translation>
     </message>
     <message numerus="yes">
         <source>%n setting(s) of your own on top of Borne's</source>
@@ -6884,15 +6928,15 @@
     </message>
     <message>
         <source>Arguments: %1</source>
-        <translation>Arguments : %1</translation>
+        <translation>Arguments : %1</translation>
     </message>
     <message>
         <source>Plays: %1</source>
-        <translation>Joue : %1</translation>
+        <translation>Joue : %1</translation>
     </message>
     <message>
         <source>Plays no console yet: choose its consoles</source>
-        <translation>Ne joue encore aucune console : choisis ses consoles</translation>
+        <translation>Ne joue encore aucune console : choisis ses consoles</translation>
     </message>
     <message>
         <source>Program</source>
@@ -6908,7 +6952,7 @@
     </message>
     <message>
         <source>Any program: give its path, then its arguments ({rom} stands for the game's file) and the consoles it plays. It is offered beside Borne's for those consoles, and for each game.</source>
-        <translation>N'importe quel programme : donne son chemin, puis ses arguments ({rom} représente le fichier du jeu) et les consoles qu'il joue. Il est proposé à côté de ceux de Borne pour ces consoles, et pour chaque jeu.</translation>
+        <translation>N'importe quel programme : donne son chemin, puis ses arguments ({rom} représente le fichier du jeu) et les consoles qu'il joue. Il est proposé à côté de ceux de Borne pour ces consoles, et pour chaque jeu.</translation>
     </message>
     <message>
         <source>Add</source>
@@ -6936,7 +6980,7 @@
     </message>
     <message>
         <source>The background's light and the Store's cards, changed over the Store itself: each value as you like it, and back to Borne's with X. Your values stay as you leave them.</source>
-        <translation>La lumière du fond et les cartes du Store, réglées par-dessus le Store lui-même : chaque valeur à ton goût, et retour à celle de Borne avec X. Tes valeurs restent telles que tu les laisses.</translation>
+        <translation>La lumière du fond et les cartes de la Boutique, réglées par-dessus la Boutique elle-même : chaque valeur à ton goût, et retour à celle de Borne avec X. Tes valeurs restent telles que tu les laisses.</translation>
     </message>
     <message>
         <source>Photo</source>
@@ -6960,7 +7004,7 @@
     </message>
     <message>
         <source>Picture in the Store</source>
-        <translation>Image dans le Store</translation>
+        <translation>Image dans la Boutique</translation>
     </message>
     <message>
         <source>Another of ScreenScraper's pictures of this console (a model, a region)</source>
@@ -6992,7 +7036,7 @@
     </message>
     <message>
         <source>When something goes wrong: a report to share. Developer mode shows the technical settings.</source>
-        <translation>Quand quelque chose ne va pas : un rapport à partager. Le mode développeur affiche les réglages techniques.</translation>
+        <translation>Quand quelque chose ne va pas : un rapport à partager. Le mode développeur affiche les réglages techniques.</translation>
     </message>
     <message>
         <source>This device</source>
@@ -7004,11 +7048,11 @@
     </message>
     <message>
         <source>Shows the technical settings (every option of the emulators, a console's own picture and controls, each button of the controller, the update channel) and a Developer section: measurements, the emulators opened on their own interface, emulators of your own. Off, what you set stays applied.</source>
-        <translation>Affiche les réglages techniques (toutes les options des émulateurs, l'image et les contrôles propres à une console, chaque bouton de la manette, le canal de mise à jour) et une section Développeur : mesures, émulateurs ouverts sur leur propre interface, émulateurs à toi. Désactivé, ce que tu as réglé reste appliqué.</translation>
+        <translation>Affiche les réglages techniques (toutes les options des émulateurs, l'image et les contrôles propres à une console, chaque bouton de la manette, le canal de mise à jour) et une section Développeur : mesures, émulateurs ouverts sur leur propre interface, émulateurs à toi. Désactivé, ce que tu as réglé reste appliqué.</translation>
     </message>
     <message>
         <source>Borne itself: its size, animations and sounds.</source>
-        <translation>Borne lui-même : sa taille, ses animations et ses sons.</translation>
+        <translation>Borne lui-même : sa taille, ses animations et ses sons.</translation>
     </message>
     <message>
         <source>Interface</source>
@@ -7028,11 +7072,11 @@
     </message>
     <message>
         <source>games: %1</source>
-        <translation>jeux : %1</translation>
+        <translation>jeux : %1</translation>
     </message>
     <message>
         <source>Borne's language, and the language games start in: the same, or each its own.</source>
-        <translation>La langue de Borne, et celle dans laquelle les jeux démarrent : la même, ou chacune la sienne.</translation>
+        <translation>La langue de Borne, et celle dans laquelle les jeux démarrent : la même, ou chacune la sienne.</translation>
     </message>
     <message>
         <source>Check this device</source>
@@ -7040,7 +7084,7 @@
     </message>
     <message>
         <source>Five short steps: the sound, the picture, every button. What you see goes into the diagnostic report</source>
-        <translation>Cinq étapes courtes : le son, l’image, chaque bouton. Ce que tu constates va dans le rapport de diagnostic</translation>
+        <translation>Cinq étapes courtes : le son, l’image, chaque bouton. Ce que tu constates va dans le rapport de diagnostic</translation>
     </message>
     <message>
         <source>Start</source>
@@ -7068,7 +7112,7 @@
     </message>
     <message>
         <source>Many older games have none: shown, or hidden with the games rated too old.</source>
-        <translation>Beaucoup de jeux anciens n’en ont pas : affichés, ou masqués avec les jeux classés trop âgés.</translation>
+        <translation>Beaucoup de jeux anciens n’en ont pas : affichés, ou masqués avec les jeux classés trop âgés.</translation>
     </message>
     <message>
         <source>Parent code</source>
@@ -7080,7 +7124,7 @@
     </message>
     <message>
         <source>Not chosen yet: Borne asks for one when a profile is first set for a child.</source>
-        <translation>Pas encore choisi : Borne en demande un la première fois qu’un profil est réglé pour un enfant.</translation>
+        <translation>Pas encore choisi : Borne en demande un la première fois qu’un profil est réglé pour un enfant.</translation>
     </message>
     <message>
         <source>RetroAchievements</source>
@@ -7096,7 +7140,7 @@
     </message>
     <message>
         <source>Your account on retroachievements.org: RetroArch's games then earn achievements, shown in the game and on its page.</source>
-        <translation>Ton compte sur retroachievements.org : les jeux RetroArch gagnent alors des succès, affichés en jeu et sur leur page.</translation>
+        <translation>Ton compte sur retroachievements.org : les jeux RetroArch gagnent alors des succès, affichés en jeu et sur leur page.</translation>
     </message>
     <message>
         <source>Hardcore mode</source>
@@ -7104,7 +7148,7 @@
     </message>
     <message>
         <source>Achievements earned the hard way: no save states, rewind or cheats during the game.</source>
-        <translation>Des succès à la dure : ni sauvegardes d’état, ni retour en arrière, ni triches pendant la partie.</translation>
+        <translation>Des succès à la dure : ni sauvegardes d’état, ni retour en arrière, ni triches pendant la partie.</translation>
     </message>
     <message>
         <source>Any emulator program on this computer, offered beside Borne's for these games</source>
@@ -7112,7 +7156,7 @@
     </message>
     <message>
         <source>Borne has no emulator for this console. Choose one installed on this computer: it is started with the game's file, and Arguments says how ({rom} stands for the file).</source>
-        <translation>Borne n’a pas d’émulateur pour cette console. Choisis-en un installé sur cet ordinateur : il est lancé avec le fichier du jeu, et Arguments dit comment ({rom} désigne le fichier).</translation>
+        <translation>Borne n’a pas d’émulateur pour cette console. Choisis-en un installé sur cet ordinateur : il est lancé avec le fichier du jeu, et Arguments dit comment ({rom} désigne le fichier).</translation>
     </message>
     <message>
         <source>Choose its program</source>
@@ -7128,7 +7172,7 @@
     </message>
     <message>
         <source>Borne has no emulator for these games: add yours below</source>
-        <translation>Borne n’a pas d’émulateur pour ces jeux : ajoute le tien ci-dessous</translation>
+        <translation>Borne n’a pas d’émulateur pour ces jeux : ajoute le tien ci-dessous</translation>
     </message>
     <message>
         <source>Replace</source>
@@ -7140,7 +7184,7 @@
     </message>
     <message>
         <source>Shown on its card in the Store: %1</source>
-        <translation>Affiché sur sa carte dans la Boutique : %1</translation>
+        <translation>Affiché sur sa carte dans la Boutique : %1</translation>
     </message>
     <message>
         <source>A 3D model of this console (.glb, .gltf or .obj), from a 3D models site, shown on its card in the Store instead of Borne's. Or put it in %1 named %2.glb</source>
@@ -7156,7 +7200,7 @@
     </message>
     <message>
         <source>Counted from midnight. Five minutes before the end the game pauses to say so; at the end it is saved where it is when the emulator allows, then closed.</source>
-        <translation>Compté depuis minuit. Cinq minutes avant la fin, le jeu se met en pause pour prévenir ; à la fin, il est sauvegardé là où il en est quand l’émulateur le permet, puis fermé.</translation>
+        <translation>Compté depuis minuit. Cinq minutes avant la fin, le jeu se met en pause pour prévenir ; à la fin, il est sauvegardé là où il en est quand l’émulateur le permet, puis fermé.</translation>
     </message>
     <message>
         <source>No limit</source>
@@ -7181,6 +7225,14 @@
     <message>
         <source>3 h</source>
         <translation>3 h</translation>
+    </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation>Téléchargements en arrière-plan</translation>
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
+        <translation>Borne démarre discrètement avec l’ordinateur et termine tes téléchargements, même quand il est fermé</translation>
     </message>
 </context>
 <context>
@@ -7294,10 +7346,6 @@
         <translation>Jamais joué</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h de jeu</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>Favoris</translation>
     </message>
@@ -7385,6 +7433,22 @@
         <source>Surprise me</source>
         <translation>Surprends-moi</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 h %2</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de jeu</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7398,7 +7462,7 @@
     </message>
     <message>
         <source>Change the RomM server?</source>
-        <translation>Changer de serveur RomM ?</translation>
+        <translation>Changer de serveur RomM ?</translation>
     </message>
     <message>
         <source>Every profile will have to be paired again with the new server.</source>
@@ -7415,18 +7479,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1 h %2</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>Année</translation>
@@ -7449,7 +7501,7 @@
     </message>
     <message>
         <source>Each game you play from now on is counted here: your time, your most played games and consoles, year after year.</source>
-        <translation>Chaque partie que tu joues à partir de maintenant est comptée ici : ton temps, tes jeux et tes consoles les plus joués, année après année.</translation>
+        <translation>Chaque partie que tu joues à partir de maintenant est comptée ici : ton temps, tes jeux et tes consoles les plus joués, année après année.</translation>
     </message>
     <message>
         <source>of play</source>
@@ -7489,7 +7541,7 @@
     </message>
     <message>
         <source>Since your first game in Borne: %1. The years count from version 0.3 on.</source>
-        <translation>Depuis ta première partie dans Borne : %1. Les années sont comptées à partir de la version 0.3.</translation>
+        <translation>Depuis ta première partie dans Borne : %1. Les années sont comptées à partir de la version 0.3.</translation>
     </message>
 </context>
 <context>
@@ -7534,11 +7586,11 @@
     </message>
     <message>
         <source>Borne plays the games of your RomM server, with a controller, on this screen. A few steps and your library is here: the language, your server, who plays, then the consoles to set up.</source>
-        <translation>Borne lance les jeux de ton serveur RomM, à la manette, sur cet écran. Quelques étapes et ta bibliothèque est là : la langue, ton serveur, qui joue, puis les consoles à préparer.</translation>
+        <translation>Borne lance les jeux de ton serveur RomM, à la manette, sur cet écran. Quelques étapes et ta bibliothèque est là : la langue, ton serveur, qui joue, puis les consoles à préparer.</translation>
     </message>
     <message>
         <source>Controller ready: %1</source>
-        <translation>Manette prête : %1</translation>
+        <translation>Manette prête : %1</translation>
     </message>
     <message numerus="yes">
         <source>%n controller(s) ready: %1</source>
@@ -7546,7 +7598,7 @@
     </message>
     <message>
         <source>No controller yet: plug one in, or use the keyboard (arrows, Enter).</source>
-        <translation>Pas encore de manette : branches-en une, ou utilise le clavier (flèches, Entrée).</translation>
+        <translation>Pas encore de manette : branches-en une, ou utilise le clavier (flèches, Entrée).</translation>
     </message>
     <message>
         <source>Language</source>
@@ -7561,7 +7613,7 @@
     <name>WhoPlays</name>
     <message>
         <source>Who's playing?</source>
-        <translation>Qui joue ?</translation>
+        <translation>Qui joue ?</translation>
     </message>
     <message>
         <source>%1 · each player presses A on their controller to join, B to leave. Start, or A again on player 1's, starts the game.</source>

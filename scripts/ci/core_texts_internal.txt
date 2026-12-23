@@ -45,3 +45,7 @@ no disc
 no disc name
 minutes: 30, 60, 90, 120 or 180
 no active profile
+systemd refused the service
+systemd did not start the service
+launchd did not start it
+the registry refused it

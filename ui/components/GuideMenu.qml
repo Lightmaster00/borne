@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 // core) and opens this. Back to the game first; then save or load where you are (RetroArch, its
 // first slot) or take a screenshot, another disc, the manual, and quitting. Select + Start again quits at once.
 import QtQuick
+import QtQuick.Effects
 import Borne.Theme
 
 Item {
@@ -91,42 +92,75 @@ Item {
                 font { family: guide.theme.fontFamily; pixelSize: 18 }
                 bottomPadding: 16
             }
-            Repeater {
-                model: guide.items
-                Rectangle {
-                    id: entry
-                    required property var modelData
-                    required property int index
-                    readonly property bool focused: guide.index === entry.index
-                    width: col.width
-                    height: entry.modelData.hint ? 78 : 62
-                    radius: 18
-                    color: entry.focused ? guide.theme.fg : "transparent"
-                    Behavior on color { ColorAnimation { duration: 110 } }
+            // A game on several discs makes a long list: it scrolls, the title and the way out stay.
+            Item {
+                width: parent.width
+                height: list.height
+                ScrollFade { id: listFade; theme: guide.theme; view: list }
+                Flickable {
+                    id: list
+                    width: parent.width
+                    height: Math.min(entries.height, guide.height - 330)
+                    contentHeight: entries.height
+                    clip: true
+                    interactive: false
+                    layer.enabled: listFade.on
+                    layer.textureSize: guide.theme ? guide.theme.tex(width, height) : Qt.size(0, 0)
+                    layer.effect: MultiEffect { maskEnabled: true; maskSource: listFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
+                    Behavior on contentY { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    function follow() {
+                        const it = lines.itemAt(guide.index)
+                        if (it) contentY = Math.max(0, Math.min(contentHeight - height, Math.max(it.y + it.height + 48 - height, Math.min(contentY, it.y - 48))))
+                    }
+                    Connections { target: guide; function onIndexChanged() { list.follow() } function onShownChanged() { Qt.callLater(list.follow) } }
                     Column {
-                        anchors { left: parent.left; leftMargin: 24; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
-                        spacing: 2
-                        Text {
-                            text: entry.modelData.label
-                            color: entry.focused ? guide.theme.bg : entry.modelData.id === "quit" ? guide.theme.badSoft : guide.theme.fg
-                            font { family: guide.theme.fontFamily; pixelSize: 23; weight: entry.focused ? Font.Bold : Font.DemiBold }
+                        id: entries
+                        width: list.width
+                        spacing: 8
+                    Repeater {
+                        id: lines
+                        model: guide.items
+                        Rectangle {
+                            id: entry
+                            required property var modelData
+                            required property int index
+                            readonly property bool focused: guide.index === entry.index
+                            width: entries.width
+                            height: entry.modelData.hint ? 78 : 62
+                            radius: 18
+                            color: entry.focused ? guide.theme.fg : "transparent"
+                            Behavior on color { ColorAnimation { duration: 110 } }
+                            Column {
+                                anchors { left: parent.left; leftMargin: 24; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
+                                spacing: 2
+                                Text {
+                                    text: entry.modelData.label
+                                    color: entry.focused ? guide.theme.bg : entry.modelData.id === "quit" ? guide.theme.badSoft : guide.theme.fg
+                                    font { family: guide.theme.fontFamily; pixelSize: 23; weight: entry.focused ? Font.Bold : Font.DemiBold }
+                                }
+                                Text {
+                                    visible: !!entry.modelData.hint
+                                    text: entry.modelData.hint
+                                    color: entry.focused ? Qt.rgba(0, 0, 0, 0.62) : guide.theme.fgMuted
+                                    font { family: guide.theme.fontFamily; pixelSize: 16 }
+                                }
+                            }
                         }
-                        Text {
-                            visible: !!entry.modelData.hint
-                            text: entry.modelData.hint
-                            color: entry.focused ? Qt.rgba(0, 0, 0, 0.62) : guide.theme.fgMuted
-                            font { family: guide.theme.fontFamily; pixelSize: 16 }
-                        }
+                    }
                     }
                 }
             }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                topPadding: 14
+                topPadding: 10; bottomPadding: 10
                 text: qsTr("Select + Start again: quit at once")
                 color: guide.theme.fgFaint
                 font { family: guide.theme.fontFamily; pixelSize: 16 }
+            }
+            HintBar {
+                theme: guide.theme
+                hints: [["A", qsTr("Choose"), "a"]].concat(guide.items.length > 1 ? [["B", qsTr("Back to the game"), "b"]] : [])
             }
         }
     }

@@ -12,6 +12,7 @@
 //!
 //! Options:
 //!   --no-ui           core only (prints the addresses; development and tests)
+//!   --background     waits in the background and downloads while Borne is closed (background.rs)
 //!   --add-to-steam    adds Borne to Steam as a non-Steam game (steam.rs) and exits
 //!   --ui <binary>     path to the UI (default: <package>/bin/borne-ui)
 //!   --version         prints the version, build and commit
@@ -20,6 +21,7 @@
 
 mod achievements;
 mod api;
+mod background;
 mod backup;
 mod bezel;
 mod catalog;
@@ -158,6 +160,21 @@ fn main() {
         crate::logfile::write("main", &format!("cannot create {}: {e}", paths.root.display()));
         std::process::exit(1);
     }
+    // Before the log file: this process stays for days, the log is Borne's.
+    if args.iter().any(|a| a == "--background") {
+        background::resident(&paths);
+        return;
+    }
+    let background_worker = args.iter().any(|a| a == "--background-worker");
+    // The queue is one process's at a time: Borne's, or the background's while Borne is closed.
+    let _queue = if background_worker {
+        match background::guard(&paths) {
+            Some(l) => Some(l),
+            None => return,
+        }
+    } else {
+        background::take_over(&paths)
+    };
     logfile::init(paths.root.join("logs"));
     // A panic anywhere (an API request, a background task) goes to the log file too, so that a
     // diagnostic report says what failed instead of only "core unreachable".
@@ -203,6 +220,10 @@ fn main() {
         online: AtomicBool::new(false),
         debug_input: std::env::var("BORNE_DEBUG_INPUT").as_deref() == Ok("1"),
     });
+
+    if background_worker {
+        background::worker(&app);
+    }
 
     {
         let hub = app.hub.clone();
@@ -287,6 +308,11 @@ fn main() {
                 }
             }
         });
+    }
+
+    if !no_ui {
+        let app = app.clone();
+        std::thread::spawn(move || background::apply(&app));
     }
 
     if no_ui {

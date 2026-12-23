@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 // Gamepad: up/down moves in the focused column (group titles are skipped), right enters a section,
 // left goes back to the sections, left/right inside a row of choices, A to choose or open, B back.
 import QtQuick
+import QtQuick.Effects
 import "CoreText.js" as CoreText
 import "Display.js" as Display
 import "EmuOptions.js" as EmuOptions
@@ -319,7 +320,8 @@ Item {
         // Emulators of the player's own for this console: the only way to play a console Borne
         // has none for (Switch 2, PS5…), beside Borne's in developer mode.
         const mine = (settings && settings.dev ? settings.dev.own : []).filter(o => o.consoles.indexOf(c.slug) >= 0)
-        const builtIn = c.choices.filter(x => !String(x.id).startsWith("!")).length
+        // ("!" only marks a program of its own rather than a RetroArch core: Eden, Dolphin….)
+        const builtIn = c.choices.filter(x => !mine.some(o => "!" + o.id === String(x.id))).length
         if (!builtIn || devOn || mine.length) {
             mine.forEach(o => rows.push({ id: "dev-own:" + o.id, kind: "buttons", title: o.name,
                 desc: [o.exe + (o.found ? "" : "  ⚠ " + qsTr("not found")), qsTr("Arguments: %1").arg(o.args || "{rom}")].join("\n"),
@@ -556,6 +558,11 @@ Item {
         if (id === "games") return [
             group(qsTr("Installation")),
             { id: "install", kind: "cards", selected: installMode },
+            { id: "background", kind: "chips", title: qsTr("Downloads with Borne closed"),
+              desc: settings && settings.background && settings.background.error ? CoreText.tr(settings.background.error)
+                    : qsTr("Borne starts quietly with the computer and finishes your downloads, even when it is closed"),
+              selected: settings && settings.background && (!settings.background.on || settings.background.error) ? "off" : "on",
+              items: settings && settings.background && settings.background.error ? onOff().filter(x => x.id === "off") : onOff() },
             { id: "cache", kind: "chips", title: qsTr("Space for network play"), desc: qsTr("Disk space Borne keeps for games played from the network (without downloading them), so they start faster next time"),
               selected: settings && settings.stream.cache_limit_mb ? String(Math.round(settings.stream.cache_limit_mb / 1024)) : "20",
               items: cacheSizes.map(g => ({ id: String(g), label: qsTr("%1 GB").arg(g) })) },
@@ -687,6 +694,7 @@ Item {
     // Rows come and go (a choice can show or hide others): keep the focus on a real row, and give
     // new rows their current choice.
     onRowsChanged: {
+        seek()
         if (row >= rows.length || (rows[row] && (rows[row].kind === "header" || rows[row].kind === "note" || rows[row].kind === "thumbs")))
             row = row >= rows.length ? step(rows.length, -1) : step(row, 1) !== row ? step(row, 1) : step(row, -1)
         const c = Object.assign({}, cols)
@@ -713,8 +721,24 @@ Item {
         selectSection(i)
         if (parts[0] === "consoles" && parts[1]) openConsole(parts[1])
         inRows = true
+        // Come for a file it lacks: straight to that file's line.
+        const files = consoleSlug && sysFiles ? sysFiles.consoles.find(c => c.slug === consoleSlug) : null
+        const lack = files ? files.items.find(i => i.required && !i.files.length) : null
+        wanted = lack ? "sf:" + consoleSlug + "/" + lack.id : ""
+        seek()
         if (row < 0 || rows[row] === undefined || rows[row].kind === "header" || rows[row].kind === "note" || rows[row].kind === "thumbs") row = firstRow()
     }
+    // A line to select once it is there: a console's options come a moment after its page and move
+    // the lines below them. Forgotten at the first button.
+    property string wanted: ""
+    function seek() {
+        const i = wanted !== "" ? rows.findIndex(r => r.id === wanted) : -1
+        if (i < 0) return
+        row = i
+        settle.restart()
+    }
+    // Brought into view once the lines have their places.
+    Timer { id: settle; interval: 80; onTriggered: { const it = lines.itemAt(page.row); if (it) rowsView.ensure(it) } }
     function openConsole(slug) {
         consoleRow = row
         consoleDisplay = null; consoleOpts = null; consoleControls = null
@@ -738,6 +762,7 @@ Item {
         else if (r.id === "cache") page.action("cache", Number(item.id) * 1024)
         else if (r.id === "channel") page.action("channel", item.id)
         else if (r.id === "auto") page.action("auto", item.id === "on")
+        else if (r.id === "background") page.action("background", item.id === "on")
         else if (r.id === "savesync") page.action("savesync", item.id === "on")
         else if (r.id === "shareplay") page.action("shareplay", item.id === "on")
         else if (r.id === "kid" || r.id === "kid-unrated" || r.id === "kid-netplay" || r.id === "ra-hardcore") page.action(r.id, item.id)
@@ -764,6 +789,7 @@ Item {
     // Whose controls the rows change: the console open, else every game.
     function ctlScope() { return consoleSlug ? "console:" + consoleSlug : "all" }
     function handle(a) {
+        wanted = ""
         if (a === "b" || a === "start") {
             if (inRows && a === "b" && consoleSlug) { closeConsole(); return }
             if (inRows && a === "b") { inRows = false; return }
@@ -842,13 +868,13 @@ Item {
                         width: parent.width - 60
                         spacing: 2
                         Text { width: parent.width; elide: Text.ElideRight; text: sec.modelData.name; color: sec.focusedHere ? page.theme.bg : sec.current ? page.theme.fg : page.theme.fgMuted; font { family: page.theme.fontFamily; pixelSize: 21; weight: sec.current ? Font.ExtraBold : Font.DemiBold } }
-                        Text { visible: sec.current; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.modelData.warn ? page.theme.bad : sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
+                        Text { visible: sec.current; width: parent.width; elide: Text.ElideRight; text: sec.modelData.hint; color: sec.modelData.warn ? (sec.focusedHere ? page.theme.badInk : page.theme.bad) : sec.focusedHere ? Qt.rgba(0, 0, 0, 0.6) : page.theme.fgFaint; font { family: page.theme.fontFamily; pixelSize: 16; weight: Font.Medium } }
                     }
                     // Something to fix there.
                     Rectangle {
                         visible: !!sec.modelData.warn
                         anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
-                        width: 10; height: 10; radius: 5; color: page.theme.bad
+                        width: 10; height: 10; radius: 5; color: sec.focusedHere ? page.theme.badInk : page.theme.bad
                     }
                 }
             }
@@ -869,8 +895,12 @@ Item {
     }
 
     // ---------- rows, in a floating panel (scroll to follow the selection when there are many) ----------
+    ScrollFade { id: rowsFade; theme: page.theme; view: rowsView }
     Flickable {
         id: rowsView
+        layer.enabled: rowsFade.on
+        layer.textureSize: page.theme ? page.theme.tex(width, height) : Qt.size(0, 0)
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: rowsFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         x: side.width + 40; y: 52
         width: Math.min(1500, parent.width - x - 60)
         height: parent.height - y - 24
@@ -880,8 +910,8 @@ Item {
         Behavior on contentY { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         function ensure(item) {
             const top = item.y, bottom = item.y + item.height
-            if (top - 24 < contentY) contentY = Math.max(0, top - 24)
-            else if (bottom + 24 > contentY + height) contentY = Math.min(contentHeight - height, bottom + 24 - height)
+            if (top - 48 < contentY) contentY = Math.max(0, top - 48)
+            else if (bottom + 48 > contentY + height) contentY = Math.max(0, Math.min(contentHeight - height, bottom + 48 - height))
         }
         Connections { target: page; function onSectionChanged() { rowsView.contentY = 0 } function onConsoleSlugChanged() { rowsView.contentY = 0 } }
     Column {
@@ -914,6 +944,7 @@ Item {
         }
 
         Repeater {
+            id: lines
             model: page.rows
             Item {
                 id: rowItem

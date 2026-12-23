@@ -9,6 +9,8 @@ function entries() {
     return [
         // Games and playing
         ["a game is already running", qsTr("a game is already running")],
+        ["not available in the Flatpak version yet", qsTr("not available in the Flatpak version yet")],
+        ["not available in this copy of Borne", qsTr("not available in this copy of Borne")],
         ["the Switch keys (prod.keys) cannot read this game: their header_key is wrong or damaged; take prod.keys again from your Switch", qsTr("the Switch keys (prod.keys) cannot read this game: their header_key is wrong or damaged; take prod.keys again from your Switch")],
         ["this game needs newer Switch keys (master key {}; yours stop at {}): take prod.keys and the firmware again from a Switch updated since the game came out", qsTr("this game needs newer Switch keys (master key %1; yours stop at %2): take prod.keys and the firmware again from a Switch updated since the game came out")],
         ["this file holds an update, not the game itself: add the base game to this game on RomM", qsTr("this file holds an update, not the game itself: add the base game to this game on RomM")],
@@ -191,6 +193,7 @@ function entries() {
         ["empty address", qsTr("empty address")],
         ["invalid profile name (1 to 40 characters)", qsTr("invalid profile name (1 to 40 characters)")],
         ["unknown profile", qsTr("unknown profile")],
+        ["unreadable RomM response ({})", qsTr("unreadable RomM response (%1)")],
         ["RomM answered {}: {}", qsTr("RomM answered %1: %2")],
         // ScreenScraper
         ["no ScreenScraper account", qsTr("no ScreenScraper account")],
@@ -357,6 +360,11 @@ function tr(text) {
                 return out
             }
         }
+    }
+    // Whatever the site asked (an emulator's, GitHub, ScreenScraper): no network in plain words.
+    if (/failed to lookup address|dns error|network is unreachable/i.test(text)) {
+        const who = text.match(/^([^:\/]{1,40}): /)
+        return (who && !/^(https?|io)$/.test(who[1]) ? who[1] + ": " : "") + qsTr("no Internet access, or the site does not answer")
     }
     return text
 }

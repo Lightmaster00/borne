@@ -68,7 +68,7 @@ Rectangle {
             id: cycler
             visible: row.kind === "chips"
             spacing: 8
-            width: Math.min(380, Math.max(160, valueRow.implicitWidth))
+            width: Math.min(500, Math.max(160, valueRow.implicitWidth))
             Row {
                 id: valueRow
                 anchors.right: parent.right
@@ -84,7 +84,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
                         anchors.right: parent.right
-                        width: Math.min(implicitWidth, 300)
+                        width: Math.min(implicitWidth, 420)
                         horizontalAlignment: Text.AlignRight
                         elide: Text.ElideRight
                         text: row.picked ? row.picked.label : ""
@@ -135,12 +135,12 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 height: 34; radius: 17
                 width: badgeText.implicitWidth + 28
-                color: row.tone === "bad" ? row.theme.badTint : row.tone === "ok" ? row.theme.accentSoft : row.lit ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.08)
+                color: row.lit && row.tone === "bad" ? Qt.rgba(0.7, 0.15, 0.12, 0.12) : row.tone === "bad" ? row.theme.badTint : row.tone === "ok" && !row.lit ? row.theme.accentSoft : row.lit ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.08)
                 Text {
                     id: badgeText
                     anchors.centerIn: parent
                     text: row.badge
-                    color: row.tone === "bad" ? row.theme.badSoft : row.tone === "ok" ? row.theme.accent : row.soft
+                    color: row.lit ? (row.tone === "bad" ? row.theme.badInk : row.ink) : row.tone === "bad" ? row.theme.badSoft : row.tone === "ok" ? row.theme.accentInk : row.soft
                     font { family: row.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
                 }
             }
@@ -157,7 +157,7 @@ Rectangle {
         Flow {
             id: buttons
             visible: row.kind === "buttons"
-            width: Math.min(implicitW, 560)
+            width: Math.min(implicitW, 640)
             readonly property real implicitW: {
                 let w = 0
                 for (let i = 0; i < btnRep.count; i++) { const it = btnRep.itemAt(i); if (it) w += it.width + 10 }

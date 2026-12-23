@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 // Gamepad-driven on-screen keyboard (RomM server address, profile names).
-// D-pad: move · A: key · B: erase · X: shift · Y: space · Start: confirm.
+// D-pad: move · A: key · B: erase · X: shift (one letter) · a stick pressed: capitals, until pressed
+// again · Y: space · Start: confirm.
 // A physical keyboard works too (see typeText / Main.qml).
 // Letter layout: AZERTY for French, QWERTY otherwise, unless switched with the "AZERTY / QWERTY"
 // key (remembered).
@@ -15,7 +16,9 @@ Item {
     property string placeholder: ""
     property bool secret: false         // passwords: dots instead of the letters
     property int maxLength: 200
-    property bool shift: false
+    property bool shift: false          // the next letter only
+    property bool caps: false           // every letter, until a stick is pressed again
+    readonly property bool upper: caps !== shift
     property int row: 1
     property int col: 0
     // False while the pad is elsewhere (the search's criteria): no key shown as the current one.
@@ -43,9 +46,13 @@ Item {
     implicitWidth: 10 * keyW + 9 * gap
     implicitHeight: field.height + 24 + 6 * keyH + 5 * gap
 
+    // With shift, the figures and signs give the other signs (a password may hold any): shown small
+    // on their keys.
+    readonly property var alt: ({ "1": "!", "2": "\"", "3": "'", "4": "$", "5": "€", "6": "^", "7": "*", "8": "(", "9": ")", "0": "+",
+                                  "_": ",", "@": ";", "?": "<", "=": ">", "&": "[", "%": "]", "#": "|", "~": "\\", ".": "{", ":": "}", "/": "`" })
     function label(r, c) {
         const k = letters[r][c]
-        return (r < 5 && shift) ? k.toUpperCase() : k
+        return (r < 5 && upper) ? (alt[k] || k.toUpperCase()) : k
     }
     function typeText(t) {
         if (text.length + t.length <= maxLength) text += t
@@ -53,7 +60,7 @@ Item {
     function backspace() { text = text.slice(0, -1) }
     function press() {
         if (row === 5) {
-            if (col === 0) shift = !shift
+            if (col === 0) { if (caps) caps = false; else shift = !shift }
             else if (col === 1) kbPrefs.layout = azerty ? "qwerty" : "azerty"
             else if (col === 2) typeText(" ")
             else if (col === 3) backspace()
@@ -77,6 +84,7 @@ Item {
         else if (a === "a") press()
         else if (a === "b") { if (text.length) backspace(); else cancelled() }
         else if (a === "x") shift = !shift
+        else if (a === "l3" || a === "r3") { caps = !caps; shift = false }
         else if (a === "y") typeText(" ")
         else if (a === "start") accepted(text)
         else if (a === "select") cancelled()
@@ -125,9 +133,16 @@ Item {
                         height: kb.keyH
                         radius: 8
                         color: cur ? kb.theme.accent : (wide ? kb.theme.bg2 : Qt.rgba(1, 1, 1, 0.06))
-                        border { width: keyRow.r === 5 && index === 0 && kb.shift ? 2 : 0; color: kb.theme.accent }
+                        border { width: keyRow.r === 5 && index === 0 && kb.upper ? 2 : 0; color: kb.theme.accent }
                         scale: cur ? 1.06 : 1
                         Behavior on scale { NumberAnimation { duration: 90 } }
+                        Text {
+                            anchors { right: parent.right; top: parent.top; rightMargin: 9; topMargin: 5 }
+                            visible: !parent.wide && !kb.upper && text !== ""
+                            text: parent.wide ? "" : kb.alt[kb.letters[keyRow.r][entry.index]] || ""
+                            color: parent.cur ? kb.theme.accentFg : kb.theme.fgFaint
+                            font { family: kb.theme.fontFamily; pixelSize: 14; weight: Font.DemiBold }
+                        }
                         Text {
                             anchors.centerIn: parent
                             text: kb.label(keyRow.r, entry.index)

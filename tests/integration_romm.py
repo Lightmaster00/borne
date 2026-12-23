@@ -536,7 +536,11 @@ try:
     check(s == 200 and p["id"] == p1["id"] and p["paired"], "signing in again with the password keeps the account's profile")
     s, acc = call(api, "GET", "/api/v1/romm/accounts")
     names = {a["username"]: a for a in (acc["accounts"] or [])}
-    check(ADMIN in names and USER2 in names and names[ADMIN]["profile"] == p1["id"], "an administrator's profile lists the server's accounts")
+    version = tuple(int(x) for x in re.findall(r"\d+", romm("GET", "/api/heartbeat")["SYSTEM"]["VERSION"])[:2])
+    if version < (5, 5):
+        check(ADMIN in names and USER2 in names and names[ADMIN]["profile"] == p1["id"], "an administrator's profile lists the server's accounts")
+    else:
+        check(acc["accounts"] is None, "RomM 5.5 lets no device list its accounts: the name is typed")
     call(api, "DELETE", f"/api/v1/profiles/{p2['id']}")
     s, p = call(api, "POST", "/api/v1/profiles/login", {"username": USER2, "password": PWD2})
     check(s == 200 and p["paired"] and p["romm_user"] == USER2, "a profile added by picking the account and typing its password")

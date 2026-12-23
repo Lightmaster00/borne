@@ -1724,6 +1724,22 @@
         <source>no game running</source>
         <translation>no hay ningún juego en curso</translation>
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation>respuesta de RomM ilegible (%1)</translation>
+    </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>sin acceso a Internet, o el sitio no responde</translation>
+    </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation>aún no disponible en la versión Flatpak</translation>
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation>no disponible en esta copia de Borne</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2100,6 +2116,10 @@
     <message>
         <source>Skip</source>
         <translation>Omitir</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -2637,6 +2657,10 @@
         <source>%n h left</source>
         <translation><numerusform>quedan %n h</numerusform><numerusform>quedan %n h</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>RomM tiene este juego en su lista, pero ya no encuentra su archivo: movido, renombrado, o su disco no está. Escanea la biblioteca en RomM y vuelve a intentarlo.</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -2890,6 +2914,18 @@
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>Los amigos juegan juntos desde la página de cualquier juego. Una invitación llega sobre lo que estés viendo.</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Elegir</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Rechazar</translation>
     </message>
 </context>
 <context>
@@ -3200,14 +3236,6 @@
     <message>
         <source>Your play time</source>
         <translation>Tu tiempo de juego</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
     </message>
     <message>
         <source>Not played yet</source>
@@ -3907,6 +3935,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation>Quedan cinco minutos de juego hoy: guarda tu partida ahora</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>Elegir</translation>
+    </message>
 </context>
 <context>
     <name>HomeChrome</name>
@@ -3934,8 +3966,8 @@
         <translation>Portadas: quedan %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A: verlo ahora</translation>
+        <source>See it now</source>
+        <translation>Verla ahora</translation>
     </message>
 </context>
 <context>
@@ -3992,14 +4024,6 @@
         <translation><numerusform>%n juego listo para jugar, el último jugado primero</numerusform><numerusform>%n juegos listos para jugar, el último jugado primero</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h jugadas</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>%1 min jugados</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>Colecciones</translation>
     </message>
@@ -4022,6 +4046,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>Aún no hay favoritos. En la página de un juego, el corazón lo añade aquí.</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de juego</translation>
     </message>
     <message>
         <source>All your hack-ROMs</source>
@@ -4679,6 +4707,14 @@
         <translation>Sorpréndeme</translation>
     </message>
     <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation>Tus descargas continúan con Borne cerrado.</translation>
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation>Tus descargas esperan y siguen la próxima vez que abras Borne.</translation>
+    </message>
+    <message>
         <source>All my hack-ROMs</source>
         <translation>Todos mis hacks de ROM</translation>
     </message>
@@ -4763,6 +4799,10 @@
     <message>
         <source>Esc</source>
         <translation>Esc</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Mayúsculas</translation>
     </message>
 </context>
 <context>
@@ -5137,10 +5177,6 @@
         <translation>Borrar</translation>
     </message>
     <message>
-        <source>Shift</source>
-        <translation>Mayús</translation>
-    </message>
-    <message>
         <source>Space</source>
         <translation>Espacio</translation>
     </message>
@@ -5151,6 +5187,14 @@
     <message>
         <source>Enter</source>
         <translation>Intro</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>Mayúsculas</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
     </message>
 </context>
 <context>
@@ -7182,6 +7226,14 @@
         <source>3 h</source>
         <translation>3 h</translation>
     </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation>Descargas con Borne cerrado</translation>
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
+        <translation>Borne se inicia discretamente con el ordenador y termina tus descargas, incluso cerrado</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7318,10 +7370,6 @@
         <translation>Nunca jugado</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>%1 h jugadas</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>Favoritos</translation>
     </message>
@@ -7385,6 +7433,22 @@
         <source>Surprise me</source>
         <translation>Sorpréndeme</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 h %2</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>%1 de juego</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7415,18 +7479,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1 h %2</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>Año</translation>

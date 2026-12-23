@@ -21,6 +21,8 @@ QtObject {
     readonly property color ink: "#05060A"
     readonly property int inkOffset: 4
     readonly property color bad: "#FF7B7B"
+    // The same on a light ground (the selected line).
+    readonly property color badInk: "#B3261E"
     readonly property color badTint: Qt.rgba(1, 0.48, 0.48, 0.16)
 
     // Pixels per design unit on screen: the scene's scale times the screen's density (Retina 2).
@@ -52,6 +54,15 @@ QtObject {
     // Text on the accent: white on the consoles' strong colours, dark on light ones.
     readonly property color accentFg: accent.hslLightness > 0.62 ? bg : "#FFFFFF"
     readonly property color halo: Qt.rgba(accent.r, accent.g, accent.b, 0.45)
+    // A colour made readable as text on Borne's dark: lightened until it stands out (the deep blue
+    // or purple of some consoles does not, as it is).
+    function legible(c) {
+        let k = Qt.lighter(c, 1.0)
+        const lum = x => 0.2126 * Math.pow(x.r, 2.2) + 0.7152 * Math.pow(x.g, 2.2) + 0.0722 * Math.pow(x.b, 2.2)
+        for (let l = k.hslLightness; lum(k) < 0.24 && l < 0.86; l += 0.03) k = Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, l, 1)
+        return k
+    }
+    readonly property color accentInk: legible(accent)
     readonly property color focusRing: fg
     Behavior on accent { ColorAnimation { duration: 600 } }
 
@@ -59,14 +70,17 @@ QtObject {
     readonly property color surface: glass
     readonly property color raised: glassRaised
     readonly property color line: glassEdge
-    readonly property color panel: Qt.rgba(0.06, 0.07, 0.09, 0.86)
+    readonly property color panel: Qt.rgba(0.066, 0.066, 0.084, 0.96)
     readonly property color panelBorder: glassEdge
     readonly property color status: fg
     readonly property color statusSoft: fg
     readonly property color statusTint: glass
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, 0.16)
     readonly property color badSoft: "#FFD0D0"
-    readonly property color ok: accent
+    readonly property color ok: accentInk
+    // The sheet of the panels over the library (a folder, the downloads, the statistics): nearly
+    // opaque, so the page behind never reads through their texts.
+    readonly property color sheet: Qt.rgba(0.106, 0.104, 0.126, 0.985)
     readonly property color bg2: panel
 
     // ---------- Type ----------

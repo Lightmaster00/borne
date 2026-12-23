@@ -1724,6 +1724,22 @@
         <source>no game running</source>
         <translation>没有正在运行的游戏</translation>
     </message>
+    <message>
+        <source>unreadable RomM response (%1)</source>
+        <translation>无法读取 RomM 的响应（%1）</translation>
+    </message>
+    <message>
+        <source>no Internet access, or the site does not answer</source>
+        <translation>无法访问互联网，或该网站没有响应</translation>
+    </message>
+    <message>
+        <source>not available in the Flatpak version yet</source>
+        <translation>Flatpak 版本暂不支持</translation>
+    </message>
+    <message>
+        <source>not available in this copy of Borne</source>
+        <translation>此 Borne 副本不支持</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2100,6 +2116,10 @@
     <message>
         <source>Skip</source>
         <translation>跳过</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
     </message>
 </context>
 <context>
@@ -2637,6 +2657,10 @@
         <source>%n h left</source>
         <translation><numerusform>剩余 %n 小时</numerusform></translation>
     </message>
+    <message>
+        <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
+        <translation>RomM 的列表中有此游戏，但找不到其文件：可能已移动、重命名，或磁盘未连接。请在 RomM 中扫描游戏库，然后重试。</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -2890,6 +2914,18 @@
     <message>
         <source>Friends play together from any game's page. An invitation arrives over whatever is on screen.</source>
         <translation>好友可以从任意游戏页面一起游玩。邀请会显示在当前屏幕上方。</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>选择</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>拒绝</translation>
     </message>
 </context>
 <context>
@@ -3200,14 +3236,6 @@
     <message>
         <source>Your play time</source>
         <translation>你的游戏时长</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 小时</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 分钟</translation>
     </message>
     <message>
         <source>Not played yet</source>
@@ -3907,6 +3935,10 @@
         <source>Five minutes of play left today: save your game now</source>
         <translation>今天还剩五分钟游戏时间：现在就存档吧</translation>
     </message>
+    <message>
+        <source>Choose</source>
+        <translation>选择</translation>
+    </message>
 </context>
 <context>
     <name>HomeChrome</name>
@@ -3934,8 +3966,8 @@
         <translation>封面：剩余 %1</translation>
     </message>
     <message>
-        <source>A: see it now</source>
-        <translation>A：立即查看</translation>
+        <source>See it now</source>
+        <translation>立即查看</translation>
     </message>
 </context>
 <context>
@@ -3992,14 +4024,6 @@
         <translation><numerusform>%n 款游戏可游玩，最近玩过的在前</numerusform></translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>已玩 %1 小时</translation>
-    </message>
-    <message>
-        <source>%1 min played</source>
-        <translation>已玩 %1 分钟</translation>
-    </message>
-    <message>
         <source>Collections</source>
         <translation>收藏集</translation>
     </message>
@@ -4022,6 +4046,10 @@
     <message>
         <source>No favourite yet. On a game's page, the heart adds it here.</source>
         <translation>还没有收藏。在游戏页面点爱心即可加入。</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>已玩 %1</translation>
     </message>
     <message>
         <source>All your hack-ROMs</source>
@@ -4679,6 +4707,14 @@
         <translation>随便玩一个</translation>
     </message>
     <message>
+        <source>Your downloads go on with Borne closed.</source>
+        <translation>关闭 Borne 后下载会继续。</translation>
+    </message>
+    <message>
+        <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation>下载将暂停，下次打开 Borne 时继续。</translation>
+    </message>
+    <message>
         <source>All my hack-ROMs</source>
         <translation>我的全部改版 ROM</translation>
     </message>
@@ -4763,6 +4799,10 @@
     <message>
         <source>Esc</source>
         <translation>Esc</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>大写</translation>
     </message>
 </context>
 <context>
@@ -5137,10 +5177,6 @@
         <translation>删除</translation>
     </message>
     <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
         <source>Space</source>
         <translation>空格</translation>
     </message>
@@ -5151,6 +5187,14 @@
     <message>
         <source>Enter</source>
         <translation>回车</translation>
+    </message>
+    <message>
+        <source>Capitals</source>
+        <translation>大写</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -7182,6 +7226,14 @@
         <source>3 h</source>
         <translation>3 小时</translation>
     </message>
+    <message>
+        <source>Downloads with Borne closed</source>
+        <translation>Borne 关闭时继续下载</translation>
+    </message>
+    <message>
+        <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
+        <translation>Borne 随电脑静默启动，即使已关闭也会完成下载</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7318,10 +7370,6 @@
         <translation>从未玩过</translation>
     </message>
     <message>
-        <source>%1 h played</source>
-        <translation>已玩 %1 小时</translation>
-    </message>
-    <message>
         <source>Favourites</source>
         <translation>收藏</translation>
     </message>
@@ -7385,6 +7433,22 @@
         <source>Surprise me</source>
         <translation>随便玩一个</translation>
     </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 分钟</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 小时 %2 分</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 小时</translation>
+    </message>
+    <message>
+        <source>%1 played</source>
+        <translation>已玩 %1</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7415,18 +7479,6 @@
 </context>
 <context>
     <name>StatsPanel</name>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 分钟</translation>
-    </message>
-    <message>
-        <source>%1 h %2</source>
-        <translation>%1 小时 %2 分</translation>
-    </message>
-    <message>
-        <source>%1 h</source>
-        <translation>%1 小时</translation>
-    </message>
     <message>
         <source>Year</source>
         <translation>年份</translation>
