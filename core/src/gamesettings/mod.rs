@@ -296,8 +296,10 @@ pub fn apply(program: &str, data: &Path, userdir: &Path, m: &Map<String, Value>)
                     ("Renderer", "aspect_ratio", aspect),
                     ("UI", "fullscreen\\default", "false"),
                     ("UI", "fullscreen", "true"),
-                    ("UI", "confirmClose\\default", "false"),
-                    ("UI", "confirmClose", "false"),
+                    // Quitting is asked by Borne alone: never (2). "confirmClose" was its name once
+                    // and is not read any more: Eden asked "Are you sure you want to close Eden?".
+                    ("UI", "confirmStop\\default", "false"),
+                    ("UI", "confirmStop", "2"),
                 ],
             )?;
             // On a Mac, Eden's ARM64 recompiler crashes on several cores and with its unsafe
@@ -353,6 +355,11 @@ pub fn apply(program: &str, data: &Path, userdir: &Path, m: &Map<String, Value>)
                 ],
             )
         }
+        // Azahar asks "Would you like to exit now?": Borne has asked already.
+        "azahar" => ini(
+            &if cfg!(target_os = "macos") { data.join("config/qt-config.ini") } else { userdir.join("config/azahar-emu/qt-config.ini") },
+            &[("UI", "confirmClose\\default", "false"), ("UI", "confirmClose", "false")],
+        ),
         _ => Ok(()),
     }
 }

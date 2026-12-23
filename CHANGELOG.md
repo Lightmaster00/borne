@@ -6,6 +6,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Leaving a Switch game (Eden) or a 3DS game (Azahar) no longer brings up the emulator's own "are you sure?"
 - Dolphin installs again on Linux: its own AppImage, from its official page (Flathub only if that page does not answer, and set up for you when it is missing)
 - Neo Geo CD games: installed, started and saved like the others (the BIOS is optional but recommended)
 - Boxes in 3D drawn at the screen's own pixels: sharp on a 4K screen, clean edges, a legible spine, no more grain over the cover
