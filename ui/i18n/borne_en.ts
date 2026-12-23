@@ -4812,10 +4812,7 @@
     </message>
     <message numerus="yes">
         <source>%n game(s) added to your downloads.</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>%n game added to your downloads.</numerusform><numerusform>%n games added to your downloads.</numerusform></translation>
     </message>
     <message>
         <source>Download the rest of “%1”?</source>
@@ -4855,10 +4852,7 @@
     </message>
     <message numerus="yes">
         <source>Download %n game(s)</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>Download %n game</numerusform><numerusform>Download %n games</numerusform></translation>
     </message>
     <message>
         <source>Mark the games to download</source>
@@ -4894,10 +4888,7 @@
     </message>
     <message numerus="yes">
         <source>Remove %n game(s) from this device?</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>Remove %n game from this device?</numerusform><numerusform>Remove %n games from this device?</numerusform></translation>
     </message>
     <message>
         <source>%1 given back. Your saves stay, and the games can be downloaded again from RomM.</source>
@@ -4905,10 +4896,7 @@
     </message>
     <message numerus="yes">
         <source>%n game(s) removed from this device.</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>%n game removed from this device.</numerusform><numerusform>%n games removed from this device.</numerusform></translation>
     </message>
     <message>
         <source>Your downloads are finished</source>
@@ -4916,10 +4904,7 @@
     </message>
     <message numerus="yes">
         <source>The computer turns off in %n second(s).</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>The computer turns off in %n second.</numerusform><numerusform>The computer turns off in %n seconds.</numerusform></translation>
     </message>
     <message>
         <source>Stay on</source>
@@ -7854,10 +7839,7 @@
     </message>
     <message numerus="yes">
         <source>Remove %n game(s)</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>Remove %n game</numerusform><numerusform>Remove %n games</numerusform></translation>
     </message>
     <message>
         <source>Back</source>
@@ -7869,17 +7851,11 @@
     </message>
     <message numerus="yes">
         <source>%n game(s) marked</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>%n game marked</numerusform><numerusform>%n games marked</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n game(s) installed</source>
-        <translation type="unfinished">
-            <numerusform />
-            <numerusform />
-        </translation>
+        <translation><numerusform>%n game installed</numerusform><numerusform>%n games installed</numerusform></translation>
     </message>
     <message>
         <source>Your games: %1</source>
