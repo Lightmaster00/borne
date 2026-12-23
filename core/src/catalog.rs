@@ -395,6 +395,11 @@ pub fn read_again(app: &Shared, roms: Vec<Value>) {
     app.emit(serde_json::json!({ "type": "library" }));
 }
 
+/// RomM lists the game without its file any more (its `extra`, as kept by the sync).
+pub fn is_missing(extra: &str) -> bool {
+    serde_json::from_str::<Value>(extra).is_ok_and(|e| e["missing"] == true)
+}
+
 /// A game whose group changed name as a whole (a hack recognised, a game RomM matched since) keeps
 /// what the player has on it: favourite, play time, version, settings, pictures.
 fn follow_groups(app: &Shared, before: &std::collections::HashMap<i64, String>) {

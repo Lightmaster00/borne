@@ -28,6 +28,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     game["favourite"] = json!(fav);
                     game["last_played"] = json!(last);
                     game["play_seconds"] = json!(secs);
+                    game["missing"] = json!(app.db.game_extra(g.rom_id).is_some_and(|e| catalog::is_missing(&e)));
                     let lang = query(q, "lang").unwrap_or_else(|| "en".into());
                     game["group_key"] = json!(g.group_key);
                     crate::screenscraper::localize(app, &mut game, &lang);

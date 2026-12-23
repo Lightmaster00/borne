@@ -608,19 +608,28 @@ fn system_blank_types(c: &Credentials, words: &[&str]) -> Vec<String> {
 fn fetch_systems(app: &Shared, c: &Credentials, again: bool) {
     let ids: Value = app.db.setting("ss_systems").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
     let slugs: Vec<(String, i64)> = app.db.platforms().into_iter().filter_map(|p| ids[&p.slug].as_i64().map(|id| (p.slug, id))).collect();
-    let missing = |slug: &str| app.db.media(&format!("system:{slug}"), "logo").is_none();
+    // A logo or a photo never received, or whose file is gone: asked again, once a day (a console
+    // ScreenScraper has no photo of would otherwise be asked for at every sync).
+    let here =
+        |slug: &str, kind: &str| app.db.media(&format!("system:{slug}"), kind).is_some_and(|m| std::path::Path::new(&m.path).is_file());
+    let missing = |slug: &str| !here(slug, "logo") || !here(slug, "photo");
+    let tried = app.db.setting("ss_systems_tried").and_then(|t| t.parse::<i64>().ok()).unwrap_or(0);
+    // A console new to the library is asked for at once.
+    let known = |slug: &str| app.db.setting(&format!("ss_system_pics.{slug}")).is_some();
+    let due = crate::db::now() - tried > 86_400;
     // Frames came later than the logos: look once for every console already fetched.
     let frames_asked = app.db.setting("ss_system_frames").is_some();
     // The consoles' other pictures (to choose from) came later still: once for all.
     // v2: the console's first photo by default (its first model), taken once for all.
     let pics_asked = app.db.setting("ss_system_pics_v2").is_some();
-    if slugs.is_empty() || !(again || !frames_asked || !pics_asked || slugs.iter().any(|(s, _)| missing(s))) {
+    if slugs.is_empty() || !(again || !frames_asked || !pics_asked || slugs.iter().any(|(s, _)| missing(s) && (due || !known(s)))) {
         return;
     }
     let mut frame_types = system_blank_types(c, &["steam"]);
     frame_types.extend(["steamgrid".to_string(), "fanart".to_string()]);
     let frame_types: Vec<&str> = frame_types.iter().map(String::as_str).collect();
     let Ok(v) = call(c, "systemesListe.php", &[]) else { return };
+    app.db.set_setting("ss_systems_tried", &crate::db::now().to_string());
     app.db.set_setting("ss_system_frames", "1");
     app.db.set_setting("ss_system_pics_v2", "1");
     let systems = v["response"]["systemes"].as_array().cloned().unwrap_or_default();
@@ -661,7 +670,7 @@ fn fetch_systems(app: &Shared, c: &Credentials, again: bool) {
                 }
             }
         }
-        let own_pic = app.db.setting(&format!("system_pic.{slug}")).is_some_and(|v| !v.is_empty());
+        let own_pic = here(&slug, "photo") && app.db.setting(&format!("system_pic.{slug}")).is_some_and(|v| !v.is_empty());
         for (kind, types) in [
             ("logo", &["wheel", "wheel-hd"][..]),
             ("logo-mono", &["logo-monochrome", "wheel-carbon"][..]),
