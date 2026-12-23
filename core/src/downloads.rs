@@ -1206,10 +1206,11 @@ mod tests {
         });
         let t = Instant::now();
         let done = download(&app, id, 1, &AtomicBool::new(false));
+        let took = t.elapsed();
         crate::emulators::PRETEND.with(|p| *p.borrow_mut() = None);
         let whole = matches!(done, Ok(Outcome::Done)) && std::fs::read(app.paths.library().join("ps2/1/Game.iso")).unwrap() == *body;
         let starts = starts.lock().unwrap().clone();
-        (t.elapsed(), starts, whole)
+        (took, starts, whole)
     }
 
     #[test]
@@ -1222,12 +1223,13 @@ mod tests {
 
     #[test]
     fn a_download_slows_down_beside_a_game_and_goes_on() {
-        // Played from the third megabyte to the end: ten at 2 MB/s, five seconds. Only a least
-        // time is asked for, which holds however slow the machine is; it takes two at full speed.
-        let (took, starts, whole) = download_beside_a_game("slow", 12 << 20, Duration::from_secs(60));
+        // Three seconds of play at 2 MB/s, then the rest at once. The server's own pace (3.9 s for
+        // the whole) and the play only set a least time, which holds however slow the machine is:
+        // a download never slowed is the only one that can be shorter.
+        let (took, starts, whole) = download_beside_a_game("slow", 24 << 20, Duration::from_secs(3));
         assert!(whole);
         assert_eq!(starts, vec![0], "never cut");
-        assert!(took > Duration::from_secs(4), "slowed: {took:?}");
+        assert!(took > Duration::from_millis(4300), "slowed: {took:?}");
     }
 
     #[test]
