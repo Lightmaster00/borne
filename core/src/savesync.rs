@@ -1001,9 +1001,67 @@ pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Res
     Ok(conflicts(app, profile, Some(rom_id)))
 }
 
-/// Sends what is still waiting (RomM was unreachable), for the active profile.
+fn playing_key(profile: &str) -> String {
+    format!("playing.{profile}")
+}
+
+/// A game starts: noted until its save has been sent. Borne closed from Steam with the game open,
+/// or the power cut, never saw the game end, and its save stayed here without a word.
+#[allow(clippy::too_many_arguments)]
+pub fn playing(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, emulator: &str, pid: u32) {
+    let v = json!({ "rom_id": rom_id, "system": system, "program": program, "rom": rom, "emulator": emulator, "pid": pid });
+    app.db.set_setting(&playing_key(profile), &v.to_string());
+}
+
+/// The game ended and its save was sent, or is noted as waiting.
+pub fn played(app: &Shared, profile: &str) {
+    app.db.delete_setting(&playing_key(profile));
+}
+
+/// The save of a game whose end was never seen.
+fn send_interrupted(app: &Shared, profile: &str) {
+    let key = playing_key(profile);
+    let Some(noted) = app.db.setting(&key) else { return };
+    if crate::emulators::session()["running"] == true {
+        return;
+    }
+    let v: Value = serde_json::from_str(&noted).unwrap_or(Value::Null);
+    if let (Some(rom_id), Some(system), Some(program), Some(rom), Some(emu)) =
+        (v["rom_id"].as_i64(), v["system"].as_str(), v["program"].as_str(), v["rom"].as_str(), v["emulator"].as_str())
+    {
+        match push(app, profile, rom_id, system, program, Path::new(rom), emu) {
+            Ok(n) => app.db.log("saves", &format!("game {rom_id}: closed with Borne, {n} file(s) sent since")),
+            Err(e) => app.db.log("saves", &format!("game {rom_id}: closed with Borne, its save not sent yet ({e})")),
+        }
+    }
+    // Another game may have started meanwhile: its own note stays.
+    if app.db.setting(&key).as_deref() == Some(noted.as_str()) {
+        app.db.delete_setting(&key);
+    }
+}
+
+/// As Borne starts, or once it is closed (the background process): what was left unsent, once
+/// the game is really gone and RomM answers.
+pub fn resume(app: &Shared) {
+    let Some(p) = app.active_profile() else { return };
+    let waiting = app.db.setting(&playing_key(&p.id));
+    let pid = waiting.and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v["pid"].as_u64()).unwrap_or(0) as u32;
+    let start = std::time::Instant::now();
+    while pid > 0 && crate::sys::group_alive(pid) && start.elapsed().as_secs() < 30 {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+    let start = std::time::Instant::now();
+    while !app.client().is_some_and(|c| c.heartbeat().is_ok()) && start.elapsed().as_secs() < 120 {
+        std::thread::sleep(std::time::Duration::from_secs(5));
+    }
+    retry_pending(app);
+}
+
+/// Sends what is still waiting (RomM was unreachable, a game closed with Borne), for the active
+/// profile.
 pub fn retry_pending(app: &Shared) {
     let Some(p) = app.active_profile() else { return };
+    send_interrupted(app, &p.id);
     let prefix = format!("savesync.{}.", p.id);
     let mut done = std::collections::HashSet::new();
     for (k, v) in app.db.settings_with_prefix(&prefix) {
@@ -1132,6 +1190,15 @@ mod tests {
         std::fs::write(dir.join("system_data.bin"), b"one more fighter").unwrap();
         assert_eq!(push(&app, "p", 1, "switch", "eden", rom, "eden"), Ok(1));
         assert_eq!(sent.lock().unwrap().len(), 1);
+        // Borne closed with the game open: sent the next time, once.
+        playing(&app, "p", 1, "switch", "eden", rom, "eden", 0);
+        std::fs::write(dir.join("system_data.bin"), b"a third fighter").unwrap();
+        retry_pending(&app);
+        assert_eq!(sent.lock().unwrap().len(), 2);
+        assert_eq!(app.db.setting("playing.p"), None);
+        std::fs::write(dir.join("system_data.bin"), b"not noted").unwrap();
+        retry_pending(&app);
+        assert_eq!(sent.lock().unwrap().len(), 2);
 
         // A new save made without having seen RomM's: asked about, RomM's untouched.
         let (app, _root) = console();
@@ -1140,7 +1207,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("system_data.bin"), b"empty").unwrap();
         assert!(push(&app, "p", 1, "switch", "eden", rom, "eden").is_err());
-        assert_eq!(sent.lock().unwrap().len(), 1, "nothing sent over it");
+        assert_eq!(sent.lock().unwrap().len(), 2, "nothing sent over it");
         let c = conflicts(&app, "p", Some(1));
         assert_eq!((c.len(), c[0]["remote_id"].as_i64()), (1, Some(7)));
         // RomM's chosen: back, this one in the archive.

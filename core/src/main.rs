@@ -273,6 +273,11 @@ fn main() {
     stream::start(&app);
     update::start(&app);
     wake::watch(&app);
+    // The save of a game that closed with Borne, and those RomM was not there for.
+    {
+        let app = app.clone();
+        std::thread::spawn(move || savesync::resume(&app));
+    }
     elsewhere::watch(&app);
     {
         let app = app.clone();
@@ -354,7 +359,7 @@ fn main() {
                 if !s.success() {
                     logfile::write("main", &format!("closed by the system ({s})"));
                 }
-                emulators::stop();
+                emulators::stop_and_save(Duration::from_secs(12));
                 stop_stream_quickly();
                 if update::RESTART.load(std::sync::atomic::Ordering::SeqCst) {
                     update::exec_new_core();

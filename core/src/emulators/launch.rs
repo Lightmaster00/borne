@@ -960,6 +960,9 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         app.db.game_extra(v.rom_id).and_then(|e| serde_json::from_str::<Value>(&e).ok()).map(|x| x["manual"].is_string()).unwrap_or(false)
     });
     app.db.log("play", &format!("{} with {} ({})", g.name, e.name, found.describe()));
+    if let Some((profile, system, program, rom, emu)) = &sync {
+        crate::savesync::playing(app, profile, rom_id, system, program, rom, emu, child.id());
+    }
     *SESSION.lock().unwrap_or_else(|e| e.into_inner()) = Some(Session {
         rom_id,
         name: g.name.clone(),

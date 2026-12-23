@@ -414,7 +414,9 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                 }
                 app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": error, "saving": sync.is_some() } }));
                 let saved = sync.map(|(profile, system, program, rom, emu)| {
-                    crate::savesync::push(&app, &profile, rom_id, &system, &program, &rom, &emu)
+                    let sent = crate::savesync::push(&app, &profile, rom_id, &system, &program, &rom, &emu);
+                    crate::savesync::played(&app, &profile);
+                    sent
                 });
                 drop(saving);
                 let save_note = match &saved {
@@ -688,6 +690,23 @@ fn change_disc(app: &Shared, n: usize) -> Result<(), String> {
 }
 
 /// Ends the running game (the emulator is asked to quit, then stopped).
+/// Borne is quitting: the game closed, its save sent, within `max` (the background process or the
+/// next start sends it otherwise).
+pub fn stop_and_save(max: Duration) {
+    if !stop() {
+        return;
+    }
+    let start = Instant::now();
+    while start.elapsed() < max {
+        // The save is sent under SAVING, taken before the session is let go.
+        let over = SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_none();
+        if over && !matches!(SAVING.try_lock(), Err(std::sync::TryLockError::WouldBlock)) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
 pub fn stop() -> bool {
     let mut g = SESSION.lock().unwrap_or_else(|e| e.into_inner());
     let Some(s) = g.as_mut() else { return false };

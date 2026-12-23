@@ -151,6 +151,11 @@ impl Group {
     }
 }
 
+/// The same for a game started by an earlier run of Borne, by its first process.
+pub fn group_alive(pid: u32) -> bool {
+    pid > 1 && unsafe { libc::kill(-(pid as i32), 0) == 0 }
+}
+
 /// One process (macOS: the emulator `open` started, outside the group).
 /// (Windows only: Linux and macOS give RetroArch its commands on its input.)
 pub fn press_key(_name: &str) {}
