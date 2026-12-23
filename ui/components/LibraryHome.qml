@@ -177,7 +177,7 @@ Item {
                     for (let k = 0; k < n; k++) {
                         const g = root.rowGames[k]
                         const ratio = g ? Math.max(0.55, Math.min(1.5, g.cover_ar >= 0.45 && g.cover_ar <= 2.2 ? g.cover_ar : Cases.ratio(g.platform_slug))) : 0.8
-                        const hh = k === root.rowIndex ? (lit ? coverH + 40 : coverH) : Math.round(coverH * 0.8)
+                        const hh = Math.round((k === root.rowIndex ? (lit ? coverH + 40 : coverH) : coverH * 0.8) * (g ? Cases.fair(ratio) : 1))
                         const w = Math.round(hh * ratio)
                         out.push({ x: x, y: Math.round((coverH + 40 - hh) / 2), w: w, h: hh })
                         x += w + 26

@@ -63,6 +63,7 @@ Item {
             const own = show.models[show.machine.slug]
             if (own && own.bounds) { item.userBounds = own.bounds; item.userSource = own.url }
             item.free = true
+            item.density = Qt.binding(() => show.theme ? show.theme.density : 1)
             item.slug = show.machine.slug
         }
         Binding { target: model3d.item; property: "yaw"; value: show.yaw; when: model3d.item !== null }

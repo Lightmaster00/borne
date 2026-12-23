@@ -143,7 +143,7 @@ pub fn find(app: &Shared, id: &str) -> Option<Found> {
         }
     }
     if cfg!(target_os = "linux") {
-        if let Some(f) = p.install_spec().filter(|s| s["type"] == "flatpak").and_then(|s| s["id"].as_str().map(String::from)) {
+        if let Some(f) = p.install_spec().and_then(|s| flatpak_id(&s)) {
             if flatpak_installed(&f) && flatpak_available() {
                 return Some(Found::Flatpak(f));
             }
@@ -281,6 +281,12 @@ pub fn flatpak_command() -> Command {
     } else {
         Command::new("flatpak")
     }
+}
+
+/// The Flatpak application of an installation source: its own, or its fallback's.
+pub fn flatpak_id(spec: &Value) -> Option<String> {
+    let s = if spec["type"] == "flatpak" { spec } else { &spec["fallback"] };
+    (s["type"] == "flatpak").then(|| s["id"].as_str().map(String::from)).flatten()
 }
 
 /// Whether Flatpak can be used to install and start emulators.

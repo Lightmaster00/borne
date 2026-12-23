@@ -600,17 +600,24 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
     }
     // Cores that set their multitap among their core options (SwanStation, PicoDrive, Beetle PSX):
     // a file of options of its own, written each time (none for a game without it).
-    let option = match (core, tap) {
-        ("swanstation", t) => Some(("swanstation_ControllerPorts_MultitapMode", if t == Some("psx") { "Port1Only" } else { "Disabled" })),
-        ("picodrive", Some("teamplayer")) => Some(("picodrive_input1", "team player")),
-        ("picodrive", Some("wayplay")) => Some(("picodrive_input1", "4way play")),
-        ("mednafen_psx_hw", Some("psx")) => Some(("beetle_psx_hw_enable_multitap_port1", "enabled")),
-        ("mednafen_psx", Some("psx")) => Some(("beetle_psx_enable_multitap_port1", "enabled")),
-        _ => None,
+    let options: Vec<(&str, &str)> = match (core, tap) {
+        ("swanstation", t) => vec![("swanstation_ControllerPorts_MultitapMode", if t == Some("psx") { "Port1Only" } else { "Disabled" })],
+        ("picodrive", Some("teamplayer")) => vec![("picodrive_input1", "team player")],
+        ("picodrive", Some("wayplay")) => vec![("picodrive_input1", "4way play")],
+        ("mednafen_psx_hw", Some("psx")) => vec![("beetle_psx_hw_enable_multitap_port1", "enabled")],
+        ("mednafen_psx", Some("psx")) => vec![("beetle_psx_enable_multitap_port1", "enabled")],
+        // NeoCD: a save file for each game (one for all of them otherwise, which would never go to
+        // RomM with its game), and a console that speaks English unless Borne speaks Japanese.
+        ("neocd", _) => {
+            let japanese = app.db.setting("ui_lang").is_some_and(|l| l.starts_with("ja"));
+            vec![("neocd_per_content_saves", "On"), ("neocd_region", if japanese { "Japan" } else { "USA" })]
+        }
+        _ => vec![],
     };
-    if let Some((key, value)) = option {
+    if !options.is_empty() {
         let opt = remaps.with_file_name(format!("{core}.opt"));
-        if crate::paths::write_atomic(&opt, format!("{key} = \"{value}\"\n")).is_ok() {
+        let text: String = options.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
+        if crate::paths::write_atomic(&opt, text).is_ok() {
             v.push(("global_core_options".into(), "true".into()));
             v.push(("core_options_path".into(), opt.to_string_lossy().replace('"', "")));
         }
@@ -741,6 +748,8 @@ mod multitap_tests {
         assert!(opt_of(&cfg("g3", "picodrive")).contains("picodrive_input1 = \"4way play\""));
         assert!(opt_of(&cfg("g5", "mednafen_psx_hw")).contains("beetle_psx_hw_enable_multitap_port1 = \"enabled\""));
         assert_eq!(device(&cfg("g4", "picodrive"), "core_options_path"), None);
+        // NeoCD: a save file for each game.
+        assert!(opt_of(&cfg("g4", "neocd")).contains("neocd_per_content_saves = \"On\"\n"));
         // Chosen on the "Who's playing?" screen: the third pad then the first, and only them.
         super::choose_players("g1", Some(vec![2, 0]));
         let order: Vec<usize> = super::players(&app, "g1").iter().map(|p| p.index).collect();

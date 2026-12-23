@@ -223,23 +223,24 @@ fn latest_from(spec: &Value) -> Result<(String, String, Option<String>), String>
             let html = get_text(spec["url"].as_str().ok_or("no page")?)?;
             let link = spec["link"].as_str().ok_or("no link")?;
             let ends = spec["ends"].as_str().unwrap_or("");
-            // Every link under that address, each up to its closing quote: the first that ends
-            // as wanted (the page also lists the Windows and Linux builds before it).
-            let url = html
-                .match_indices(link)
-                .map(|(i, _)| {
-                    let rest = &html[i..];
-                    let end = rest.find(['"', '\'', '<', ' ', '>']).unwrap_or(rest.len());
-                    rest[..end].to_string()
-                })
-                .find(|u| u.ends_with(ends))
-                .ok_or("no download link on the page")?;
+            let url = page_link(&html, link, ends).ok_or("no download link on the page")?;
             let version = url[link.len()..].split('/').next().unwrap_or("?").to_string();
             Ok((version, url, None))
         }
         Some("flatpak") => Ok(("flatpak".into(), String::new(), None)),
         _ => Err("no installation source for this system".into()),
     }
+}
+
+/// The first link of a download page under `link` that ends as wanted (the page lists the other
+/// systems' builds too), each read up to its closing quote.
+fn page_link(html: &str, link: &str, ends: &str) -> Option<String> {
+    html.match_indices(link)
+        .map(|(i, _)| {
+            let rest = &html[i..];
+            rest[..rest.find(['"', '\'', '<', ' ', '>']).unwrap_or(rest.len())].to_string()
+        })
+        .find(|u| u.ends_with(ends))
 }
 
 /// Whether a release file is the build for this system: every word of `has` in its name, none of
@@ -434,9 +435,14 @@ fn run(app: &Shared, program: &str, cores: &[String]) -> Result<Value, String> {
     if let Some(spec) = p.install_spec() {
         let (version, url, digest) = latest(&spec)?;
         let current = installed(app, program).and_then(|v| v["version"].as_str().map(String::from));
-        if spec["type"] == "flatpak" {
+        // Flatpak itself, or in place of a source that did not answer (no address then).
+        if url.is_empty() {
+            // Already here from its own page: kept, not replaced by the Flatpak.
+            if installed(app, program).is_some_and(|v| v["exe"].is_string()) {
+                return Err("no download link on the page".into());
+            }
             let was = current.is_some();
-            flatpak(app, program, spec["id"].as_str().unwrap_or(""))?;
+            flatpak(app, program, &crate::emulators::flatpak_id(&spec).ok_or("no installation source for this system")?)?;
             done = json!({ "what": if was { "updated" } else { "installed" }, "version": "flatpak" });
         } else if current.as_deref() != Some(version.as_str()) {
             unpack_release(app, program, &version, &url, digest.as_deref())?;
@@ -481,21 +487,64 @@ fn run(app: &Shared, program: &str, cores: &[String]) -> Result<Value, String> {
     Ok(done)
 }
 
+const FLATHUB: &str = "https://dl.flathub.org/repo/flathub.flatpakrepo";
+
+fn flatpak_args(update: bool, id: &str) -> Vec<&str> {
+    let mut args = vec![if update { "update" } else { "install" }, "--user", "--noninteractive", "-y"];
+    if !update {
+        args.push("flathub");
+    }
+    args.push(id);
+    args
+}
+
+/// Runs a flatpak command to its end. Its own libraries, not those Borne ships with; and as it can
+/// fetch a whole runtime without a word, the installation is told alive while it works.
+fn flatpak_run(app: &Shared, args: &[&str]) -> Result<(), String> {
+    let mut child = crate::emulators::flatpak_command()
+        .args(args)
+        .env_remove("LD_LIBRARY_PATH")
+        .env_remove("LD_PRELOAD")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    let mut err = child.stderr.take();
+    let reader = std::thread::spawn(move || {
+        let mut b = vec![];
+        if let Some(e) = err.as_mut() {
+            let _ = e.read_to_end(&mut b);
+        }
+        String::from_utf8_lossy(&b).into_owned()
+    });
+    let status = loop {
+        if let Some(s) = child.try_wait().map_err(|e| e.to_string())? {
+            break s;
+        }
+        MOVED.store(now_secs(), std::sync::atomic::Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(300));
+    };
+    let said = reader.join().unwrap_or_default();
+    if status.success() {
+        return Ok(());
+    }
+    app.db.log("emulators", &format!("flatpak {}: {}", args.join(" "), said.trim()));
+    Err(said.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("Flatpak failed").trim().to_string())
+}
+
 fn flatpak(app: &Shared, program: &str, id: &str) -> Result<(), String> {
     if !crate::emulators::flatpak_available() {
         return Err("Flatpak is not available on this system".into());
     }
     set_task(app, json!({ "id": program, "running": true, "step": "install", "received": 0, "total": 0 }));
-    let action = if installed(app, program).is_some() { "update" } else { "install" };
-    let mut args = vec![action, "--user", "--noninteractive", "-y"];
-    if action == "install" {
-        args.push("flathub");
+    let had = installed(app, program).is_some_and(|v| v["flatpak"].is_string());
+    if !had {
+        // Flathub for this user: a system where it is set up for everyone only (ChimeraOS, SteamOS)
+        // has none here, and the installation answered "No remote refs found for 'flathub'".
+        flatpak_run(app, &["remote-add", "--user", "--if-not-exists", "flathub", FLATHUB])?;
     }
-    args.push(id);
-    let out = crate::emulators::flatpak_command().args(&args).stdin(std::process::Stdio::null()).output().map_err(|e| e.to_string())?;
-    if !out.status.success() {
-        return Err(String::from_utf8_lossy(&out.stderr).lines().last().unwrap_or("Flatpak failed").to_string());
-    }
+    flatpak_run(app, &flatpak_args(had, id))?;
     app.db.set_setting(&format!("emu_install.{program}"), &json!({ "version": "flatpak", "flatpak": id }).to_string());
     Ok(())
 }
@@ -933,7 +982,9 @@ pub fn start_updates(app: &Shared) {
                 let Some(cur) = installed(&app, &p.id) else { continue };
                 let Some(spec) = p.install_spec() else { continue };
                 match latest(&spec) {
-                    Ok((v, _, _)) if cur["version"].as_str() != Some(v.as_str()) || spec["type"] == "flatpak" => {
+                    // Its own page silent, the Flatpak offered in its place: another day.
+                    Ok((v, _, _)) if v == "flatpak" && cur["exe"].is_string() => {}
+                    Ok((v, _, _)) if cur["version"].as_str() != Some(v.as_str()) || v == "flatpak" => {
                         if start(&app, &p.id, vec![]).is_ok() {
                             while busy() {
                                 std::thread::sleep(Duration::from_secs(2));
@@ -964,6 +1015,23 @@ mod tests {
         let eden = json!({ "has": ["linux"], "not": ["aarch64", "arm64"], "ends": [".appimage"] });
         assert!(!asset_fits(&eden, "Eden-Linux-aarch64.AppImage"));
         assert!(asset_fits(&eden, "Eden-Linux-amd64.AppImage"));
+    }
+
+    #[test]
+    fn dolphin_on_linux_comes_from_its_own_page() {
+        let html = r#"<a href="https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x64.7z">Windows</a>
+            <a href="https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x86_64.flatpak">Flatpak</a>
+            <a href="https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-arm64.AppImage">arm64</a>
+            <a href="https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x64.AppImage">x64</a>"#;
+        let m: Value = serde_json::from_str(include_str!("emulators.json")).unwrap();
+        let dolphin = m["programs"].as_array().unwrap().iter().find(|p| p["id"] == "dolphin").unwrap();
+        let spec = &dolphin["install"]["linux"];
+        let url = page_link(html, spec["link"].as_str().unwrap(), spec["ends"].as_str().unwrap());
+        assert_eq!(url.as_deref(), Some("https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x64.AppImage"));
+        // Its page not answering: Flathub's.
+        assert_eq!(crate::emulators::flatpak_id(spec).as_deref(), Some("org.DolphinEmu.dolphin-emu"));
+        assert_eq!(flatpak_args(false, "a.b"), ["install", "--user", "--noninteractive", "-y", "flathub", "a.b"]);
+        assert_eq!(flatpak_args(true, "a.b"), ["update", "--user", "--noninteractive", "-y", "a.b"]);
     }
 
     #[test]

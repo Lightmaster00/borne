@@ -16,6 +16,8 @@ Item {
     id: root
     property string slug
     property bool running: true
+    // The screen's pixels per design unit (theme.density).
+    property real density: 1
     property url userSource: ""
     // Its extent ({ min, max }, the core's models3d: read from the file, whatever its units).
     property var userBounds: null
@@ -65,6 +67,9 @@ Item {
 
     View3D {
         anchors.fill: parent
+        // At the screen's own pixels (Case3D).
+        explicitTextureWidth: Math.min(4096, Math.ceil(width * Math.max(1, root.density)))
+        explicitTextureHeight: Math.min(4096, Math.ceil(height * Math.max(1, root.density)))
         visible: root.available
         environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Transparent

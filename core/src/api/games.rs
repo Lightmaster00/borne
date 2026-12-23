@@ -25,6 +25,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             match id.parse::<i64>().ok().and_then(|i| app.db.game(i)).filter(|g| crate::kids::may_play(app, g.rom_id)) {
                 Some(g) => {
                     let versions = app.db.group(&g.group_key);
+                    crate::screenscraper::sharpen(app, &g.group_key);
                     let prefs = app.active_profile().and_then(|p| app.db.game_prefs(&p.id).remove(&g.group_key)).unwrap_or((None, None));
                     let mut game = library::version_json(&g);
                     // The profile's record of the game: favourite, last played, time played.

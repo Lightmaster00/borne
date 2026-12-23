@@ -110,8 +110,14 @@
       ],
       "install": {
         "linux": {
-          "type": "flatpak",
-          "id": "org.DolphinEmu.dolphin-emu"
+          "type": "page",
+          "url": "https://dolphin-emu.org/download/",
+          "link": "https://dl.dolphin-emu.org/releases/",
+          "ends": "-x64.AppImage",
+          "fallback": {
+            "type": "flatpak",
+            "id": "org.DolphinEmu.dolphin-emu"
+          }
         },
         "macos": {
           "type": "page",
@@ -1124,6 +1130,12 @@
       [
         "pokemini",
         "PokeMini"
+      ]
+    ],
+    "neo-geo-cd": [
+      [
+        "neocd",
+        "NeoCD"
       ]
     ],
     "neogeoaes": [

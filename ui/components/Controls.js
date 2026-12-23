@@ -37,6 +37,8 @@ function consoleButtons(slug) {
         return [["a", "A"], ["r2", "B"], ["x", "1"], ["y", "2"], ["select", "−"], ["start", "+"], ["l", qsTr("C (Nunchuk)")], ["l2", qsTr("Z (Nunchuk)")], ["b", qsTr("Shake")]]
     case "genesis": case "megadrive": case "sms": case "segacd": case "sega32": case "gamegear":
         return sega.concat([["select", "Mode"]])
+    case "neo-geo-cd":
+        return [["a", "A"], ["b", "B"], ["x", "C"], ["y", "D"], ["start", "Start"], ["select", "Select"]]
     case "saturn":
         return sega.concat([["l2", "L"], ["r2", "R"]])
     case "psx": case "ps2": case "ps3": case "ps4": case "ps5":

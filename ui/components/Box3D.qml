@@ -31,9 +31,11 @@ Item {
         const a = g && has("front") && g.front_ar > 0 ? g.front_ar : g && g.cover_ar > 0 ? g.cover_ar : Cases.ratio(g ? g.platform_slug : "")
         return Math.max(0.5, Math.min(1.8, a))
     }
-    // The longest side at boxH.
-    readonly property real bh: ar <= 1 ? boxH : boxH / ar
-    readonly property real bw: ar <= 1 ? boxH * ar : boxH
+    // Its height by its proportions (Cases.fair).
+    readonly property real bh: boxH * Cases.fair(ar)
+    readonly property real bw: bh * ar
+    readonly property real shownW: bw
+    readonly property real shownH: bh
     readonly property real bd: Math.max(bh * 0.06, Math.max(bw, bh) * (kind.d || 14) / Math.max(kind.w, kind.h))
     readonly property color plastic: kind.color || "#141416"
     readonly property bool cardboard: Cases.cardboard(game ? game.platform_slug : "")
