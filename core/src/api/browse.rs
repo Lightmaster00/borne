@@ -150,11 +150,13 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             // The profile's record: favourites, recently played; then the tab, filter and order
             // asked.
             let stats = app.active_profile().map(|p| app.db.play_stats(&p.id)).unwrap_or_default();
+            let statuses = app.active_profile().map(|p| app.db.statuses(&p.id)).unwrap_or_default();
             for v in list.iter_mut() {
                 let (last, secs, fav) = v["group_key"].as_str().and_then(|k| stats.get(k)).cloned().unwrap_or((None, 0, false));
                 v["last_played"] = json!(last);
                 v["play_seconds"] = json!(secs);
                 v["favourite"] = json!(fav);
+                v["status"] = json!(v["group_key"].as_str().and_then(|k| statuses.get(k)).map(String::as_str).unwrap_or(""));
             }
             if query(q, "fav").as_deref() == Some("1") {
                 list.retain(|v| v["favourite"].as_bool() == Some(true));
@@ -225,6 +227,39 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             ok(req, json!({ "refreshing": true }))
         }
         (Method::Get, ["api", "v1", "downloads"]) => ok(req, json!(app.db.downloads())),
+        // Several games at once: {roms: [ids]}.
+        (Method::Post, ["api", "v1", "downloads"]) => {
+            let roms: Vec<i64> = body_json(&mut req)["roms"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
+            match downloads::enqueue_all(app, &roms) {
+                Ok(queued) => {
+                    queued.iter().for_each(|id| super::games::choose_version(app, *id));
+                    ok(req, json!({ "queued": queued }))
+                }
+                Err(e) => err(req, 400, &e),
+            }
+        }
+        // Before the others in the queue.
+        (Method::Post, ["api", "v1", "downloads", id, "first"]) => {
+            let _ = body_json(&mut req);
+            if id.parse::<i64>().is_ok_and(|dl| app.db.download_first(dl)) {
+                ok(req, json!({ "downloads": app.db.downloads() }))
+            } else {
+                err(req, 400, "this download cannot do that now")
+            }
+        }
+        // What the installed games take; {roms} deleted from this device.
+        (Method::Get, ["api", "v1", "storage"]) => ok(req, downloads::storage(app)),
+        (Method::Post, ["api", "v1", "storage", "delete"]) => {
+            let roms: Vec<i64> = body_json(&mut req)["roms"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
+            let (mut deleted, mut error) = (vec![], Value::Null);
+            for id in roms {
+                match downloads::delete_local(app, id) {
+                    Ok(()) => deleted.push(id),
+                    Err(e) => error = json!(e),
+                }
+            }
+            ok(req, json!({ "deleted": deleted, "error": error }))
+        }
         // Finished and cancelled downloads leave the list.
         (Method::Delete, ["api", "v1", "downloads"]) => {
             let n = app.db.clear_finished_downloads();

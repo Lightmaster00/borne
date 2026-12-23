@@ -91,6 +91,10 @@ Item {
     }
     function buttonsOf(d) {
         if (!d) return []
+        // One waiting behind others can go before them.
+        const waiting = downloads.filter(x => x.state === "queued")
+        if (d.state === "queued" && waiting.length > 1 && waiting[0].id !== d.id)
+            return [{ id: "first", label: qsTr("Go first") }, { id: "pause", label: qsTr("Pause") }, { id: "cancel", label: qsTr("Cancel") }]
         if (["queued", "downloading", "verifying", "extracting"].indexOf(d.state) >= 0)
             return [{ id: "pause", label: qsTr("Pause") }, { id: "cancel", label: qsTr("Cancel") }]
         if (d.state === "paused") return [{ id: "resume", label: qsTr("Resume") }, { id: "cancel", label: qsTr("Cancel") }]

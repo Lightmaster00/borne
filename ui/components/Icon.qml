@@ -13,6 +13,8 @@ Item {
 
     readonly property var paths: ({
         "check": "M5 12l5 5 9-10",
+        // A flag (a game to play, its status).
+        "flag": "M6 21V4M6 4.5h12l-2.5 4 2.5 4H6",
         // Bars on a line (the profile's statistics).
         "stats": "M4 20.5h16M7 20.5v-6M12 20.5V7M17 20.5v-10",
         // A die (Surprise me), a clock (To play again), a stack of cards (a RomM collection).

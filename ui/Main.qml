@@ -268,9 +268,89 @@ Window {
     }
     function closeFolder() {
         sfx.play("back")
+        picking = false
         folder = null
         relayout()
     }
+    // ---------- Several games at once ----------
+    // In a console of the Store, L3 starts a selection: A marks a game, X marks them all, Y
+    // downloads them, B gives up.
+    property bool picking: false
+    property var picked: ({})
+    onPickingChanged: picked = ({})
+    readonly property bool canPick: !!folder && libTab === "store" && layout.tiles.some(t => pickable(rows[t.idx]))
+    function pickable(g) { return !!g && !Shelf.gone(g) && ["queued", "downloading", "verifying", "extracting"].indexOf(g.dl_state) < 0 }
+    readonly property var pickedGames: picking ? layout.tiles.map(t => rows[t.idx]).filter(g => pickable(g) && picked[g.rom_id]) : []
+    function handlePick(a) {
+        const all = layout.tiles.map(t => rows[t.idx]).filter(pickable)
+        if (a === "b" || a === "l3") { sfx.play("back"); picking = false }
+        else if (a === "a") {
+            const g = focusedGame
+            if (!pickable(g)) return
+            sfx.play("move")
+            const m = Object.assign({}, picked)
+            if (m[g.rom_id]) delete m[g.rom_id]; else m[g.rom_id] = true
+            picked = m
+        } else if (a === "x") {
+            sfx.play("move")
+            const m = {}
+            if (pickedGames.length < all.length) for (const g of all) m[g.rom_id] = true
+            picked = m
+        } else if (a === "y") { if (pickedGames.length) { const l = pickedGames; picking = false; downloadAll(l) } }
+        else if (["up", "down", "left", "right"].indexOf(a) >= 0) move(a)
+        else if (a === "lt") jumpGroup(-1)
+        else if (a === "rt") jumpGroup(1)
+    }
+    function sizeOf(games) { return fmtSize(games.reduce((s, g) => s + (g.fs_size || 0), 0)) }
+    function downloadAll(games) {
+        sfx.play("accept")
+        api("POST", "/api/v1/downloads", { roms: games.map(g => g.rom_id) }, function (r, err) {
+            if (err) toasts.show(CoreText.tr(err), "error")
+            else toasts.show(qsTr("%n game(s) added to your downloads.", "", r.queued.length), "info")
+        }, 60000)
+    }
+    // A RomM collection's games not here yet (L3 in its folder).
+    readonly property var folderRest: folderCollection && folderCollection.kind === "romm"
+                                      ? sideRows.filter(g => !Shelf.ready(g) && pickable(g) && Shelf.inCollection(folderCollection, g, hourClock)) : []
+    function askRest() {
+        const l = folderRest
+        menu.open(qsTr("Download the rest of “%1”?").arg(folder.name), qsTr("%n game(s)", "", l.length) + " · " + sizeOf(l),
+                  [{ id: "yes", label: qsTr("Download") }, { id: "no", label: qsTr("Cancel") }], function (c) { if (c === "yes") downloadAll(l) })
+    }
+
+    // ---------- Sleep, turn off ----------
+    property var power: null           // GET /api/v1/power: { sleep, off, after_downloads }
+    property int offIn: 0              // the computer turns off in that many seconds
+    function askQuit() {
+        // Asked first: what this computer allows.
+        api("GET", "/api/v1/power", null, function (p) {
+            power = p
+            const busy = rows.some(g => ["queued", "downloading", "verifying", "extracting"].indexOf(g.dl_state) >= 0)
+            const l = [{ id: "quit", label: qsTr("Quit Borne") }]
+            if (p && p.sleep) l.push({ id: "sleep", label: qsTr("Sleep") })
+            if (p && p.off) l.push({ id: "off", label: qsTr("Turn off the computer") })
+            if (p && p.after_downloads) l.push({ id: "cancel", label: qsTr("No longer turn off after the downloads") })
+            else if (p && p.off && busy) l.push({ id: "off_after_downloads", label: qsTr("Turn off once the downloads are finished") })
+            l.push({ id: "no", label: qsTr("Cancel") })
+            menu.open(l.length > 2 ? qsTr("Quit or turn off?") : qsTr("Quit Borne?"), quitNote(), l, function (c) {
+                if (c === "quit") Qt.quit()
+                else if (c !== "no" && c) askPower(c)
+            })
+        })
+    }
+    function askPower(action) {
+        api("POST", "/api/v1/power", { action: action }, function (r, err) {
+            if (err) { toasts.show(CoreText.tr(err), "error"); return }
+            power = r
+            if (action === "off_after_downloads") toasts.show(qsTr("The computer will turn off once your downloads are finished. Leave Borne open."), "ok")
+            else if (action === "cancel") toasts.show(qsTr("The computer stays on."), "info")
+        }, 30000)
+    }
+    function onPower(m) {
+        offIn = m.seconds || 0
+        if (m.error) toasts.show(CoreText.tr(m.error), "error")
+    }
+
     function enterConsole(slug) {
         const c = wall.find(x => x.slug === slug)
         if (c) openFolder({ kind: "store", slug: slug, name: c.name })
@@ -415,7 +495,7 @@ Window {
             trailer: g.video_remote && server ? server + encodeURI(g.video_remote) : "",
             local_state: g.local_state, dl_state: g.download_state || "", dl_received: g.download_received || 0,
             dl_total: g.download_total || 0, dl_error: g.download_error || "", hue: (g.rom_id * 47) % 360,
-            hack: !!g.hack, missing: !!g.missing,
+            hack: !!g.hack, missing: !!g.missing, status: g.status || "",
             linked: !!g.linked, version_count: g.version_count || 1, other_installed: !!g.other_installed,
             group_key: g.group_key || "",
             favourite: !!g.favourite, last_played: g.last_played || 0, alt_names: g.alt_names || "",
@@ -718,7 +798,7 @@ Window {
     property double lastActivity: Date.now()
     property bool attract: false
     readonly property bool attractAllowed: prefs.attractDelay > 0 && view === "library" && (overlay === "" || (overlay === "game" && !gameSettingsPage.visible)) && ready && !gameMode
-                                           && !menu.visible && !search.visible && !downloadsPanel.shown && !statsPanel.shown
+                                           && !menu.visible && !search.visible && !sidePanel
                                            && !nameEntry.visible && !sortMenu.visible
                                            && libModel.count > 0 && ambience.videoShown && !videoRested
     onAttractAllowedChanged: if (!attractAllowed) attract = false
@@ -1111,8 +1191,7 @@ Window {
         else if (id === "search") openSearch("", false)
         else if (id === "settings") settingsActions.settingsMenu()
         else if (id === "profile") { sfx.play("back"); showProfiles() }
-        else if (id === "quit") menu.open(qsTr("Quit Borne?"), quitNote(), [{ id: "yes", label: qsTr("Quit") }, { id: "no", label: qsTr("Cancel") }],
-                                          function (c) { if (c === "yes") Qt.quit() })
+        else if (id === "quit") askQuit()
     }
     // Your order: the Store's console selected one place left (-1) or right (+1).
     function moveConsole(d) {
@@ -1205,6 +1284,18 @@ Window {
             statsPanel.stats = r
             statsPanel.open()
         })
+    }
+    // Downloads, the statistics or the storage open beside the rail.
+    readonly property bool sidePanel: downloadsPanel.shown || statsPanel.shown || storagePanel.shown
+    function openStorage() {
+        storagePanel.storage = null
+        storagePanel.open()
+        refreshStorage()
+    }
+    function refreshStorage() {
+        api("GET", "/api/v1/storage", null, function (r, err) {
+            if (r) storagePanel.storage = r; else { toasts.show(CoreText.tr(err), "error"); storagePanel.close() }
+        }, 60000)
     }
     function openDownloads() {
         downloadsPanel.open()
@@ -1384,6 +1475,7 @@ Window {
         // the question it raises is answered here.
         // Waiting for a pad button: only the keyboard's Escape (B) gives up.
         if (capture) { if (a === "b" && source !== "pad") endCapture(""); return }
+        if (offAsk.shown) { sfx.play(a === "b" ? "back" : a === "a" ? "accept" : "move"); return offAsk.handle(a) }
         if (needsAsk.shown) return needsAsk.handle(a)
         if (overlay === "check") return deviceCheck.handle(a)
         if (session && session.running) {
@@ -1412,6 +1504,11 @@ Window {
         if (downloadsPanel.shown) {
             if (a === "r3") { sfx.play("back"); downloadsPanel.close(); return }
             const r = downloadsPanel.handle(a)
+            if (r === "back") sfx.play("back"); else if (r === "move") sfx.play("move")
+            return
+        }
+        if (storagePanel.shown) {
+            const r = storagePanel.handle(a)
             if (r === "back") sfx.play("back"); else if (r === "move") sfx.play("move")
             return
         }
@@ -1451,6 +1548,9 @@ Window {
         if (view !== "library") return
         if (consoleShow.shown) return consoleShow.handle(a)
         if (storeCodeStep(a)) return
+        if (picking) return handlePick(a)
+        if (a === "l3" && canPick) { sfx.play("accept"); picking = true; return }
+        if (a === "l3" && folderRest.length) { askRest(); return }
         if (a === "a") primaryAction()
         else if (a === "y") openSort()
         else if (a === "select") openSearch("", false)
@@ -1597,6 +1697,7 @@ Window {
                 if (m.group_key) { const r = Object.assign({}, win.artRevs); r[m.group_key] = (r[m.group_key] || 0) + 1; win.artRevs = r }
                 libReload.restart(); if (win.page && win.overlay === "game") pageMediaReload.restart() }
             else if (m.type === "platforms") win.loadPlatforms()
+            else if (m.type === "power") win.onPower(m)
             else if (m.type === "session") win.onSession(m.session)
             else if (m.type === "capture") win.endCapture(m.button)
             // Automated tests: a picture of the window, saved where the core says.
@@ -1722,7 +1823,7 @@ Window {
             videoUrl: win.overlay === "game" ? win.pageTrailer : win.bgVideo
             // A game's video in full screen plays with its sound.
             sound: win.overlay === "game" && win.attract && !prefs.videoMuted
-            paused: menu.visible || downloadsPanel.shown || statsPanel.shown || devTools.bench.running || nameEntry.visible || gameSettingsPage.visible
+            paused: menu.visible || sidePanel || devTools.bench.running || nameEntry.visible || gameSettingsPage.visible
                     || !!(win.session && win.session.running)
             rest: win.videoRested
             scrims: win.overlay === ""
@@ -1789,7 +1890,7 @@ Window {
                 if (e.accepted) return
             }
             // In the library, Ctrl+F or / open the search (typing elsewhere does nothing).
-            if (view === "library" && overlay === "" && !menu.visible && !nameEntry.visible && !downloadsPanel.shown && !statsPanel.shown) {
+            if (view === "library" && overlay === "" && !menu.visible && !nameEntry.visible && !sidePanel) {
                 const f = e.key === Qt.Key_Slash || (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier))
                 if (f) { e.accepted = true; openSearch("", true); return }
             }
@@ -1822,7 +1923,7 @@ Window {
             look: ({ card: prefs.lookCard, key: prefs.lookKey, floor: prefs.lookFloor, shadow: prefs.lookShadow })
             motionLook: ({ speed: prefs.moveSpeed, bounce: prefs.moveBounce, delay: prefs.moveDelay })
             // Faded under the Downloads and the Settings, which stand where a folder does.
-            opacity: win.attract ? 0 : (downloadsPanel.shown || statsPanel.shown || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
+            opacity: win.attract ? 0 : (sidePanel || (glassPanel.shown && glassPanel.besideRail)) ? 0.25 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 350) * graphite.motion; easing.type: Easing.InOutQuad } }
             visible: win.view === "library" && win.ready && !win.gameMode && win.overlay !== "game" && win.overlay !== "settings"
             theme: win.theme
@@ -1849,7 +1950,10 @@ Window {
             layout: win.layout
             current: win.focusIndex
             folderLine: win.libTab === "store" ? qsTr("%n game(s) to discover", "", win.layout.count) : qsTr("%n game(s)", "", win.layout.count)
-            folderFoot: qsTr("Sort: %1").arg(((Shelf.sortsFor(win.libTab).find(x => x.id === win.sortId) || { label: "" }).label).toLowerCase())
+            picking: win.picking
+            picked: win.picked
+            folderFoot: win.picking ? (win.pickedGames.length ? qsTr("Download %n game(s)", "", win.pickedGames.length) + " · " + win.sizeOf(win.pickedGames) : qsTr("Mark the games to download"))
+                                    : qsTr("Sort: %1").arg(((Shelf.sortsFor(win.libTab).find(x => x.id === win.sortId) || { label: "" }).label).toLowerCase())
             emptyText: win.emptyLibraryText
             keyLabel: function (a) { return graphite.key(a) }
             shortName: function (slug) { return win.shortNames[Shelf.tabOf(slug)] || slug }
@@ -1866,14 +1970,14 @@ Window {
             // A console's folder, the settings or the downloads open: the rail and the status step
             // back with the rest of the page behind.
             opacity: win.attract ? 0 : ((win.folder && win.overlay === "") || win.overlay === "settings" || win.overlay === "diag" || win.overlay === "friends"
-                                       || downloadsPanel.shown || statsPanel.shown || gameSettingsPage.visible) ? 0.28 : 1
+                                       || sidePanel || gameSettingsPage.visible) ? 0.28 : 1
             Behavior on opacity { NumberAnimation { duration: (win.attract ? 1200 : 400) * graphite.motion; easing.type: Easing.InOutQuad } }
             visible: win.view === "library" && win.ready && !win.gameMode
             theme: win.theme
             items: win.railItems
             index: win.railIndex
-            focused: (win.homeZone === "rail" && !win.folder && win.overlay === "" && !downloadsPanel.shown && !statsPanel.shown) || (win.overlay === "game" && win.pageRail)
-            sides: win.hasHacks && !win.folder && win.overlay === "" && !downloadsPanel.shown && !statsPanel.shown
+            focused: (win.homeZone === "rail" && !win.folder && win.overlay === "" && !sidePanel) || (win.overlay === "game" && win.pageRail)
+            sides: win.hasHacks && !win.folder && win.overlay === "" && !sidePanel
             hackSide: win.hackSide
             onSwitchSide: win.switchSide()
             here: win.overlay === "settings" ? "settings" : downloadsPanel.shown ? "downloads" : statsPanel.shown ? "stats" : win.libTab
@@ -1913,6 +2017,7 @@ Window {
             where: {
                 if (win.overlay === "settings") return qsTr("Settings") + "  ›  " + settingsPage.where
                 if (downloadsPanel.shown) return qsTr("Downloads")
+                if (storagePanel.shown) return qsTr("Storage")
                 if (statsPanel.shown) return qsTr("Statistics")
                 if (gameSettingsPage.visible) return (win.pageGame ? win.pageGame.name + "  ›  " : "") + qsTr("Game settings")
                 const tab = win.libTab === "store" ? qsTr("Store") : qsTr("Home")
@@ -1925,6 +2030,7 @@ Window {
                 if (consoleShow.shown) return [["RS", qsTr("Turn it"), "", "W A S D"], ["◀ ▶", qsTr("A quarter turn"), "right"], ["A", qsTr("As it came"), "a"], ["B", qsTr("Close"), "b"]]
                 if (win.overlay === "settings") return settingsPage.hints
                 if (downloadsPanel.shown) return downloadsPanel.hints
+                if (storagePanel.shown) return storagePanel.hints
                 if (statsPanel.shown) return statsPanel.hints
                 if (gameSettingsPage.visible) return gameSettingsPage.hints
                 if (win.overlay === "game" && win.pageRail) return [["A", qsTr("Choose"), "a"], ["B", qsTr("Back"), "b"]]
@@ -1932,7 +2038,17 @@ Window {
                 if (sortMenu.visible) return [["▲ ▼", qsTr("Choose"), "down"], ["A", qsTr("Apply"), "a"], ["B", qsTr("Close"), "b"]]
                 if (win.folder) {
                     const h = []
+                    if (win.picking) {
+                        const all = win.layout.tiles.filter(t => win.pickable(win.rows[t.idx])).length
+                        if (win.pickable(win.focusedGame)) h.push(["A", win.picked[win.focusedGame.rom_id] ? qsTr("Unmark") : qsTr("Mark"), "a"])
+                        h.push(["X", win.pickedGames.length < all ? qsTr("All") : qsTr("None"), "x"])
+                        if (win.pickedGames.length) h.push(["Y", qsTr("Download"), "y"])
+                        h.push(["B", qsTr("Cancel"), "b"])
+                        return h
+                    }
                     if (win.focusedGame) h.push(["A", qsTr("Open"), "a"])
+                    if (win.canPick) h.push(["L3", qsTr("Select several"), "l3"])
+                    else if (win.folderRest.length) h.push(["L3", qsTr("Download the rest"), "l3"])
                     h.push(["Y", qsTr("Sort"), "y"])
                     if (win.layout.tiles.length > 1) h.push(["X", qsTr("Surprise me"), "x"])
                     if (win.layout.groups.length > 1) h.push(["LT RT", qsTr("Groups"), "rt"])
@@ -2015,7 +2131,7 @@ Window {
             trailerUrl: win.pageTrailer
             trailerState: win.pageTrailerState
             // Nothing plays while a game runs (its sound would play under the game's).
-            paused: menu.visible || downloadsPanel.shown || statsPanel.shown || !visible || win.gameMode || !!(win.session && win.session.running)
+            paused: menu.visible || sidePanel || !visible || win.gameMode || !!(win.session && win.session.running)
             facts: win.pageFacts
             shotBase: win.pageGame ? win.apiBase + "/api/v1/games/" + win.pageGame.rom_id + "/screenshots/" : ""
             readonly property var pageConsole: win.pageGame ? win.consoles.find(c => c.slug === Shelf.tabOf(win.pageGame.platform_slug)) || null : null
@@ -2061,6 +2177,26 @@ Window {
             onYearAsked: year => win.openStats(year)
         }
 
+        StoragePanel {
+            id: storagePanel
+            theme: win.theme
+            motion: graphite.motion
+            x: home.panelX; y: 110; width: home.panelW; height: home.panelH
+            z: 20.5
+            gameOf: function (romId) { return win.rows.find(r => r.rom_id === romId) || null }
+            onRemove: (roms, size) => menu.open(qsTr("Remove %n game(s) from this device?", "", roms.length),
+                qsTr("%1 given back. Your saves stay, and the games can be downloaded again from RomM.").arg(size),
+                [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Delete") }], function (c) {
+                if (c !== "yes") return
+                win.api("POST", "/api/v1/storage/delete", { roms: roms }, function (r, err) {
+                    if (err || r.error) toasts.show(CoreText.tr(err || r.error), "error")
+                    if (r && r.deleted.length) toasts.show(qsTr("%n game(s) removed from this device.", "", r.deleted.length), "ok")
+                    storagePanel.marked = ({})
+                    win.refreshStorage()
+                }, 120000)
+            })
+        }
+
         DownloadsPanel {
             id: downloadsPanel
             theme: win.theme
@@ -2076,7 +2212,7 @@ Window {
                 else if (what === "retry") win.api("POST", "/api/v1/games/" + d.rom_id + "/download", {}, done)
                 // The diagnostics' actions: the library of installed games, the server asked again,
                 // and a shareable report on the clipboard.
-                else if (what === "manage") { downloadsPanel.close(); win.setTab("home") }
+                else if (what === "manage") { downloadsPanel.close(); win.openStorage() }
                 else if (what === "test") win.api("POST", "/api/v1/romm/test", {}, function (r, err) {
                     if (err) toasts.show(CoreText.tr(err), "error")
                     else if (r && r.ok) toasts.show(qsTr("RomM answers: version %1.").arg(r.version), "ok")
@@ -2398,6 +2534,20 @@ Window {
         onPicked: (i) => { if (win.rows[i]) win.showGame(win.rows[i].rom_id) }
     }
     ActionMenu { id: menu; theme: win.theme; z: 80 }
+    // The downloads are finished: a minute to keep the computer on.
+    QuitConfirm {
+        id: offAsk
+        anchors.fill: parent
+        z: 85
+        theme: win.theme
+        shown: win.offIn > 0
+        title: qsTr("Your downloads are finished")
+        body: qsTr("The computer turns off in %n second(s).", "", Math.max(1, win.offIn))
+        stayText: qsTr("Stay on")
+        goText: qsTr("Turn off now")
+        footer: ""
+        onAnswered: off => { win.offIn = 0; win.askPower(off ? "off" : "cancel") }
+    }
     Toasts {
         id: toasts
         theme: win.theme

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "CoreText.js" as CoreText
+import "Shelf.js" as Shelf
 // A game's own actions, out of Main.qml: its settings page (emulator and options, picture,
 // cheats, language, cover, storage) and the actions of its page. Main hands over itself (win)
 // and the screens these actions open or speak through.
@@ -150,6 +151,17 @@ QtObject {
         }
         else if (id === "manual") actions.win.openManual(g)
         else if (id === "achievements") actions.win.openAchievements(g)
+        else if (id === "status") {
+            const names = ["todo", "playing", "finished", "dropped"].map(s => ({ id: s, label: Shelf.statusName(s), detail: s === g.status ? qsTr("Now") : "" }))
+            actions.menu.open(qsTr("Where are you with it?"), g.name, names.concat(g.status ? [{ id: "none", label: qsTr("None of these") }] : []).concat([{ id: "close", label: qsTr("Cancel") }]), function (s) {
+                if (!s || s === "close" || s === g.status) return
+                actions.win.api("POST", "/api/v1/games/" + g.rom_id + "/status", { status: s === "none" ? "" : s }, function (r, err) {
+                    if (err) { actions.toasts.show(CoreText.tr(err), "error"); return }
+                    actions.win.reloadGame()
+                    actions.win.loadLibrary(false)
+                })
+            })
+        }
         else if (id === "fav") actions.settingsActions.setFavourite(g, !g.favourite)
         else if (id === "lang") {
             // A language picks the version launched for it.

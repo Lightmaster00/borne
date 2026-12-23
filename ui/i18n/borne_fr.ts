@@ -1740,6 +1740,18 @@
         <source>not available in this copy of Borne</source>
         <translation>pas disponible dans cette copie de Borne</translation>
     </message>
+    <message>
+        <source>not enough room on the disk for all these games: choose fewer, or remove some</source>
+        <translation>pas assez de place sur le disque pour tous ces jeux : choisis-en moins, ou supprimes-en</translation>
+    </message>
+    <message>
+        <source>the system refused</source>
+        <translation>le système a refusé</translation>
+    </message>
+    <message>
+        <source>this computer does not let Borne do that</source>
+        <translation>cet ordinateur ne laisse pas Borne le faire</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2661,6 +2673,10 @@
         <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
         <translation>RomM a ce jeu dans sa liste mais ne trouve plus son fichier : déplacé, renommé, ou son disque n’est pas là. Lance un scan de la bibliothèque dans RomM, puis réessaie.</translation>
     </message>
+    <message>
+        <source>Go first</source>
+        <translation>En premier</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -3017,6 +3033,22 @@
     <message>
         <source>Sync started.</source>
         <translation>Synchronisation lancée.</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>Actuel</translation>
+    </message>
+    <message>
+        <source>Where are you with it?</source>
+        <translation>Où en es-tu ?</translation>
+    </message>
+    <message>
+        <source>None of these</source>
+        <translation>Aucun de ces choix</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>
@@ -3480,6 +3512,18 @@
     <message>
         <source>RomM no longer finds its file: scan the library there, then ask again</source>
         <translation>RomM ne trouve plus son fichier : lance un scan de la bibliothèque là-bas, puis redemande</translation>
+    </message>
+    <message>
+        <source>Where you are with it</source>
+        <translation>Où tu en es</translation>
+    </message>
+    <message>
+        <source>%1 · A to change it</source>
+        <translation>%1 · A pour changer</translation>
+    </message>
+    <message>
+        <source>To play, playing, finished…</source>
+        <translation>À faire, en cours, terminé…</translation>
     </message>
 </context>
 <context>
@@ -4559,10 +4603,6 @@
         <translation>Quitter Borne ?</translation>
     </message>
     <message>
-        <source>Quit</source>
-        <translation>Quitter</translation>
-    </message>
-    <message>
         <source>All my games</source>
         <translation>Tous mes jeux</translation>
     </message>
@@ -4769,6 +4809,110 @@
     <message>
         <source>Hack-ROMs</source>
         <translation>Hack-roms</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) added to your downloads.</source>
+        <translation><numerusform>%n jeu ajouté à tes téléchargements.</numerusform><numerusform>%n jeux ajoutés à tes téléchargements.</numerusform></translation>
+    </message>
+    <message>
+        <source>Download the rest of “%1”?</source>
+        <translation>Télécharger le reste de « %1 » ?</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Télécharger</translation>
+    </message>
+    <message>
+        <source>Sleep</source>
+        <translation>Mettre en veille</translation>
+    </message>
+    <message>
+        <source>Turn off the computer</source>
+        <translation>Éteindre l’ordinateur</translation>
+    </message>
+    <message>
+        <source>No longer turn off after the downloads</source>
+        <translation>Ne plus éteindre après les téléchargements</translation>
+    </message>
+    <message>
+        <source>Turn off once the downloads are finished</source>
+        <translation>Éteindre une fois les téléchargements terminés</translation>
+    </message>
+    <message>
+        <source>Quit or turn off?</source>
+        <translation>Quitter ou éteindre ?</translation>
+    </message>
+    <message>
+        <source>The computer will turn off once your downloads are finished. Leave Borne open.</source>
+        <translation>L’ordinateur s’éteindra une fois tes téléchargements terminés. Laisse Borne ouvert.</translation>
+    </message>
+    <message>
+        <source>The computer stays on.</source>
+        <translation>L’ordinateur reste allumé.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Download %n game(s)</source>
+        <translation><numerusform>Télécharger %n jeu</numerusform><numerusform>Télécharger %n jeux</numerusform></translation>
+    </message>
+    <message>
+        <source>Mark the games to download</source>
+        <translation>Coche les jeux à télécharger</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>Stockage</translation>
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation>Décocher</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>Cocher</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Select several</source>
+        <translation>Sélection multiple</translation>
+    </message>
+    <message>
+        <source>Download the rest</source>
+        <translation>Télécharger le reste</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s) from this device?</source>
+        <translation><numerusform>Supprimer %n jeu de cet appareil ?</numerusform><numerusform>Supprimer %n jeux de cet appareil ?</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 given back. Your saves stay, and the games can be downloaded again from RomM.</source>
+        <translation>%1 récupérés. Tes sauvegardes restent, et les jeux peuvent être retéléchargés depuis RomM.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) removed from this device.</source>
+        <translation><numerusform>%n jeu supprimé de cet appareil.</numerusform><numerusform>%n jeux supprimés de cet appareil.</numerusform></translation>
+    </message>
+    <message>
+        <source>Your downloads are finished</source>
+        <translation>Tes téléchargements sont terminés</translation>
+    </message>
+    <message numerus="yes">
+        <source>The computer turns off in %n second(s).</source>
+        <translation><numerusform>L’ordinateur s’éteint dans %n seconde.</numerusform><numerusform>L’ordinateur s’éteint dans %n secondes.</numerusform></translation>
+    </message>
+    <message>
+        <source>Stay on</source>
+        <translation>Rester allumé</translation>
+    </message>
+    <message>
+        <source>Turn off now</source>
+        <translation>Éteindre maintenant</translation>
     </message>
 </context>
 <context>
@@ -7294,6 +7438,26 @@
         <source>Full speed</source>
         <translation>Pleine vitesse</translation>
     </message>
+    <message>
+        <source>Storage</source>
+        <translation>Stockage</translation>
+    </message>
+    <message>
+        <source>What each installed game takes, when you last played it, and removing several at once</source>
+        <translation>La place de chaque jeu installé, ta dernière partie, et la suppression de plusieurs jeux à la fois</translation>
+    </message>
+    <message>
+        <source>Favourites shared with RomM</source>
+        <translation>Favoris partagés avec RomM</translation>
+    </message>
+    <message>
+        <source>This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.</source>
+        <translation>Ce profil a été appairé avant que Borne ne demande cet accès : appaire-le à nouveau pour les partager. En attendant, ils restent sur cet appareil.</translation>
+    </message>
+    <message>
+        <source>Pair again</source>
+        <translation>Appairer à nouveau</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7513,6 +7677,22 @@
         <source>Not on the server any more</source>
         <translation>Introuvable sur le serveur</translation>
     </message>
+    <message>
+        <source>To play</source>
+        <translation>À faire</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>En cours</translation>
+    </message>
+    <message>
+        <source>Dropped</source>
+        <translation>Abandonné</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>Terminé</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7629,6 +7809,73 @@
     <message>
         <source>Consoles</source>
         <translation>Consoles</translation>
+    </message>
+</context>
+<context>
+    <name>StoragePanel</name>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 Go</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 Mo</translation>
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation>Décocher</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>Cocher</translation>
+    </message>
+    <message>
+        <source>Heaviest first</source>
+        <translation>Les plus lourds d’abord</translation>
+    </message>
+    <message>
+        <source>Longest unplayed first</source>
+        <translation>Les moins joués récemment d’abord</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s)</source>
+        <translation><numerusform>Supprimer %n jeu</numerusform><numerusform>Supprimer %n jeux</numerusform></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Retour</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>Stockage</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) marked</source>
+        <translation><numerusform>%n jeu coché</numerusform><numerusform>%n jeux cochés</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) installed</source>
+        <translation><numerusform>%n jeu installé</numerusform><numerusform>%n jeux installés</numerusform></translation>
+    </message>
+    <message>
+        <source>Your games: %1</source>
+        <translation>Tes jeux : %1</translation>
+    </message>
+    <message>
+        <source>Free: %1</source>
+        <translation>Libre : %1</translation>
+    </message>
+    <message>
+        <source>No game installed yet</source>
+        <translation>Aucun jeu installé pour l’instant</translation>
+    </message>
+    <message>
+        <source>Played %1</source>
+        <translation>Joué %1</translation>
+    </message>
+    <message>
+        <source>Never played</source>
+        <translation>Jamais joué</translation>
     </message>
 </context>
 <context>

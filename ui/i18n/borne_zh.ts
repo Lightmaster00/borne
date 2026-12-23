@@ -1740,6 +1740,18 @@
         <source>not available in this copy of Borne</source>
         <translation>此 Borne 副本不支持</translation>
     </message>
+    <message>
+        <source>not enough room on the disk for all these games: choose fewer, or remove some</source>
+        <translation>磁盘空间不足以容纳这些游戏：请少选几款或删除一些</translation>
+    </message>
+    <message>
+        <source>the system refused</source>
+        <translation>系统拒绝了请求</translation>
+    </message>
+    <message>
+        <source>this computer does not let Borne do that</source>
+        <translation>此电脑不允许 Borne 执行该操作</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2661,6 +2673,10 @@
         <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
         <translation>RomM 的列表中有此游戏，但找不到其文件：可能已移动、重命名，或磁盘未连接。请在 RomM 中扫描游戏库，然后重试。</translation>
     </message>
+    <message>
+        <source>Go first</source>
+        <translation>优先下载</translation>
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -3017,6 +3033,22 @@
     <message>
         <source>Sync started.</source>
         <translation>已开始同步。</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>当前</translation>
+    </message>
+    <message>
+        <source>Where are you with it?</source>
+        <translation>玩到哪里了？</translation>
+    </message>
+    <message>
+        <source>None of these</source>
+        <translation>以上都不是</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -3480,6 +3512,18 @@
     <message>
         <source>RomM no longer finds its file: scan the library there, then ask again</source>
         <translation>RomM 找不到其文件：请在 RomM 中扫描游戏库，然后再次询问</translation>
+    </message>
+    <message>
+        <source>Where you are with it</source>
+        <translation>游玩进度</translation>
+    </message>
+    <message>
+        <source>%1 · A to change it</source>
+        <translation>%1 · 按 A 更改</translation>
+    </message>
+    <message>
+        <source>To play, playing, finished…</source>
+        <translation>想玩、正在玩、已通关…</translation>
     </message>
 </context>
 <context>
@@ -4299,10 +4343,6 @@
         <translation>退出 Borne？</translation>
     </message>
     <message>
-        <source>Quit</source>
-        <translation>退出</translation>
-    </message>
-    <message>
         <source>Order of the consoles</source>
         <translation>主机顺序</translation>
     </message>
@@ -4769,6 +4809,110 @@
     <message>
         <source>Hack-ROMs</source>
         <translation>改版 ROM</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) added to your downloads.</source>
+        <translation><numerusform>已将 %n 款游戏加入下载。</numerusform></translation>
+    </message>
+    <message>
+        <source>Download the rest of “%1”?</source>
+        <translation>下载“%1”的其余游戏？</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>下载</translation>
+    </message>
+    <message>
+        <source>Sleep</source>
+        <translation>睡眠</translation>
+    </message>
+    <message>
+        <source>Turn off the computer</source>
+        <translation>关闭电脑</translation>
+    </message>
+    <message>
+        <source>No longer turn off after the downloads</source>
+        <translation>取消下载后关机</translation>
+    </message>
+    <message>
+        <source>Turn off once the downloads are finished</source>
+        <translation>下载完成后关机</translation>
+    </message>
+    <message>
+        <source>Quit or turn off?</source>
+        <translation>退出还是关机？</translation>
+    </message>
+    <message>
+        <source>The computer will turn off once your downloads are finished. Leave Borne open.</source>
+        <translation>下载完成后电脑将关机。请保持 Borne 打开。</translation>
+    </message>
+    <message>
+        <source>The computer stays on.</source>
+        <translation>电脑将保持开机。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Download %n game(s)</source>
+        <translation><numerusform>下载 %n 款游戏</numerusform></translation>
+    </message>
+    <message>
+        <source>Mark the games to download</source>
+        <translation>选择要下载的游戏</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>存储</translation>
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation>取消选中</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>选中</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>全选</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>全不选</translation>
+    </message>
+    <message>
+        <source>Select several</source>
+        <translation>多选</translation>
+    </message>
+    <message>
+        <source>Download the rest</source>
+        <translation>下载其余游戏</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s) from this device?</source>
+        <translation><numerusform>从此设备删除 %n 款游戏？</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 given back. Your saves stay, and the games can be downloaded again from RomM.</source>
+        <translation>将释放 %1。存档会保留，游戏可随时从 RomM 重新下载。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) removed from this device.</source>
+        <translation><numerusform>已从此设备删除 %n 款游戏。</numerusform></translation>
+    </message>
+    <message>
+        <source>Your downloads are finished</source>
+        <translation>下载已完成</translation>
+    </message>
+    <message numerus="yes">
+        <source>The computer turns off in %n second(s).</source>
+        <translation><numerusform>电脑将在 %n 秒后关机。</numerusform></translation>
+    </message>
+    <message>
+        <source>Stay on</source>
+        <translation>保持开机</translation>
+    </message>
+    <message>
+        <source>Turn off now</source>
+        <translation>立即关机</translation>
     </message>
 </context>
 <context>
@@ -7294,6 +7438,26 @@
         <source>Full speed</source>
         <translation>全速</translation>
     </message>
+    <message>
+        <source>Storage</source>
+        <translation>存储</translation>
+    </message>
+    <message>
+        <source>What each installed game takes, when you last played it, and removing several at once</source>
+        <translation>每款已安装游戏的大小、上次游玩时间，以及批量删除</translation>
+    </message>
+    <message>
+        <source>Favourites shared with RomM</source>
+        <translation>与 RomM 共享的收藏</translation>
+    </message>
+    <message>
+        <source>This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.</source>
+        <translation>此档案在 Borne 请求该权限之前配对：重新配对即可共享。在此之前它们保留在此设备上。</translation>
+    </message>
+    <message>
+        <source>Pair again</source>
+        <translation>重新配对</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7513,6 +7677,22 @@
         <source>Not on the server any more</source>
         <translation>服务器上已不存在</translation>
     </message>
+    <message>
+        <source>To play</source>
+        <translation>想玩</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>正在玩</translation>
+    </message>
+    <message>
+        <source>Dropped</source>
+        <translation>已弃玩</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>已通关</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7629,6 +7809,73 @@
     <message>
         <source>Consoles</source>
         <translation>主机</translation>
+    </message>
+</context>
+<context>
+    <name>StoragePanel</name>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation>取消选中</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>选中</translation>
+    </message>
+    <message>
+        <source>Heaviest first</source>
+        <translation>从大到小</translation>
+    </message>
+    <message>
+        <source>Longest unplayed first</source>
+        <translation>最久未玩优先</translation>
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s)</source>
+        <translation><numerusform>删除 %n 款游戏</numerusform></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>存储</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) marked</source>
+        <translation><numerusform>已选 %n 款游戏</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) installed</source>
+        <translation><numerusform>已安装 %n 款游戏</numerusform></translation>
+    </message>
+    <message>
+        <source>Your games: %1</source>
+        <translation>你的游戏：%1</translation>
+    </message>
+    <message>
+        <source>Free: %1</source>
+        <translation>可用：%1</translation>
+    </message>
+    <message>
+        <source>No game installed yet</source>
+        <translation>尚未安装游戏</translation>
+    </message>
+    <message>
+        <source>Played %1</source>
+        <translation>上次游玩：%1</translation>
+    </message>
+    <message>
+        <source>Never played</source>
+        <translation>从未玩过</translation>
     </message>
 </context>
 <context>

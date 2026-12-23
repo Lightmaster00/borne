@@ -1768,5 +1768,80 @@
  "On the hack-ROMs' side. A new version starts from the save of the one before": "No lado dos hacks de ROM. Uma nova versão começa a partir do save da anterior",
  "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "Feito por jogadores a partir de um jogo oficial: passa para o lado dos hacks de ROM, à parte",
  "Now with your hack-ROMs.": "Agora com os seus hacks de ROM.",
- "Now with your games.": "Agora com os seus jogos."
+ "Now with your games.": "Agora com os seus jogos.",
+ "%1 given back. Your saves stay, and the games can be downloaded again from RomM.": "%1 recuperados. Os seus saves ficam, e os jogos podem ser descarregados de novo do RomM.",
+ "%1 · A to change it": "%1 · A para mudar",
+ "%n game(s) added to your downloads.": [
+  "%n jogo adicionado às suas transferências.",
+  "%n jogos adicionados às suas transferências."
+ ],
+ "%n game(s) installed": [
+  "%n jogo instalado",
+  "%n jogos instalados"
+ ],
+ "%n game(s) marked": [
+  "%n jogo marcado",
+  "%n jogos marcados"
+ ],
+ "%n game(s) removed from this device.": [
+  "%n jogo removido deste dispositivo.",
+  "%n jogos removidos deste dispositivo."
+ ],
+ "All": "Todos",
+ "Download %n game(s)": [
+  "Descarregar %n jogo",
+  "Descarregar %n jogos"
+ ],
+ "Download the rest": "Descarregar o resto",
+ "Download the rest of “%1”?": "Descarregar o resto de “%1”?",
+ "Dropped": "Abandonado",
+ "Favourites shared with RomM": "Favoritos partilhados com o RomM",
+ "Free: %1": "Livre: %1",
+ "Go first": "Primeiro",
+ "Heaviest first": "Os maiores primeiro",
+ "Longest unplayed first": "Os há mais tempo sem jogar primeiro",
+ "Mark": "Marcar",
+ "Unmark": "Desmarcar",
+ "Mark the games to download": "Marque os jogos a descarregar",
+ "No game installed yet": "Ainda não há jogos instalados",
+ "No longer turn off after the downloads": "Já não desligar após as transferências",
+ "None": "Nenhum",
+ "None of these": "Nenhum destes",
+ "Now": "Atual",
+ "Pair again": "Emparelhar de novo",
+ "Played %1": "Jogado: %1",
+ "Playing": "A jogar",
+ "Quit or turn off?": "Sair ou desligar?",
+ "Remove %n game(s)": [
+  "Remover %n jogo",
+  "Remover %n jogos"
+ ],
+ "Remove %n game(s) from this device?": [
+  "Remover %n jogo deste dispositivo?",
+  "Remover %n jogos deste dispositivo?"
+ ],
+ "Select several": "Seleção múltipla",
+ "Sleep": "Suspender",
+ "Stay on": "Manter ligado",
+ "The computer stays on.": "O computador fica ligado.",
+ "The computer turns off in %n second(s).": [
+  "O computador desliga-se em %n segundo.",
+  "O computador desliga-se em %n segundos."
+ ],
+ "The computer will turn off once your downloads are finished. Leave Borne open.": "O computador desliga-se quando as transferências terminarem. Deixe o Borne aberto.",
+ "This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.": "Este perfil foi emparelhado antes de o Borne pedir esse acesso: emparelhe-o de novo para os partilhar. Entretanto, ficam neste dispositivo.",
+ "To play": "Por jogar",
+ "To play, playing, finished…": "Por jogar, a jogar, terminado…",
+ "Turn off now": "Desligar agora",
+ "Turn off once the downloads are finished": "Desligar quando as transferências terminarem",
+ "Turn off the computer": "Desligar o computador",
+ "What each installed game takes, when you last played it, and removing several at once": "O que ocupa cada jogo instalado, quando o jogou pela última vez, e remover vários de uma vez",
+ "Where are you with it?": "Em que ponto está?",
+ "Where you are with it": "Em que ponto está",
+ "Your downloads are finished": "As suas transferências terminaram",
+ "Your games: %1": "Os seus jogos: %1",
+ "not enough room on the disk for all these games: choose fewer, or remove some": "não há espaço para todos estes jogos: escolha menos ou remova alguns",
+ "the system refused": "o sistema recusou",
+ "this computer does not let Borne do that": "este computador não deixa o Borne fazê-lo",
+ "Completed": "Terminado"
 }

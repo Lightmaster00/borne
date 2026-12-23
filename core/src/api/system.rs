@@ -99,6 +99,12 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             crate::consoles::forget_seen(app);
             ok(req, json!({ "ok": true }))
         }
+        // Sleep, turn off, turn off after the downloads (power.rs).
+        (Method::Get, ["api", "v1", "power"]) => ok(req, crate::power::view()),
+        (Method::Post, ["api", "v1", "power"]) => match crate::power::ask(app, body_json(&mut req)["action"].as_str().unwrap_or("")) {
+            Ok(()) => ok(req, crate::power::view()),
+            Err(e) => err(req, 400, &e),
+        },
         (Method::Get, ["api", "v1", "settings"]) => ok(req, settings(app)),
         (Method::Get, ["api", "v1", "update"]) => ok(req, update::status(app)),
         (Method::Post, ["api", "v1", "update", "check"]) => {

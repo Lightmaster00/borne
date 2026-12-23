@@ -251,8 +251,14 @@ Item {
     readonly property var buttons: {
         const out = []
         for (const a of actions) {
-            if (a.id === "fav") out.push({ id: "fav", icon: "heart", filled: !!(game && game.favourite), label: a.label,
-                                           tip: game && game.favourite ? qsTr("In your favourites · A to remove it") : qsTr("Add to your favourites") })
+            if (a.id === "fav") {
+                out.push({ id: "fav", icon: "heart", filled: !!(game && game.favourite), label: a.label,
+                           tip: game && game.favourite ? qsTr("In your favourites · A to remove it") : qsTr("Add to your favourites") })
+                // To play, playing, finished, dropped: said here, shared with RomM.
+                const at = game ? game.status : ""
+                out.push({ id: "status", icon: at === "finished" ? "trophy" : at === "playing" ? "load" : "flag", filled: at === "todo", label: qsTr("Where you are with it"),
+                           tip: at ? qsTr("%1 · A to change it").arg(Shelf.statusName(at)) : qsTr("To play, playing, finished…") })
+            }
             else if (a.id === "settings") out.push({ id: "settings", icon: "settings", label: a.label,
                                                      tip: settingsLine ? qsTr("Game settings · %1").arg(settingsLine) : qsTr("Game settings") })
             else if (a.id === "states") out.push({ id: "states", icon: "save", label: a.label,

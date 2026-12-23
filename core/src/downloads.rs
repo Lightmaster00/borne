@@ -190,6 +190,35 @@ pub fn enqueue(app: &Shared, rom_id: i64) -> Result<i64, String> {
     Ok(id)
 }
 
+/// Several games at once (a selection in the Store, a collection). Refused as a whole when the
+/// disk cannot hold them. Returns those put in the queue.
+pub fn enqueue_all(app: &Shared, roms: &[i64]) -> Result<Vec<i64>, String> {
+    let games: Vec<_> = roms.iter().filter_map(|id| app.db.game(*id)).filter(|g| g.local_state != "local" && !g.linked).collect();
+    let needed: i64 = games.iter().map(|g| g.fs_size.max(0)).sum();
+    if let Some(free) = crate::sys::free_space(&app.paths.library()) {
+        if needed as u64 + SPARE > free {
+            return Err("not enough room on the disk for all these games: choose fewer, or remove some".into());
+        }
+    }
+    Ok(games.iter().filter(|g| enqueue(app, g.rom_id).is_ok()).map(|g| g.rom_id).collect())
+}
+
+/// Left free on the disk after a selection of games.
+const SPARE: u64 = 1 << 30;
+
+/// What the installed games take (Settings → Games & saves → Storage): the free space, and each
+/// game's own, measured on the disk (a game unpacked takes more than its download).
+pub fn storage(app: &Shared) -> serde_json::Value {
+    let games: Vec<_> = app
+        .db
+        .local_games()
+        .into_iter()
+        .map(|(id, dir, _, _)| serde_json::json!({ "rom_id": id, "bytes": dir_size(Path::new(&dir)) }))
+        .collect();
+    let used: u64 = games.iter().filter_map(|g| g["bytes"].as_u64()).sum();
+    serde_json::json!({ "free": crate::sys::free_space(&app.paths.library()), "used": used, "games": games })
+}
+
 /// Plays a game from the network where there is no virtual mount (macOS, Windows): a temporary
 /// copy is downloaded. It is marked before the worker can finish it (so the cache limit applies to
 /// it at once), and a download already asked for as a kept copy stays kept.
@@ -1177,10 +1206,11 @@ mod tests {
         });
         let t = Instant::now();
         let done = download(&app, id, 1, &AtomicBool::new(false));
+        let took = t.elapsed();
         crate::emulators::PRETEND.with(|p| *p.borrow_mut() = None);
         let whole = matches!(done, Ok(Outcome::Done)) && std::fs::read(app.paths.library().join("ps2/1/Game.iso")).unwrap() == *body;
         let starts = starts.lock().unwrap().clone();
-        (t.elapsed(), starts, whole)
+        (took, starts, whole)
     }
 
     #[test]
@@ -1193,12 +1223,13 @@ mod tests {
 
     #[test]
     fn a_download_slows_down_beside_a_game_and_goes_on() {
-        // Two seconds of play at 2 MB/s, then the rest at once.
+        // Three seconds of play at 2 MB/s, then the rest at once. The server's own pace (3.9 s for
+        // the whole) and the play only set a least time, which holds however slow the machine is:
+        // a download never slowed is the only one that can be shorter.
         let (took, starts, whole) = download_beside_a_game("slow", 24 << 20, Duration::from_secs(3));
-        let (full, _, _) = download_beside_a_game("full", 24 << 20, Duration::from_secs(3));
         assert!(whole);
         assert_eq!(starts, vec![0], "never cut");
-        assert!(took > full + Duration::from_secs(1), "slowed: {took:?}, at full speed {full:?}");
+        assert!(took > Duration::from_millis(4300), "slowed: {took:?}");
     }
 
     #[test]

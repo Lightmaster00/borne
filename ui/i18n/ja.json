@@ -1732,5 +1732,72 @@
  "On the hack-ROMs' side. A new version starts from the save of the one before": "改造ROM側にあります。新しいバージョンは前のバージョンのセーブから始まります",
  "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "公式ゲームをもとにプレイヤーが作ったもの：独立したゲームとして改造ROM側に移ります",
  "Now with your hack-ROMs.": "改造ROMに移しました。",
- "Now with your games.": "ゲームに移しました。"
+ "Now with your games.": "ゲームに移しました。",
+ "%1 given back. Your saves stay, and the games can be downloaded again from RomM.": "%1 が空きます。セーブデータは残り、ゲームは RomM から再ダウンロードできます。",
+ "%1 · A to change it": "%1 · A で変更",
+ "%n game(s) added to your downloads.": [
+  "%n 本のゲームをダウンロードに追加しました。"
+ ],
+ "%n game(s) installed": [
+  "インストール済み %n 本"
+ ],
+ "%n game(s) marked": [
+  "%n 本を選択中"
+ ],
+ "%n game(s) removed from this device.": [
+  "この端末から %n 本のゲームを削除しました。"
+ ],
+ "All": "すべて",
+ "Download %n game(s)": [
+  "%n 本をダウンロード"
+ ],
+ "Download the rest": "残りをダウンロード",
+ "Download the rest of “%1”?": "「%1」の残りをダウンロードしますか？",
+ "Dropped": "中断",
+ "Favourites shared with RomM": "RomM と共有するお気に入り",
+ "Free: %1": "空き：%1",
+ "Go first": "先にする",
+ "Heaviest first": "大きい順",
+ "Longest unplayed first": "長く遊んでいない順",
+ "Mark": "選択",
+ "Unmark": "選択解除",
+ "Mark the games to download": "ダウンロードするゲームを選択",
+ "No game installed yet": "まだゲームがありません",
+ "No longer turn off after the downloads": "ダウンロード後の電源オフを取り消す",
+ "None": "なし",
+ "None of these": "どれでもない",
+ "Now": "現在",
+ "Pair again": "再ペアリング",
+ "Played %1": "最後のプレイ：%1",
+ "Playing": "プレイ中",
+ "Quit or turn off?": "終了しますか、電源を切りますか？",
+ "Remove %n game(s)": [
+  "%n 本を削除"
+ ],
+ "Remove %n game(s) from this device?": [
+  "この端末から %n 本のゲームを削除しますか？"
+ ],
+ "Select several": "複数選択",
+ "Sleep": "スリープ",
+ "Stay on": "電源を切らない",
+ "The computer stays on.": "電源は切りません。",
+ "The computer turns off in %n second(s).": [
+  "%n 秒後に電源が切れます。"
+ ],
+ "The computer will turn off once your downloads are finished. Leave Borne open.": "ダウンロードが終わると電源が切れます。Borne は開いたままにしてください。",
+ "This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.": "このプロフィールは Borne がこの権限を求める前にペアリングされました。共有するには再ペアリングしてください。それまではこの端末に残ります。",
+ "To play": "これから遊ぶ",
+ "To play, playing, finished…": "これから、プレイ中、クリア済み…",
+ "Turn off now": "今すぐ電源を切る",
+ "Turn off once the downloads are finished": "ダウンロードが終わったら電源を切る",
+ "Turn off the computer": "コンピューターの電源を切る",
+ "What each installed game takes, when you last played it, and removing several at once": "各ゲームの容量、最後に遊んだ日、まとめて削除",
+ "Where are you with it?": "進み具合は？",
+ "Where you are with it": "進み具合",
+ "Your downloads are finished": "ダウンロードが終わりました",
+ "Your games: %1": "ゲーム：%1",
+ "not enough room on the disk for all these games: choose fewer, or remove some": "これらのゲームをすべて入れる空き容量がありません。数を減らすか、削除してください",
+ "the system refused": "システムに拒否されました",
+ "this computer does not let Borne do that": "このコンピューターでは Borne からはできません",
+ "Completed": "クリア済み"
 }

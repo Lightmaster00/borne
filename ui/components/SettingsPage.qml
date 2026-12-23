@@ -566,6 +566,8 @@ Item {
             { id: "dlplaying", kind: "chips", title: qsTr("Downloads while you play"), desc: qsTr("Slower by default, so that neither the game nor an online match feels them"),
               selected: settings && settings.downloads_playing ? settings.downloads_playing : "slow",
               items: [{ id: "slow", label: qsTr("Slower") }, { id: "pause", label: qsTr("Paused") }, { id: "full", label: qsTr("Full speed") }] },
+            { id: "storage", kind: "buttons", title: qsTr("Storage"), desc: qsTr("What each installed game takes, when you last played it, and removing several at once"),
+              items: [{ id: "storage", label: qsTr("Open") }] },
             { id: "cache", kind: "chips", title: qsTr("Space for network play"), desc: qsTr("Disk space Borne keeps for games played from the network (without downloading them), so they start faster next time"),
               selected: settings && settings.stream.cache_limit_mb ? String(Math.round(settings.stream.cache_limit_mb / 1024)) : "20",
               items: cacheSizes.map(g => ({ id: String(g), label: qsTr("%1 GB").arg(g) })) },
@@ -594,6 +596,9 @@ Item {
             { id: "sync", kind: "buttons", title: qsTr("Library"), desc: syncText(), items: [{ id: "sync", label: qsTr("Sync now"), disabled: !!(status && status.sync && status.sync.running) }] },
             { id: "profile", kind: "buttons", title: qsTr("Profile"), desc: status && status.active_profile ? status.active_profile.name : "",
               items: [{ id: "profile", label: qsTr("Switch profile") }] },
+            { id: "repair", kind: "buttons", title: qsTr("Favourites shared with RomM"),
+              desc: qsTr("This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile."),
+              items: [{ id: "repair", label: qsTr("Pair again"), primary: true }] },
             { id: "friends-open", kind: "buttons", title: qsTr("Playing together"),
               desc: qsTr("Your friend code and QR, your friends — and playing side by side over the network"),
               items: [{ id: "friends-open", label: qsTr("Open") }] },
@@ -639,7 +644,8 @@ Item {
                        .concat(devOn ? [{ id: "ss-again", label: qsTr("Fetch everything again"), disabled: !(ss && ss.configured) }] : []) },
             { id: "ss-report", kind: "buttons", title: qsTr("Games found, per console"), desc: qsTr("Which games ScreenScraper recognised, and those it did not: open one to correct its match"),
               items: [{ id: "ss-report", label: qsTr("See the report"), disabled: !(ss && ss.configured) }] }
-        ].filter(r => (r.id !== "kid-unrated" || kid) && (r.id !== "kid-netplay" || kid) && (r.id !== "ra-hardcore" || raAccount))
+        ].filter(r => (r.id !== "kid-unrated" || kid) && (r.id !== "kid-netplay" || kid) && (r.id !== "ra-hardcore" || raAccount)
+                      && (r.id !== "repair" || (settings && settings.favourites_denied)))
         return steamRows().concat([
             group(qsTr("When something goes wrong")),
             { id: "device-check", kind: "buttons", title: qsTr("Check this device"),

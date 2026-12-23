@@ -142,5 +142,37 @@
  "%n session(s)": [
   "%n session",
   "%n sessions"
+ ],
+ "%n game(s) added to your downloads.": [
+  "%n game added to your downloads.",
+  "%n games added to your downloads."
+ ],
+ "%n game(s) installed": [
+  "%n game installed",
+  "%n games installed"
+ ],
+ "%n game(s) marked": [
+  "%n game marked",
+  "%n games marked"
+ ],
+ "%n game(s) removed from this device.": [
+  "%n game removed from this device.",
+  "%n games removed from this device."
+ ],
+ "Download %n game(s)": [
+  "Download %n game",
+  "Download %n games"
+ ],
+ "Remove %n game(s)": [
+  "Remove %n game",
+  "Remove %n games"
+ ],
+ "Remove %n game(s) from this device?": [
+  "Remove %n game from this device?",
+  "Remove %n games from this device?"
+ ],
+ "The computer turns off in %n second(s).": [
+  "The computer turns off in %n second.",
+  "The computer turns off in %n seconds."
  ]
 }

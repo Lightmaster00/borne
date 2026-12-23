@@ -405,12 +405,18 @@ function resumeOffer(firstGame, states, now) {
 // Not played for this long, a game played before is to play again (seconds).
 const AGAIN_AFTER = 45 * 86400
 
+// Where the player is with a game (its `status`, shared with RomM).
+function statusName(s) {
+    return ({ todo: qsTr("To play"), playing: qsTr("Playing"), finished: qsTr("Completed"), dropped: qsTr("Dropped") })[s] || ""
+}
+
 // Whether a game of the home is in a collection (c: { kind, groups }; now: ms).
 function inCollection(c, g, now) {
     switch (c.kind) {
     case "fav": return !!g.favourite
     case "multi": return maxPlayers(g) >= 2
     case "never": return !g.last_played
+    case "todo": case "playing": case "finished": return g.status === c.kind
     case "again": return !!g.last_played && (now || Date.now()) / 1000 - g.last_played > AGAIN_AFTER
     case "romm": return (c.groups || []).indexOf(g.group_key) >= 0
     case "console": return tabOf(g.platform_slug) === c.slug
@@ -429,7 +435,7 @@ function collections(rows, consoles, romm, now) {
                                                                   covers: list.filter(g => g.cover).slice(0, 4).map(g => g.cover), groups: groups || [] })
     const of = c => home.filter(g => inCollection(c, g, now))
     const out = [make("fav", "fav", "", qsTr("Favourites"), of({ kind: "fav" }))]
-    for (const [kind, name] of [["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
+    for (const [kind, name] of [["playing", statusName("playing")], ["todo", statusName("todo")], ["finished", statusName("finished")], ["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
         const list = of({ kind })
         if (list.length) out.push(make(kind, kind, "", name, list))
     }

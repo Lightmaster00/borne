@@ -1740,6 +1740,18 @@
         <source>not available in this copy of Borne</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>not enough room on the disk for all these games: choose fewer, or remove some</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>the system refused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this computer does not let Borne do that</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2661,6 +2673,10 @@
         <source>RomM lists this game but no longer finds its file: moved, renamed, or its disk is not there. Scan the library in RomM, then try again.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Go first</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>EmuOptions</name>
@@ -3016,6 +3032,22 @@
     </message>
     <message>
         <source>Sync started.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Now</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Where are you with it?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>None of these</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Cancel</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -3479,6 +3511,18 @@
     </message>
     <message>
         <source>RomM no longer finds its file: scan the library there, then ask again</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Where you are with it</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 · A to change it</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>To play, playing, finished…</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4559,10 +4603,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Quit</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>All my games</source>
         <translation type="unfinished" />
     </message>
@@ -4768,6 +4808,110 @@
     </message>
     <message>
         <source>Hack-ROMs</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) added to your downloads.</source>
+        <translation><numerusform>%n game added to your downloads.</numerusform><numerusform>%n games added to your downloads.</numerusform></translation>
+    </message>
+    <message>
+        <source>Download the rest of “%1”?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Download</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Sleep</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Turn off the computer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No longer turn off after the downloads</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Turn off once the downloads are finished</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Quit or turn off?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The computer will turn off once your downloads are finished. Leave Borne open.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The computer stays on.</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>Download %n game(s)</source>
+        <translation><numerusform>Download %n game</numerusform><numerusform>Download %n games</numerusform></translation>
+    </message>
+    <message>
+        <source>Mark the games to download</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Select several</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Download the rest</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s) from this device?</source>
+        <translation><numerusform>Remove %n game from this device?</numerusform><numerusform>Remove %n games from this device?</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 given back. Your saves stay, and the games can be downloaded again from RomM.</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) removed from this device.</source>
+        <translation><numerusform>%n game removed from this device.</numerusform><numerusform>%n games removed from this device.</numerusform></translation>
+    </message>
+    <message>
+        <source>Your downloads are finished</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>The computer turns off in %n second(s).</source>
+        <translation><numerusform>The computer turns off in %n second.</numerusform><numerusform>The computer turns off in %n seconds.</numerusform></translation>
+    </message>
+    <message>
+        <source>Stay on</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Turn off now</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7294,6 +7438,26 @@
         <source>Full speed</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Storage</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>What each installed game takes, when you last played it, and removing several at once</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Favourites shared with RomM</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This profile was paired before Borne asked for them: pair it again to share them. They stay on this device meanwhile.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pair again</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7513,6 +7677,22 @@
         <source>Not on the server any more</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>To play</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Dropped</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>StartScreens</name>
@@ -7628,6 +7808,73 @@
     </message>
     <message>
         <source>Consoles</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>StoragePanel</name>
+    <message>
+        <source>%1 GB</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Unmark</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Heaviest first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Longest unplayed first</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>Remove %n game(s)</source>
+        <translation><numerusform>Remove %n game</numerusform><numerusform>Remove %n games</numerusform></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) marked</source>
+        <translation><numerusform>%n game marked</numerusform><numerusform>%n games marked</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s) installed</source>
+        <translation><numerusform>%n game installed</numerusform><numerusform>%n games installed</numerusform></translation>
+    </message>
+    <message>
+        <source>Your games: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Free: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No game installed yet</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Played %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Never played</source>
         <translation type="unfinished" />
     </message>
 </context>
