@@ -121,6 +121,67 @@ pub fn read(path: &Path, header_key: &[u8]) -> Option<Package> {
     Some(Package { contents })
 }
 
+/// The partitions of a cartridge's image (.xci): (offset of its files, [(name, offset, size)]).
+fn hfs0(f: &mut std::fs::File, at: u64) -> Option<Vec<(String, u64, u64)>> {
+    let mut head = [0u8; 16];
+    f.seek(SeekFrom::Start(at)).ok()?;
+    f.read_exact(&mut head).ok()?;
+    if &head[..4] != b"HFS0" {
+        return None;
+    }
+    let count = u32::from_le_bytes(head[4..8].try_into().ok()?) as usize;
+    let strings = u32::from_le_bytes(head[8..12].try_into().ok()?) as usize;
+    if count > 4096 || strings > 1 << 20 {
+        return None;
+    }
+    let mut rest = vec![0u8; count * 0x40 + strings];
+    f.read_exact(&mut rest).ok()?;
+    let data = at + 16 + rest.len() as u64;
+    let table = &rest[count * 0x40..];
+    (0..count)
+        .map(|i| {
+            let e = &rest[i * 0x40..];
+            let start = u32::from_le_bytes(e[16..20].try_into().ok()?) as usize;
+            let end = table.get(start..)?.iter().position(|b| *b == 0)? + start;
+            let name = String::from_utf8_lossy(&table[start..end]).into_owned();
+            Some((name, data.checked_add(u64::from_le_bytes(e[0..8].try_into().ok()?))?, u64::from_le_bytes(e[8..16].try_into().ok()?)))
+        })
+        .collect()
+}
+
+/// The title id of the game a file holds (a package or a cartridge's image), read with the keys.
+pub fn game_title(path: &Path, prod_keys: &str) -> Option<u64> {
+    let keys = keys(prod_keys);
+    let header_key = keys.get("header_key").filter(|k| k.len() == 32)?;
+    // An update's ends in 800, a DLC's in its number.
+    let game = |t: u64| t >> 56 == 1 && t & 0xfff == 0;
+    if let Some(p) = read(path, header_key) {
+        return p.contents.iter().filter(|c| c.kind == "program").map(|c| c.title_id).find(|t| game(*t));
+    }
+    let mut f = std::fs::File::open(path).ok()?;
+    let xts = Xts128::<Aes128>::new(Aes128::new_from_slice(&header_key[..16]).ok()?, Aes128::new_from_slice(&header_key[16..]).ok()?);
+    // Some dumps keep the cartridge's keys first, 0x1000 bytes.
+    for base in [0u64, 0x1000] {
+        let mut h = [0u8; 0x40];
+        if f.seek(SeekFrom::Start(base + 0x100)).is_err() || f.read_exact(&mut h).is_err() || &h[..4] != b"HEAD" {
+            continue;
+        }
+        let root = base + u64::from_le_bytes(h[0x30..0x38].try_into().ok()?);
+        let secure = hfs0(&mut f, root)?.into_iter().find(|(n, _, _)| n == "secure")?.1;
+        for (_, at, _) in hfs0(&mut f, secure)?.into_iter().filter(|(n, _, size)| n.ends_with(".nca") && *size >= 0xC00) {
+            let mut h = vec![0u8; 0xC00];
+            f.seek(SeekFrom::Start(at)).ok()?;
+            f.read_exact(&mut h).ok()?;
+            xts.decrypt_area(&mut h, 0x200, 0, get_nintendo_tweak);
+            let title = u64::from_le_bytes(h[0x210..0x218].try_into().ok()?);
+            if &h[0x200..0x203] == b"NCA" && h[0x205] == 0 && game(title) {
+                return Some(title);
+            }
+        }
+    }
+    None
+}
+
 /// Before a Switch game starts: why its package cannot play with these keys, in the player's
 /// words; None when it can (or when it cannot be told: not a package, no keys to read it with).
 pub fn problem(path: &Path, prod_keys: &str) -> Option<String> {

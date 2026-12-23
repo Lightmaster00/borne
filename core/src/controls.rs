@@ -104,9 +104,9 @@ pub fn choose_players(group: &str, places: Option<Vec<usize>>) {
 /// The players, each with its pad's place among every pad connected (Steam's hidden ones too):
 /// RetroArch reads the pads itself and numbers them all.
 pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::PadRef, usize)> {
-    let (all, all_guids, ids, last) = {
+    let (all, all_guids, ids, last, mirrors) = {
         let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
-        (s.pads.clone(), s.guids.clone(), s.ids.clone(), s.last)
+        (s.pads.clone(), s.guids.clone(), s.ids.clone(), s.last, s.mirrors.clone())
     };
     // Started from Steam, the emulators do not see the pads Steam hides (they play through its
     // virtual pad): those are left out, and the numbering is that of the pads they see.
@@ -140,6 +140,9 @@ pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::Pa
     };
     order
         .into_iter()
+        // One controller seen twice is one player (its other face stays counted in the numbering:
+        // the emulators see it too).
+        .filter(|i| !mirrors.contains(&visible[*i]))
         .take(max_players(&group.strip_prefix("@console:").map(String::from).or_else(|| console_of(app, group)).unwrap_or_default()))
         .map(|i| {
             (
@@ -485,9 +488,13 @@ fn mapping(app: &Shared, group: &str) -> Vec<(&'static str, u8)> {
     // Started from Steam with a Nintendo pad, the game plays on Steam's virtual pad, which Steam
     // lays out by the letters (its A where the Nintendo A is, on the right): its buttons are put
     // back in their places, as with the pad itself.
-    let steam_nintendo = {
+    // Steam's "Nintendo button layout" can be off, though: then it lays them out by place already.
+    // Which one is seen from the presses heard on both pads (pad.rs).
+    let steam_nintendo = crate::pad::steam_by_letters() && {
         let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
-        s.ids.iter().any(|x| x.0 == 0x28de) && crate::pad::steam_hidden().iter().any(|x| x.0 == 0x057e)
+        // Hidden by Steam or not: on some systems it leaves the real pad visible beside its own.
+        s.ids.iter().any(|x| x.0 == 0x28de)
+            && (crate::pad::steam_hidden().iter().any(|x| x.0 == 0x057e) || s.ids.iter().any(|x| x.0 == 0x057e))
     };
     let swap = (get(app, group, "face").0 == "swap") != steam_nintendo;
     BUTTONS
@@ -559,7 +566,7 @@ fn stick_moves_dpad(app: &Shared, group: &str, core: &str) -> bool {
 
 /// RetroArch: the settings for the main configuration, and the game's remap file written under
 /// `remaps` for the core (`core`, `display`: its id and name), named after the game file.
-pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: &str, rom: &Path) -> Vec<(String, String)> {
+pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: &str, rom: &Path, language: &str) -> Vec<(String, String)> {
     let mut v = vec![
         ("auto_remaps_enable".to_string(), "true".to_string()),
         ("input_remap_binds_enable".into(), "true".into()),
@@ -608,6 +615,30 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
         ("mednafen_psx", Some("psx")) => vec![("beetle_psx_enable_multitap_port1", "enabled")],
         // NeoCD: a save file for each game (one for all of them otherwise, which would never go to
         // RomM with its game), and a console that speaks English unless Borne speaks Japanese.
+        // Dreamcast and Saturn: the language is the console's, not the frontend's (English unless
+        // told); these consoles know six.
+        ("flycast", _) => vec![(
+            "reicast_language",
+            match language {
+                "ja" => "Japanese",
+                "de" => "German",
+                "fr" => "French",
+                "es" => "Spanish",
+                "it" => "Italian",
+                _ => "English",
+            },
+        )],
+        ("mednafen_saturn", _) => vec![(
+            "beetle_saturn_autortc_lang",
+            match language {
+                "ja" => "japanese",
+                "de" => "german",
+                "fr" => "french",
+                "es" => "spanish",
+                "it" => "italian",
+                _ => "english",
+            },
+        )],
         ("neocd", _) => {
             let japanese = app.db.setting("ui_lang").is_some_and(|l| l.starts_with("ja"));
             vec![("neocd_per_content_saves", "On"), ("neocd_region", if japanese { "Japan" } else { "USA" })]
@@ -616,7 +647,14 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
     };
     if !options.is_empty() {
         let opt = remaps.with_file_name(format!("{core}.opt"));
-        let text: String = options.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
+        // The core's other options, changed in RetroArch's own menu, stay.
+        let mut text: String = std::fs::read_to_string(&opt)
+            .unwrap_or_default()
+            .lines()
+            .filter(|l| l.split_once('=').is_some_and(|(k, _)| !options.iter().any(|(o, _)| *o == k.trim())))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        text.extend(options.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")));
         if crate::paths::write_atomic(&opt, text).is_ok() {
             v.push(("global_core_options".into(), "true".into()));
             v.push(("core_options_path".into(), opt.to_string_lossy().replace('"', "")));
@@ -720,7 +758,7 @@ mod multitap_tests {
             1,
         );
         let remaps = root.join("remaps");
-        let cfg = |g: &str, core: &str| super::retroarch(&app, g, &remaps, core, core, std::path::Path::new("g.bin"));
+        let cfg = |g: &str, core: &str| super::retroarch(&app, g, &remaps, core, core, std::path::Path::new("g.bin"), "fr");
         // Snes9x: the Super Multitap in port 2, players 1 to 3 in RetroArch.
         let c = cfg("g1", "snes9x");
         assert_eq!(device(&c, "input_libretro_device_p2").as_deref(), Some("257"));
@@ -748,6 +786,13 @@ mod multitap_tests {
         assert!(opt_of(&cfg("g3", "picodrive")).contains("picodrive_input1 = \"4way play\""));
         assert!(opt_of(&cfg("g5", "mednafen_psx_hw")).contains("beetle_psx_hw_enable_multitap_port1 = \"enabled\""));
         assert_eq!(device(&cfg("g4", "picodrive"), "core_options_path"), None);
+        // The console's language, and the player's own options kept.
+        std::fs::write(
+            remaps.with_file_name("flycast.opt"),
+            "reicast_internal_resolution = \"1280x960\"\nreicast_language = \"English\"\n",
+        )
+        .unwrap();
+        assert_eq!(opt_of(&cfg("g4", "flycast")), "reicast_internal_resolution = \"1280x960\"\nreicast_language = \"French\"\n");
         // NeoCD: a save file for each game.
         assert!(opt_of(&cfg("g4", "neocd")).contains("neocd_per_content_saves = \"On\"\n"));
         // Chosen on the "Who's playing?" screen: the third pad then the first, and only them.

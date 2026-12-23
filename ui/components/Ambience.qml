@@ -32,6 +32,7 @@ Item {
     property bool scrims: true
     property bool attract: false      // the page has faded out: the video is the subject
     readonly property bool videoShown: gameplay.shown
+    function reopenVideo() { gameplay.tries = 0; gameplay.reopen() }
     property int framesDecoded: 0
     readonly property color accent: theme.accent
 
@@ -233,6 +234,35 @@ Item {
             } else {
                 gpPlayer.stop()
                 if (amb.videoUrl === "") gpPlayer.source = ""
+            }
+        }
+        // The video opened again from its start (a player that stopped, or stands still, stays so).
+        function reopen() {
+            if (!live) return
+            amb.framesDecoded = 0
+            gpPlayer.stop()
+            gpPlayer.source = ""
+            gpPlayer.source = amb.videoUrl
+            gpPlayer.play()
+        }
+        // A player that ended or failed by itself, or whose picture stands still, is started again:
+        // three times for one video at most, unless it played well meanwhile.
+        property int tries: 0
+        property real lastPosition: -1
+        property int still: 0
+        Timer {
+            interval: 1500; repeat: true
+            running: gameplay.live
+            onRunningChanged: { gameplay.tries = 0; gameplay.still = 0; gameplay.lastPosition = -1 }
+            onTriggered: {
+                const moving = gpPlayer.playbackState === MediaPlayer.PlayingState && gpPlayer.position !== gameplay.lastPosition
+                gameplay.lastPosition = gpPlayer.position
+                gameplay.still = moving ? Math.min(0, gameplay.still) - 1 : Math.max(0, gameplay.still) + 1
+                if (gameplay.still <= -10) gameplay.tries = 0
+                if (gameplay.still >= 3 && gameplay.tries < 3) {
+                    console.log("The video stood still (" + gpPlayer.errorString + "): opened again")
+                    gameplay.still = 0; gameplay.tries++; gameplay.reopen()
+                }
             }
         }
         MediaPlayer {

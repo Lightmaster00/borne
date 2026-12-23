@@ -354,7 +354,7 @@ Item {
                 x: 80 - Math.max(0, (root.wallIndex - 1) * 172)
                 y: 40
                 spacing: 22
-                Behavior on x { NumberAnimation { duration: 640 * root.tK; easing.type: Easing.OutBack; easing.overshoot: root.overshoot * 0.6 } }
+                Behavior on x { NumberAnimation { duration: 460 * root.tK; easing.type: Easing.OutBack; easing.overshoot: root.overshoot * 0.6 } }
                 Repeater {
                     model: root.wall
                     Card {
@@ -864,8 +864,8 @@ Item {
         y: on ? -14 : 0
         z: on ? 2 : 1
         // Opening: with a slight overshoot that settles; closing: quicker, without.
-        Behavior on width { NumberAnimation { duration: (card.on ? 620 : 420) * root.tK; easing.type: card.on ? Easing.OutBack : Easing.OutCubic; easing.overshoot: root.overshoot } }
-        Behavior on y { NumberAnimation { duration: 620 * root.tK; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: (card.on ? 460 : 340) * root.tK; easing.type: card.on ? Easing.OutBack : Easing.OutCubic; easing.overshoot: root.overshoot } }
+        Behavior on y { NumberAnimation { duration: 460 * root.tK; easing.type: Easing.OutCubic } }
         // The console: leaves toward where you come from, the next one arrives from where you go,
         // a moment after its card has started opening.
         onOnChanged: {

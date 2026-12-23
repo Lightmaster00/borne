@@ -105,6 +105,8 @@
         "{userdir}",
         "-C",
         "Dolphin.Core.SelectedLanguage={lang_dolphin}",
+        "-C",
+        "SYSCONF.IPL.LNG={lang_wii}",
         "-e",
         "{rom}"
       ],

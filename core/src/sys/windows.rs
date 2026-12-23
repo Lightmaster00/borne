@@ -476,6 +476,11 @@ impl Drop for Group {
 /// One process and those it started.
 /// A function key pressed and released as the keyboard would, for the window in front (the Guide
 /// menu's save, load and screenshot in RetroArch, whose Windows builds read no command on their input).
+/// (Unix only: here the game's job ends with Borne.)
+pub fn group_alive(_pid: u32) -> bool {
+    false
+}
+
 pub fn press_key(name: &str) {
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_F2, VK_F4, VK_F8,

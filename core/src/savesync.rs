@@ -167,12 +167,65 @@ pub fn sfo_value(sfo: &[u8], key: &str) -> Option<String> {
     None
 }
 
-/// The game's save folder in Eden / Citron's emulated console, once a console user exists.
+/// A Switch game's title id: in its file name, else read in the game itself with the player's keys.
+/// A game named without it had no saves for Borne: never sent to RomM, never brought back.
+fn switch_title(app: &Shared, rom: &Path) -> Option<String> {
+    title_id(rom).or_else(|| {
+        let keys = std::fs::read_to_string(crate::systemfiles::first_file(app, "switch", "prod-keys")?).ok()?;
+        crate::switchcheck::game_title(rom, &keys).map(|t| format!("{t:016X}"))
+    })
+}
+
+/// The console's first user in Eden's and Citron's list (profiles.dat): the name of the folder of
+/// its saves, its 16 bytes read backwards.
+fn switch_user(data: &Path) -> Option<String> {
+    let b = std::fs::read(data.join(SWITCH_USERS)).ok()?;
+    let id = b.get(0x10..0x20)?;
+    (id.iter().any(|x| *x != 0)).then(|| id.iter().rev().map(|x| format!("{x:02X}")).collect())
+}
+
+const SWITCH_USERS: &str = "nand/system/save/8000000000000010/su/avators/profiles.dat";
+
+/// A console that has never been started has no user, so nowhere to put a save brought back from
+/// RomM: the first game started without it, and its new, empty save then went over RomM's. The
+/// user is made here, as Eden makes it, before the first game.
+fn first_switch_user(data: &Path, profile: &str) -> Result<(), String> {
+    let path = data.join(SWITCH_USERS);
+    if path.exists() {
+        return Ok(());
+    }
+    let hash = crate::emuinstall::sha256_bytes(format!("borne switch user {profile}").as_bytes());
+    let id: Vec<u8> = (0..16).filter_map(|i| u8::from_str_radix(&hash[i * 2..i * 2 + 2], 16).ok()).collect();
+    let mut b = vec![0u8; 0x650];
+    b[0x10..0x20].copy_from_slice(&id);
+    b[0x20..0x30].copy_from_slice(&id);
+    b[0x38..0x3D].copy_from_slice(b"Borne");
+    std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(&path, b).map_err(|e| e.to_string())
+}
+
+/// The game's save folder in Eden / Citron's emulated console, once a console user exists. The
+/// console's own user first. Super Smash Bros. Ultimate makes a second folder under a garbled user
+/// (its id shifted by seven bytes), with nothing in it but a size: never taken for the save.
 fn switch_save_dir(data: &Path, tid: &str) -> Option<PathBuf> {
     let base = data.join("nand/user/save/0000000000000000");
-    let users: Vec<PathBuf> = std::fs::read_dir(&base).ok()?.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+    let mut users: Vec<PathBuf> =
+        std::fs::read_dir(&base).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+    users.sort();
+    let mine = switch_user(data).map(|u| base.join(u));
+    let played = |u: &PathBuf| has_save(&u.join(tid));
     let real = |u: &&PathBuf| !u.file_name().map(|n| n.to_string_lossy().chars().all(|c| c == '0')).unwrap_or(true);
-    users.iter().find(|u| u.join(tid).is_dir()).or_else(|| users.iter().find(real)).map(|u| u.join(tid))
+    mine.clone()
+        .filter(played)
+        .or_else(|| users.iter().find(|u| played(u)).cloned())
+        .or(mine)
+        .or_else(|| users.iter().find(real).cloned())
+        .map(|u| u.join(tid))
+}
+
+/// Whether a Switch save's folder holds a save (not only the size the emulator writes beside it).
+fn has_save(dir: &Path) -> bool {
+    walk(dir).iter().any(|f| f.file_name().map(|n| n != ".yuzu_save_size").unwrap_or(false))
 }
 
 /// Dolphin's memory card for this game (Borne points slot A to it).
@@ -240,7 +293,7 @@ pub fn items(app: &Shared, profile: &str, system: &str, program: &str, rom: &Pat
         },
         // Ryujinx: the save folder whose extra data names the game's title id (folders are
         // numbered; the game must have made its save once on this computer).
-        "ryubing" => match title_id(rom).and_then(|t| u64::from_str_radix(&t, 16).ok().map(|n| (t, n))) {
+        "ryubing" => match switch_title(app, rom).and_then(|t| u64::from_str_radix(&t, 16).ok().map(|n| (t, n))) {
             Some((tid, n)) => ryujinx_save_dir(&data.join("bis/user/save"), n)
                 .map(|dir| vec![Item { kind: "saves", local: dir, remote_name: format!("{tid}.zip"), folder: true }])
                 .unwrap_or_default(),
@@ -254,7 +307,7 @@ pub fn items(app: &Shared, profile: &str, system: &str, program: &str, rom: &Pat
             }
             None => vec![],
         },
-        "eden" | "citron" => match title_id(rom).and_then(|t| switch_save_dir(&data, &t).map(|d| (t, d))) {
+        "eden" | "citron" => match switch_title(app, rom).and_then(|t| switch_save_dir(&data, &t).map(|d| (t, d))) {
             Some((tid, dir)) => vec![Item { kind: "saves", local: dir, remote_name: format!("{tid}.zip"), folder: true }],
             None => vec![],
         },
@@ -405,11 +458,13 @@ fn hash(item: &Item) -> Option<String> {
     if !item.folder {
         return std::fs::read(&item.local).ok().map(|b| crate::emuinstall::sha256_bytes(&b));
     }
-    if !item.local.is_dir() {
+    // A folder with no file is no save: nothing to send, and RomM's can be brought back.
+    let files = walk(&item.local);
+    if files.is_empty() || files.iter().all(|f| f.file_name().map(|n| n == ".yuzu_save_size").unwrap_or(false)) {
         return None;
     }
     let mut all = vec![];
-    for f in walk(&item.local) {
+    for f in files {
         all.extend_from_slice(f.strip_prefix(&item.local).unwrap().to_string_lossy().as_bytes());
         all.extend(std::fs::read(&f).unwrap_or_default());
     }
@@ -603,6 +658,28 @@ pub fn pull(
     let dev = device(app, profile);
     let saves = client.assets_for("saves", rom_id, dev.as_deref()).map_err(|e| e.to_string())?;
     let mut list: Vec<(Item, Value)> = vec![];
+    if matches!(program, "eden" | "citron") {
+        first_switch_user(&crate::emulators::data_dir(app, profile, program), profile)?;
+        if switch_title(app, rom).is_none() {
+            app.db.log("saves", &format!("game {rom_id}: its title id is unknown (file name, keys): its saves stay on this device"));
+        }
+    }
+    // RPCS3: the folders it has not made here yet, by their names on RomM.
+    if program == "rpcs3" {
+        if let Some(serial) = ps3_serial(rom) {
+            let root = crate::emulators::data_dir(app, profile, program).join("dev_hdd0/home/00000001/savedata");
+            let mut names: Vec<&str> = saves.iter().filter_map(|s| s["file_name"].as_str()).collect();
+            names.sort();
+            names.dedup();
+            for n in names {
+                let Some(folder) = n.strip_suffix(".zip").filter(|f| f.starts_with(&serial) && !f.contains(['/', '\\'])) else { continue };
+                if !root.join(folder).is_dir() {
+                    let it = Item { kind: "saves", local: root.join(folder), remote_name: n.to_string(), folder: true };
+                    list.extend(newest_remote(&saves, n).map(|r| (it, r)));
+                }
+            }
+        }
+    }
     for it in items(app, profile, system, program, rom) {
         if let Some(r) = newest_remote(&saves, &it.remote_name) {
             list.push((it, r));
@@ -794,6 +871,27 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
             waiting = Some("RomM unreachable".into());
             continue;
         };
+        // RomM refuses an older copy only from a device it knows had the save: one it never saw
+        // here (a console just reinstalled) would replace it without a word. Asked first.
+        if it.kind == "saves" && prev["force"] != true {
+            let there = match client.assets_for("saves", rom_id, dev.as_deref()) {
+                Ok(l) => newest_remote(&l, &it.remote_name),
+                Err(e) => {
+                    keep(json!({}));
+                    waiting = Some(e.to_string());
+                    continue;
+                }
+            };
+            if let Some(r) = there {
+                let t = parse_time(r["updated_at"].as_str().unwrap_or(""));
+                if t > prev["remote"].as_i64().unwrap_or(0) {
+                    let c = conflict_of(app, rom_id, &it, t, r["id"].as_i64().unwrap_or(0), &other_device(&r, dev.as_deref()));
+                    keep(json!({ "conflict": c }));
+                    waiting = Some("a save changed on another device: Borne asks which to keep".into());
+                    continue;
+                }
+            }
+        }
         let data = if it.folder { zip_dir(&it.local)? } else { std::fs::read(&it.local).map_err(|e| e.to_string())? };
         let state = it.kind == "states";
         let as_device = dev.as_deref().filter(|_| !state);
@@ -903,9 +1001,67 @@ pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Res
     Ok(conflicts(app, profile, Some(rom_id)))
 }
 
-/// Sends what is still waiting (RomM was unreachable), for the active profile.
+fn playing_key(profile: &str) -> String {
+    format!("playing.{profile}")
+}
+
+/// A game starts: noted until its save has been sent. Borne closed from Steam with the game open,
+/// or the power cut, never saw the game end, and its save stayed here without a word.
+#[allow(clippy::too_many_arguments)]
+pub fn playing(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, emulator: &str, pid: u32) {
+    let v = json!({ "rom_id": rom_id, "system": system, "program": program, "rom": rom, "emulator": emulator, "pid": pid });
+    app.db.set_setting(&playing_key(profile), &v.to_string());
+}
+
+/// The game ended and its save was sent, or is noted as waiting.
+pub fn played(app: &Shared, profile: &str) {
+    app.db.delete_setting(&playing_key(profile));
+}
+
+/// The save of a game whose end was never seen.
+fn send_interrupted(app: &Shared, profile: &str) {
+    let key = playing_key(profile);
+    let Some(noted) = app.db.setting(&key) else { return };
+    if crate::emulators::session()["running"] == true {
+        return;
+    }
+    let v: Value = serde_json::from_str(&noted).unwrap_or(Value::Null);
+    if let (Some(rom_id), Some(system), Some(program), Some(rom), Some(emu)) =
+        (v["rom_id"].as_i64(), v["system"].as_str(), v["program"].as_str(), v["rom"].as_str(), v["emulator"].as_str())
+    {
+        match push(app, profile, rom_id, system, program, Path::new(rom), emu) {
+            Ok(n) => app.db.log("saves", &format!("game {rom_id}: closed with Borne, {n} file(s) sent since")),
+            Err(e) => app.db.log("saves", &format!("game {rom_id}: closed with Borne, its save not sent yet ({e})")),
+        }
+    }
+    // Another game may have started meanwhile: its own note stays.
+    if app.db.setting(&key).as_deref() == Some(noted.as_str()) {
+        app.db.delete_setting(&key);
+    }
+}
+
+/// As Borne starts, or once it is closed (the background process): what was left unsent, once
+/// the game is really gone and RomM answers.
+pub fn resume(app: &Shared) {
+    let Some(p) = app.active_profile() else { return };
+    let waiting = app.db.setting(&playing_key(&p.id));
+    let pid = waiting.and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v["pid"].as_u64()).unwrap_or(0) as u32;
+    let start = std::time::Instant::now();
+    while pid > 0 && crate::sys::group_alive(pid) && start.elapsed().as_secs() < 30 {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+    let start = std::time::Instant::now();
+    while !app.client().is_some_and(|c| c.heartbeat().is_ok()) && start.elapsed().as_secs() < 120 {
+        std::thread::sleep(std::time::Duration::from_secs(5));
+    }
+    retry_pending(app);
+}
+
+/// Sends what is still waiting (RomM was unreachable, a game closed with Borne), for the active
+/// profile.
 pub fn retry_pending(app: &Shared) {
     let Some(p) = app.active_profile() else { return };
+    send_interrupted(app, &p.id);
     let prefix = format!("savesync.{}.", p.id);
     let mut done = std::collections::HashSet::new();
     for (k, v) in app.db.settings_with_prefix(&prefix) {
@@ -933,6 +1089,132 @@ pub fn retry_pending(app: &Shared) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_consoles_user_has_a_save_folder() {
+        let d = std::env::temp_dir().join(format!("borne-swuser-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        assert_eq!(switch_save_dir(&d, "01006A800016E000"), None);
+        first_switch_user(&d, "light").unwrap();
+        let users = std::fs::read(d.join(SWITCH_USERS)).unwrap();
+        assert_eq!(users.len(), 0x650);
+        let id: String = users[0x10..0x20].iter().rev().map(|x| format!("{x:02X}")).collect();
+        let dir = switch_save_dir(&d, "01006A800016E000").unwrap();
+        assert_eq!(dir, d.join("nand/user/save/0000000000000000").join(id).join("01006A800016E000"));
+        // The user Eden has is kept.
+        first_switch_user(&d, "kira").unwrap();
+        assert_eq!(std::fs::read(d.join(SWITCH_USERS)).unwrap(), users);
+        // A game's saves already there under another user: those.
+        let old = d.join("nand/user/save/0000000000000000/AA/01006A800016E000");
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("system_data.bin"), b"x").unwrap();
+        assert_eq!(switch_save_dir(&d, "01006A800016E000"), Some(old));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Seen on a console: Smash Bros' save under the console's user, and a folder under a garbled one.
+    #[test]
+    fn smash_bros_garbled_second_user_is_not_its_save() {
+        let d = tempfile::tempdir().unwrap();
+        let tid = "01006A800016E000";
+        let base = d.path().join("nand/user/save/0000000000000000");
+        let (user, garbled) = ("4A8E427FE27F25ECDEBEC2103BCEB342", "ECDEBEC2103BCEB34200000000000000");
+        // In both orders of their names: the folders are not listed in a set order.
+        for (user, garbled) in [(user, garbled), ("FA8E427FE27F25ECDEBEC2103BCEB342", garbled)] {
+            let _ = std::fs::remove_dir_all(d.path().join("nand"));
+            let mut b = vec![0u8; 0x650];
+            for i in 0..16 {
+                b[0x10 + i] = u8::from_str_radix(&user[30 - i * 2..32 - i * 2], 16).unwrap();
+            }
+            std::fs::create_dir_all(d.path().join(SWITCH_USERS).parent().unwrap()).unwrap();
+            std::fs::write(d.path().join(SWITCH_USERS), b).unwrap();
+            std::fs::create_dir_all(base.join(garbled).join(tid)).unwrap();
+            std::fs::write(base.join(garbled).join(tid).join(".yuzu_save_size"), [0u8; 16]).unwrap();
+            assert_eq!(switch_save_dir(d.path(), tid), Some(base.join(user).join(tid)));
+            std::fs::create_dir_all(base.join(user).join(tid)).unwrap();
+            std::fs::write(base.join(user).join(tid).join("system_data.bin"), b"fighters").unwrap();
+            assert_eq!(switch_save_dir(d.path(), tid), Some(base.join(user).join(tid)));
+            let it = |u: &str| Item { kind: "saves", local: base.join(u).join(tid), remote_name: format!("{tid}.zip"), folder: true };
+            assert!(hash(&it(garbled)).is_none() && hash(&it(user)).is_some());
+        }
+    }
+
+    /// A console just set up again, RomM holding the game's save from before.
+    #[test]
+    fn a_reinstalled_console_gets_its_switch_save_back_and_never_replaces_it() {
+        use std::sync::{Arc, Mutex};
+        let before = tempfile::tempdir().unwrap();
+        std::fs::write(before.path().join("system_data.bin"), b"all the fighters").unwrap();
+        let old = zip_dir(before.path()).unwrap();
+        let sent = Arc::new(Mutex::new(vec![]));
+        let s = sent.clone();
+        let base = crate::romm::fake(move |m, p, _| match (m, p) {
+            ("GET", p) if p.starts_with("/api/saves?") => (
+                200,
+                json!([{ "id": 7, "file_name": "01006A800016E000.zip", "emulator": "eden", "updated_at": "2026-11-11T21:07:11Z" }])
+                    .to_string()
+                    .into_bytes(),
+            ),
+            ("GET", p) if p.starts_with("/api/saves/7/content") => (200, old.clone()),
+            ("POST", p) => {
+                s.lock().unwrap().push(p.to_string());
+                (200, json!({ "id": 7, "updated_at": "2026-12-23T16:00:00Z" }).to_string().into_bytes())
+            }
+            _ => (404, vec![]),
+        });
+        let console = || {
+            let root = tempfile::tempdir().unwrap();
+            let app = crate::state::test_app(root.path(), Default::default());
+            app.paths.ensure().unwrap();
+            app.db.set_setting("romm_url", &base);
+            app.db.add_profile("p", "Light").unwrap();
+            app.db.set_paired("p", "light", 1, "new-device");
+            app.db.set_setting("active_profile", "p");
+            crate::secrets::store(&app.paths, "p", "t").unwrap();
+            (app, root)
+        };
+        let rom = Path::new("Super Smash Bros. Ultimate [01006A800016E000][v0].nsp");
+        // On macOS and Windows these emulators keep one folder for the whole computer.
+        if !cfg!(target_os = "linux") {
+            return;
+        }
+
+        // Before its first game: the save is brought back.
+        let (app, _root) = console();
+        let out = pull(&app, "p", 1, "switch", "eden", rom, "eden", &Value::Null).unwrap();
+        assert_eq!(out.notes, ["01006A800016E000.zip: taken from RomM"]);
+        let dir = items(&app, "p", "switch", "eden", rom)[0].local.clone();
+        assert_eq!(std::fs::read(dir.join("system_data.bin")).unwrap(), b"all the fighters");
+        assert_eq!(push(&app, "p", 1, "switch", "eden", rom, "eden"), Ok(0), "nothing new to send");
+        // Played on: sent.
+        std::fs::write(dir.join("system_data.bin"), b"one more fighter").unwrap();
+        assert_eq!(push(&app, "p", 1, "switch", "eden", rom, "eden"), Ok(1));
+        assert_eq!(sent.lock().unwrap().len(), 1);
+        // Borne closed with the game open: sent the next time, once.
+        playing(&app, "p", 1, "switch", "eden", rom, "eden", 0);
+        std::fs::write(dir.join("system_data.bin"), b"a third fighter").unwrap();
+        retry_pending(&app);
+        assert_eq!(sent.lock().unwrap().len(), 2);
+        assert_eq!(app.db.setting("playing.p"), None);
+        std::fs::write(dir.join("system_data.bin"), b"not noted").unwrap();
+        retry_pending(&app);
+        assert_eq!(sent.lock().unwrap().len(), 2);
+
+        // A new save made without having seen RomM's: asked about, RomM's untouched.
+        let (app, _root) = console();
+        first_switch_user(&crate::emulators::data_dir(&app, "p", "eden"), "p").unwrap();
+        let dir = items(&app, "p", "switch", "eden", rom)[0].local.clone();
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("system_data.bin"), b"empty").unwrap();
+        assert!(push(&app, "p", 1, "switch", "eden", rom, "eden").is_err());
+        assert_eq!(sent.lock().unwrap().len(), 2, "nothing sent over it");
+        let c = conflicts(&app, "p", Some(1));
+        assert_eq!((c.len(), c[0]["remote_id"].as_i64()), (1, Some(7)));
+        // RomM's chosen: back, this one in the archive.
+        assert!(resolve(&app, "p", 1, &json!({ "01006A800016E000.zip": "there" })).unwrap().is_empty());
+        assert_eq!(std::fs::read(dir.join("system_data.bin")).unwrap(), b"all the fighters");
+        assert_eq!(std::fs::read_dir(app.paths.profiles().join("p/archive/saves")).unwrap().count(), 1);
+    }
 
     #[test]
     fn romm_times() {

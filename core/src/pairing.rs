@@ -132,13 +132,30 @@ pub fn login(app: &Shared, profile_id: &str, username: &str, password: &str) -> 
         other => other,
     }
     .map_err(|e| e.to_string())?;
+    // The account's name as typed, then in small letters, then with a capital: RomM shows its names
+    // in small letters, and a console reported being let in with a capital only.
+    let small = username.to_lowercase();
+    let mut capital: Vec<char> = small.chars().collect();
+    if let Some(c) = capital.first_mut() {
+        *c = c.to_uppercase().next().unwrap_or(*c);
+    }
+    let mut names = vec![username.to_string(), small, capital.into_iter().collect()];
+    names.dedup();
+    let approve = |scopes: &[&str]| {
+        let mut last = Err(RommError::Unauthorized);
+        for n in &names {
+            last = client.device_approve(&init.user_code, n, password, scopes, &name);
+            if !matches!(last, Err(RommError::Unauthorized)) {
+                break;
+            }
+        }
+        last
+    };
     let wrong = |e: RommError| match e {
         RommError::Unauthorized => "wrong user name or password".to_string(),
         e => e.to_string(),
     };
-    if !client.device_approve(&init.user_code, username, password, &wide, &name).map_err(wrong)?
-        && !client.device_approve(&init.user_code, username, password, SCOPES, &name).map_err(wrong)?
-    {
+    if !approve(&wide).map_err(wrong)? && !approve(SCOPES).map_err(wrong)? {
         return Err("this RomM account cannot give Borne the access it needs".into());
     }
     for _ in 0..20 {
@@ -219,7 +236,16 @@ mod tests {
                             (201, r#"{"device_code":"d","user_code":"U","verification_path_complete":"/p","expires_in":600,"interval":5}"#)
                         }
                     }
-                    "/api/auth/device/approve" => (200, "{}"),
+                    // (This one knows its account with a capital only.)
+                    "/api/auth/device/approve" => {
+                        let known = format!("Basic {}", crate::romm::base64("Light:pw"));
+                        let sent = req.headers().iter().any(|h| h.field.equiv("Authorization") && h.value.as_str() == known);
+                        if sent {
+                            (200, "{}")
+                        } else {
+                            (401, "{}")
+                        }
+                    }
                     "/api/auth/device/token" => (200, r#"{"access_token":"rmm_t","device_id":"dev"}"#),
                     "/api/users/me" => (200, r#"{"id":7,"username":"light"}"#),
                     _ => (200, "[]"),
@@ -241,8 +267,9 @@ mod tests {
             app.db.add_profile("p1", "Light").unwrap();
             login(&app, "p1", "light", "pw").unwrap();
             assert!(app.db.profile("p1").unwrap().paired);
+            assert_eq!(login(&app, "p1", "light", "no"), Err("wrong user name or password".into()));
             let asked = asked.lock().unwrap();
-            assert_eq!(asked.len(), requests);
+            assert_eq!(asked.len(), requests * 2);
             assert_eq!(asked.last().unwrap().contains("users.read"), !strict);
         }
     }

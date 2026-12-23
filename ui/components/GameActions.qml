@@ -115,6 +115,8 @@ QtObject {
         if (id === "settings") actions.gameSettings(g)
         else if (id === "watch") {
             if (actions.ambience.videoShown) { actions.win.videoRested = false; actions.win.attract = true }
+            // Its video is there but stopped: started again, full screen as soon as it plays.
+            else if (actions.win.pageTrailer !== "") { actions.win.videoRested = false; actions.win.attractNext = true; actions.ambience.reopenVideo() }
             else if (actions.win.pageTrailerState.indexOf("error") === 0) actions.toasts.show(qsTr("No video for this game: %1").arg(actions.win.pageTrailerState.slice(7) || qsTr("none found")), "info")
             else actions.toasts.show(qsTr("The video is still loading."), "info")
         }

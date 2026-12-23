@@ -106,6 +106,19 @@ pub fn ini_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String>
     crate::paths::write_atomic(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
 }
 
+/// The Wii's own list (SYSCONF, IPL.LNG).
+pub(super) fn wii_language(code: &str) -> &'static str {
+    match code {
+        "ja" => "0",
+        "de" => "2",
+        "fr" => "3",
+        "es" => "4",
+        "it" => "5",
+        "nl" => "6",
+        _ => "1",
+    }
+}
+
 /// Dolphin's GameCube language numbers.
 pub(super) fn dolphin_language(code: &str) -> Option<&'static str> {
     Some(match code {

@@ -262,6 +262,8 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
             );
         }
         let _ = writeln!(r, "steam hides: {:?}", crate::pad::steam_hidden());
+        let _ = writeln!(r, "the same controller twice (places left out): {:?}", p.mirrors);
+        let _ = writeln!(r, "steam lays a Nintendo pad out by: {}", if crate::pad::steam_by_letters() { "letters" } else { "place" });
     }
     let _ = writeln!(r, "hardware: {}", crate::hardware::to_json(&crate::consoles::hardware(app)));
     r.push_str(&switch_report(app));

@@ -159,6 +159,11 @@ pub fn worker(app: &Shared) -> ! {
         app.db.log("download", &format!("{resumed} download(s) go on with Borne closed"));
     }
     crate::downloads::spawn_worker(app.clone());
+    // The save of a game closed with Borne, too.
+    let saves = {
+        let app = app.clone();
+        std::thread::spawn(move || crate::savesync::resume(&app))
+    };
     let mut wait = RETRY_FIRST;
     let mut next = Instant::now();
     loop {
@@ -169,7 +174,7 @@ pub fn worker(app: &Shared) -> ! {
             .filter(|d| d.state == "failed" && d.error.as_deref().is_some_and(crate::wake::cut_by_network))
             .map(|d| d.id)
             .collect();
-        if !moving && cut.is_empty() {
+        if !moving && cut.is_empty() && saves.is_finished() {
             std::process::exit(NOTHING_LEFT);
         }
         if !moving && Instant::now() >= next {

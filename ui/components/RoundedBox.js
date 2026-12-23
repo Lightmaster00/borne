@@ -10,7 +10,8 @@
 .pragma library
 
 function rows(half, inner, n) {
-    // Evenly over the flat part, then fine rows round the edge.
+    // Fine rows round the edge; the flat part needs none (n: 1), and each one cost: a case took
+    // half a second to make, the screen and its video still meanwhile.
     const pts = []
     for (let i = 0; i <= n; i++) pts.push(-inner + 2 * inner * i / n)
     if (half - inner > 1e-6) {
@@ -62,7 +63,7 @@ function build(w, h, d, r, opts) {
             else I[g].push(a, c, b, b, c, e)
         }
     }
-    const xs = rows(hx, ix, opts.nx || 20), ys = rows(hy, iy, opts.ny || 28), zs = rows(hz, iz, opts.nz || 3)
+    const xs = rows(hx, ix, opts.nx || 1), ys = rows(hy, iy, opts.ny || 1), zs = rows(hz, iz, opts.nz || 1)
     face(0, xs, ys, (u, v) => [u, v, hz], (u, v) => [(u + hx) / w, (v + hy) / h])
     face(1, xs, ys, (u, v) => [-u, v, -hz], (u, v) => [(u + hx) / w, (v + hy) / h])
     if (opts.spineLeft) {

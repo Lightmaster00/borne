@@ -234,7 +234,8 @@ pub fn console_needs(slug: &str) -> Option<(Needs, Needs)> {
         "ps2" | "ngc" | "wii" | "3ds" | "n3ds" => (needs(2, 1, 2, 4), needs(3, 2, 4, 8)),
         "psvita" => (needs(2, 2, 4, 4), needs(3, 2, 4, 8)),
         "wiiu" => (needs(3, 2, 4, 8), needs(4, 3, 6, 16)),
-        "switch" => (needs(3, 2, 4, 8), needs(4, 3, 6, 16)),
+        // (What the Switch emulators themselves recommend: a Ryzen 5 3600 or a Core i5-10400.)
+        "switch" => (needs(3, 2, 4, 8), needs(3, 3, 6, 16)),
         "ps3" => (needs(3, 2, 4, 8), Needs { avx2: true, ..needs(5, 3, 8, 16) }),
         "ps4" => (needs(3, 3, 6, 8), needs(5, 4, 8, 16)),
         // Xenia needs AVX.
@@ -395,6 +396,9 @@ mod tests {
         for s in ["ps2", "switch", "wiiu", "ps3", "ps4", "xbox360"] {
             assert_eq!(level(s, &gamer), "ok", "{s}");
         }
+        // A console like the author's: nothing to say about its Switch games.
+        let mine = machine("AMD Ryzen 9 3900X 12-Core Processor", "AMD Radeon RX 6650 XT", 24, 16);
+        assert_eq!(level("switch", &mine), "ok");
         assert!(verdict("snes", &old).is_none());
         // What falls short is named: the processor, the card, the memory.
         let v = verdict("ps4", &old).unwrap();

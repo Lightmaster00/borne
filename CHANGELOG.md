@@ -6,6 +6,18 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Saves: a console set up again brings a Switch game's save back from RomM before its first start (it started without it), and a save RomM holds that this device never saw is never replaced without asking
+- A game still open when Borne is closed (from Steam, or the power cut) has its save sent to RomM: before Borne quits, else in the background or at the next start
+- X on a game's page always brings its video full screen: one that stopped or stands still is started again
+- No more power warning on every Switch game with a processor good enough for them (Ryzen 3000, Core 8th to 10th generation)
+- Signing in with a RomM name in small letters works where RomM asked for a capital
+- Super Smash Bros. Ultimate's save is found (Borne could take the empty second folder the game makes)
+- Saves of Switch games whose file name has no title id are sent to RomM too (read in the game with your keys)
+- PlayStation 2, Wii, 3DS, Dreamcast and Saturn games start in the language chosen in Borne; the PlayStation 2 starts with the BIOS of the game's region
+- One controller seen twice (itself and Steam's) is one player, not two
+- A Nintendo pad behind Steam has its buttons in place whichever layout Steam uses
+- Opening a game's page no longer freezes the screen nor its video, and its box no longer flickers
+- Quicker answer to the controller in the interface
 - Leaving a Switch game (Eden) or a 3DS game (Azahar) no longer brings up the emulator's own "are you sure?"
 - Dolphin installs again on Linux: its own AppImage, from its official page (Flathub only if that page does not answer, and set up for you when it is missing)
 - Neo Geo CD games: installed, started and saved like the others (the BIOS is optional but recommended)
