@@ -6,6 +6,12 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Dolphin installs again on Linux: its own AppImage, from its official page (Flathub only if that page does not answer, and set up for you when it is missing)
+- Neo Geo CD games: installed, started and saved like the others (the BIOS is optional but recommended)
+- Boxes in 3D drawn at the screen's own pixels: sharp on a 4K screen, clean edges, a legible spine, no more grain over the cover
+- No box larger than the others: a CD case or a wide Super Nintendo box takes the same room as a DVD case, on the home and on the game's page
+- A game's box stands out: its own colours light up behind it
+- Box scans kept larger; those already here are fetched again as you open their game's page
 - Go on from another device: the game you left on one is offered to resume on the other, at the same spot, with its picture and where you left it; the games not installed here have a collection on the home
 - Say where you are with a game (to play, playing, finished, dropped): on its page, a collection each on the home, shared with RomM
 - Favourites shared with RomM, both ways (a profile already paired is paired once more for it)

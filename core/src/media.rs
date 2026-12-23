@@ -18,6 +18,10 @@ use std::sync::{Arc, Mutex};
 /// Kinds kept for every game, in the order they are fetched.
 pub const KINDS: [&str; 5] = ["front", "side", "back", "physical", "logo"];
 const BOX: [&str; 3] = ["front", "side", "back"];
+/// A box's scans are kept up to this many pixels on their longest side; those stored when it was
+/// 1000 are fetched again when their game's page is opened (screenscraper::sharpen).
+const BOX_SIDE: u32 = 1800;
+pub const OLD_BOX_SIDE: u32 = 1000;
 
 /// The remote path of each kind for a group: box faces from the version with the most of them.
 pub fn sources(app: &Shared, group_key: &str) -> HashMap<&'static str, (i64, String)> {
@@ -253,6 +257,8 @@ fn finish(app: &Shared, group_key: &str, kind: &str, mut img: DynamicImage) -> R
     let cap = match kind {
         "logo" | "logo-mono" => 900,
         "steamgrid" | "marquee" | "fanart" | "photo" | "shot" | "shot-title" => 1920,
+        // A box is seen large, in 3D, on a 4K screen too.
+        k if BOX.contains(&k) => BOX_SIDE,
         _ => 1000,
     };
     if img.width().max(img.height()) > cap {

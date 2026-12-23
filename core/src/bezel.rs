@@ -24,6 +24,7 @@ const ALIASES: &[(&str, &str)] = &[
     ("turbografx16--1", "pc-engine"),
     ("neogeoaes", "neogeo"),
     ("neogeomvs", "neogeo"),
+    ("neo-geo-cd", "neogeo"),
     ("ngpc", "ngp"),
     ("neo-geo-pocket", "ngp"),
     ("neo-geo-pocket-color", "ngp"),

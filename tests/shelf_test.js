@@ -16,9 +16,14 @@ const ctx = {
 }
 vm.createContext(ctx)
 vm.runInContext("String.prototype.arg = function (a) { return this.replace(/%\\d/, a) }", ctx)
-vm.runInContext("var Cases = (function () {" + load("Cases.js") + "; return { of, tint, ratio, setRatios } })()", ctx)
+vm.runInContext("var Cases = (function () {" + load("Cases.js") + "; return { of, tint, ratio, setRatios, fair } })()", ctx)
 vm.runInContext(load("Shelf.js") + "; this.Shelf = { build, move, jumpGroup, sortsFor, quickFilters, tabOf, ready, orderConsoles, consoleOrders, layouts, recents, collections, storeCards, sideOf, resumeOffer }", ctx)
 const S = ctx.Shelf
+// The cases' heights: a DVD case's and a narrower one's whole; a square or wide box shorter, so
+// that it takes no more surface than they do.
+const Cases = ctx.Cases
+assert.strictEqual(Cases.fair(0.62), 1)
+for (const ar of [0.72, 1, 1.43, 1.8]) assert.ok(Math.abs(Cases.fair(ar) ** 2 * ar - 0.72) < 1e-9, String(ar))
 // Arrays made in the other context: compared by value.
 const same = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b))
 

@@ -67,8 +67,16 @@ Item {
     readonly property string sideUrl: has("side") ? game.art + "side" : ""
     readonly property string physicalUrl: has("physical") ? game.art + "physical" : ""
     readonly property bool sideLying: has("side") && game.side_ar > 1
-    // Pictures drawn for the case's size on screen (Retina), 1024 to 2048 px tall.
-    readonly property int texH: Math.max(1024, Math.min(2048, Math.round(boxH * 2.5)))
+    // Drawn at the screen's own pixels (the scene is laid out for 1080 lines, then enlarged: on a
+    // 4K screen the case was drawn at a quarter of them), and finer still, then reduced: its edges
+    // and the small print of its spine stay clean. Open, over the whole page: the screen's pixels.
+    readonly property real density: theme ? Math.max(1, theme.density) : 1
+    readonly property real sharp: density * (openT > 0 || open ? 1 : density < 1.5 ? 2 : 1.4)
+    // The closed case's size on screen: its height by its proportions (Cases.fair).
+    readonly property real shownH: Math.min(boxH, Math.max(1, height) * 0.92) * Cases.fair(ar)
+    readonly property real shownW: shownH * ar
+    // Its pictures at that size, neither enlarged nor reduced much: 1024 to 2048 px tall.
+    readonly property int texH: Math.max(1024, Math.min(2048, Math.round(boxH * density * (density < 1.5 ? 2 : 1.4) * Cases.fair(ar))))
 
     // ---------- the contents: a disc, or a cartridge at its picture's proportions ----------
     readonly property real physAr: physImg.status === Image.Ready && physImg.implicitHeight > 0 ? physImg.implicitWidth / physImg.implicitHeight : 0
@@ -143,43 +151,50 @@ Item {
     }
     property Item spinePrint: Rectangle {
         id: spineRect
-        width: Math.max(32, Math.round(box.texH * box.md / box.mh)); height: box.texH
+        // Narrower than the front's scale: the spine is seen at a slant, its title would break up.
+        readonly property real full: Math.max(48, Math.round(box.texH * box.md / box.mh))
+        width: Math.round(full * 0.6); height: box.texH
         color: box.capColor
         clip: true
         readonly property bool plain: box.sideUrl === "" || sImg.status === Image.Error
-        Image {
-            id: sImg
-            anchors.centerIn: parent
-            width: box.sideLying ? parent.height : parent.width
-            height: box.sideLying ? parent.width : parent.height
-            rotation: box.sideLying ? 90 : 0
-            source: box.sideUrl
-            fillMode: Image.Stretch
-            asynchronous: true
-            sourceSize.height: box.texH
-        }
-        Image {
-            id: sLogo
-            visible: spineRect.plain && status === Image.Ready
-            anchors.centerIn: parent
-            width: parent.height * 0.7; height: parent.width * 0.72
-            rotation: -90
-            source: box.has("logo") ? box.game.art + "logo" : ""
-            sourceSize.width: 512
-            fillMode: Image.PreserveAspectFit
-            asynchronous: true
-        }
-        Text {
-            visible: spineRect.plain && !sLogo.visible
-            anchors.centerIn: parent
-            width: parent.height * 0.86; height: parent.width
-            rotation: -90
-            text: box.game ? box.game.name : ""
-            elide: Text.ElideRight
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            color: box.capColor.hslLightness > 0.6 ? "#26282d" : "#eceef2"
-            font { family: box.theme ? box.theme.fontFamily : "sans"; pixelSize: Math.max(10, parent.width * 0.4); weight: Font.Bold }
+        Item {
+            width: spineRect.full; height: parent.height
+            transform: Scale { xScale: spineRect.width / spineRect.full }
+            Image {
+                id: sImg
+                anchors.centerIn: parent
+                width: box.sideLying ? parent.height : parent.width
+                height: box.sideLying ? parent.width : parent.height
+                rotation: box.sideLying ? 90 : 0
+                source: box.sideUrl
+                mipmap: true
+                fillMode: Image.Stretch
+                asynchronous: true
+                sourceSize.height: box.texH
+            }
+            Image {
+                id: sLogo
+                visible: spineRect.plain && status === Image.Ready
+                anchors.centerIn: parent
+                width: parent.height * 0.7; height: parent.width * 0.72
+                rotation: -90
+                source: box.has("logo") ? box.game.art + "logo" : ""
+                sourceSize.width: 512
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+            }
+            Text {
+                visible: spineRect.plain && !sLogo.visible
+                anchors.centerIn: parent
+                width: parent.height * 0.86; height: parent.width
+                rotation: -90
+                text: box.game ? box.game.name : ""
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: box.capColor.hslLightness > 0.6 ? "#26282d" : "#eceef2"
+                font { family: box.theme ? box.theme.fontFamily : "sans"; pixelSize: Math.max(10, parent.width * 0.4); weight: Font.Bold }
+            }
         }
     }
     // The disc's label or the cartridge's face: the core's picture of it, else the cover.
@@ -332,7 +347,8 @@ Item {
         // Plastic: the printed paper (a faint tooth) under the clear sleeve; card: the board's
         // fibres, barely. Hardly any sheen: at the rounded edges a sheen lit up in a pale line.
         normalMap: box.cardboard ? fibre : paper
-        normalStrength: box.cardboard ? 0.05 : 0.05
+        // So little that the print stays clean: stronger, it read as a poor picture's noise.
+        normalStrength: box.cardboard ? 0.02 : 0.012
         roughness: box.cardboard ? 0.62 : 0.5
         // The clear sleeve (a CD case's lid, glossier): the studio's soft lights slide over it as
         // the case turns. A box: a thin satin varnish.
@@ -360,7 +376,8 @@ Item {
     // The shell: moulded plastic and its stippled matte skin; or the box's card.
     // Matte, without a sheen: its rounded edges never light up in a pale line round the print.
     component Shell: PrincipledMaterial {
-        baseColor: box.cardboard ? box.capColor : box.shellColor
+        // Card: a shade under its print, or its top edge shows as a pale line.
+        baseColor: box.cardboard ? Qt.darker(box.capColor, 1.7) : box.shellColor
         normalMap: box.cardboard ? fibre : stipple
         normalStrength: box.cardboard ? 0.1 : 0.08
         roughness: box.cardboard ? 0.85 : 0.42
@@ -393,7 +410,7 @@ Item {
     readonly property real centreY: rise / 2
     function fit(w, h) {
         const H = Math.max(1, height), W = Math.max(1, width)
-        const tH = Math.min(boxH, H * 0.92), tW = W * 0.94
+        const tH = shownH, tW = W * 0.94
         return Math.max(h / 2 * H / tH, w / 2 * H / tW) / tanHalf + md
     }
     readonly property real camZ: {
@@ -403,6 +420,8 @@ Item {
 
     View3D {
         anchors.fill: parent
+        explicitTextureWidth: Math.min(4096, Math.ceil(width * box.sharp))
+        explicitTextureHeight: Math.min(4096, Math.ceil(height * box.sharp))
         environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Transparent
             antialiasingMode: SceneEnvironment.MSAA

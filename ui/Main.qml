@@ -408,7 +408,7 @@ Window {
                                          "gba": "Game Boy Advance", "nds": "Nintendo DS", "genesis": "Mega Drive", "sms": "Master System",
                                          "ngc": "GameCube", "wii": "Wii", "wiiu": "Wii U", "switch": "Switch", "switch-2": "Switch 2", "ps": "PlayStation", "psx": "PlayStation",
                                          "ps2": "PS2", "ps3": "PS3", "ps4": "PS4", "ps5": "PS5", "psp": "PSP", "psvita": "PS Vita", "dc": "Dreamcast", "saturn": "Saturn",
-                                         "arcade": "Arcade", "3ds": "3DS", "n3ds": "New 3DS" })
+                                         "arcade": "Arcade", "neo-geo-cd": "Neo Geo CD", "3ds": "3DS", "n3ds": "New 3DS" })
     // Videos: the selected game's behind the library (it plays by itself) and those on a game page.
     // Safe mode (the interface crashed several times in a row) holds videos back for this run
     // only: the player's own settings stay as they are.

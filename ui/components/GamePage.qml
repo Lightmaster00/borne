@@ -767,6 +767,21 @@ Item {
                 NumberAnimation { from: 0; to: -8; duration: 3200; easing.type: Easing.InOutSine }
                 NumberAnimation { from: -8; to: 0; duration: 3200; easing.type: Easing.InOutSine }
             }
+            // The light it casts behind it, in its own colours: it stands out of the dark room.
+            Item {
+                anchors.centerIn: parent
+                width: box3d.item ? box3d.item.shownW : 0
+                height: box3d.item ? box3d.item.shownH : 0
+                opacity: caseArea.wide ? 0 : 0.85
+                Behavior on opacity { NumberAnimation { duration: 500 * page.theme.motion } }
+                FocusGlow {
+                    on: page.visible && !!page.game && parent.width > 0
+                    ring: false
+                    tint: page.tint
+                    motion: page.theme.motion
+                    source: page.game ? page.game.cover : ""
+                }
+            }
             // The case modelled in 3D (Case3D, Qt Quick 3D); where Qt Quick 3D is missing, the
             // case drawn with Qt Quick alone (Box3D).
             Loader {

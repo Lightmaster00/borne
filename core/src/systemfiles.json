@@ -195,6 +195,34 @@
         ]
       }
     ],
+    "neo-geo-cd": [
+      {
+        "id": "bios",
+        "name": "Neo Geo CD BIOS",
+        "kind": "bios",
+        "required": false,
+        "multi": true,
+        "names": [
+          "neocd_z.rom",
+          "neocd_f.rom",
+          "neocd_t.rom",
+          "neocd_sz.rom",
+          "neocd_sf.rom",
+          "neocd_st.rom",
+          "neocd.bin",
+          "front-sp1.bin",
+          "top-sp1.bin",
+          "uni-bioscd.rom",
+          "neocdz.zip",
+          "neocd.zip"
+        ],
+        "ext": [
+          ".rom",
+          ".bin",
+          ".zip"
+        ]
+      }
+    ],
     "neogeo": [
       {
         "id": "bios",

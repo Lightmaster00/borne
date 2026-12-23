@@ -881,9 +881,43 @@ fn fetch_game(app: &Shared, c: &Credentials, group_key: &str, rec: &Value) -> us
     stored
 }
 
+/// A game's page opened: its box scans that were stored reduced to 1000 pixels are fetched again
+/// once, at the size kept now, in the background.
+pub fn sharpen(app: &Shared, group_key: &str) {
+    let flag = format!("sharp.{group_key}");
+    let reduced = |kind: &str| {
+        app.db
+            .media(group_key, kind)
+            .is_some_and(|m| m.stamp.starts_with("ss|") && !m.stamp.starts_with("ss|texture") && m.w.max(m.h) == crate::media::OLD_BOX_SIDE)
+    };
+    let kinds: Vec<&'static str> = ["front", "back", "side"].into_iter().filter(|k| reduced(k)).collect();
+    if kinds.is_empty() || crate::emulators::playing() || app.db.setting(&flag).is_some() {
+        return;
+    }
+    let Some(c) = credentials(app) else { return };
+    // Marked first: the page read again meanwhile asks for nothing.
+    app.db.set_setting(&flag, "1");
+    let (app, key) = (app.clone(), group_key.to_string());
+    std::thread::spawn(move || {
+        for kind in kinds {
+            let Some(m) = app.db.media(&key, kind) else { continue };
+            let Some(url) = m.stamp.strip_prefix("ss|") else { continue };
+            match download(&c, url).and_then(|b| crate::media::store(&app, &key, kind, &b)) {
+                Ok((path, w, h)) => app.db.set_media(&key, kind, &path.to_string_lossy(), w, h, &m.stamp),
+                Err(e) => {
+                    app.db.log("screenscraper", &format!("larger {kind} of {key}: {e}"));
+                    app.db.delete_setting(&flag); // asked again another time
+                    return;
+                }
+            }
+        }
+        app.emit(json!({ "type": "media", "group_key": key }));
+    });
+}
+
 /// CD consoles whose games come in a jewel case.
 fn jewel_case(group_key: &str) -> bool {
-    matches!(group_key.split(':').next(), Some("psx" | "ps" | "saturn" | "segacd" | "dc"))
+    matches!(group_key.split(':').next(), Some("psx" | "ps" | "saturn" | "segacd" | "dc" | "neo-geo-cd"))
 }
 
 /// Spines cut from the case texture of jewel cases (the title twice, see fetch_game): removed once.
@@ -975,7 +1009,7 @@ fn refetch_fronts(app: &Shared, c: &Credentials) {
     for key in app.db.ss_record_keys() {
         let (slug, flag) = (key.split(':').next().unwrap_or(""), format!("front_v3.{key}"));
         let damaged = matches!(slug, "wii" | "wiiu" | "3ds" | "nds" | "xbox360") && app.db.setting(&format!("front_v2.{key}")).is_none()
-            || matches!(slug, "saturn" | "segacd" | "dc");
+            || matches!(slug, "saturn" | "segacd" | "dc" | "neo-geo-cd");
         if !damaged || app.db.setting(&flag).is_some() {
             continue;
         }

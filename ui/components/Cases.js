@@ -24,6 +24,7 @@ const CASES = {
     // Saturn, Mega-CD and Dreamcast jewel cases hold the same square insert.
     saturn:    { w: 125, h: 125, d: 10, color: "#0b0b0d" },
     segacd:    { w: 125, h: 125, d: 10, color: "#0b0b0d" },
+    "neo-geo-cd": { w: 125, h: 125, d: 10, color: "#0b0b0d" },
     dc:        { w: 125, h: 125, d: 10, color: "#0b0b0d" },
     ngc:       { w: 136, h: 191, d: 14, color: "#151517" },
     ps2:       { w: 135, h: 190, d: 14, color: "#141416" },
@@ -58,6 +59,11 @@ function ratio(slug) {
     return c.w / c.h
 }
 
+// How tall a case of these proportions is shown beside a DVD case (1): at one height for all, a
+// square CD case took a third more room and a wide Super Nintendo or Nintendo 64 box twice as
+// much. Each takes about the same surface instead, as different boxes do on a shelf.
+function fair(ar) { return Math.min(1, Math.sqrt(0.72 / Math.max(0.3, ar || 0.72))) }
+
 const TINTS = {
     // Nintendo: the red of the logo and the Switch, each console's own colour otherwise.
     switch: "#E60012", "switch-2": "#E60012", nes: "#E4000F", famicom: "#B8232B", snes: "#5B4B9A", sfam: "#5B4B9A",
@@ -70,7 +76,7 @@ const TINTS = {
     sms: "#C8102E", genesis: "#D3222A", segacd: "#D3222A", sega32: "#D3222A", gamegear: "#0060A8",
     saturn: "#5B5FC7", dc: "#E26A1B",
     // Others.
-    xbox: "#107C10", xbox360: "#107C10", xboxone: "#107C10", "series-x-s": "#107C10", atari2600: "#C46A1E", pce: "#E8612C", neogeo: "#C9A227",
+    xbox: "#107C10", xbox360: "#107C10", xboxone: "#107C10", "series-x-s": "#107C10", atari2600: "#C46A1E", pce: "#E8612C", neogeo: "#C9A227", neogeoaes: "#C9A227", neogeomvs: "#C9A227", "neo-geo-cd": "#C9A227",
     arcade: "#F2A900"
 }
 function tint(slug) { return TINTS[slug] || "#5A6DB0" }
@@ -82,7 +88,7 @@ function cardboard(slug) { return CARDBOARD.indexOf(slug) >= 0 }
 // How a console's case is made: "card" (a folded box), "jewel" (a CD's: clear plastic round a dark
 // tray, its booklet behind the lid), else "keep" (a moulded case under a clear sleeve, its printed
 // insert bent round the spine).
-const JEWEL = ["psx", "ps", "saturn", "segacd", "dc", "pc-engine-cd", "neogeocd", "3do"]
+const JEWEL = ["psx", "ps", "saturn", "segacd", "dc", "pc-engine-cd", "neo-geo-cd", "3do"]
 function build(slug) { return cardboard(slug) ? "card" : JEWEL.indexOf(slug) >= 0 ? "jewel" : "keep" }
 
 function of(slug) {

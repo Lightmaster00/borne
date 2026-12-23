@@ -387,10 +387,9 @@ fn check_and_place(d: &Path, it: &Item, name: &str, tmp: &Path, size: u64) -> Re
             }
             // Known names: a dump named differently ("SCPH-5502.BIN") gets the name emulators
             // expect.
-            let normalized = lower.replace('-', "");
             let target = if it.names.is_empty() {
                 name.to_string()
-            } else if let Some(n) = it.names.iter().find(|n| n.to_lowercase() == normalized) {
+            } else if let Some(n) = it.names.iter().find(|n| same_name(n, name)) {
                 n.clone()
             } else if it.names.len() == 1 || !it.multi {
                 it.names[0].clone()
@@ -408,6 +407,12 @@ fn check_and_place(d: &Path, it: &Item, name: &str, tmp: &Path, size: u64) -> Re
 
 // ---------- from RomM ----------
 
+/// The same file name, case and dashes aside ("SCPH-5502.BIN" is "scph5502.bin").
+fn same_name(a: &str, b: &str) -> bool {
+    let plain = |s: &str| s.to_lowercase().replace('-', "");
+    plain(a) == plain(b)
+}
+
 /// Whether a file RomM keeps could be this item (name, extension, size).
 fn fits(it: &Item, name: &str, size: u64) -> bool {
     let lower = name.to_lowercase();
@@ -418,8 +423,7 @@ fn fits(it: &Item, name: &str, size: u64) -> bool {
         _ => {
             let size_ok = it.size.map(|s| s == size).unwrap_or(true);
             let name_ok = if !it.names.is_empty() {
-                let normalized = lower.replace('-', "");
-                it.names.iter().any(|n| n.to_lowercase() == normalized) || (it.names.len() == 1 && it.size.is_some())
+                it.names.iter().any(|n| same_name(n, name)) || (it.names.len() == 1 && it.size.is_some())
             } else {
                 it.ext.is_empty() || it.ext.iter().any(|e| lower.ends_with(e))
             };
@@ -578,6 +582,11 @@ pub fn prepare(
             ("bios", _) => {
                 for f in &fs {
                     let name = f.file_name().unwrap();
+                    // NeoCD looks in its own folder, archives included, and nowhere else.
+                    if console == "neo-geo-cd" {
+                        copy_if_changed(f, &bios_dir(app).join("neocd").join(name))?;
+                        continue;
+                    }
                     copy_if_changed(f, &bios_dir(app).join(name))?;
                     if console == "nds" {
                         copy_if_changed(f, &bios_dir(app).join("melonDS DS").join(name))?;
@@ -819,5 +828,8 @@ mod tests {
     fn catalog_reads() {
         assert!(items("switch").iter().any(|i| i.id == "prod-keys" && i.required));
         assert!(items("ps3").iter().any(|i| i.kind == "pup"));
+        // Names with a dash of their own are recognised too.
+        let neo = items("neo-geo-cd").remove(0);
+        assert!(fits(&neo, "front-sp1.bin", 524288) && fits(&neo, "neocdz.zip", 1) && !fits(&neo, "neogeo.zip", 1));
     }
 }
