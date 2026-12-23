@@ -13,6 +13,9 @@ Item {
     property int index: 0               // the item selected (when focused)
     property bool focused: false        // the rail has the focus
     property string here: "home"        // the item of the page shown ("home" | "store")
+    property bool sides: false          // the library has hack-ROMs: the switch between its two sides shows
+    property bool hackSide: false
+    signal switchSide()
     property string profileName: ""
     property color profileColor: "#D9733F"
     property bool downloading: false    // a dot on Downloads
@@ -120,6 +123,60 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             lettering: true
             size: Math.round(26 * 250 / 330)
+        }
+    }
+
+    // ---------- the library's two sides ----------
+    // Games | Hack-ROMs, top centre: X goes from one to the other.
+    Rectangle {
+        id: sidesPill
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 40
+        width: sidesRow.width + 12; height: 52; radius: 26
+        color: Qt.rgba(0.047, 0.047, 0.063, 0.5)
+        border { width: 1; color: Qt.rgba(1, 1, 1, 0.1) }
+        opacity: chrome.sides ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 250 * chrome.motion } }
+        Rectangle {
+            readonly property Item at: sideTabs.count > 1 ? sideTabs.itemAt(chrome.hackSide ? 1 : 0) : null
+            x: 6 + (at ? at.x : 0); y: 6
+            width: at ? at.width : 0; height: 40; radius: 20
+            color: chrome.hackSide ? "#B4508F" : Qt.rgba(1, 1, 1, 0.92)
+            Behavior on x { NumberAnimation { duration: 380 * chrome.motion; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: 380 * chrome.motion; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: 300 * chrome.motion } }
+        }
+        Row {
+            id: sidesRow
+            x: 6; y: 6
+            Repeater {
+                id: sideTabs
+                model: [{ hack: false, icon: "stack", label: qsTr("Games") }, { hack: true, icon: "wand", label: qsTr("Hack-ROMs") }]
+                Item {
+                    id: sideTab
+                    required property var modelData
+                    readonly property bool on: modelData.hack === chrome.hackSide
+                    readonly property color ink: on && !modelData.hack ? "#121216" : "#ffffff"
+                    width: sideLabel.width + 40; height: 40
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData.label
+                    Row {
+                        id: sideLabel
+                        anchors.centerIn: parent
+                        spacing: 9
+                        opacity: sideTab.on ? 1 : 0.65
+                        Icon { anchors.verticalCenter: parent.verticalCenter; name: sideTab.modelData.icon; size: 18; stroke: 2.2; color: sideTab.ink }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: sideTab.modelData.label
+                            color: sideTab.ink
+                            font { family: chrome.theme.fontFamily; pixelSize: 16; weight: Font.ExtraBold }
+                        }
+                    }
+                    TapHandler { enabled: chrome.sides && !sideTab.on; onTapped: chrome.switchSide() }
+                }
+            }
         }
     }
 

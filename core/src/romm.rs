@@ -504,6 +504,11 @@ impl Client {
         Ok((all, changed))
     }
 
+    /// A game as RomM describes it, to be read as one of the listing.
+    pub fn rom_json(&self, id: i64) -> Result<Value> {
+        self.get_json(&format!("/api/roms/{id}"))
+    }
+
     pub fn rom(&self, id: i64) -> Result<RomDetail> {
         let v = self.get_json(&format!("/api/roms/{id}"))?;
         serde_json::from_value(v).map_err(|e| RommError::Parse(e.to_string()))

@@ -138,6 +138,38 @@ Window {
     // "shelf" (the collections); on the Store: "rail" or "wall" (its consoles).
     property string homeZone: "row"
     property int railIndex: 1
+    // The library's side: the games, or the hack-ROMs (X on the home and the Store), each with its
+    // own home, collections and Store. Only the games when the library has no hack-ROM.
+    property bool hackWanted: false
+    readonly property bool hasHacks: rows.some(g => g.hack)
+    readonly property bool hackSide: hackWanted && hasHacks
+    readonly property var sideRows: Shelf.sideOf(rows, hackSide)
+    onSideRowsChanged: relayout()
+    function switchSide() {
+        if (!hasHacks) return
+        sfx.play("accept")
+        rowIndex = 0; shelfIndex = 0; wallIndex = 0; focusRom = -1
+        // The row or the consoles again: the other side may have no collection where this one had.
+        homeZone = libTab === "store" ? "wall" : "row"
+        hackWanted = !hackSide
+    }
+    // A profile's library opens on the side of the game played last.
+    property bool sideDue: false
+    // A game put on the other side (its settings): found there once the library says so.
+    property var sideMove: null
+    function moveSide(romId, hack) { sideMove = { rom: romId, hack: hack }; loadLibrary(false) }
+    function followSide() {
+        if (sideDue) {
+            sideDue = false
+            const last = rows.reduce((a, g) => (g.last_played || 0) > (a ? a.last_played : 0) ? g : a, null)
+            hackWanted = !!last && !!last.hack
+        }
+        if (!sideMove) return
+        const g = rows[indexByRom[sideMove.rom]]
+        if (!g || !!g.hack !== sideMove.hack) return
+        sideMove = null
+        showGame(g.rom_id)
+    }
     property int rowIndex: 0
     property int shelfIndex: 0
     // A folder open over the home: a collection, every game, or a console of the Store.
@@ -158,7 +190,7 @@ Window {
     property var layout: ({ tiles: [], groups: [], total: 0, count: 0 })
     readonly property double hourClock: Math.floor(clock / 3600000) * 3600000
     function relayout() {
-        const l = folder ? Shelf.build(rows, { tab: libTab, console: consoleFilter, quick: quick, collection: folderCollection, genre: "", sort: sortId,
+        const l = folder ? Shelf.build(rows, { tab: libTab, hacks: hackSide, console: consoleFilter, quick: quick, collection: folderCollection, genre: "", sort: sortId,
                                                layout: "grid", consoles: orderedConsoles, now: hourClock, fmtSize: fmtSize,
                                                width: home.folderWidth, height: home.folderHeight, tileH: home.folderTileH, justify: true })
                          : { tiles: [], groups: [], total: 0, totalH: 0, vertical: true, count: 0 }
@@ -167,9 +199,9 @@ Window {
     }
     // The consoles in the order chosen (Y on the home or the Store), and the player's own order.
     readonly property var customOrder: { try { return JSON.parse(prefs.consoleCustom || "[]") } catch (e) { return [] } }
-    readonly property var orderedConsoles: Shelf.orderConsoles(consoles, prefs.consoleOrder, rows, libTab, customOrder)
-    readonly property var homeConsoles: Shelf.orderConsoles(consoles, prefs.consoleOrder, rows, "home", customOrder)
-    readonly property var storeConsoles: Shelf.orderConsoles(consoles, prefs.consoleOrder, rows, "store", customOrder)
+    readonly property var orderedConsoles: Shelf.orderConsoles(consoles, prefs.consoleOrder, sideRows, libTab, customOrder)
+    readonly property var homeConsoles: Shelf.orderConsoles(consoles, prefs.consoleOrder, sideRows, "home", customOrder)
+    readonly property var storeConsoles: Shelf.orderConsoles(consoles, prefs.consoleOrder, sideRows, "store", customOrder)
     onOrderedConsolesChanged: relayout()
     // The home's row, its collections and the Store's cards: set only when they change, so the
     // covers stay as they are while a download moves.
@@ -181,9 +213,9 @@ Window {
     onRommCollectionsChanged: refreshHome()
     function refreshHome() {
         const set = (k, v) => { if (JSON.stringify(v) !== JSON.stringify(win[k])) win[k] = v }
-        set("recents", Shelf.recents(rows, 12))
-        set("collections", Shelf.collections(rows, homeConsoles, rommCollections, hourClock))
-        set("wall", Shelf.storeCards(rows, storeConsoles))
+        set("recents", Shelf.recents(sideRows, 12))
+        set("collections", Shelf.collections(sideRows, homeConsoles, rommCollections, hourClock))
+        set("wall", Shelf.storeCards(sideRows, storeConsoles))
     }
 
     // ---------- Resume from the home ----------
@@ -246,7 +278,7 @@ Window {
     // A collection opens as a folder; Surprise me opens a game of the home at random.
     function openCollection(c) {
         if (!c) return
-        if (c.kind === "random") { const r = Shelf.surprise(rows); if (r >= 0) openGame(r); return }
+        if (c.kind === "random") { const r = Shelf.surprise(sideRows); if (r >= 0) openGame(r); return }
         openFolder({ kind: c.kind, slug: c.slug, name: c.name, groups: c.groups })
     }
     onLibTabChanged: relayout()
@@ -266,12 +298,11 @@ Window {
         if (libTab === "store") return wall[wallIndex] ? byRom(wall[wallIndex].first) : null
         if (homeZone === "shelf") {
             const c = collections[shelfIndex]
-            const list = c ? rows.filter(g => Shelf.ready(g) && Shelf.inCollection(c, g, hourClock)) : []
+            const list = c ? sideRows.filter(g => Shelf.ready(g) && Shelf.inCollection(c, g, hourClock)) : []
             if (list.length) return list.sort((a, b) => (b.last_played || 0) - (a.last_played || 0))[0]
         }
         return rowGame || (recents.length ? byRom(recents[0]) : null)
     }
-    onRowsChanged: relayout()
     // The grid laid out again (other folder or order): the same game stays selected when it is
     // still there, else the first.
     onLayoutChanged: {
@@ -384,6 +415,7 @@ Window {
             trailer: g.video_remote && server ? server + encodeURI(g.video_remote) : "",
             local_state: g.local_state, dl_state: g.download_state || "", dl_received: g.download_received || 0,
             dl_total: g.download_total || 0, dl_error: g.download_error || "", hue: (g.rom_id * 47) % 360,
+            hack: !!g.hack,
             linked: !!g.linked, version_count: g.version_count || 1, other_installed: !!g.other_installed,
             group_key: g.group_key || "",
             favourite: !!g.favourite, last_played: g.last_played || 0, alt_names: g.alt_names || "",
@@ -524,6 +556,7 @@ Window {
             libShownSeq = seq
             libEtag = xhr ? (xhr.getResponseHeader("ETag") || "") : ""
             rows = r
+            followSide()
             loadMs = Date.now() - t0
             ready = true
             if (r.length) maybeAskConsoles()
@@ -1138,7 +1171,7 @@ Window {
             // The resume card: A relaunches the game where it left off, not its page.
             if (resumeActive()) { play(rowGame, false, resumeCard.state || ""); return }
             openGame(rowGame.rom_id)
-        } else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: qsTr("All my games") })
+        } else if (rowIndex === recents.length) openFolder({ kind: "all", slug: "", name: hackSide ? qsTr("All my hack-ROMs") : qsTr("All my games") })
     }
     // The arrows outside a folder.
     function moveHome(a) {
@@ -1227,7 +1260,7 @@ Window {
             // A library already loaded shows at once; it is refreshed for this profile behind.
             if (ready) enteringProfile = ""
             view = "library"
-            libTab = "home"; folder = null; homeZone = "row"; rowIndex = 0; shelfIndex = 0; focusRom = -1; wallIndex = 0
+            libTab = "home"; folder = null; homeZone = "row"; rowIndex = 0; shelfIndex = 0; focusRom = -1; wallIndex = 0; hackWanted = false; sideDue = true; sideMove = null
             loadPlatforms()
             loadLibrary(true)
         })
@@ -1315,15 +1348,17 @@ Window {
         const i = indexByRom[romId]
         if (i === undefined || !rows[i]) return
         const tab = Shelf.ready(rows[i]) ? "home" : "store"
-        focusRom = romId
+        folder = null
+        hackWanted = !!rows[i].hack
         if (libTab !== tab) libTab = tab
+        focusRom = romId
         homeZone = tab === "store" ? "wall" : "row"
         const slug = Shelf.tabOf(rows[i].platform_slug)
         if (tab === "store") {
             const c = wall.find(x => x.slug === slug)
             wallIndex = Math.max(0, wall.findIndex(x => x.slug === slug))
             folder = { kind: "store", slug: slug, name: c ? c.name : (shortNames[slug] || slug) }
-        } else folder = { kind: "all", slug: "", name: qsTr("All my games") }
+        } else folder = { kind: "all", slug: "", name: hackSide ? qsTr("All my hack-ROMs") : qsTr("All my games") }
         relayout()
         const j = layout.tiles.findIndex(t => t.idx === i)
         if (j >= 0) focusIndex = j
@@ -1436,7 +1471,8 @@ Window {
         else if (a === "r3") openDownloads()
         else if (a === "lt") { if (folder) jumpGroup(-1); else if (wallMode && homeZone === "wall") moveConsole(-1) }
         else if (a === "rt") { if (folder) jumpGroup(1); else if (wallMode && homeZone === "wall") moveConsole(1) }
-        else if (a === "x" && !folder && libTab === "store" && homeZone === "wall" && wall.length) nextConsolePicture(wall[wallIndex])
+        else if (a === "x" && !folder && hasHacks) { if (!inputRepeat) switchSide() }
+        else if (a === "l3" && !folder && libTab === "store" && homeZone === "wall" && wall.length) nextConsolePicture(wall[wallIndex])
         else if (a === "x" && folder && layout.tiles.length > 1) surpriseInFolder()
         else move(a)
     }
@@ -1452,7 +1488,7 @@ Window {
         openGame(rows[layout.tiles[j].idx].rom_id)
     }
 
-    // The Store's console: its next picture among ScreenScraper's (X), kept as its choice.
+    // The Store's console: its next picture among ScreenScraper's (L3), kept as its choice.
     property bool picBusy: false
     function nextConsolePicture(c) {
         if (!c || picBusy) return
@@ -1515,6 +1551,8 @@ Window {
         if (st && st.running) return qsTr("Syncing the library…")
         if (st && st.error && rows.length === 0) return qsTr("The library could not be synced: %1").arg(CoreText.tr(st.error))
         if (folder && folder.kind === "multi") return qsTr("No game for two players here yet.")
+        if (hackSide) return libTab === "home" ? qsTr("No hack-ROM installed yet. Open the Store with %1 to download one.").arg(graphite.key("rb"))
+                                               : qsTr("Every hack-ROM of your server is installed here.")
         if (libTab === "home") return qsTr("No game installed yet. Open the Store with %1 to download one.").arg(graphite.key("rb"))
         return qsTr("Every game of your server is installed here.")
     }
@@ -1799,7 +1837,8 @@ Window {
             rowIndex: win.rowIndex
             collections: win.collections
             shelfIndex: win.shelfIndex
-            homeCount: win.rows.filter(g => Shelf.ready(g)).length
+            homeCount: win.sideRows.filter(g => Shelf.ready(g)).length
+            hacks: win.hackSide
             wall: win.wall
             wallIndex: win.wallIndex
             storeLine: {
@@ -1834,6 +1873,9 @@ Window {
             items: win.railItems
             index: win.railIndex
             focused: (win.homeZone === "rail" && !win.folder && win.overlay === "" && !downloadsPanel.shown && !statsPanel.shown) || (win.overlay === "game" && win.pageRail)
+            sides: win.hasHacks && !win.folder && win.overlay === "" && !downloadsPanel.shown && !statsPanel.shown
+            hackSide: win.hackSide
+            onSwitchSide: win.switchSide()
             here: win.overlay === "settings" ? "settings" : downloadsPanel.shown ? "downloads" : statsPanel.shown ? "stats" : win.libTab
             profileName: win.activeProfile ? win.activeProfile.name : ""
             profileColor: win.activeProfile && win.activeProfile.name ? Qt.hsla(((win.activeProfile.name.charCodeAt(0) * 37) % 360) / 360, 0.35, 0.36, 1) : "#5A5C66"
@@ -1874,7 +1916,7 @@ Window {
                 if (statsPanel.shown) return qsTr("Statistics")
                 if (gameSettingsPage.visible) return (win.pageGame ? win.pageGame.name + "  ›  " : "") + qsTr("Game settings")
                 const tab = win.libTab === "store" ? qsTr("Store") : qsTr("Home")
-                const trail = [tab]
+                const trail = win.hackSide ? [qsTr("Hack-ROMs"), tab] : [tab]
                 if (win.folder) trail.push(win.folder.name)
                 if (win.overlay === "game" && win.pageGame) trail.push(win.pageGame.name)
                 return trail.join("  ›  ")
@@ -1897,17 +1939,20 @@ Window {
                     h.push(["B", qsTr("Back"), "b"])
                     return h
                 }
-                if (win.homeZone === "rail") return [["A", qsTr("Choose"), "a"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Games"), "b"]]
+                const side = win.hasHacks ? [["X", win.hackSide ? qsTr("Games") : qsTr("Hack-ROMs"), "x"]] : []
+                if (win.homeZone === "rail") return [["A", qsTr("Choose"), "a"]].concat(side, [["LB RB", qsTr("Home / Store"), "lb"], ["B", win.hackSide ? qsTr("Hack-ROMs") : qsTr("Games"), "b"]])
                 if (win.libTab === "store") {
-                    if (!win.wall.length) return [["LB RB", qsTr("Home / Store"), "lb"]]
-                    const h = [["A", qsTr("See its games"), "a"], ["X", qsTr("Picture"), "x"], ["Y", qsTr("Order"), "y"]]
+                    if (!win.wall.length) return side.concat([["LB RB", qsTr("Home / Store"), "lb"]])
+                    const h = [["A", qsTr("See its games"), "a"], ["Y", qsTr("Order"), "y"]]
+                    h.splice(1, 0, ...side)
+                    h.push(["L3", qsTr("Picture"), "l3"])
                     if (win.wall.length > 1) h.push(["LT RT", qsTr("Move"), "lt"])
                     h.push(["LB RB", qsTr("Home / Store"), "lb"])
                     return h
                 }
-                if (win.homeZone === "shelf") return [["A", qsTr("Open"), "a"], ["▲", qsTr("Recently played"), "up"], ["Y", qsTr("Order"), "y"], ["B", qsTr("Menu"), "b"]]
-                if (win.resumeActive()) return [["A", win.resumeCard.state ? qsTr("Resume") : qsTr("Continue"), "a"], ["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Ignore"), "b"]]
-                return [["A", qsTr("Open"), "a"], ["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Menu"), "b"]]
+                if (win.homeZone === "shelf") return [["A", qsTr("Open"), "a"]].concat(side, [["▲", qsTr("Recently played"), "up"], ["Y", qsTr("Order"), "y"], ["B", qsTr("Menu"), "b"]])
+                if (win.resumeActive()) return [["A", win.resumeCard.state ? qsTr("Resume") : qsTr("Continue"), "a"]].concat(side, [["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Ignore"), "b"]])
+                return [["A", qsTr("Open"), "a"]].concat(side, [["▼", qsTr("Collections"), "down"], ["LB RB", qsTr("Home / Store"), "lb"], ["B", qsTr("Menu"), "b"]])
             }
         }
 

@@ -16,6 +16,8 @@ Item {
         // Bars on a line (the profile's statistics).
         "stats": "M4 20.5h16M7 20.5v-6M12 20.5V7M17 20.5v-10",
         // A die (Surprise me), a clock (To play again), a stack of cards (a RomM collection).
+        // A wand and its sparks (the hack-ROMs).
+        "wand": "M4 20L14.5 9.5M17.5 3v4M15.5 5h4M20 11.5v3M18.5 13h3M9.5 3.5v3M8 5h3",
         "dice": "M6 3.5h12A2.5 2.5 0 0 1 20.5 6v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5zM8.5 8.5v.1M15.5 8.5v.1M12 12v.1M8.5 15.5v.1M15.5 15.5v.1",
         "clock": "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3.5 2",
         "stack": "M7 3.5h10M5 6.5h14M5.5 9.5h13a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8a1.5 1.5 0 0 1 1.5-1.5z",

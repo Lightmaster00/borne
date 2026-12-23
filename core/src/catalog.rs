@@ -73,18 +73,23 @@ pub fn resource_path(p: &str) -> String {
 
 pub fn map_rom(v: &Value) -> Option<GameUpsert> {
     let name = non_empty(&v["name"]).or_else(|| non_empty(&v["fs_name_no_tags"])).or_else(|| non_empty(&v["fs_name"]))?;
+    // A hack: its own title; and when RomM matched it to the official game, not that game's
+    // description and date (hacks.rs).
+    let hack = crate::hacks::title_of(v);
+    let borrowed = hack.as_deref().is_some_and(|t| crate::hacks::made_from(v, t).is_some());
+    let name = hack.clone().unwrap_or(name);
     Some(GameUpsert {
         rom_id: v["id"].as_i64()?,
         platform_id: v["platform_id"].as_i64().unwrap_or(0),
         platform_slug: safe_slug(&non_empty(&v["platform_slug"]).unwrap_or_default()),
         platform_name: non_empty(&v["platform_custom_name"]).or_else(|| non_empty(&v["platform_display_name"])).unwrap_or_default(),
-        sort_key: non_empty(&v["name_sort_key"]).unwrap_or_else(|| name.to_lowercase()),
+        sort_key: non_empty(&v["name_sort_key"]).filter(|_| hack.is_none()).unwrap_or_else(|| name.to_lowercase()),
         name,
         fs_name: non_empty(&v["fs_name"]).unwrap_or_default(),
         fs_size: v["fs_size_bytes"].as_i64().unwrap_or(0),
         multi_file: v["has_multiple_files"].as_bool().unwrap_or(false),
-        summary: non_empty(&v["summary"]),
-        year: v["metadatum"]["first_release_date"].as_i64().and_then(year_from_timestamp),
+        summary: non_empty(&v["summary"]).filter(|_| !borrowed),
+        year: v["metadatum"]["first_release_date"].as_i64().filter(|_| !borrowed).and_then(year_from_timestamp),
         genres: join_strings(&v["metadatum"]["genres"]),
         regions: join_strings(&v["regions"]),
         languages: join_strings(&v["languages"]),
@@ -118,6 +123,8 @@ pub fn extra_of(v: &Value) -> Value {
             .unwrap_or_default()
     };
     let shots: Vec<String> = strings(&v["merged_screenshots"]).into_iter().take(8).collect();
+    // A hack RomM matched to the official game: the game it is made from (hacks.rs).
+    let hack_of = crate::hacks::title_of(v).and_then(|t| crate::hacks::made_from(v, &t));
     serde_json::json!({
         "companies": strings(&v["metadatum"]["companies"]),
         "franchises": strings(&v["metadatum"]["franchises"]),
@@ -148,7 +155,8 @@ pub fn extra_of(v: &Value) -> Value {
             "crc": non_empty(&v["crc_hash"]),
             "md5": non_empty(&v["md5_hash"]),
         },
-        "release": v["metadatum"]["first_release_date"].as_i64(),
+        "release": v["metadatum"]["first_release_date"].as_i64().filter(|_| hack_of.is_none()),
+        "hack_of": hack_of,
     })
 }
 
@@ -292,6 +300,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
         return Ok(());
     }
     let sync_id = crate::db::now();
+    let before = app.db.groups_of_games();
     let mut offset = 0;
     let mut covers = vec![];
     loop {
@@ -303,16 +312,17 @@ fn sync(app: &Shared) -> Result<(), RommError> {
             }
             other => other?,
         };
-        let games: Vec<GameUpsert> = items.iter().filter_map(map_rom).collect();
+        let read = items.len();
+        let games: Vec<GameUpsert> = crate::hacks::marked(app, items).iter().filter_map(map_rom).collect();
         covers.extend(app.db.upsert_games(&games, sync_id));
-        offset += items.len();
+        offset += read;
         {
             let mut s = app.sync.lock().unwrap_or_else(|e| e.into_inner());
             s.done = offset.min(total);
             s.total = total;
         }
         emit_progress(app);
-        if items.is_empty() || offset >= total {
+        if read == 0 || offset >= total {
             break;
         }
     }
@@ -328,6 +338,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
     app.db.set_setting(&key, &listing_fingerprint(offset, &list));
     app.db.set_setting(&listed_key, &listing_started.to_string());
     merge_groups(app);
+    follow_groups(app, &before);
     fetch_collections(app, &client);
     app.db.log("sync", &format!("{offset} games synced, {removed} removed"));
     app.emit(serde_json::json!({ "type": "library" }));
@@ -369,6 +380,44 @@ pub fn fetch_collections(app: &Shared, client: &crate::romm::Client) {
         })
         .collect();
     app.db.set_setting(&format!("romm_collections.{}", profile.id), &serde_json::Value::Array(out).to_string());
+}
+
+/// Reads games again from what RomM says of them now (one put on the other side by the player).
+pub fn read_again(app: &Shared, roms: Vec<Value>) {
+    let before = app.db.groups_of_games();
+    for v in crate::hacks::marked(app, roms) {
+        if let Some(g) = map_rom(&v) {
+            app.db.upsert_games(&[g], app.db.seen_sync(v["id"].as_i64().unwrap_or(0)));
+        }
+    }
+    merge_groups(app);
+    follow_groups(app, &before);
+    app.emit(serde_json::json!({ "type": "library" }));
+}
+
+/// A game whose group changed name as a whole (a hack recognised, a game RomM matched since) keeps
+/// what the player has on it: favourite, play time, version, settings, pictures.
+fn follow_groups(app: &Shared, before: &std::collections::HashMap<i64, String>) {
+    let moved = moved_groups(before, &app.db.groups_of_games());
+    for (old, new) in &moved {
+        app.db.move_group(old, new);
+    }
+    if !moved.is_empty() {
+        app.db.log("sync", &format!("{} game(s) under a new name: what the player had on them kept", moved.len()));
+    }
+}
+
+/// The groups that no longer exist and whose games are all in one other group: (old, new).
+fn moved_groups(before: &std::collections::HashMap<i64, String>, after: &std::collections::HashMap<i64, String>) -> Vec<(String, String)> {
+    use std::collections::{BTreeMap, BTreeSet, HashSet};
+    let live: HashSet<&String> = after.values().collect();
+    let mut to: BTreeMap<&String, BTreeSet<&String>> = BTreeMap::new();
+    for (id, old) in before.iter().filter(|(_, k)| !k.is_empty() && !live.contains(k)) {
+        if let Some(new) = after.get(id) {
+            to.entry(old).or_default().insert(new);
+        }
+    }
+    to.into_iter().filter(|(_, n)| n.len() == 1).filter_map(|(o, n)| Some((o.clone(), n.into_iter().next()?.clone()))).collect()
 }
 
 /// Joins the versions of one game that RomM's ids left apart (see library::merge_groups).
@@ -482,6 +531,49 @@ mod tests {
         assert_eq!(year_from_timestamp(946_684_800_000), Some(2000));
         assert_eq!(year_from_timestamp(509_587_200), Some(1986));
         assert_eq!(year_from_timestamp(0), None);
+    }
+
+    #[test]
+    fn a_game_under_a_new_name_is_followed_a_split_one_is_not() {
+        let m = |l: &[(i64, &str)]| l.iter().map(|(i, k)| (*i, k.to_string())).collect::<std::collections::HashMap<_, _>>();
+        let before = m(&[(1, "gba:name:red"), (2, "gba:igdb_id:5"), (3, "gba:igdb_id:5"), (4, "x:a"), (5, "x:a"), (6, "gone")]);
+        // 1 recognised as a hack; 3 taken out of the official game, which stays; 4 and 5 apart.
+        let after = m(&[(1, "gba:hack:red"), (2, "gba:igdb_id:5"), (3, "gba:hack:blue"), (4, "x:b"), (5, "x:c")]);
+        assert_eq!(super::moved_groups(&before, &after), vec![("gba:name:red".to_string(), "gba:hack:red".to_string())]);
+    }
+
+    /// A hack RomM matched to the official game stays a game of its own, with its own title.
+    #[test]
+    fn a_hack_matched_to_the_official_game() {
+        let rom = |id: i64, fs: &str| {
+            map_rom(&serde_json::json!({
+                "id": id, "platform_slug": "gba", "name": "Pokémon FireRed Version", "igdb_id": 1514, "fs_name": fs,
+                "name_sort_key": "pokemon firered version", "summary": "The official story.",
+                "metadatum": { "first_release_date": 1075334400000i64 }
+            }))
+            .unwrap()
+        };
+        let official = rom(1, "Pokemon FireRed (USA).gba");
+        let hack = rom(2, "Pokemon Radical Red v4.1 (Hack).gba");
+        assert_ne!(official.group_key, hack.group_key);
+        assert_eq!(hack.name, "Pokemon Radical Red v4.1");
+        assert_eq!((hack.summary, hack.year), (None, None));
+        let extra: Value = serde_json::from_str(&hack.extra.unwrap()).unwrap();
+        assert_eq!(extra["hack_of"], "Pokémon FireRed Version");
+        assert!(extra["release"].is_null());
+        assert_eq!(official.name, "Pokémon FireRed Version");
+        // Nor joined afterwards by a shared title or ScreenScraper id.
+        let rows = vec![
+            (1, "gba".to_string(), official.group_key, "Pokemon FireRed (USA).gba".to_string(), Some("7".to_string())),
+            (
+                3,
+                "gba".to_string(),
+                crate::hacks::key("gba", "Pokemon FireRed"),
+                "Pokemon FireRed (Hack).gba".to_string(),
+                Some("7".to_string()),
+            ),
+        ];
+        assert!(crate::library::merge_groups(&rows).is_empty());
     }
 
     #[test]

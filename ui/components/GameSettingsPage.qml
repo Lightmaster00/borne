@@ -208,6 +208,11 @@ Item {
                      selected: emuLanguage && emuLanguage !== "auto" ? emuLanguage : "auto",
                      items: [{ id: "auto", label: qsTr("Default (%1)").arg(languageName(defaultLang)) }].concat(codes.map(c => ({ id: c, label: languageName(c) }))) })
             r.push(note("applied", qsTr("Applied the next time the game starts.")))
+            // The library's side it stands on: said by its file name, put right here.
+            if (game) r.push({ id: "hack", kind: "chips", title: qsTr("Hack-ROM"), desc: game.hack
+                         ? qsTr("On the hack-ROMs' side. A new version starts from the save of the one before")
+                         : qsTr("Made by players out of an official game: it goes to the hack-ROMs' side, on its own"),
+                     selected: game.hack ? "on" : "off", items: [{ id: "off", label: qsTr("No") }, { id: "on", label: qsTr("Yes") }] })
             return r
         }
         if (id === "cover") {
@@ -274,6 +279,7 @@ Item {
         else if (r.id.startsWith("cheat:")) page.action("cheat", { index: Number(r.id.substring(6)), on: item.id === "on" })
         else if (r.id === "lang") page.action("lang", languages.find(l => l.code === item.id) || { code: item.id, version: game ? game.rom_id : -1 })
         else if (r.id === "version") page.action("version", item.id)
+        else if (r.id === "hack") page.action("hack", item.id === "on")
         else if (r.id === "region") page.action("region", item.id)
         else if (r.id === "sound") page.action("sound", item.id === "on")
         else page.action(item.id, null)

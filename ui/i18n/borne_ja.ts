@@ -1935,6 +1935,10 @@
         <source>Romance</source>
         <translation>恋愛</translation>
     </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改造ROM</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -3003,6 +3007,14 @@
         <translation>取り消しました。</translation>
     </message>
     <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation>改造ROMに移しました。</translation>
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation>ゲームに移しました。</translation>
+    </message>
+    <message>
         <source>Sync started.</source>
         <translation>同期を開始しました。</translation>
     </message>
@@ -3450,6 +3462,18 @@
         <translation>元の向きに</translation>
     </message>
     <message>
+        <source>Made from</source>
+        <translation>元のゲーム</translation>
+    </message>
+    <message>
+        <source>Hack of %1</source>
+        <translation>%1 の改造版</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>改造</translation>
+    </message>
+    <message>
         <source>Ask RomM again</source>
         <translation>RomM に再確認</translation>
     </message>
@@ -3832,6 +3856,26 @@
         <source>Has problems</source>
         <translation>問題あり</translation>
     </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation>改造ROM</translation>
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation>改造ROM側にあります。新しいバージョンは前のバージョンのセーブから始まります</translation>
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation>公式ゲームをもとにプレイヤーが作ったもの：独立したゲームとして改造ROM側に移ります</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>いいえ</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>はい</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -3937,6 +3981,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation>ゲーム</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改造ROM</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4035,6 +4090,10 @@
     <message>
         <source>%1 played</source>
         <translation>プレイ時間 %1</translation>
+    </message>
+    <message>
+        <source>All your hack-ROMs</source>
+        <translation>あなたの改造ROMすべて</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4753,22 @@
     <message>
         <source>Your downloads wait, and go on the next time Borne opens.</source>
         <translation>ダウンロードは待機し、次に Borne を開いたときに再開します。</translation>
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation>自分の改造ROMすべて</translation>
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation>まだ改造ROMがインストールされていません。%1 でストアを開いてダウンロードしてください。</translation>
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation>サーバーの改造ROMはすべてここにインストールされています。</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改造ROM</translation>
     </message>
 </context>
 <context>

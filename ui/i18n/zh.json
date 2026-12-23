@@ -1702,6 +1702,14 @@
  "today's play time is used up": "今天的游戏时间已用完",
  "this game has no such disc": "这个游戏没有这张光盘",
  "no game running": "没有正在运行的游戏",
+ "Hack": "改版",
+ "Hack-ROMs": "改版 ROM",
+ "Hack of %1": "%1 的改版",
+ "Made from": "原版游戏",
+ "All my hack-ROMs": "我的全部改版 ROM",
+ "All your hack-ROMs": "你的全部改版 ROM",
+ "No hack-ROM installed yet. Open the Store with %1 to download one.": "尚未安装改版 ROM。按 %1 打开商店下载一款。",
+ "Every hack-ROM of your server is installed here.": "服务器上的改版 ROM 都已安装在这里。",
  "unreadable RomM response (%1)": "无法读取 RomM 的响应（%1）",
  "Capitals": "大写",
  "%1 played": "已玩 %1",
@@ -1719,5 +1727,10 @@
  "Downloads while you play": "游戏时的下载",
  "Slower by default, so that neither the game nor an online match feels them": "默认减速，不影响游戏或联机对战",
  "Slower": "减速",
- "Full speed": "全速"
+ "Full speed": "全速",
+ "Hack-ROM": "改版 ROM",
+ "On the hack-ROMs' side. A new version starts from the save of the one before": "位于改版 ROM 一侧。新版本会从上一版本的存档继续",
+ "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "由玩家基于官方游戏制作：将作为独立游戏移到改版 ROM 一侧",
+ "Now with your hack-ROMs.": "已移到你的改版 ROM。",
+ "Now with your games.": "已移到你的游戏。"
 }

@@ -892,6 +892,10 @@ pub fn switch_kind(path: &Path) -> Option<&'static str> {
 /// other than v0, or a Switch title ID that is not a base game's (those end in 000).
 pub fn is_extra(p: &Path) -> bool {
     let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    // A whole game made by RomM's patcher ("… (patched-Radical Red).gba") is no patch.
+    if name.contains("(patched-") {
+        return false;
+    }
     if ["update", "dlc", "patch", "[upd]"].iter().any(|w| name.contains(w)) {
         return true;
     }

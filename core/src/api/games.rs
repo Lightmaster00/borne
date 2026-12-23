@@ -106,6 +106,14 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 None => err(req, 404, "unknown game"),
             }
         }
+        // The player says it is a hack-ROM, or is not one: {on} (hacks.rs).
+        (Method::Post, ["api", "v1", "games", id, "hack"]) => {
+            let on = body_json(&mut req)["on"] == true;
+            match id.parse::<i64>().map_err(|_| "invalid identifier".to_string()).and_then(|i| crate::hacks::set(app, i, on)) {
+                Ok(()) => ok(req, json!({ "hack": on })),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         (Method::Get, ["api", "v1", "games", id, "facts"]) => {
             match id.parse::<i64>().ok().filter(|i| app.db.game(*i).is_some()) {
                 Some(rom_id) => {
@@ -123,6 +131,8 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                             "age_ratings": extra["age_ratings"],
                             "rating": extra["rating"],
                             "release": extra["release"],
+                            // A hack: the official game it is made from, when RomM knows it.
+                            "hack_of": extra["hack_of"],
                             "screenshots": shots,
                             // A manual on RomM, this version's or another's (GET …/manual).
                             "manual": std::iter::once(rom_id)

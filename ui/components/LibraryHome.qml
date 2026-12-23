@@ -31,6 +31,17 @@ Item {
     property var collections: []
     property int shelfIndex: 0
     property int homeCount: 0
+    // The hack-ROMs' side: its own home and Store. Going from one side to the other, the page
+    // comes back in from below.
+    property bool hacks: false
+    onHacksChanged: sideIn.restart()
+    ParallelAnimation {
+        id: sideIn
+        NumberAnimation { target: sideShift; property: "y"; from: 46; to: 0; duration: 520 * root.motion; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "sideShown"; from: 0; to: 1; duration: 420 * root.motion; easing.type: Easing.OutQuad }
+    }
+    property real sideShown: 1
+    transform: Translate { id: sideShift }
     // Store: the consoles' cards (Shelf.storeCards).
     property var wall: []
     property int wallIndex: 0
@@ -98,7 +109,7 @@ Item {
     Item {
         id: home
         anchors.fill: parent
-        opacity: root.onHome ? 1 : 0
+        opacity: root.onHome ? root.sideShown : 0
         visible: opacity > 0
         x: root.onHome ? 0 : -120
         Behavior on opacity { NumberAnimation { duration: 450 * root.motion; easing.type: Easing.InOutQuad } }
@@ -223,7 +234,7 @@ Item {
                 Text {
                     text: {
                         const g = root.curGame
-                        if (!g) return qsTr("All your games")
+                        if (!g) return root.hacks ? qsTr("All your hack-ROMs") : qsTr("All your games")
                         const c = root.shortName(g.platform_slug)
                         return g.last_played > 0 ? qsTr("%1 · played %2").arg(c).arg(root.agoText(g.last_played).toLowerCase()) : qsTr("%1 · never played").arg(c)
                     }
@@ -311,7 +322,7 @@ Item {
     Item {
         id: store
         anchors.fill: parent
-        opacity: root.onStore ? 1 : 0
+        opacity: root.onStore ? root.sideShown : 0
         visible: opacity > 0
         x: root.onStore ? 0 : 120
         Behavior on opacity { NumberAnimation { duration: 450 * root.motion; easing.type: Easing.InOutQuad } }

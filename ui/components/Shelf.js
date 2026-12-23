@@ -145,7 +145,7 @@ function quickFilters(tab) {
 }
 
 // The shelf. rows: the library (every game); opt: { tab: "home" | "store", console: tab slug or
-// "", quick: { id: true }, collection (a home collection's { kind, groups }), genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
+// "", hacks (the hack-ROMs' side: only them, else none of them), quick: { id: true }, collection (a home collection's { kind, groups }), genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
 // name }] in their order, now, fmtSize, tileH (the covers' height, else from the shelf's size),
 // justify (grid: each line fills the width) }.
 // Returns { tiles: [{ idx, x, cx, y, w, h, row, sub, group, caption }], groups: [{ x, y, w, label,
@@ -159,6 +159,7 @@ function build(rows, opt) {
     for (let i = 0; i < rows.length; i++) {
         const g = rows[i]
         if ((tab === "store") === ready(g)) continue
+        if (!!g.hack !== !!opt.hacks) continue
         if (opt.console && tabOf(g.platform_slug) !== opt.console) continue
         if (quick.some(q => !q.test(g))) continue
         if (opt.collection && !inCollection(opt.collection, g, now)) continue
@@ -376,6 +377,10 @@ function orderConsoles(consoles, order, rows, tab, custom) {
 }
 
 // ---------- the home (P11) ----------
+
+// The library has two sides, never mixed on screen: the games, and the hack-ROMs (X goes from one
+// to the other). The games of a side.
+function sideOf(rows, hacks) { return (rows || []).filter(g => !!g.hack === !!hacks) }
 
 // The home's row: the games ready here, the last played first (those never played after them, by
 // name). Their rom ids, at most n.

@@ -1935,6 +1935,10 @@
         <source>Romance</source>
         <translation>Romance</translation>
     </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>Hacks de ROM</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -3003,6 +3007,14 @@
         <translation>Esquecido.</translation>
     </message>
     <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation>Agora com os seus hacks de ROM.</translation>
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation>Agora com os seus jogos.</translation>
+    </message>
+    <message>
         <source>Sync started.</source>
         <translation>Sincronização iniciada.</translation>
     </message>
@@ -3450,6 +3462,18 @@
         <translation>Como no início</translation>
     </message>
     <message>
+        <source>Made from</source>
+        <translation>Feito a partir de</translation>
+    </message>
+    <message>
+        <source>Hack of %1</source>
+        <translation>Hack de %1</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>Hack</translation>
+    </message>
+    <message>
         <source>Ask RomM again</source>
         <translation>Perguntar de novo ao RomM</translation>
     </message>
@@ -3832,6 +3856,26 @@
         <source>Has problems</source>
         <translation>Tem problemas</translation>
     </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation>Hack de ROM</translation>
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation>No lado dos hacks de ROM. Uma nova versão começa a partir do save da anterior</translation>
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation>Feito por jogadores a partir de um jogo oficial: passa para o lado dos hacks de ROM, à parte</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Não</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Sim</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -3937,6 +3981,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation>Jogos</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>Hacks de ROM</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4035,6 +4090,10 @@
     <message>
         <source>%1 played</source>
         <translation>%1 de jogo</translation>
+    </message>
+    <message>
+        <source>All your hack-ROMs</source>
+        <translation>Todos os seus hacks de ROM</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4753,22 @@
     <message>
         <source>Your downloads wait, and go on the next time Borne opens.</source>
         <translation>As tuas transferências esperam e continuam da próxima vez que o Borne abrir.</translation>
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation>Todos os meus hacks de ROM</translation>
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation>Ainda nenhum hack de ROM instalado. Abra a Loja com %1 para descarregar um.</translation>
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation>Todos os hacks de ROM do seu servidor estão instalados aqui.</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>Hacks de ROM</translation>
     </message>
 </context>
 <context>

@@ -15,7 +15,8 @@ function fixed() {
         { id: "lan", label: qsTr("LAN"), test: g => has(g, "lan") },
         { id: "online", label: qsTr("Online"), test: g => has(g, "online") },
         { id: "horror", label: qsTr("Horror"), test: g => has(g, "horror") },
-        { id: "feelgood", label: qsTr("Feel-good"), test: g => has(g, "feelgood") }
+        { id: "feelgood", label: qsTr("Feel-good"), test: g => has(g, "feelgood") },
+        { id: "hack", label: qsTr("Hack-ROMs"), test: g => !!g.hack }
     ]
 }
 

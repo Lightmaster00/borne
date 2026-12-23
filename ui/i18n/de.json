@@ -1738,6 +1738,14 @@
  "today's play time is used up": "die Spielzeit für heute ist aufgebraucht",
  "this game has no such disc": "dieses Spiel hat keine solche Disc",
  "no game running": "kein Spiel läuft",
+ "Hack": "Hack",
+ "Hack-ROMs": "ROM-Hacks",
+ "Hack of %1": "Hack von %1",
+ "Made from": "Basiert auf",
+ "All my hack-ROMs": "Alle meine ROM-Hacks",
+ "All your hack-ROMs": "Alle deine ROM-Hacks",
+ "No hack-ROM installed yet. Open the Store with %1 to download one.": "Noch kein ROM-Hack installiert. Öffne den Store mit %1, um einen herunterzuladen.",
+ "Every hack-ROM of your server is installed here.": "Alle ROM-Hacks deines Servers sind hier installiert.",
  "unreadable RomM response (%1)": "unlesbare Antwort von RomM (%1)",
  "Capitals": "Großbuchstaben",
  "%1 played": "%1 gespielt",
@@ -1755,5 +1763,10 @@
  "Downloads while you play": "Downloads während des Spielens",
  "Slower by default, so that neither the game nor an online match feels them": "Standardmäßig langsamer, damit weder das Spiel noch eine Online-Partie sie spürt",
  "Slower": "Langsamer",
- "Full speed": "Volle Geschwindigkeit"
+ "Full speed": "Volle Geschwindigkeit",
+ "Hack-ROM": "ROM-Hack",
+ "On the hack-ROMs' side. A new version starts from the save of the one before": "Auf der Seite der ROM-Hacks. Eine neue Version beginnt mit dem Spielstand der vorigen",
+ "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "Von Spielern aus einem offiziellen Spiel gemacht: Es kommt als eigenes Spiel zu den ROM-Hacks",
+ "Now with your hack-ROMs.": "Jetzt bei deinen ROM-Hacks.",
+ "Now with your games.": "Jetzt bei deinen Spielen."
 }

@@ -1702,6 +1702,14 @@
  "today's play time is used up": "今日のプレイ時間を使い切りました",
  "this game has no such disc": "このゲームにそのディスクはありません",
  "no game running": "起動中のゲームはありません",
+ "Hack": "改造",
+ "Hack-ROMs": "改造ROM",
+ "Hack of %1": "%1 の改造版",
+ "Made from": "元のゲーム",
+ "All my hack-ROMs": "自分の改造ROMすべて",
+ "All your hack-ROMs": "あなたの改造ROMすべて",
+ "No hack-ROM installed yet. Open the Store with %1 to download one.": "まだ改造ROMがインストールされていません。%1 でストアを開いてダウンロードしてください。",
+ "Every hack-ROM of your server is installed here.": "サーバーの改造ROMはすべてここにインストールされています。",
  "unreadable RomM response (%1)": "RomMの応答を読み取れません（%1）",
  "Capitals": "大文字",
  "%1 played": "プレイ時間 %1",
@@ -1719,5 +1727,10 @@
  "Downloads while you play": "プレイ中のダウンロード",
  "Slower by default, so that neither the game nor an online match feels them": "標準では低速にして、ゲームやオンライン対戦に影響しないようにします",
  "Slower": "低速",
- "Full speed": "最高速度"
+ "Full speed": "最高速度",
+ "Hack-ROM": "改造ROM",
+ "On the hack-ROMs' side. A new version starts from the save of the one before": "改造ROM側にあります。新しいバージョンは前のバージョンのセーブから始まります",
+ "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "公式ゲームをもとにプレイヤーが作ったもの：独立したゲームとして改造ROM側に移ります",
+ "Now with your hack-ROMs.": "改造ROMに移しました。",
+ "Now with your games.": "ゲームに移しました。"
 }

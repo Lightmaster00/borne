@@ -42,6 +42,7 @@ mod equipment;
 mod events;
 mod friends;
 mod gamesettings;
+mod hacks;
 mod hardware;
 mod hygiene;
 mod kids;

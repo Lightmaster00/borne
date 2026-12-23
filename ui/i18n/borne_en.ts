@@ -1935,6 +1935,10 @@
         <source>Romance</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -3003,6 +3007,14 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Sync started.</source>
         <translation type="unfinished" />
     </message>
@@ -3450,6 +3462,18 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>Made from</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hack of %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>Ask RomM again</source>
         <translation type="unfinished" />
     </message>
@@ -3832,6 +3856,26 @@
         <source>Has problems</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -3937,6 +3981,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4034,6 +4089,10 @@
     </message>
     <message>
         <source>%1 played</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All your hack-ROMs</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4693,6 +4752,22 @@
     </message>
     <message>
         <source>Your downloads wait, and go on the next time Borne opens.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
         <translation type="unfinished" />
     </message>
 </context>

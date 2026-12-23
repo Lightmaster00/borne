@@ -62,6 +62,11 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - A random game in any folder: X picks one of its games (a console, a collection, the Store's console)
 - A child profile's play time a day: counted from midnight, a pause five minutes before the end to save, then the game saved where it is (RetroArch) and closed; no game once the day's time is used
 - Statistics: your year of play from the menu — time played, games, sessions and days, the most played games and the consoles, year after year
+- Hack-ROMs (Pokémon Radical Red, Unbound…): games of their own beside the official one, in a library of their own that X opens from the home and the Store; tagged "(Hack)" in their file name on RomM, or made with RomM's patcher
+- A game wrongly taken for a hack-ROM, or not taken for one, is put right in its settings (Version and language)
+- A hack-ROM's new version goes on from the save of the one before, which keeps its own
+- A game that RomM matches or that is recognised as a hack keeps its favourite, play time and settings
+- Borne opens on the side of the library played last: the games or the hack-ROMs
 
 ## 0.2.0 (2026-11-24)
 

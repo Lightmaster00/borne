@@ -1935,6 +1935,10 @@
         <source>Romance</source>
         <translation>恋爱</translation>
     </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改版 ROM</translation>
+    </message>
 </context>
 <context>
     <name>DesignTuner</name>
@@ -3003,6 +3007,14 @@
         <translation>已取消。</translation>
     </message>
     <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation>已移到你的改版 ROM。</translation>
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation>已移到你的游戏。</translation>
+    </message>
+    <message>
         <source>Sync started.</source>
         <translation>已开始同步。</translation>
     </message>
@@ -3450,6 +3462,18 @@
         <translation>恢复原样</translation>
     </message>
     <message>
+        <source>Made from</source>
+        <translation>原版游戏</translation>
+    </message>
+    <message>
+        <source>Hack of %1</source>
+        <translation>%1 的改版</translation>
+    </message>
+    <message>
+        <source>Hack</source>
+        <translation>改版</translation>
+    </message>
+    <message>
         <source>Ask RomM again</source>
         <translation>再次询问 RomM</translation>
     </message>
@@ -3832,6 +3856,26 @@
         <source>Has problems</source>
         <translation>有问题</translation>
     </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation>改版 ROM</translation>
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation>位于改版 ROM 一侧。新版本会从上一版本的存档继续</translation>
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation>由玩家基于官方游戏制作：将作为独立游戏移到改版 ROM 一侧</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>是</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -3937,6 +3981,17 @@
     </message>
 </context>
 <context>
+    <name>HomeChrome</name>
+    <message>
+        <source>Games</source>
+        <translation>游戏</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改版 ROM</translation>
+    </message>
+</context>
+<context>
     <name>ImportScreen</name>
     <message>
         <source>Preparing your library</source>
@@ -4035,6 +4090,10 @@
     <message>
         <source>%1 played</source>
         <translation>已玩 %1</translation>
+    </message>
+    <message>
+        <source>All your hack-ROMs</source>
+        <translation>你的全部改版 ROM</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4753,22 @@
     <message>
         <source>Your downloads wait, and go on the next time Borne opens.</source>
         <translation>下载将暂停，下次打开 Borne 时继续。</translation>
+    </message>
+    <message>
+        <source>All my hack-ROMs</source>
+        <translation>我的全部改版 ROM</translation>
+    </message>
+    <message>
+        <source>No hack-ROM installed yet. Open the Store with %1 to download one.</source>
+        <translation>尚未安装改版 ROM。按 %1 打开商店下载一款。</translation>
+    </message>
+    <message>
+        <source>Every hack-ROM of your server is installed here.</source>
+        <translation>服务器上的改版 ROM 都已安装在这里。</translation>
+    </message>
+    <message>
+        <source>Hack-ROMs</source>
+        <translation>改版 ROM</translation>
     </message>
 </context>
 <context>

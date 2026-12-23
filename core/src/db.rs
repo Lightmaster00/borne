@@ -147,6 +147,18 @@ CREATE TABLE IF NOT EXISTS oplog (
 );
 "#;
 
+/// The settings kept per game: how their key starts, before the group's; whether more follows it.
+const GROUP_SETTINGS: &[(&str, bool)] = &[
+    ("report.", false),
+    ("emu_for_game.", false),
+    ("ss_match.", false),
+    ("ss_region.", false),
+    ("emu_failed.", true),
+    ("display.game.", true),
+    ("emuopt.", true),
+    ("controls.game.", true),
+];
+
 /// Brings a database created by an older version up to date (columns added over time).
 /// The catalog is a cache: new columns are filled by the next sync.
 fn migrate(conn: &Connection) -> rusqlite::Result<()> {
@@ -688,6 +700,55 @@ impl Db {
             let _ = tx.execute("UPDATE games SET group_key = ?2 WHERE rom_id = ?1", params![rom_id, key]);
         }
         let _ = tx.commit();
+    }
+
+    /// The group of every game.
+    pub fn groups_of_games(&self) -> HashMap<i64, String> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT rom_id, group_key FROM games").unwrap();
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().filter_map(Result::ok).collect()
+    }
+
+    /// The listing a game was last seen in.
+    pub fn seen_sync(&self, rom_id: i64) -> i64 {
+        self.r().query_row("SELECT seen_sync FROM games WHERE rom_id = ?1", [rom_id], |r| r.get(0)).unwrap_or(0)
+    }
+
+    /// Gives a group's new name to all the players have under its old one: play time and favourites
+    /// (added to what the new one has), choices, sessions, pictures, settings (the new one's win).
+    pub fn move_group(&self, old: &str, new: &str) {
+        let mut c = self.c();
+        let r = (|| -> rusqlite::Result<()> {
+            let tx = c.transaction()?;
+            tx.execute(
+                "INSERT INTO play_stats(profile_id, group_key, last_played, seconds, favourite)
+                    SELECT profile_id, ?2, last_played, seconds, favourite FROM play_stats WHERE group_key = ?1
+                 ON CONFLICT(profile_id, group_key) DO UPDATE SET seconds = seconds + excluded.seconds,
+                    last_played = MAX(COALESCE(last_played, 0), COALESCE(excluded.last_played, 0)),
+                    favourite = MAX(favourite, excluded.favourite)",
+                params![old, new],
+            )?;
+            tx.execute("DELETE FROM play_stats WHERE group_key = ?1", [old])?;
+            for table in ["play_sessions", "game_prefs", "media", "ss_records"] {
+                tx.execute(&format!("UPDATE OR IGNORE {table} SET group_key = ?2 WHERE group_key = ?1"), params![old, new])?;
+            }
+            for (head, more) in GROUP_SETTINGS {
+                let was = format!("{head}{old}");
+                let is = format!("{head}{new}");
+                tx.execute("UPDATE OR IGNORE settings SET key = ?2 WHERE key = ?1", params![was, is])?;
+                if *more {
+                    let (was, is) = (format!("{was}."), format!("{is}."));
+                    tx.execute(
+                        "UPDATE OR IGNORE settings SET key = ?2 || substr(key, length(?1) + 1) WHERE substr(key, 1, length(?1)) = ?1",
+                        params![was, is],
+                    )?;
+                }
+            }
+            tx.commit()
+        })();
+        if let Err(e) = r {
+            crate::logfile::write("db", &format!("{old} not renamed: {e}"));
+        }
     }
 
     pub fn set_cover(&self, rom_id: i64, local: &str, stamp: &str) {
