@@ -1756,5 +1756,17 @@
  "Your downloads go on with Borne closed.": "Deine Downloads laufen weiter, wenn Borne geschlossen ist.",
  "Your downloads wait, and go on the next time Borne opens.": "Deine Downloads warten und laufen beim nächsten Öffnen von Borne weiter.",
  "not available in the Flatpak version yet": "in der Flatpak-Version noch nicht verfügbar",
- "not available in this copy of Borne": "in dieser Kopie von Borne nicht verfügbar"
+ "not available in this copy of Borne": "in dieser Kopie von Borne nicht verfügbar",
+ "Ask RomM again": "RomM erneut fragen",
+ "RomM no longer finds its file: scan the library there, then ask again": "RomM findet die Datei nicht mehr: scanne dort die Bibliothek und frage erneut",
+ "Not on the server any more": "Nicht mehr auf dem Server",
+ "Downloads while you play": "Downloads während des Spielens",
+ "Slower by default, so that neither the game nor an online match feels them": "Standardmäßig langsamer, damit weder das Spiel noch eine Online-Partie sie spürt",
+ "Slower": "Langsamer",
+ "Full speed": "Volle Geschwindigkeit",
+ "Hack-ROM": "ROM-Hack",
+ "On the hack-ROMs' side. A new version starts from the save of the one before": "Auf der Seite der ROM-Hacks. Eine neue Version beginnt mit dem Spielstand der vorigen",
+ "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "Von Spielern aus einem offiziellen Spiel gemacht: Es kommt als eigenes Spiel zu den ROM-Hacks",
+ "Now with your hack-ROMs.": "Jetzt bei deinen ROM-Hacks.",
+ "Now with your games.": "Jetzt bei deinen Spielen."
 }

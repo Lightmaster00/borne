@@ -3006,6 +3006,18 @@
         <source>Forgotten.</source>
         <translation>取り消しました。</translation>
     </message>
+    <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation>改造ROMに移しました。</translation>
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation>ゲームに移しました。</translation>
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>同期を開始しました。</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3461,6 +3473,14 @@
         <source>Hack</source>
         <translation>改造</translation>
     </message>
+    <message>
+        <source>Ask RomM again</source>
+        <translation>RomM に再確認</translation>
+    </message>
+    <message>
+        <source>RomM no longer finds its file: scan the library there, then ask again</source>
+        <translation>RomM がファイルを見つけられません：RomM でライブラリをスキャンしてから再確認してください</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3835,6 +3855,26 @@
     <message>
         <source>Has problems</source>
         <translation>問題あり</translation>
+    </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation>改造ROM</translation>
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation>改造ROM側にあります。新しいバージョンは前のバージョンのセーブから始まります</translation>
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation>公式ゲームをもとにプレイヤーが作ったもの：独立したゲームとして改造ROM側に移ります</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>いいえ</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>はい</translation>
     </message>
 </context>
 <context>
@@ -7234,6 +7274,26 @@
         <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation>Borne はコンピューターと一緒に静かに起動し、終了していてもダウンロードを完了します</translation>
     </message>
+    <message>
+        <source>Downloads while you play</source>
+        <translation>プレイ中のダウンロード</translation>
+    </message>
+    <message>
+        <source>Slower by default, so that neither the game nor an online match feels them</source>
+        <translation>標準では低速にして、ゲームやオンライン対戦に影響しないようにします</translation>
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation>低速</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>一時停止中</translation>
+    </message>
+    <message>
+        <source>Full speed</source>
+        <translation>最高速度</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7448,6 +7508,10 @@
     <message>
         <source>%1 played</source>
         <translation>プレイ時間 %1</translation>
+    </message>
+    <message>
+        <source>Not on the server any more</source>
+        <translation>サーバーにありません</translation>
     </message>
 </context>
 <context>

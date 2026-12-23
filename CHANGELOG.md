@@ -6,6 +6,9 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Downloads slow down while you play, or wait for the end of the game: your choice (Settings → Games & saves)
+- A download asks only for the space it takes: twice the size is no longer needed for a game that is not unpacked
+- A game whose file is gone from RomM shows it before you try to download it
 - Downloads go on with Borne closed, from the computer's start (Settings → Games & saves to turn it off)
 - Softer, livelier light: the selection's glow fades out on every side, the room's light drifts, covers fade before the menu and the footer
 - Covers look like objects: lit from above, the selected one swaying slowly under a sliding light
@@ -60,6 +63,10 @@ Play together, keep every save, and let the youngest play safely: Borne grows up
 - A child profile's play time a day: counted from midnight, a pause five minutes before the end to save, then the game saved where it is (RetroArch) and closed; no game once the day's time is used
 - Statistics: your year of play from the menu — time played, games, sessions and days, the most played games and the consoles, year after year
 - Hack-ROMs (Pokémon Radical Red, Unbound…): games of their own beside the official one, in a library of their own that X opens from the home and the Store; tagged "(Hack)" in their file name on RomM, or made with RomM's patcher
+- A game wrongly taken for a hack-ROM, or not taken for one, is put right in its settings (Version and language)
+- A hack-ROM's new version goes on from the save of the one before, which keeps its own
+- A game that RomM matches or that is recognised as a hack keeps its favourite, play time and settings
+- Borne opens on the side of the library played last: the games or the hack-ROMs
 
 ## 0.2.0 (2026-11-24)
 

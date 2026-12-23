@@ -128,7 +128,17 @@ pub(super) fn flatpak_running(id: &str) -> bool {
 
 pub(super) static SESSION: Mutex<Option<Session>> = Mutex::new(None);
 
+// Tests: a game played, as this thread sees it.
+#[cfg(test)]
+thread_local! {
+    pub static PRETEND: std::cell::RefCell<Option<std::sync::Arc<std::sync::atomic::AtomicBool>>> = const { std::cell::RefCell::new(None) };
+}
+
 pub fn playing() -> bool {
+    #[cfg(test)]
+    if PRETEND.with(|p| p.borrow().as_ref().is_some_and(|f| f.load(std::sync::atomic::Ordering::SeqCst))) {
+        return true;
+    }
     SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_some()
 }
 

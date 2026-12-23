@@ -1188,6 +1188,7 @@ Item {
         Accessible.name: g ? g.name : ""
         Item {
             width: tile.width; height: tile.t.h
+            opacity: tile.g && Shelf.gone(tile.g) ? 0.45 : 1
             FocusGlow { on: tile.cur; tint: tile.g ? Cases.tint(tile.g.platform_slug) : root.theme.fg; ringColor: root.theme.fg; radius: 12; gap: 9; line: 4; motion: root.motion; source: tile.g ? tile.g.cover : "" }
         }
         Item {

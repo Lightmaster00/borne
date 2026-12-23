@@ -3006,6 +3006,18 @@
         <source>Forgotten.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3461,6 +3473,14 @@
         <source>Hack</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Ask RomM again</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>RomM no longer finds its file: scan the library there, then ask again</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3834,6 +3854,26 @@
     </message>
     <message>
         <source>Has problems</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Yes</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7234,6 +7274,26 @@
         <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Downloads while you play</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Slower by default, so that neither the game nor an online match feels them</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Full speed</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7447,6 +7507,10 @@
     </message>
     <message>
         <source>%1 played</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Not on the server any more</source>
         <translation type="unfinished" />
     </message>
 </context>

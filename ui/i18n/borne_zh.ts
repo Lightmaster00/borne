@@ -3006,6 +3006,18 @@
         <source>Forgotten.</source>
         <translation>已取消。</translation>
     </message>
+    <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation>已移到你的改版 ROM。</translation>
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation>已移到你的游戏。</translation>
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>已开始同步。</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3461,6 +3473,14 @@
         <source>Hack</source>
         <translation>改版</translation>
     </message>
+    <message>
+        <source>Ask RomM again</source>
+        <translation>再次询问 RomM</translation>
+    </message>
+    <message>
+        <source>RomM no longer finds its file: scan the library there, then ask again</source>
+        <translation>RomM 找不到其文件：请在 RomM 中扫描游戏库，然后再次询问</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3835,6 +3855,26 @@
     <message>
         <source>Has problems</source>
         <translation>有问题</translation>
+    </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation>改版 ROM</translation>
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation>位于改版 ROM 一侧。新版本会从上一版本的存档继续</translation>
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation>由玩家基于官方游戏制作：将作为独立游戏移到改版 ROM 一侧</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>是</translation>
     </message>
 </context>
 <context>
@@ -7234,6 +7274,26 @@
         <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation>Borne 随电脑静默启动，即使已关闭也会完成下载</translation>
     </message>
+    <message>
+        <source>Downloads while you play</source>
+        <translation>游戏时的下载</translation>
+    </message>
+    <message>
+        <source>Slower by default, so that neither the game nor an online match feels them</source>
+        <translation>默认减速，不影响游戏或联机对战</translation>
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation>减速</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <source>Full speed</source>
+        <translation>全速</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7448,6 +7508,10 @@
     <message>
         <source>%1 played</source>
         <translation>已玩 %1</translation>
+    </message>
+    <message>
+        <source>Not on the server any more</source>
+        <translation>服务器上已不存在</translation>
     </message>
 </context>
 <context>

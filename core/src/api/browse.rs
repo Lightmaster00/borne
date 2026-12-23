@@ -182,6 +182,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 let mut extras: Vec<String> = vec![];
                 if let Some(k) = v["group_key"].as_str().map(String::from) {
                     let group = all_groups.remove(&k).unwrap_or_default();
+                    let own = v["rom_id"].as_i64().and_then(|id| all_extras.get(&id));
+                    // RomM lists it without its file any more: nothing to download.
+                    v["missing"] = json!(own.and_then(|e| serde_json::from_str::<Value>(e).ok()).is_some_and(|e| e["missing"] == true));
                     extras.extend(group.iter().filter_map(|g| all_extras.remove(&g.rom_id)));
                     library::fill_media(v, &group);
                     let m = crate::media::summary_of(all_media.remove(&k).unwrap_or_default());

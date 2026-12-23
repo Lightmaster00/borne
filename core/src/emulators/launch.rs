@@ -891,6 +891,10 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
                 app.db.log("saves", &format!("{}: a save changed here and on RomM: asking which to keep", g.name));
                 return Ok(json!({ "running": false, "rom_id": rom_id, "game": g.name, "conflicts": pulled.conflicts }));
             }
+            // Only once RomM has answered: it may hold a save of this very version.
+            if let Some(from) = crate::hacks::carry_save(app, &profile, rom_id, &system, &p.id, &rom) {
+                app.db.log("saves", &format!("{}: goes on from the save of {from}", g.name));
+            }
         }
         Err(err) => app.db.log("saves", &format!("{}: no sync before playing ({err})", g.name)),
     }

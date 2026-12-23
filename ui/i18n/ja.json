@@ -1720,5 +1720,17 @@
  "Your downloads go on with Borne closed.": "Borne を閉じてもダウンロードは続きます。",
  "Your downloads wait, and go on the next time Borne opens.": "ダウンロードは待機し、次に Borne を開いたときに再開します。",
  "not available in the Flatpak version yet": "Flatpak 版ではまだ利用できません",
- "not available in this copy of Borne": "この Borne では利用できません"
+ "not available in this copy of Borne": "この Borne では利用できません",
+ "Ask RomM again": "RomM に再確認",
+ "RomM no longer finds its file: scan the library there, then ask again": "RomM がファイルを見つけられません：RomM でライブラリをスキャンしてから再確認してください",
+ "Not on the server any more": "サーバーにありません",
+ "Downloads while you play": "プレイ中のダウンロード",
+ "Slower by default, so that neither the game nor an online match feels them": "標準では低速にして、ゲームやオンライン対戦に影響しないようにします",
+ "Slower": "低速",
+ "Full speed": "最高速度",
+ "Hack-ROM": "改造ROM",
+ "On the hack-ROMs' side. A new version starts from the save of the one before": "改造ROM側にあります。新しいバージョンは前のバージョンのセーブから始まります",
+ "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "公式ゲームをもとにプレイヤーが作ったもの：独立したゲームとして改造ROM側に移ります",
+ "Now with your hack-ROMs.": "改造ROMに移しました。",
+ "Now with your games.": "ゲームに移しました。"
 }

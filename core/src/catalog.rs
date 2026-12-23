@@ -145,6 +145,8 @@ pub fn extra_of(v: &Value) -> Value {
         "screenshots": shots,
         "art": art_of(v),
         "igdb_id": v["igdb_id"].as_i64(),
+        // Its file was not found on RomM's disk by the last scan.
+        "missing": v["missing_from_fs"] == true,
         // Its manual on RomM (PDF, Markdown or text), fetched when opened (api::games::manual).
         "manual": non_empty(&v["path_manual"]),
         // To ask ScreenScraper directly (Borne's own ScreenScraper account, Settings).
@@ -298,6 +300,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
         return Ok(());
     }
     let sync_id = crate::db::now();
+    let before = app.db.groups_of_games();
     let mut offset = 0;
     let mut covers = vec![];
     loop {
@@ -309,16 +312,17 @@ fn sync(app: &Shared) -> Result<(), RommError> {
             }
             other => other?,
         };
-        let games: Vec<GameUpsert> = items.iter().filter_map(map_rom).collect();
+        let read = items.len();
+        let games: Vec<GameUpsert> = crate::hacks::marked(app, items).iter().filter_map(map_rom).collect();
         covers.extend(app.db.upsert_games(&games, sync_id));
-        offset += items.len();
+        offset += read;
         {
             let mut s = app.sync.lock().unwrap_or_else(|e| e.into_inner());
             s.done = offset.min(total);
             s.total = total;
         }
         emit_progress(app);
-        if items.is_empty() || offset >= total {
+        if read == 0 || offset >= total {
             break;
         }
     }
@@ -334,6 +338,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
     app.db.set_setting(&key, &listing_fingerprint(offset, &list));
     app.db.set_setting(&listed_key, &listing_started.to_string());
     merge_groups(app);
+    follow_groups(app, &before);
     fetch_collections(app, &client);
     app.db.log("sync", &format!("{offset} games synced, {removed} removed"));
     app.emit(serde_json::json!({ "type": "library" }));
@@ -375,6 +380,44 @@ pub fn fetch_collections(app: &Shared, client: &crate::romm::Client) {
         })
         .collect();
     app.db.set_setting(&format!("romm_collections.{}", profile.id), &serde_json::Value::Array(out).to_string());
+}
+
+/// Reads games again from what RomM says of them now (one put on the other side by the player).
+pub fn read_again(app: &Shared, roms: Vec<Value>) {
+    let before = app.db.groups_of_games();
+    for v in crate::hacks::marked(app, roms) {
+        if let Some(g) = map_rom(&v) {
+            app.db.upsert_games(&[g], app.db.seen_sync(v["id"].as_i64().unwrap_or(0)));
+        }
+    }
+    merge_groups(app);
+    follow_groups(app, &before);
+    app.emit(serde_json::json!({ "type": "library" }));
+}
+
+/// A game whose group changed name as a whole (a hack recognised, a game RomM matched since) keeps
+/// what the player has on it: favourite, play time, version, settings, pictures.
+fn follow_groups(app: &Shared, before: &std::collections::HashMap<i64, String>) {
+    let moved = moved_groups(before, &app.db.groups_of_games());
+    for (old, new) in &moved {
+        app.db.move_group(old, new);
+    }
+    if !moved.is_empty() {
+        app.db.log("sync", &format!("{} game(s) under a new name: what the player had on them kept", moved.len()));
+    }
+}
+
+/// The groups that no longer exist and whose games are all in one other group: (old, new).
+fn moved_groups(before: &std::collections::HashMap<i64, String>, after: &std::collections::HashMap<i64, String>) -> Vec<(String, String)> {
+    use std::collections::{BTreeMap, BTreeSet, HashSet};
+    let live: HashSet<&String> = after.values().collect();
+    let mut to: BTreeMap<&String, BTreeSet<&String>> = BTreeMap::new();
+    for (id, old) in before.iter().filter(|(_, k)| !k.is_empty() && !live.contains(k)) {
+        if let Some(new) = after.get(id) {
+            to.entry(old).or_default().insert(new);
+        }
+    }
+    to.into_iter().filter(|(_, n)| n.len() == 1).filter_map(|(o, n)| Some((o.clone(), n.into_iter().next()?.clone()))).collect()
 }
 
 /// Joins the versions of one game that RomM's ids left apart (see library::merge_groups).
@@ -488,6 +531,15 @@ mod tests {
         assert_eq!(year_from_timestamp(946_684_800_000), Some(2000));
         assert_eq!(year_from_timestamp(509_587_200), Some(1986));
         assert_eq!(year_from_timestamp(0), None);
+    }
+
+    #[test]
+    fn a_game_under_a_new_name_is_followed_a_split_one_is_not() {
+        let m = |l: &[(i64, &str)]| l.iter().map(|(i, k)| (*i, k.to_string())).collect::<std::collections::HashMap<_, _>>();
+        let before = m(&[(1, "gba:name:red"), (2, "gba:igdb_id:5"), (3, "gba:igdb_id:5"), (4, "x:a"), (5, "x:a"), (6, "gone")]);
+        // 1 recognised as a hack; 3 taken out of the official game, which stays; 4 and 5 apart.
+        let after = m(&[(1, "gba:hack:red"), (2, "gba:igdb_id:5"), (3, "gba:hack:blue"), (4, "x:b"), (5, "x:c")]);
+        assert_eq!(super::moved_groups(&before, &after), vec![("gba:name:red".to_string(), "gba:hack:red".to_string())]);
     }
 
     /// A hack RomM matched to the official game stays a game of its own, with its own title.

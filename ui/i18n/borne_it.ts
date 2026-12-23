@@ -3006,6 +3006,18 @@
         <source>Forgotten.</source>
         <translation>Dimenticato.</translation>
     </message>
+    <message>
+        <source>Now with your hack-ROMs.</source>
+        <translation>Ora con le tue hack-ROM.</translation>
+    </message>
+    <message>
+        <source>Now with your games.</source>
+        <translation>Ora con i tuoi giochi.</translation>
+    </message>
+    <message>
+        <source>Sync started.</source>
+        <translation>Sincronizzazione avviata.</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3461,6 +3473,14 @@
         <source>Hack</source>
         <translation>Hack</translation>
     </message>
+    <message>
+        <source>Ask RomM again</source>
+        <translation>Chiedi di nuovo a RomM</translation>
+    </message>
+    <message>
+        <source>RomM no longer finds its file: scan the library there, then ask again</source>
+        <translation>RomM non trova più il suo file: esegui lì la scansione della libreria, poi chiedi di nuovo</translation>
+    </message>
 </context>
 <context>
     <name>GameSettingsPage</name>
@@ -3835,6 +3855,26 @@
     <message>
         <source>Has problems</source>
         <translation>Ha problemi</translation>
+    </message>
+    <message>
+        <source>Hack-ROM</source>
+        <translation>Hack-ROM</translation>
+    </message>
+    <message>
+        <source>On the hack-ROMs' side. A new version starts from the save of the one before</source>
+        <translation>Dal lato delle hack-ROM. Una nuova versione riparte dal salvataggio della precedente</translation>
+    </message>
+    <message>
+        <source>Made by players out of an official game: it goes to the hack-ROMs' side, on its own</source>
+        <translation>Fatto da giocatori a partire da un gioco ufficiale: passa dal lato delle hack-ROM, a parte</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Sì</translation>
     </message>
 </context>
 <context>
@@ -7234,6 +7274,26 @@
         <source>Borne starts quietly with the computer and finishes your downloads, even when it is closed</source>
         <translation>Borne si avvia discretamente con il computer e finisce i download, anche quando è chiuso</translation>
     </message>
+    <message>
+        <source>Downloads while you play</source>
+        <translation>Download mentre giochi</translation>
+    </message>
+    <message>
+        <source>Slower by default, so that neither the game nor an online match feels them</source>
+        <translation>Più lenti per impostazione predefinita, così né il gioco né una partita online ne risentono</translation>
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation>Più lenti</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>In pausa</translation>
+    </message>
+    <message>
+        <source>Full speed</source>
+        <translation>Velocità massima</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>
@@ -7448,6 +7508,10 @@
     <message>
         <source>%1 played</source>
         <translation>%1 di gioco</translation>
+    </message>
+    <message>
+        <source>Not on the server any more</source>
+        <translation>Non più sul server</translation>
     </message>
 </context>
 <context>

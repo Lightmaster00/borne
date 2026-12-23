@@ -119,8 +119,12 @@ function groupOf(sort, g, rank, now) {
     }
 }
 
+// RomM lists it, its file is gone from there and it is not here: nothing to play.
+function gone(g) { return !!g.missing && g.local_state !== "local" && !g.linked }
+
 // The line under a cover, after the order shown.
 function subOf(sort, g, tab, filtered, now, fmtSize) {
+    if (gone(g)) return qsTr("Not on the server any more")
     if (tab === "store" && sort !== "year") return fmtSize(g.fs_size)
     switch (sort) {
     case "played": return g.last_played ? ago(g.last_played, now) : qsTr("Never played")

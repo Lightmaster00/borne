@@ -153,6 +153,23 @@ Window {
         homeZone = libTab === "store" ? "wall" : "row"
         hackWanted = !hackSide
     }
+    // A profile's library opens on the side of the game played last.
+    property bool sideDue: false
+    // A game put on the other side (its settings): found there once the library says so.
+    property var sideMove: null
+    function moveSide(romId, hack) { sideMove = { rom: romId, hack: hack }; loadLibrary(false) }
+    function followSide() {
+        if (sideDue) {
+            sideDue = false
+            const last = rows.reduce((a, g) => (g.last_played || 0) > (a ? a.last_played : 0) ? g : a, null)
+            hackWanted = !!last && !!last.hack
+        }
+        if (!sideMove) return
+        const g = rows[indexByRom[sideMove.rom]]
+        if (!g || !!g.hack !== sideMove.hack) return
+        sideMove = null
+        showGame(g.rom_id)
+    }
     property int rowIndex: 0
     property int shelfIndex: 0
     // A folder open over the home: a collection, every game, or a console of the Store.
@@ -539,6 +556,7 @@ Window {
             libShownSeq = seq
             libEtag = xhr ? (xhr.getResponseHeader("ETag") || "") : ""
             rows = r
+            followSide()
             loadMs = Date.now() - t0
             ready = true
             if (r.length) maybeAskConsoles()
@@ -1242,7 +1260,7 @@ Window {
             // A library already loaded shows at once; it is refreshed for this profile behind.
             if (ready) enteringProfile = ""
             view = "library"
-            libTab = "home"; folder = null; homeZone = "row"; rowIndex = 0; shelfIndex = 0; focusRom = -1; wallIndex = 0; hackWanted = false
+            libTab = "home"; folder = null; homeZone = "row"; rowIndex = 0; shelfIndex = 0; focusRom = -1; wallIndex = 0; hackWanted = false; sideDue = true; sideMove = null
             loadPlatforms()
             loadLibrary(true)
         })

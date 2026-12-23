@@ -81,6 +81,13 @@ QtObject {
         }
         else if (id === "lang") actions.pageAction("lang", payload)
         else if (id === "version") actions.pageAction("version", payload)
+        // To the other side of the library, which the home follows.
+        else if (id === "hack") actions.win.api("POST", base + "hack", { on: payload }, function (r, err) {
+            if (failed(err)) return
+            actions.win.moveSide(g.rom_id, payload)
+            actions.win.reloadGame()
+            actions.toasts.show(payload ? qsTr("Now with your hack-ROMs.") : qsTr("Now with your games."), "info")
+        })
         else if (id === "region") {
             actions.settingsActions.correctImages(g, { region: payload })
             const im = Object.assign({}, actions.gameSettingsPage.images); im.chosen = payload; actions.gameSettingsPage.images = im
@@ -110,6 +117,9 @@ QtObject {
             else if (actions.win.pageTrailerState.indexOf("error") === 0) actions.toasts.show(qsTr("No video for this game: %1").arg(actions.win.pageTrailerState.slice(7) || qsTr("none found")), "info")
             else actions.toasts.show(qsTr("The video is still loading."), "info")
         }
+        else if (id === "resync") actions.win.api("POST", "/api/v1/sync", {}, function (r, err) {
+            if (err) actions.toasts.show(err, "error"); else actions.toasts.show(qsTr("Sync started."), "info")
+        })
         else if (id === "download") actions.win.download(g)
         else if (id === "link") actions.win.link(g)
         else if (id === "unlink") actions.win.unlink(g)

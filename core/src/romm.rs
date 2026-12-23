@@ -100,6 +100,9 @@ pub struct RomFile {
     /// not over the archive itself.
     #[serde(default)]
     pub archive_members: Option<Vec<ArchiveMember>>,
+    /// Not found on RomM's disk by its last scan.
+    #[serde(default)]
+    pub missing_from_fs: bool,
 }
 
 #[derive(Deserialize, Debug, Clone, Serialize)]
@@ -499,6 +502,11 @@ impl Client {
         let path = format!("/api/roms?limit=1&offset=0&updated_after={since}");
         let changed = parse_roms_page(self.get_json_with(&self.list, &path)?, 0, 1)?.1;
         Ok((all, changed))
+    }
+
+    /// A game as RomM describes it, to be read as one of the listing.
+    pub fn rom_json(&self, id: i64) -> Result<Value> {
+        self.get_json(&format!("/api/roms/{id}"))
     }
 
     pub fn rom(&self, id: i64) -> Result<RomDetail> {

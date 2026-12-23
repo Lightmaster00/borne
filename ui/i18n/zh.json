@@ -1720,5 +1720,17 @@
  "Your downloads go on with Borne closed.": "关闭 Borne 后下载会继续。",
  "Your downloads wait, and go on the next time Borne opens.": "下载将暂停，下次打开 Borne 时继续。",
  "not available in the Flatpak version yet": "Flatpak 版本暂不支持",
- "not available in this copy of Borne": "此 Borne 副本不支持"
+ "not available in this copy of Borne": "此 Borne 副本不支持",
+ "Ask RomM again": "再次询问 RomM",
+ "RomM no longer finds its file: scan the library there, then ask again": "RomM 找不到其文件：请在 RomM 中扫描游戏库，然后再次询问",
+ "Not on the server any more": "服务器上已不存在",
+ "Downloads while you play": "游戏时的下载",
+ "Slower by default, so that neither the game nor an online match feels them": "默认减速，不影响游戏或联机对战",
+ "Slower": "减速",
+ "Full speed": "全速",
+ "Hack-ROM": "改版 ROM",
+ "On the hack-ROMs' side. A new version starts from the save of the one before": "位于改版 ROM 一侧。新版本会从上一版本的存档继续",
+ "Made by players out of an official game: it goes to the hack-ROMs' side, on its own": "由玩家基于官方游戏制作：将作为独立游戏移到改版 ROM 一侧",
+ "Now with your hack-ROMs.": "已移到你的改版 ROM。",
+ "Now with your games.": "已移到你的游戏。"
 }

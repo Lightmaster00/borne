@@ -86,6 +86,10 @@ Item {
         const g = game
         if (!g) return []
         if (busy) return [{ id: "cancel", label: qsTr("Cancel download"), primary: true }]
+        // Its file is gone from RomM's disk: nothing to download until a scan there finds it again.
+        if (g.missing && g.local_state !== "local" && !g.linked)
+            return [{ id: "resync", label: qsTr("Ask RomM again"), primary: true },
+                    { id: "fav", label: g.favourite ? qsTr("Remove from favourites") : qsTr("Add to favourites") }]
         if (g.dl_state === "failed") return [{ id: "download", label: qsTr("Retry download"), primary: true }, { id: "cancel", label: qsTr("Give up") }]
         if (g.dl_state === "paused") return [{ id: "download", label: qsTr("Resume download"), primary: true }, { id: "cancel", label: qsTr("Cancel download") }]
         // Play (or get the game), the favourite, and the game's own settings (emulator, display,
@@ -173,6 +177,8 @@ Item {
         const g = game
         if (!g) return ""
         const dl = g.dl_state
+        if (g.missing && g.local_state !== "local" && !g.linked)
+            return qsTr("RomM no longer finds its file: scan the library there, then ask again")
         if (dl === "queued") return qsTr("Waiting to download")
         if (dl === "downloading") return qsTr("Downloading… %1%").arg(g.dl_total > 0 ? Math.round(100 * g.dl_received / g.dl_total) : 0)
         if (dl === "verifying") return qsTr("Verifying files…")
