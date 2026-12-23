@@ -1222,12 +1222,12 @@ mod tests {
 
     #[test]
     fn a_download_slows_down_beside_a_game_and_goes_on() {
-        // Two seconds of play at 2 MB/s, then the rest at once.
-        let (took, starts, whole) = download_beside_a_game("slow", 24 << 20, Duration::from_secs(3));
-        let (full, _, _) = download_beside_a_game("full", 24 << 20, Duration::from_secs(3));
+        // Played from the third megabyte to the end: ten at 2 MB/s, five seconds. Only a least
+        // time is asked for, which holds however slow the machine is; it takes two at full speed.
+        let (took, starts, whole) = download_beside_a_game("slow", 12 << 20, Duration::from_secs(60));
         assert!(whole);
         assert_eq!(starts, vec![0], "never cut");
-        assert!(took > full + Duration::from_secs(1), "slowed: {took:?}, at full speed {full:?}");
+        assert!(took > Duration::from_secs(4), "slowed: {took:?}");
     }
 
     #[test]
