@@ -242,6 +242,7 @@ Window {
                 rom_id: offer.rom_id,
                 state: offer.state,
                 modified: offer.modified,
+                device: offer.device,   // where it was left off (null: here)
                 picture: offer.picture ? apiBase + "/api/v1/games/" + rom + "/states/" + encodeURIComponent(offer.state) + "/picture?v=" + offer.modified : ""
             }
         })
@@ -254,8 +255,14 @@ Window {
     readonly property bool wallMode: libTab === "store" && !folder
     property int wallIndex: 0
     onWallChanged: if (wallIndex >= wall.length) wallIndex = Math.max(0, wall.length - 1)
+    // The game selected on the row (-1: the first, or the last card): the row follows what is
+    // played on other devices, and A must never land on another game than the one looked at.
+    property int rowRom: -1
+    onRowIndexChanged: rowRom = rowIndex > 0 && rowIndex < recents.length ? recents[rowIndex] : -1
     onRecentsChanged: {
-        if (rowIndex > recents.length) rowIndex = recents.length
+        const at = rowRom >= 0 ? recents.indexOf(rowRom) : -1
+        if (at >= 0) rowIndex = at
+        else if (rowIndex > recents.length) rowIndex = recents.length
         loadResumeCard()
     }
     onCollectionsChanged: if (shelfIndex >= collections.length) shelfIndex = Math.max(0, collections.length - 1)
@@ -273,12 +280,12 @@ Window {
         relayout()
     }
     // ---------- Several games at once ----------
-    // In a console of the Store, L3 starts a selection: A marks a game, X marks them all, Y
+    // In a console of the Store (or the games to pick up here), L3 starts a selection: A marks a game, X marks them all, Y
     // downloads them, B gives up.
     property bool picking: false
     property var picked: ({})
     onPickingChanged: picked = ({})
-    readonly property bool canPick: !!folder && libTab === "store" && layout.tiles.some(t => pickable(rows[t.idx]))
+    readonly property bool canPick: !!folder && (libTab === "store" || folder.kind === "elsewhere") && layout.tiles.some(t => pickable(rows[t.idx]))
     function pickable(g) { return !!g && !Shelf.gone(g) && ["queued", "downloading", "verifying", "extracting"].indexOf(g.dl_state) < 0 }
     readonly property var pickedGames: picking ? layout.tiles.map(t => rows[t.idx]).filter(g => pickable(g) && picked[g.rom_id]) : []
     function handlePick(a) {
@@ -1698,6 +1705,11 @@ Window {
                 libReload.restart(); if (win.page && win.overlay === "game") pageMediaReload.restart() }
             else if (m.type === "platforms") win.loadPlatforms()
             else if (m.type === "power") win.onPower(m)
+            // Save states came from another device (elsewhere.rs).
+            else if (m.type === "states") {
+                if (win.page && win.page.game.rom_id === m.rom_id) win.loadStates(m.rom_id)
+                if (win.recents.length && win.recents[0] === m.rom_id) win.loadResumeCard()
+            }
             else if (m.type === "session") win.onSession(m.session)
             else if (m.type === "capture") win.endCapture(m.button)
             // Automated tests: a picture of the window, saved where the core says.
@@ -1934,6 +1946,7 @@ Window {
             recents: win.recents
             // The resume card on the home's first game: its save state's picture, and the offer.
             resumePicture: win.resumeActive() && win.resumeCard ? win.resumeCard.picture : ""
+            resumeFrom: win.resumeActive() && win.resumeCard && win.resumeCard.state && win.resumeCard.device !== null ? Shelf.leftOn(win.resumeCard.device, win.resumeCard.modified, Date.now()) : ""
             resumeBadge: win.resumeActive() ? (win.resumeCard.state ? qsTr("Resume") : qsTr("Continue")) : ""
             rowIndex: win.rowIndex
             collections: win.collections

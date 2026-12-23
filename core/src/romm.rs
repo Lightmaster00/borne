@@ -493,6 +493,27 @@ impl Client {
         }
     }
 
+    /// The games the account played last, on any device: (rom id, when), the last first.
+    pub fn recently_played(&self, limit: usize) -> Result<Vec<(i64, i64)>> {
+        let path = format!("/api/roms?limit={limit}&offset=0&order_by=last_played&order_dir=desc&last_played=true");
+        let (items, _) = parse_roms_page(self.get_json_with(&self.list, &path)?, 0, limit)?;
+        Ok(items
+            .iter()
+            .filter_map(|r| Some((r["id"].as_i64()?, crate::savesync::parse_time(r["rom_user"]["last_played"].as_str()?))))
+            .filter(|(_, t)| *t > 0)
+            .collect())
+    }
+
+    /// The account's devices: id -> name.
+    pub fn device_names(&self) -> Result<std::collections::HashMap<String, String>> {
+        let v = self.get_json("/api/devices")?;
+        Ok(v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|d| Some((d["id"].as_str()?.to_string(), d["name"].as_str()?.to_string())))
+            .collect())
+    }
+
     /// The profile's saves ("saves") or save states ("states") of a game on RomM.
     pub fn assets(&self, kind: &str, rom_id: i64) -> Result<Vec<Value>> {
         self.assets_for(kind, rom_id, None)
@@ -521,11 +542,15 @@ impl Client {
         data: &[u8],
         device: Option<&str>,
         overwrite: bool,
+        picture: Option<&[u8]>,
     ) -> Result<Value> {
         let field = if kind == "states" { "stateFile" } else { "saveFile" };
         let dev = device.map(|d| format!("&device_id={}", percent_encode(d))).unwrap_or_default();
         let url = format!("/api/{kind}?rom_id={rom_id}&emulator={}&overwrite={overwrite}{dev}", percent_encode(emulator));
-        self.post_file(&url, field, file_name, "application/octet-stream", data)
+        let picture_name = format!("{file_name}.png");
+        let mut parts = vec![(field, file_name, "application/octet-stream", data)];
+        parts.extend(picture.map(|p| ("screenshotFile", picture_name.as_str(), "image/png", p)));
+        self.post_files(&url, &parts)
     }
 
     /// A screenshot taken in a game, into the account's gallery for it (private until shared from
@@ -551,12 +576,20 @@ impl Client {
 
     /// One file sent as a form (the upload agent: no short timeout).
     fn post_file(&self, path: &str, field: &str, file_name: &str, content_type: &str, data: &[u8]) -> Result<Value> {
+        self.post_files(path, &[(field, file_name, content_type, data)])
+    }
+
+    /// Several files in one form: (field, name, type, content).
+    fn post_files(&self, path: &str, parts: &[(&str, &str, &str, &[u8])]) -> Result<Value> {
         let boundary = format!("borne{:016x}", rand::random::<u64>());
-        let safe_name: String = file_name.chars().filter(|c| *c != '"' && *c != '\r' && *c != '\n').collect();
-        let mut body = Vec::with_capacity(data.len() + 512);
-        body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{safe_name}\"\r\nContent-Type: {content_type}\r\n\r\n").as_bytes());
-        body.extend_from_slice(data);
-        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let mut body = Vec::with_capacity(parts.iter().map(|p| p.3.len() + 512).sum());
+        for (field, file_name, content_type, data) in parts {
+            let safe_name: String = file_name.chars().filter(|c| *c != '"' && *c != '\r' && *c != '\n').collect();
+            body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{safe_name}\"\r\nContent-Type: {content_type}\r\n\r\n").as_bytes());
+            body.extend_from_slice(data);
+            body.extend_from_slice(b"\r\n");
+        }
+        body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
         let mut req =
             self.dl.post(format!("{}{path}", self.base)).header("Content-Type", &format!("multipart/form-data; boundary={boundary}"));
         if let Some(a) = self.auth() {
@@ -763,6 +796,34 @@ pub fn percent_encode(s: &str) -> String {
         }
     }
     out
+}
+
+/// A small RomM for the tests: `answer(method, path, body)` gives the status and the content.
+#[cfg(test)]
+pub fn fake(mut answer: impl FnMut(&str, &str, &[u8]) -> (u16, Vec<u8>) + Send + 'static) -> String {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", l.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for c in l.incoming().flatten() {
+            let mut r = BufReader::new(c);
+            let (mut first, mut len, mut line) = (String::new(), 0, String::new());
+            r.read_line(&mut first).unwrap();
+            while r.read_line(&mut line).unwrap() > 2 {
+                if let Some(n) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                    len = n.trim().parse().unwrap();
+                }
+                line.clear();
+            }
+            let mut body = vec![0; len];
+            r.read_exact(&mut body).unwrap();
+            let mut p = first.split(' ');
+            let (code, out) = answer(p.next().unwrap(), p.next().unwrap(), &body);
+            let _ = write!(r.get_mut(), "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", out.len());
+            let _ = r.get_mut().write_all(&out);
+        }
+    });
+    base
 }
 
 #[cfg(test)]

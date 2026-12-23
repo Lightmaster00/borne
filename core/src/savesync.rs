@@ -432,7 +432,7 @@ fn now() -> i64 {
 }
 
 /// RomM's time ("2026-11-11T21:07:11Z" or with an offset) in seconds.
-fn parse_time(s: &str) -> i64 {
+pub fn parse_time(s: &str) -> i64 {
     let s = s.trim();
     let (date, time) = match s.split_once('T') {
         Some(x) => x,
@@ -583,11 +583,22 @@ pub struct Pulled {
 /// Before a game: RomM's copies when they are newer. A save changed both here and elsewhere since
 /// they were last in step is asked about (`conflicts`) unless `choices` answers it ({name: "here"
 /// or "there"}); save states keep the newest (the other archived).
-pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, choices: &Value) -> Result<Pulled, String> {
-    let mut out = Pulled::default();
+#[allow(clippy::too_many_arguments)]
+pub fn pull(
+    app: &Shared,
+    profile: &str,
+    rom_id: i64,
+    system: &str,
+    program: &str,
+    rom: &Path,
+    emulator: &str,
+    choices: &Value,
+) -> Result<Pulled, String> {
     if !enabled(app) {
-        return Ok(out);
+        return Ok(Pulled::default());
     }
+    let lock = alone(rom_id);
+    let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
     let client = app.client().ok_or("offline")?;
     let dev = device(app, profile);
     let saves = client.assets_for("saves", rom_id, dev.as_deref()).map_err(|e| e.to_string())?;
@@ -598,19 +609,96 @@ pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
         }
     }
     if program == "retroarch" {
-        let states = client.assets("states", rom_id).unwrap_or_default();
-        let prefix = format!("{}.state", stem(rom));
         let dir = app.paths.profiles().join(profile).join("states").join(system);
-        let mut names: Vec<String> =
-            states.iter().filter_map(|s| s["file_name"].as_str()).filter(|n| n.starts_with(&prefix)).map(String::from).collect();
-        names.sort();
-        names.dedup();
-        for n in names {
-            if let Some(r) = newest_remote(&states, &n) {
-                list.push((Item { kind: "states", local: dir.join(&n), remote_name: n, folder: false }, r));
-            }
+        list.extend(newer_states(&client, &dir, rom_id, rom, emulator).unwrap_or_default());
+    }
+    settle(app, &client, profile, rom_id, list, dev.as_deref(), choices)
+}
+
+/// One thing at a time for a game: its files are not taken while they are sent, nor twice.
+fn alone(rom_id: i64) -> std::sync::Arc<std::sync::Mutex<()>> {
+    type Locks = std::sync::Mutex<std::collections::HashMap<i64, std::sync::Arc<std::sync::Mutex<()>>>>;
+    static LOCKS: std::sync::OnceLock<Locks> = std::sync::OnceLock::new();
+    LOCKS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner()).entry(rom_id).or_default().clone()
+}
+
+/// RomM's save states of a game that this emulator can read: another core's would not load.
+fn newer_states(client: &crate::romm::Client, dir: &Path, rom_id: i64, rom: &Path, emulator: &str) -> Result<Vec<(Item, Value)>, String> {
+    let mut states = client.assets("states", rom_id).map_err(|e| e.to_string())?;
+    states.retain(|s| s["emulator"].as_str().is_none_or(|e| e.eq_ignore_ascii_case(emulator)));
+    let prefix = format!("{}.state", stem(rom));
+    let plain = |n: &str| n.starts_with(&prefix) && !n.contains(['/', '\\']);
+    let mut names: Vec<String> = states.iter().filter_map(|s| s["file_name"].as_str()).filter(|n| plain(n)).map(String::from).collect();
+    names.sort();
+    names.dedup();
+    Ok(names
+        .into_iter()
+        .filter_map(|n| {
+            newest_remote(&states, &n).map(|r| (Item { kind: "states", local: dir.join(&n), remote_name: n, folder: false }, r))
+        })
+        .collect())
+}
+
+/// The save states another device left on RomM since, with their picture: brought here before the
+/// game is started (elsewhere.rs). Nothing for the game being played.
+pub fn pull_states(
+    app: &Shared,
+    client: &crate::romm::Client,
+    profile: &str,
+    rom_id: i64,
+    system: &str,
+    rom: &Path,
+    emulator: &str,
+) -> Result<Vec<String>, String> {
+    let lock = alone(rom_id);
+    let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
+    if crate::emulators::playing_rom() == Some(rom_id) {
+        return Ok(vec![]);
+    }
+    let dir = app.paths.profiles().join(profile).join("states").join(system);
+    let list = newer_states(client, &dir, rom_id, rom, emulator)?;
+    let out = settle(app, client, profile, rom_id, list, None, &Value::Null)?;
+    // What stays as it is here is no news.
+    Ok(out.notes.into_iter().filter(|n| n.ends_with("taken from RomM")).collect())
+}
+
+/// Where a save state was left off, when it came from another device and was not played since.
+pub fn left_on(app: &Shared, profile: &str, rom_id: i64, name: &str, modified: i64) -> Value {
+    let v = last(app, &format!("savesync.{profile}.{rom_id}.states.{name}"));
+    if v["device"].is_string() && v["remote"].as_i64() == Some(modified) {
+        v["device"].clone()
+    } else {
+        Value::Null
+    }
+}
+
+/// A state's picture, which RomM ties to the game more than to the state: only its own is taken.
+fn take_picture(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, remote: &Value) {
+    let picture = PathBuf::from(format!("{}.png", it.local.display()));
+    let shot = &remote["screenshot"];
+    let own = shot["file_name"].as_str() == Some(&format!("{}.png", it.remote_name));
+    let tmp = app.paths.profiles().join(profile).join(".download-picture");
+    // The old one shows another moment: gone, whatever comes.
+    let _ = std::fs::remove_file(&picture);
+    if let Some(id) = shot["id"].as_i64().filter(|_| own) {
+        if client.fetch_to_file(&format!("/api/screenshots/{id}/content"), &tmp, 32 << 20).is_ok() {
+            let _ = std::fs::rename(&tmp, &picture);
         }
     }
+}
+
+/// Takes what RomM has newer; what changed on both sides is asked about (see `pull`).
+fn settle(
+    app: &Shared,
+    client: &crate::romm::Client,
+    profile: &str,
+    rom_id: i64,
+    list: Vec<(Item, Value)>,
+    dev: Option<&str>,
+    choices: &Value,
+) -> Result<Pulled, String> {
+    let mut out = Pulled::default();
+    let mut names = None;
     for (it, remote) in list {
         let key = state_key(profile, rom_id, &it);
         let prev = last(app, &key);
@@ -633,7 +721,7 @@ pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
                     Some("here") => {
                         // This device's copy goes to RomM after the game, RomM's kept in the
                         // archive.
-                        archive_remote(app, &client, profile, &it, id);
+                        archive_remote(app, client, profile, &it, id);
                         let mut v = prev.clone();
                         v["remote"] = json!(remote_time);
                         v["force"] = json!(true);
@@ -643,14 +731,22 @@ pub fn pull(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
                         continue;
                     }
                     _ => {
-                        out.conflicts.push(conflict_of(app, rom_id, &it, remote_time, id, &other_device(&remote, dev.as_deref())));
+                        out.conflicts.push(conflict_of(app, rom_id, &it, remote_time, id, &other_device(&remote, dev)));
                         continue;
                     }
                 }
             }
         }
-        take(app, &client, profile, &it, id, dev.as_deref())?;
-        app.db.set_setting(&key, &json!({ "hash": hash(&it), "remote": remote_time }).to_string());
+        take(app, client, profile, &it, id, dev)?;
+        let mut v = json!({ "hash": hash(&it), "remote": remote_time });
+        if it.kind == "states" {
+            take_picture(app, client, profile, &it, &remote);
+            // As old as it is, not as its download: "20 minutes ago", and newer than what comes next.
+            let when = UNIX_EPOCH + std::time::Duration::from_secs(remote_time.max(0) as u64);
+            let _ = std::fs::File::options().write(true).open(&it.local).and_then(|f| f.set_modified(when));
+            v["device"] = json!(crate::elsewhere::origin(client, &mut names, &remote));
+        }
+        app.db.set_setting(&key, &v.to_string());
         out.notes.push(format!("{}: taken from RomM", it.remote_name));
     }
     Ok(out)
@@ -663,6 +759,8 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
     if !enabled(app) {
         return Ok(0);
     }
+    let lock = alone(rom_id);
+    let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
     let mut list = items(app, profile, system, program, rom);
     if program == "retroarch" {
         list.extend(local_states(app, profile, system, rom));
@@ -697,15 +795,27 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
             continue;
         };
         let data = if it.folder { zip_dir(&it.local)? } else { std::fs::read(&it.local).map_err(|e| e.to_string())? };
-        let as_device = dev.as_deref().filter(|_| it.kind == "saves");
+        let state = it.kind == "states";
+        let as_device = dev.as_deref().filter(|_| !state);
         let overwrite = as_device.is_none() || prev["force"] == true;
-        match client.upload_asset_as(it.kind, rom_id, emulator, &it.remote_name, &data, as_device, overwrite) {
+        // A state goes with the name of its device, and where the player left off with its picture
+        // (RomM keeps one a game: the one worth showing).
+        let picture =
+            std::fs::read(format!("{}.png", it.local.display())).ok().filter(|_| state && it.remote_name.ends_with(".state.auto"));
+        let send =
+            |d: Option<&str>| client.upload_asset_as(it.kind, rom_id, emulator, &it.remote_name, &data, d, overwrite, picture.as_deref());
+        let sending = match send(dev.as_deref()) {
+            // A device RomM forgot: the state all the same.
+            Err(crate::romm::RommError::Http(404, _)) if state && dev.is_some() => send(None),
+            r => r,
+        };
+        match sending {
             Ok(v) => {
                 let t = parse_time(v["updated_at"].as_str().unwrap_or(""));
                 app.db.set_setting(&key, &json!({ "hash": h, "remote": if t > 0 { t } else { now() } }).to_string());
                 sent += 1;
             }
-            Err(crate::romm::RommError::Http(409, _)) => {
+            Err(crate::romm::RommError::Http(409, _)) if !state => {
                 let saves = client.assets_for("saves", rom_id, as_device).unwrap_or_default();
                 let remote = newest_remote(&saves, &it.remote_name).unwrap_or(Value::Null);
                 let c = conflict_of(

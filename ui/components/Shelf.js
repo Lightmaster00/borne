@@ -122,6 +122,22 @@ function groupOf(sort, g, rank, now) {
 // RomM lists it, its file is gone from there and it is not here: nothing to play.
 function gone(g) { return !!g.missing && g.local_state !== "local" && !g.linked }
 
+// Where and when a game was left off on another device ("" when RomM does not name it). now: ms.
+function leftOn(device, secs, now) {
+    const min = Math.max(0, Math.floor((now / 1000 - secs) / 60))
+    const when = min < 1 ? qsTr("just now") : min < 60 ? qsTr("%n min ago", "", min) : min < 1440 ? qsTr("%n h ago", "", Math.floor(min / 60)) : ago(secs, now).toLowerCase()
+    return (device ? qsTr("left off on %1").arg(device) : qsTr("left off on another device")) + ", " + when
+}
+
+// A game left off longer ago is not offered to go on with (seconds).
+const RESUME_AFTER = 30 * 86400
+
+// Played within 30 days on an account's other device (or here before it was removed), and not
+// here: to download, then to go on with.
+function waitsHere(g, now) {
+    return !ready(g) && !gone(g) && !!g.last_played && (now || Date.now()) / 1000 - g.last_played <= RESUME_AFTER
+}
+
 // The line under a cover, after the order shown.
 function subOf(sort, g, tab, filtered, now, fmtSize) {
     if (gone(g)) return qsTr("Not on the server any more")
@@ -158,7 +174,9 @@ function build(rows, opt) {
     const picked = []
     for (let i = 0; i < rows.length; i++) {
         const g = rows[i]
-        if ((tab === "store") === ready(g)) continue
+        // The only collection of games that are not here.
+        const away = !!opt.collection && opt.collection.kind === "elsewhere"
+        if ((tab === "store" || away) === ready(g)) continue
         if (!!g.hack !== !!opt.hacks) continue
         if (opt.console && tabOf(g.platform_slug) !== opt.console) continue
         if (quick.some(q => !q.test(g))) continue
@@ -393,13 +411,12 @@ function recents(rows, n) {
 // (seconds), and its newest save state under 30 days when there is one — the "auto" slot first,
 // as the game page resumes it. { rom_id, state: name|null, modified, picture } or null for no
 // offer; a null state means "Continue": the game starts normally.
-const RESUME_AFTER = 30 * 86400
 function resumeOffer(firstGame, states, now) {
     if (!firstGame || !firstGame.last_played) return null
     if (now - firstGame.last_played > RESUME_AFTER) return null
     const fresh = (states || []).filter(s => now - s.modified <= RESUME_AFTER)
     const st = fresh.find(s => s.slot === "auto") || fresh[0] || null
-    return { rom_id: firstGame.rom_id, state: st ? st.name : null, modified: st ? st.modified : 0, picture: !!(st && st.picture) }
+    return { rom_id: firstGame.rom_id, state: st ? st.name : null, modified: st ? st.modified : 0, device: st && st.device !== undefined ? st.device : null, picture: !!(st && st.picture) }
 }
 
 // Not played for this long, a game played before is to play again (seconds).
@@ -416,6 +433,7 @@ function inCollection(c, g, now) {
     case "fav": return !!g.favourite
     case "multi": return maxPlayers(g) >= 2
     case "never": return !g.last_played
+    case "elsewhere": return waitsHere(g, now)
     case "todo": case "playing": case "finished": return g.status === c.kind
     case "again": return !!g.last_played && (now || Date.now()) / 1000 - g.last_played > AGAIN_AFTER
     case "romm": return (c.groups || []).indexOf(g.group_key) >= 0
@@ -435,6 +453,8 @@ function collections(rows, consoles, romm, now) {
                                                                   covers: list.filter(g => g.cover).slice(0, 4).map(g => g.cover), groups: groups || [] })
     const of = c => home.filter(g => inCollection(c, g, now))
     const out = [make("fav", "fav", "", qsTr("Favourites"), of({ kind: "fav" }))]
+    const away = (rows || []).filter(g => waitsHere(g, now)).sort(compare("played"))
+    if (away.length) out.push(make("elsewhere", "elsewhere", "", qsTr("To pick up here"), away))
     for (const [kind, name] of [["playing", statusName("playing")], ["todo", statusName("todo")], ["finished", statusName("finished")], ["multi", qsTr("Two players")], ["never", qsTr("Never played")], ["again", qsTr("To play again")]]) {
         const list = of({ kind })
         if (list.length) out.push(make(kind, kind, "", name, list))

@@ -26,6 +26,7 @@ Item {
     // The resume card on the first game: a save state's picture in place of its cover, and the
     // offer's badge ("Resume", or "Continue" when there is no state). Empty: nothing special.
     property string resumePicture: ""
+    property string resumeFrom: ""         // "on steamdeck, 20 min ago", when it was left off elsewhere
     property string resumeBadge: ""
     property int rowIndex: 0
     property var collections: []
@@ -239,6 +240,7 @@ Item {
                         const g = root.curGame
                         if (!g) return root.hacks ? qsTr("All your hack-ROMs") : qsTr("All your games")
                         const c = root.shortName(g.platform_slug)
+                        if (root.rowIndex === 0 && root.resumeFrom !== "") return c + " · " + root.resumeFrom
                         return g.last_played > 0 ? qsTr("%1 · played %2").arg(c).arg(root.agoText(g.last_played).toLowerCase()) : qsTr("%1 · never played").arg(c)
                     }
                     color: root.theme.legible(Qt.lighter(root.curGame ? Cases.tint(root.curGame.platform_slug) : root.theme.fg, 1.35))
@@ -726,7 +728,7 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: c.name
         // Each kind's sign and colour; a console's are its logo and its tint.
-        readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"], todo: ["flag", "#A8772E"], playing: ["load", "#3D8F6B"], finished: ["trophy", "#8A6BC9"],
+        readonly property var sign: ({ fav: ["heart", "#C2405E"], multi: ["people", "#2E8C9A"], never: ["play", "#3F6FC9"], elsewhere: ["link", "#4A7FB5"], todo: ["flag", "#A8772E"], playing: ["load", "#3D8F6B"], finished: ["trophy", "#8A6BC9"],
                                        again: ["clock", "#B7802A"], romm: ["stack", "#7259C2"], random: ["dice", "#2F9468"] })[c.kind] || ["stack", ""]
         readonly property color hue: c.kind === "console" ? Cases.tint(c.slug) : sign[1]
         FocusGlow { on: fo.on; tint: fo.hue; ringColor: root.theme.fg; radius: 22; gap: 9; line: 4; motion: root.motion }

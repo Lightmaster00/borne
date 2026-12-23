@@ -368,6 +368,14 @@ pub(super) fn command(
     Ok(cmd)
 }
 
+/// A game on this device played with RetroArch: (console, core, file).
+pub fn retroarch_game(app: &Shared, rom_id: i64) -> Option<(String, String, PathBuf)> {
+    let g = app.db.game(rom_id)?;
+    let e = chosen_for_game(app, &g.platform_slug, &g.group_key).filter(|e| e.program == "retroarch")?;
+    let rom = game_file(app, &g).ok()?;
+    Some((g.platform_slug, e.core?, rom))
+}
+
 /// The game's save states on this device (RetroArch's, the game played with it): newest first,
 /// [{name, slot: "auto" | number, modified (s), picture}]. Where the player left off is "auto".
 pub fn states(app: &Shared, rom_id: i64) -> Vec<Value> {
@@ -390,7 +398,9 @@ pub fn states(app: &Shared, rom_id: i64) -> Vec<Value> {
             };
             let modified = f.metadata().ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
             let picture = Path::new(&format!("{}.png", f.display())).is_file();
-            Some((modified, json!({ "name": name, "slot": slot, "modified": modified, "picture": picture })))
+            // Where it was left off, when that is not here (null: here; "": a device RomM does not name).
+            let device = crate::savesync::left_on(app, &profile, rom_id, &name, modified as i64);
+            Some((modified, json!({ "name": name, "slot": slot, "modified": modified, "picture": picture, "device": device })))
         })
         .collect();
     out.sort_by_key(|s| std::cmp::Reverse(s.0));
@@ -882,7 +892,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         let app = app.clone();
         std::thread::spawn(move || crate::playlog::flush(&app));
     }
-    match crate::savesync::pull(app, &profile, rom_id, &system, &p.id, &rom, saves) {
+    match crate::savesync::pull(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), saves) {
         Ok(pulled) => {
             for n in pulled.notes {
                 app.db.log("saves", &format!("{}: {n}", g.name));

@@ -7693,6 +7693,30 @@
         <source>Completed</source>
         <translation>クリア済み</translation>
     </message>
+    <message>
+        <source>just now</source>
+        <translation>たった今</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min ago</source>
+        <translation><numerusform>%n 分前</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n h ago</source>
+        <translation><numerusform>%n 時間前</numerusform></translation>
+    </message>
+    <message>
+        <source>left off on %1</source>
+        <translation>%1 で中断</translation>
+    </message>
+    <message>
+        <source>left off on another device</source>
+        <translation>別の端末で中断</translation>
+    </message>
+    <message>
+        <source>To pick up here</source>
+        <translation>ここで続きから</translation>
+    </message>
 </context>
 <context>
     <name>StartScreens</name>

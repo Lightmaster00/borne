@@ -116,7 +116,7 @@
 //!   POST   /api/v1/friends/{add|accept|remove|block} {code}
 //!   GET    /api/v1/collections                   the profile's RomM collections: [{key, name, groups}]
 //!   GET    /api/v1/games/{id}/manual             its manual (fetched once): {kind: pdf, path} | {kind: markdown|text, text}
-//!   GET    /api/v1/games/{id}/states             its save states here: [{name, slot, modified, picture}]
+//!   GET    /api/v1/games/{id}/states             its save states here: [{name, slot, modified, picture, device}] (device: the other one it was left off on, null: here)
 //!   GET    /api/v1/games/{id}/states/{name}/picture  a save state's picture
 //!   POST   /api/v1/games/{id}/play               {state?: a save state's name, anyway?: bool}
 //!   GET    /api/v1/device-check                  the last guided device check (null: never done)

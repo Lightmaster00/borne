@@ -272,6 +272,9 @@ Item {
         if (facts && facts.achievements) out.push({ id: "achievements", icon: "trophy", label: qsTr("Achievements"),
                                                     tip: qsTr("%n achievement(s)", "", facts.achievements) })
         out.push({ id: "info", icon: "info", label: qsTr("Fact sheet"), tip: infoShown ? qsTr("Back to the summary") : qsTr("Fact sheet") })
+        // A long row: the friend's button keeps its sign, its name under the row.
+        const f = out.find(b => b.id === "friend")
+        if (f && out.length > 6) { f.tip = f.text; f.text = "" }
         return out
     }
     function tipOf(a) {
@@ -284,6 +287,8 @@ Item {
                          : qsTr("Never played")
         }
         if (a.id === "link") return a.disabled ? streamError : qsTr("Nothing stored on this device")
+        if (a.id === "continue" && resumeState.device !== null && resumeState.device !== undefined)
+            return Shelf.leftOn(resumeState.device, resumeState.modified, Date.now()).replace(/^./, c => c.toUpperCase())
         if (a.id === "continue") return qsTr("Where you left off · %1").arg(agoText(resumeState.modified).toLowerCase())
         return stateText()
     }
@@ -650,8 +655,11 @@ Item {
             Item { width: 1; height: 4 }
             Row {
                 id: btnRow
-                // Wide enough for the focused one's ring and growth to stay off its neighbours.
-                spacing: 26
+                // Wide enough for the focused one's ring and growth to stay off its neighbours;
+                // smaller as a whole rather than under the box.
+                spacing: page.buttons.length > 8 ? 18 : 26
+                scale: Math.min(1, 940 / Math.max(1, implicitWidth))
+                transformOrigin: Item.Left
                 Repeater {
                     model: page.buttons
                     Item {

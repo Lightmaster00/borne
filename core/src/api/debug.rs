@@ -32,7 +32,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             );
             let rom = PathBuf::from(b["rom"].as_str().unwrap_or(""));
             match query(q, "action").as_deref() {
-                Some("pull") => match crate::savesync::pull(app, &p.id, rom_id, system, program, &rom, &b["choices"]) {
+                Some("pull") => match crate::savesync::pull(app, &p.id, rom_id, system, program, &rom, emulator, &b["choices"]) {
                     Ok(r) => ok(req, json!({ "notes": r.notes, "conflicts": r.conflicts })),
                     Err(e) => err(req, 503, &e),
                 },

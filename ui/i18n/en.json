@@ -174,5 +174,13 @@
  "The computer turns off in %n second(s).": [
   "The computer turns off in %n second.",
   "The computer turns off in %n seconds."
+ ],
+ "%n min ago": [
+  "%n min ago",
+  "%n min ago"
+ ],
+ "%n h ago": [
+  "%n h ago",
+  "%n h ago"
  ]
 }

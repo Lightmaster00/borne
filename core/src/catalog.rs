@@ -295,6 +295,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
         // The collections change on RomM without the games changing.
         fetch_collections(app, &client);
         crate::mine::sync(app, &client);
+        crate::elsewhere::refresh(app);
         crate::media::prefetch(app, &client);
         crate::screenscraper::start(app, false);
         crate::hygiene::after_sync(app);
@@ -342,6 +343,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
     follow_groups(app, &before);
     fetch_collections(app, &client);
     crate::mine::sync(app, &client);
+    crate::elsewhere::refresh(app);
     app.db.log("sync", &format!("{offset} games synced, {removed} removed"));
     app.emit(serde_json::json!({ "type": "library" }));
     fetch_covers(app, &client, covers);
