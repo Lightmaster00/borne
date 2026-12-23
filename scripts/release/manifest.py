@@ -98,6 +98,10 @@ def main():
     if channel == "dev":
         lines += [f"Development build {manifest['build']} ({manifest['version']}, {manifest['commit']}), "
                   "rebuilt on every change of `main`. For the tested versions, use the latest stable release.", ""]
+        # The last one stays among the files (release.yml), and Borne there says it is up to date.
+        missing = [label for key, (_, _, label) in PLATFORMS.items() if key not in assets]
+        if missing:
+            lines += [f"Without {', '.join(missing)} this time: the file below is the previous build's.", ""]
     if intro:
         lines += [intro, ""]
     lines += ["## Changes" if not intro else "## Highlights", ""] + [f"- {s}" for s in subjects] + [""]
