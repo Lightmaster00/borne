@@ -109,7 +109,47 @@ pub fn language_apply(program: &str, data: &Path, userdir: &Path, code: &str) ->
             ];
             yaml_set(&data.join("config.yml"), &[("System", "Language", names[sony_language(code) as usize])])
         }
-        "shadps4" => ini(&data.join("config.toml"), &[("Settings", "consoleLanguage", &sony_language(code).to_string())]),
+        "shadps4" => shadps4_settings(data, &[("console_language", json!(sony_language(code)))]),
+        // PS Vita: Vita3K's config.yml, which it makes at its first start (its folder: macOS, then
+        // Linux's per-profile one).
+        "vita3k" => {
+            for path in [data.join("config.yml"), data.with_file_name("config.yml"), userdir.join("config/Vita3K/config.yml")] {
+                let Ok(text) = std::fs::read_to_string(&path) else { continue };
+                let new = vita_language(&text, sony_language(code));
+                if new != text {
+                    crate::paths::write_atomic(&path, new).map_err(|e| e.to_string())?;
+                }
+            }
+            Ok(())
+        }
+        // Xbox 360: in the console's own settings, which Xenia makes at its first start. 1 English,
+        // 2 Japanese, 3 German, 4 French, 5 Spanish, 6 Italian, 7 Korean, 8 traditional Chinese,
+        // 9 Portuguese, 11 Polish, 12 Russian, 13 Swedish, 15 Norwegian, 16 Dutch, 17 simplified
+        // Chinese (XLanguage).
+        "xenia" => {
+            let n = match code {
+                "ja" => 2,
+                "de" => 3,
+                "fr" => 4,
+                "es" => 5,
+                "it" => 6,
+                "ko" => 7,
+                "pt" => 9,
+                "pl" => 11,
+                "ru" => 12,
+                "sv" => 13,
+                "no" => 15,
+                "nl" => 16,
+                "zh" => 17,
+                _ => 1,
+            };
+            let path = data.join("xconfig.settings");
+            let Ok(mut bytes) = std::fs::read(&path) else { return Ok(()) };
+            match x360_language(&mut bytes, n) {
+                true => crate::paths::write_atomic(&path, bytes).map_err(|e| e.to_string()),
+                false => Ok(()),
+            }
+        }
         // Wii U: 0 Japanese, 1 English, 2 French, 3 German, 4 Italian, 5 Spanish, 6 Chinese,
         // 7 Korean, 8 Dutch, 9 Portuguese, 10 Russian.
         "cemu" => {
@@ -156,6 +196,45 @@ pub fn language_apply(program: &str, data: &Path, userdir: &Path, code: &str) ->
     }
 }
 
+/// Vita3K's config.yml with this language, everything else as it was.
+fn vita_language(text: &str, n: u32) -> String {
+    let line = format!("sys-lang: {n}");
+    let mut found = false;
+    let mut lines: Vec<&str> = text
+        .lines()
+        .map(|l| match l.starts_with("sys-lang:") {
+            true => {
+                found = true;
+                line.as_str()
+            }
+            false => l,
+        })
+        .collect();
+    if !found {
+        // Before the end of the document, if it is marked.
+        let at = if lines.last() == Some(&"...") { lines.len() - 1 } else { lines.len() };
+        lines.insert(at, &line);
+    }
+    lines.join("\n") + "\n"
+}
+
+/// Sets the language in Xenia's xconfig.settings (XConfigData: static, statistic and secured
+/// settings, then the user's, whose language is at 0x2C). False when nothing changed, or when the
+/// file is not laid out as known: its video region (secured, 0x28) says so.
+fn x360_language(b: &mut [u8], n: u32) -> bool {
+    const SECURED: usize = 0x10E + 0x5D8;
+    const LANGUAGE: usize = SECURED + 0x200 + 0x2C;
+    let at = |b: &[u8], o: usize| b.get(o..o + 4).map(|x| u32::from_be_bytes([x[0], x[1], x[2], x[3]]));
+    let known = matches!(at(b, SECURED + 0x28), Some(0x0040_0100 | 0x0040_0200 | 0x0040_0400 | 0x0080_0300));
+    match at(b, LANGUAGE) {
+        Some(now) if known && (1..18).contains(&now) && now != n => {
+            b[LANGUAGE..LANGUAGE + 4].copy_from_slice(&n.to_be_bytes());
+            true
+        }
+        _ => false,
+    }
+}
+
 /// Sets the language block (0x000A0002, one byte kept in its entry) of a 3DS "config" save: a
 /// count, then entries of 12 bytes (block, value, size, flags). False when nothing changed.
 fn n3ds_language(b: &mut [u8], n: u8) -> bool {
@@ -188,5 +267,56 @@ mod tests {
         assert_eq!(b.iter().zip(&before).filter(|(x, y)| x != y).count(), 1);
         assert!(!super::n3ds_language(&mut b, 2));
         assert!(!super::n3ds_language(&mut [0u8; 4], 2));
+    }
+}
+
+#[cfg(test)]
+mod consoles {
+    use super::*;
+
+    #[test]
+    fn the_vita_speaks_the_language_chosen() {
+        let t = "---\ninitial-setup: true\nsys-lang: 1\nsys-button: 1\n...\n";
+        assert_eq!(vita_language(t, 2), "---\ninitial-setup: true\nsys-lang: 2\nsys-button: 1\n...\n");
+        assert_eq!(vita_language("a: 1\n...", 2), "a: 1\nsys-lang: 2\n...\n");
+    }
+
+    #[test]
+    fn the_xbox_360_speaks_the_language_chosen() {
+        let mut b = vec![0u8; 8192];
+        // Not laid out as known: left alone.
+        assert!(!x360_language(&mut b, 4));
+        b[1806..1810].copy_from_slice(&0x0040_0100u32.to_be_bytes());
+        b[2322..2326].copy_from_slice(&1u32.to_be_bytes());
+        assert!(x360_language(&mut b, 4));
+        assert_eq!(b[2322..2326], [0, 0, 0, 4]);
+        assert!(!x360_language(&mut b, 4), "already there");
+        assert!(!x360_language(&mut b[..100], 4));
+    }
+
+    #[test]
+    fn the_ps4_reads_both_its_files() {
+        let d = std::env::temp_dir().join(format!("borne-ps4-lang-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        // What shadPS4 keeps besides stays.
+        std::fs::write(d.join("config.json"), r#"{"General": {"volume_slider": 40}, "GPU": {"vblank": 60}}"#).unwrap();
+        language_apply("shadps4", &d, &d, "fr").unwrap();
+        let read = || serde_json::from_str::<serde_json::Value>(&std::fs::read_to_string(d.join("config.json")).unwrap()).unwrap();
+        let v = read();
+        assert_eq!(
+            (&v["General"]["console_language"], &v["General"]["volume_slider"], &v["GPU"]["vblank"]),
+            (&json!(2), &json!(40), &json!(60))
+        );
+        assert!(std::fs::read_to_string(d.join("config.toml")).unwrap().contains("consoleLanguage = 2"));
+        // A file cut short is not thrown away.
+        std::fs::write(d.join("config.json"), "{").unwrap();
+        language_apply("shadps4", &d, &d, "de").unwrap();
+        assert_eq!(std::fs::read_to_string(d.join("config.json")).unwrap(), "{");
+        // Before its first start: made, or shadPS4 would stop on a question about the old file.
+        std::fs::remove_file(d.join("config.json")).unwrap();
+        language_apply("shadps4", &d, &d, "de").unwrap();
+        assert_eq!(read()["General"]["console_language"], 4);
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

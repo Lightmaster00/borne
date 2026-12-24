@@ -598,19 +598,27 @@ pub fn parse_pnach(text: &str) -> Vec<Cheat> {
     out
 }
 
-/// PCSX2: the chosen cheats in `cheats/<CRC>.pnach` (unnamed, so PCSX2 applies them all) and
-/// cheats turned on; the CRC is read from the game's main program on the disc (ISO only).
-pub fn ps2_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path, group_key: &str) -> Result<(), String> {
+/// PCSX2: the chosen cheats in `cheats/<CRC>.pnach` (unnamed, so PCSX2 applies them all), with the
+/// patch the game needs for its language (`ps2::language_patch`), and cheats turned on; the CRC is
+/// read from the game's main program on the disc (ISO only).
+pub fn ps2_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path, group_key: &str, language: &str) -> Result<(), String> {
     let on: Vec<String> =
         app.db.setting(&enabled_key(&profile(app), rom_id)).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    let crc = ps2_crc(rom);
+    let locked = crc.and_then(|c| crate::ps2::language_patch(c, language));
+    let any = !on.is_empty() || locked.is_some();
     let ini = data.join("PCSX2/inis/PCSX2.ini");
-    crate::emulators::ini_set(&ini, &[("EmuCore", "EnableCheats", if on.is_empty() { "false" } else { "true" })])?;
-    if on.is_empty() {
+    crate::emulators::ini_set(&ini, &[("EmuCore", "EnableCheats", if any { "true" } else { "false" })])?;
+    if !any {
         return Ok(());
     }
-    let crc = ps2_crc(rom).ok_or("the game's CRC could not be read (cheats need an .iso)")?;
+    let crc = crc.ok_or("the game's CRC could not be read (cheats need an .iso)")?;
     let text = std::fs::read_to_string(ps2_file(app, group_key)).unwrap_or_default();
-    let mut out = String::from("// Cheats chosen in Borne\n");
+    let mut out = String::from("// Written by Borne\n");
+    if let Some(p) = locked {
+        out += &format!("// Language\n{p}");
+        app.db.log("play", &format!("PCSX2: this edition refuses {language}, let through ({crc:08X})"));
+    }
     for c in parse_pnach(&text).into_iter().filter(|c| on.contains(&c.name)) {
         out += &format!("// {}\n{}", c.name, c.code);
     }

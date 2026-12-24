@@ -156,10 +156,10 @@ pub(super) fn command(
             app.db.log("cheats", &format!("melonDS: {e}"));
         }
     }
-    // PCSX2: the chosen cheats from the .pnach given for the game.
+    // PCSX2: the chosen cheats from the .pnach given for the game, and its language if it is locked.
     if p.id == "pcsx2" {
         if let Some(g) = app.db.game(rom_id) {
-            if let Err(e) = crate::cheats::ps2_settings(app, rom_id, &data_dir(app, &profile, &p.id), rom, &g.group_key) {
+            if let Err(e) = crate::cheats::ps2_settings(app, rom_id, &data_dir(app, &profile, &p.id), rom, &g.group_key, &language) {
                 app.db.log("cheats", &format!("PCSX2: {e}"));
             }
         }
