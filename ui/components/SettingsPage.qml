@@ -402,6 +402,10 @@ Item {
                                                : qsTr("No controller connected: the keyboard plays.")),
                       group(qsTr("For every game"))]
         Controls.rows(controlsAll, devOn, qsTr("every game")).forEach(r => rows.push(r))
+        if (controlsAll.cross !== null && controlsAll.cross !== undefined)
+            rows.push({ id: "ctl-cross", kind: "buttons", title: qsTr("PlayStation buttons"),
+                        desc: qsTr("Press the button you want for ✕ and the others follow, whatever Steam does with this controller"),
+                        items: [{ id: "cross", label: qsTr("Choose ✕") }] })
         // The consoles whose games can be shown another controller (Joy-Con, Wii Remote…).
         const kinds = { switch: qsTr("Pro Controller, Joy-Con pair or handheld"), wii: qsTr("Wii Remote with Nunchuk, alone, sideways, or Classic Controller"), wiiu: qsTr("Wii U GamePad or Pro Controller") }
         const own = consoles.filter(c => kinds[c.slug])
@@ -800,6 +804,7 @@ Item {
         else if (r.id.startsWith("opt:")) { const k = r.id.split(":"); page.action("emu-option", { program: k[1], key: k[2], value: item.id }) }
         else if (r.id.startsWith("opt-reset:")) page.action("emu-options-reset", { program: r.id.substring(10) })
         else if (r.id.startsWith("ctl:")) page.action("controls", { scope: ctlScope(), key: r.id.substring(4), value: item.id })
+        else if (r.id === "ctl-cross") page.action("controls-cross", null)
         else if (r.id.startsWith("ctl-btn:")) page.action("controls-capture", { scope: ctlScope(), button: r.id.substring(8), name: r.title })
         else if (r.id === "ctl-reset-buttons") page.action("controls", { scope: ctlScope(), key: "map.*", value: "default" })
         else if (r.id === "ctl-reset") page.action("controls", { scope: ctlScope(), key: "*", value: "default" })

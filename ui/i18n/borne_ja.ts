@@ -1760,6 +1760,10 @@
         <source>FFmpeg is not installed on this computer</source>
         <translation>このコンピューターにはFFmpegがインストールされていません</translation>
     </message>
+    <message>
+        <source>the cross is on the bottom button or the right one</source>
+        <translation>✕は下か右のボタンに割り当てます</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4922,6 +4926,22 @@
         <source>Turn off now</source>
         <translation>今すぐ電源を切る</translation>
     </message>
+    <message>
+        <source>Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.</source>
+        <translation>完了：✕、○、□、△を設定しました。変更は「設定 → コントローラー」から。</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕</source>
+        <translation>✕にしたいボタンを押してください</translation>
+    </message>
+    <message>
+        <source>The bottom button or the right one, please: the other three follow from it.</source>
+        <translation>下か右のボタンを押してください。残りの3つはそれに合わせて決まります。</translation>
+    </message>
+    <message>
+        <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation>PlayStationのゲーム用です。本来のコントローラーでは✕は4つのうち下のボタンです。○、□、△は自動で決まります。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7481,6 +7501,18 @@
     <message>
         <source>Videos in HD</source>
         <translation>HD動画</translation>
+    </message>
+    <message>
+        <source>PlayStation buttons</source>
+        <translation>PlayStationのボタン</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕ and the others follow, whatever Steam does with this controller</source>
+        <translation>✕にしたいボタンを押すと、Steamの設定に関係なく残りのボタンも決まります</translation>
+    </message>
+    <message>
+        <source>Choose ✕</source>
+        <translation>✕を選ぶ</translation>
     </message>
 </context>
 <context>

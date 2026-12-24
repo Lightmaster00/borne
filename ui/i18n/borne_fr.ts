@@ -1760,6 +1760,10 @@
         <source>FFmpeg is not installed on this computer</source>
         <translation>FFmpeg n’est pas installé sur cet ordinateur</translation>
     </message>
+    <message>
+        <source>the cross is on the bottom button or the right one</source>
+        <translation>✕ se met sur le bouton du bas ou celui de droite</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4922,6 +4926,22 @@
         <source>Turn off now</source>
         <translation>Éteindre maintenant</translation>
     </message>
+    <message>
+        <source>Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.</source>
+        <translation>C’est réglé : ✕, ○, □ et △ sont en place. Pour changer : Paramètres → Manettes.</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕</source>
+        <translation>Appuie sur le bouton que tu veux pour ✕</translation>
+    </message>
+    <message>
+        <source>The bottom button or the right one, please: the other three follow from it.</source>
+        <translation>Le bouton du bas ou celui de droite : les trois autres en découlent.</translation>
+    </message>
+    <message>
+        <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation>Pour les jeux PlayStation. Sur sa manette, ✕ est le bouton du bas ; ○, □ et △ suivent tout seuls.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7481,6 +7501,18 @@
     <message>
         <source>Videos in HD</source>
         <translation>Vidéos en HD</translation>
+    </message>
+    <message>
+        <source>PlayStation buttons</source>
+        <translation>Boutons PlayStation</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕ and the others follow, whatever Steam does with this controller</source>
+        <translation>Appuie sur le bouton que tu veux pour ✕ et les autres suivent, quoi que fasse Steam avec cette manette</translation>
+    </message>
+    <message>
+        <source>Choose ✕</source>
+        <translation>Choisir ✕</translation>
     </message>
 </context>
 <context>

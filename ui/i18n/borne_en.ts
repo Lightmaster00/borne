@@ -1760,6 +1760,10 @@
         <source>FFmpeg is not installed on this computer</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>the cross is on the bottom button or the right one</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4922,6 +4926,22 @@
         <source>Turn off now</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press the button you want for ✕</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The bottom button or the right one, please: the other three follow from it.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7480,6 +7500,18 @@
     </message>
     <message>
         <source>Videos in HD</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>PlayStation buttons</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Press the button you want for ✕ and the others follow, whatever Steam does with this controller</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose ✕</source>
         <translation type="unfinished" />
     </message>
 </context>

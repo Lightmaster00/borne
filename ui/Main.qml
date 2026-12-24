@@ -952,15 +952,46 @@ Window {
         api("POST", "/api/v1/controls/capture", { on: true }, function () {})
         captureTimer.restart()
     }
+    // Which button is the PlayStation's cross (a Nintendo pad behind Steam): asked once, before the
+    // first of its games, or from the settings; `then` after the answer, or without one.
+    function askCross(then) {
+        capture = { cross: true, then: then, wrong: false }
+        api("POST", "/api/v1/controls/capture", { on: true }, function () {})
+        captureTimer.restart()
+    }
+    // The same press can be heard a second time, on the real pad: not a press in Borne.
+    property real captureEnded: 0
     function endCapture(pad) {
         const c = capture
+        if (c && c.cross && pad && pad !== "a" && pad !== "b") {
+            capture = { cross: true, then: c.then, wrong: true }
+            api("POST", "/api/v1/controls/capture", { on: true }, function () {})
+            captureTimer.restart()
+            return
+        }
         capture = null
+        captureEnded = Date.now()
         captureTimer.stop()
         if (!c) return
+        if (c.cross) {
+            if (pad) sfx.play("accept")
+            else api("POST", "/api/v1/controls/capture", { on: false }, function () {})
+            api("POST", "/api/v1/controls/cross", { button: pad || "later" }, function (r, err) {
+                if (err) toasts.show(err, "error")
+                else if (pad) toasts.show(qsTr("Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers."), "ok")
+                if (r) settingsPage.controlsAll = r
+                if (c.then) c.then()
+            })
+            return
+        }
         if (pad) { sfx.play("accept"); controlsChange(c.scope, { button: c.button, pad: pad }) }
         else api("POST", "/api/v1/controls/capture", { on: false }, function () {})
     }
-    Timer { id: captureTimer; interval: 10000; onTriggered: { win.endCapture(""); toasts.show(qsTr("No button pressed: nothing changed."), "info") } }
+    Timer {
+        id: captureTimer
+        interval: win.capture && win.capture.cross ? 30000 : 10000
+        onTriggered: { win.endCapture(""); toasts.show(qsTr("No button pressed: nothing changed."), "info") }
+    }
 
     // Playing: the core starts the emulator; Borne steps aside (game mode) until it quits. The
     // launch screen covers the passage both ways (LaunchScreen.qml).
@@ -1018,6 +1049,11 @@ Window {
                 saveConflict.open(r.conflicts, true, function (choices) {
                     if (choices) win.startPlay(g, anyway, state, choices)
                 })
+                return
+            }
+            if (r && r.ask_cross) {
+                launchPhase = ""
+                askCross(function () { win.startPlay(g, anyway, state, saves) })
                 return
             }
             // This console's games need what this computer lacks: said before its first game.
@@ -1502,6 +1538,7 @@ Window {
         // the question it raises is answered here.
         // Waiting for a pad button: only the keyboard's Escape (B) gives up.
         if (capture) { if (a === "b" && source !== "pad") endCapture(""); return }
+        if (source === "pad" && Date.now() - captureEnded < 300) return
         if (offAsk.shown) { sfx.play(a === "b" ? "back" : a === "a" ? "accept" : "move"); return offAsk.handle(a) }
         if (needsAsk.shown) return needsAsk.handle(a)
         if (overlay === "check") return deviceCheck.handle(a)
@@ -2466,7 +2503,7 @@ Window {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: win.capture ? qsTr("Press the button that should do “%1”").arg(win.capture.name) : ""
+                text: !win.capture ? "" : win.capture.cross ? qsTr("Press the button you want for ✕") : qsTr("Press the button that should do “%1”").arg(win.capture.name)
                 color: win.theme.fg
                 font { family: win.theme.displayFont; pixelSize: 44; weight: Font.Bold }
             }
@@ -2474,7 +2511,9 @@ Window {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: qsTr("On your controller. The button it replaces takes the old place. Nothing pressed in ten seconds: nothing changes.")
+                text: !win.capture || !win.capture.cross ? qsTr("On your controller. The button it replaces takes the old place. Nothing pressed in ten seconds: nothing changes.")
+                      : win.capture.wrong ? qsTr("The bottom button or the right one, please: the other three follow from it.")
+                      : qsTr("For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.")
                 color: win.theme.fgMuted
                 font { family: win.theme.fontFamily; pixelSize: 22 }
             }

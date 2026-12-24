@@ -1815,5 +1815,13 @@
  "Not ready: %1": "尚未就绪：%1",
  "Videos in HD": "高清视频",
  "When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.": "当游戏视频画质较低时，首次打开其页面会从 YouTube 获取预告片，最高 1080p。YouTube 的条款不允许下载其视频：是否使用由你决定。",
- "not available for this computer": "不适用于这台电脑"
+ "not available for this computer": "不适用于这台电脑",
+ "Press the button you want for ✕": "按下你想用作 ✕ 的按键",
+ "The bottom button or the right one, please: the other three follow from it.": "请按下方或右侧的按键：其余三个会随之确定。",
+ "For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.": "用于 PlayStation 游戏。在其原装手柄上，✕ 是四个键中下方的那个；○、□ 和 △ 会自动对应。",
+ "Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.": "完成：✕、○、□ 和 △ 已就位。如需更改：设置 → 手柄。",
+ "PlayStation buttons": "PlayStation 按键",
+ "Press the button you want for ✕ and the others follow, whatever Steam does with this controller": "按下你想用作 ✕ 的按键，其余按键随之确定，不受 Steam 对此手柄设置的影响",
+ "Choose ✕": "选择 ✕",
+ "the cross is on the bottom button or the right one": "✕ 只能设在下方或右侧的按键上"
 }
