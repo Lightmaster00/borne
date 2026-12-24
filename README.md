@@ -17,8 +17,17 @@ emulator, keeps each player's saves on RomM, and gets out of the way.
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 <p align="center">
-  <img src="website/assets/shots/library-5fe6e4d8.webp" alt="Borne's home: the games played lately and the collections, framed in the console's colour" width="860">
+  <img src="website/assets/shots/home-a5f497cf.webp" alt="Borne's home: the games played lately, the one selected large with its name, framed in the console's colour" width="860">
 </p>
+
+> **Public beta.** Borne is used every day on two machines, its author's: a Bazzite PC on a TV and a
+> Mac. Other systems are built and started by the CI, not yet played on: see
+> [where Borne runs](docs/COMPATIBILITY.md). Keep a copy of the saves you care about, and please
+> [report what goes wrong](https://github.com/Lightmaster00/borne/issues/new/choose).
+
+**You need** your own [RomM](https://github.com/rommapp/romm) server and your own games. Borne holds no
+game, BIOS or key, and links to none: use copies of games you own. It is not affiliated with RomM, any
+emulator or any console maker. The games in the picture above are invented.
 
 ## Install
 
@@ -80,7 +89,7 @@ consoles to show.
 Borne updates itself: Settings → Updates checks GitHub at startup and every 6 hours, and installs
 only when you confirm, never during a game. It downloads **only the parts that changed** — the
 programs, the interface, or the Qt runtime — and checks each against its SHA-256: a usual update
-weighs about 5 MB instead of the whole 70 MB package. The previous version is kept next to the new
+weighs about 17 MB instead of the whole package (70 to 105 MB). The previous version is kept next to the new
 one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` pre-release).
 
 ## What it does
@@ -216,8 +225,9 @@ one. Two channels: **Stable** (tagged releases) and **Development** (the `dev` p
   gives it extra arguments, adds emulators of your own for any console. Borne copies an emulator's
   settings before opening it (Undo my changes), and turned off it plays as before.
 
-For the library, Borne talks to your RomM server and ScreenScraper (game images) only; otherwise
-only to where it and the emulators are published (GitHub, libretro's buildbot, Flathub).
+What Borne connects to, and when, is listed in the [privacy section](CODE_SIGNING_POLICY.md#privacy):
+your RomM server, ScreenScraper for images, and where Borne and the emulators are published. No
+telemetry.
 
 ## Controls
 

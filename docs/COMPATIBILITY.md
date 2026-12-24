@@ -12,7 +12,8 @@ diagnostic report (Settings › Help › Diagnostic report).
 | Ubuntu 24.04 (x86_64) | Archive (`install.sh`) | Checked in CI: build, startup in English and French, in-app update by parts |
 | Any desktop with Flatpak (x86_64) | Flatpak bundle (KDE 6.10 runtime) | Checked in CI: built from the sources in Flathub's KDE image; to confirm on a desktop |
 | Any desktop (x86_64) | AppImage | Checked in CI: built, its content checked; to confirm on a desktop |
-| ChimeraOS (x86_64) | Archive (`install.sh`) | Daily use, the reference machine; Steam game mode entry through Chimera |
+| Bazzite (x86_64) | Archive (`install.sh`) | Daily use, the reference machine |
+| ChimeraOS (x86_64) | Archive (`install.sh`) | Used daily before Bazzite; Steam game mode entry through Chimera |
 | SteamOS 3 (Steam Deck) | Archive, or Flatpak | To confirm (the archive's Steam entry is written while Steam is closed) |
 | Fedora, Arch, Debian 12+ | Archive, Flatpak or AppImage | To confirm |
 | ARM64 (aarch64) | — | Not built |

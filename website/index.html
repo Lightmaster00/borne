@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Borne — your RomM library, played from the couch</title>
-<meta name="description" content="Borne turns your RomM library into a couch console on Linux and macOS: pick a game with the gamepad, Borne gets it, sets up the emulator and keeps your saves on RomM.">
+<meta name="description" content="Borne turns your RomM library into a couch console on Linux, macOS and Windows: pick a game with the gamepad, Borne gets it, sets up the emulator and keeps your saves on RomM.">
 <meta property="og:title" content="Borne">
-<meta property="og:description" content="A controller-driven launcher for your RomM library, on Linux and macOS.">
-<meta property="og:image" content="assets/shots/library-5fe6e4d8.webp">
+<meta property="og:description" content="A controller-driven launcher for your RomM library, on Linux, macOS and Windows.">
+<meta property="og:image" content="https://lightmaster00.github.io/borne/assets/shots/home-a5f497cf.webp">
 <meta name="theme-color" content="#0C0D10">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/Fredoka-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,30 +37,31 @@
       <div class="cta">
         <a class="btn primary" href="https://github.com/Lightmaster00/borne/releases/latest"><span class="cap ink" aria-hidden="true">A</span>Download for Linux</a>
         <a class="btn" href="https://github.com/Lightmaster00/borne/releases/latest"><span class="cap x" aria-hidden="true">X</span>Download for macOS</a>
+        <a class="btn" href="https://github.com/Lightmaster00/borne/releases/latest"><span class="cap y" aria-hidden="true">Y</span>Download for Windows</a>
       </div>
-      <p class="fine">Free and open source. Linux x86_64 (ChimeraOS, SteamOS, any desktop) and macOS on Apple Silicon.</p>
+      <p class="fine">Free and open source, in public beta. Linux x86_64 (Bazzite, ChimeraOS, SteamOS, any desktop), macOS on Apple Silicon, Windows 10 and 11. You need your own <a href="https://github.com/rommapp/romm">RomM</a> server and your own games: Borne brings none.</p>
     </div>
 
     <figure class="showcase">
       <div class="pills" role="group" aria-label="Choose a screen">
-        <button type="button" aria-pressed="true" data-src="assets/shots/library-5fe6e4d8.webp" data-alt="The library: Game Boy games as 3D cases on a shelf, the selected game's video behind them">Library</button>
-        <button type="button" aria-pressed="false" data-src="assets/shots/game-35a71bcf.webp" data-alt="Pokémon Blue's page: download or play, favourites, game settings and the versions' languages">Game</button>
-        <button type="button" aria-pressed="false" data-src="assets/shots/game-settings-acd96b19.webp" data-alt="A game's own settings: its emulator and the emulator's options for this game only">Game settings</button>
-        <button type="button" aria-pressed="false" data-src="assets/shots/settings-emulators-32bf3f96.webp" data-alt="Settings: the emulator used for each console">Settings</button>
+        <button type="button" aria-pressed="true" data-src="assets/shots/home-a5f497cf.webp" data-alt="Borne's home: the games played lately, the one selected large with its name, framed in the console's colour">Home</button>
+        <button type="button" aria-pressed="false" data-src="assets/shots/game-5a0ce9e3.webp" data-alt="A game's page: Play, play with a friend, favourites, settings, and its box in 3D">Game</button>
+        <button type="button" aria-pressed="false" data-src="assets/shots/store-2a742bb8.webp" data-alt="The Store: the consoles of your own server as slanted cards in their colours">Store</button>
+        <button type="button" aria-pressed="false" data-src="assets/shots/settings-4d24096b.webp" data-alt="Settings in plain words: the screen and sound page">Settings</button>
       </div>
       <div class="screen">
-        <img id="screen-img" src="assets/shots/library-5fe6e4d8.webp" alt="The library: Game Boy games as 3D cases on a shelf, the selected game's video behind them" width="1222" height="661">
+        <img id="screen-img" src="assets/shots/home-a5f497cf.webp" alt="Borne's home: the games played lately, the one selected large with its name, framed in the console's colour" width="1600" height="900">
       </div>
-      <figcaption>Borne on macOS. Covers, art and videos come from ScreenScraper.</figcaption>
+      <figcaption>The games shown are invented. Yours come with their own covers, art and videos, from ScreenScraper.</figcaption>
     </figure>
   </section>
 
   <section id="how" class="section">
     <h2>How it works</h2>
     <ol class="steps">
-      <li><span class="step" aria-hidden="true">1</span><h3>Connect your server</h3><p>Type your RomM address with the on-screen keyboard. Borne talks only to it, to ScreenScraper for images and to GitHub for updates.</p></li>
+      <li><span class="step" aria-hidden="true">1</span><h3>Connect your server</h3><p>Type your RomM address with the on-screen keyboard. Nothing about you is sent to Borne's authors.</p></li>
       <li><span class="step" aria-hidden="true">2</span><h3>Say who's playing</h3><p>Each profile is bound to a RomM account. Approve the pairing from your phone with a code or a QR code.</p></li>
-      <li><span class="step" aria-hidden="true">3</span><h3>Pick a game</h3><p>Browse by console, favourites or recently played, or start typing to search. Each game stands as a real case you can turn to read its spine.</p></li>
+      <li><span class="step" aria-hidden="true">3</span><h3>Pick a game</h3><p>The games played lately come first, the rest by console or in search. Each one stands as a real case you can turn to read its spine.</p></li>
       <li><span class="step" aria-hidden="true">4</span><h3>Play</h3><p>Borne downloads the game, or plays it straight from the network on Linux, starts the right emulator already configured, and sends your saves back to RomM after.</p></li>
     </ol>
   </section>
@@ -76,7 +77,7 @@
         <div><dt>Cases and videos</dt><dd>3D boxes in each console's shape, drawn from ScreenScraper's scans, with a video of the selected game behind them.</dd></div>
         <div><dt>System files</dt><dd>BIOS, keys and firmware taken from RomM or given by you, checked and placed for each emulator. Borne never downloads them itself.</dd></div>
         <div><dt>Offline</dt><dd>Your library stays browsable without the server, and installed games play without it.</dd></div>
-        <div><dt>Plain settings</dt><dd>Every option says what it does. In English and French, following your system.</dd></div>
+        <div><dt>Plain settings</dt><dd>Every option says what it does. In English, French, Spanish, Italian, German, Portuguese, Japanese and Simplified Chinese.</dd></div>
       </dl>
     </div>
   </section>
@@ -86,9 +87,9 @@
       <h2>Updates that only fetch what changed</h2>
       <p>Borne comes in three parts: its programs, its interface and the Qt runtime. An update downloads only the parts that changed, checks each against its SHA-256 and keeps the previous version aside. It asks before installing and never interrupts a game.</p>
     </div>
-    <div class="panel weights" role="img" aria-label="Whole version: 68.6 megabytes. Usual update: 4.6 megabytes.">
-      <div class="weight"><span>Whole version</span><b>68.6 MB</b><i style="--w:100%"></i></div>
-      <div class="weight usual"><span>Usual update</span><b>4.6 MB</b><i style="--w:6.7%"></i></div>
+    <div class="panel weights" role="img" aria-label="Whole version: 85 megabytes. Usual update: 17 megabytes.">
+      <div class="weight"><span>Whole version</span><b>85 MB</b><i style="--w:100%"></i></div>
+      <div class="weight usual"><span>Usual update</span><b>17 MB</b><i style="--w:20%"></i></div>
     </div>
   </section>
 
@@ -99,12 +100,19 @@
         <h3>Linux</h3>
         <pre><code>tar xzf Borne-linux-x86_64.tar.gz
 ./Borne/install.sh</code></pre>
-        <p>Borne goes to <code>~/.local/opt/Borne</code> with a menu entry. On ChimeraOS or SteamOS, add it to Steam as a non-Steam game to start it from the gamepad interface.</p>
+        <p>Borne goes to <code>~/.local/opt/Borne</code> with a menu entry. It is added to Steam too, to start it from game mode. A Flatpak and an AppImage are there as well.</p>
       </div>
       <div class="panel">
         <h3>macOS</h3>
         <p>Unzip <code>Borne-macos-arm64.zip</code> and move <code>Borne.app</code> to Applications. The app is not notarized: the first time, right-click it and choose Open.</p>
-        <p>Either way, you need a <a href="https://github.com/rommapp/romm">RomM</a> server on your network.</p>
+      </div>
+      <div class="panel">
+        <h3>Windows</h3>
+        <p>Unzip <code>Borne-windows-x86_64.zip</code> in your user folder and start <code>Borne\bin\borne.exe</code>. The program is not signed: the first time, choose More info, then Run anyway.</p>
+      </div>
+      <div class="panel">
+        <h3>Something wrong?</h3>
+        <p>Settings → Help writes a diagnostic report, without any password. <a href="https://github.com/Lightmaster00/borne/issues">Open an issue</a> with it: it is what helps most.</p>
       </div>
     </div>
   </section>
@@ -118,12 +126,13 @@
         <tbody>
           <tr><td><span class="cap a">A</span></td><td><kbd>Enter</kbd></td><td>Open, choose</td></tr>
           <tr><td><span class="cap b">B</span></td><td><kbd>Esc</kbd></td><td>Back</td></tr>
-          <tr><td><span class="cap x">X</span></td><td><kbd>X</kbd></td><td>Play</td></tr>
-          <tr><td><span class="cap y">Y</span></td><td>Any letter</td><td>Search</td></tr>
-          <tr><td><span class="cap wide">LB RB</span></td><td><kbd>Q</kbd> <kbd>E</kbd></td><td>Previous or next tab</td></tr>
+          <tr><td><span class="cap x">X</span></td><td><kbd>X</kbd></td><td>On a game's page, its video full screen</td></tr>
+          <tr><td><span class="cap y">Y</span></td><td><kbd>T</kbd></td><td>Order; on a game's page, its settings</td></tr>
+          <tr><td><span class="cap wide">LB RB</span></td><td><kbd>Q</kbd> <kbd>E</kbd></td><td>Home or Store</td></tr>
+          <tr><td><span class="cap wide">Select</span></td><td><kbd>F2</kbd></td><td>Search</td></tr>
           <tr><td><span class="cap wide">R stick</span></td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Turn the case</td></tr>
           <tr><td><span class="cap wide">Start</span></td><td><kbd>M</kbd></td><td>Settings</td></tr>
-          <tr><td><span class="cap wide">Select</span> + <span class="cap wide">Start</span></td><td><kbd>Esc</kbd> twice in RetroArch</td><td>Pause, then quit</td></tr>
+          <tr><td><span class="cap wide">Select</span> + <span class="cap wide">Start</span></td><td><kbd>Esc</kbd></td><td>In a game: save, manual, quit</td></tr>
         </tbody>
       </table>
     </div>
@@ -138,7 +147,7 @@
     <a href="https://github.com/rommapp/romm"><span class="cap wide" aria-hidden="true">Select</span>RomM</a>
   </nav>
 </footer>
-<p class="legal">Free software under the GPL-3.0-or-later. Not affiliated with RomM or any console maker.</p>
+<p class="legal">Free software under the GPL-3.0-or-later. Not affiliated with RomM, any emulator or any console maker. Borne holds no game, BIOS or key, and links to none: use copies of games you own.</p>
 </div>
 
 <script>

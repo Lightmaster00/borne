@@ -4,6 +4,9 @@ Borne's released programs are built and signed only by this repository's
 [release workflow](.github/workflows/release.yml), from the commit their version's tag points to.
 No one signs a file by hand, and nothing built elsewhere is signed.
 
+**Today neither the Windows nor the macOS signing below is on**: the release workflow is ready for both
+and waits for the certificates. The attestations and the signed update manifests are in use.
+
 - **Windows**: free code signing provided by [SignPath.io](https://signpath.io), certificate by
   [SignPath Foundation](https://signpath.org). `borne.exe` and `borne-ui.exe` of each stable
   release (tags `vX.Y.Z`) are signed. The Qt libraries shipped beside them are Qt's own files and
@@ -41,7 +44,11 @@ one. Borne connects only to:
   account, to fetch game images and details. It receives that account's name and password and the
   identifiers of the games it is asked about;
 - **the emulators' and cheat databases' download hosts** (GitHub, the libretro buildbot, Dolphin,
-  Eden, Ryujinx), when an emulator or a cheat list is installed or updated;
+  Eden, Ryujinx, Flathub), when an emulator or a cheat list is installed or updated;
+- **YouTube**, only if you turn on "Videos in HD" (off by default), to fetch a game's trailer;
+- **the relays and the directory of [iroh](https://www.iroh.computer)** and your friend's Borne, for
+  "Play with a friend": they help the two computers find each other and carry the game, encrypted, when
+  no direct way exists;
 - **GitHub**, to check for and download Borne's own updates (the Flatpak and the AppImage do not
   update themselves).
 
