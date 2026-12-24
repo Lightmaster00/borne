@@ -1,0 +1,64 @@
+<main id="main">
+  <section class="hero">
+    <h1>Your RomM library, played from the couch.</h1>
+    <p class="lede">Pick a game with the controller. Borne downloads it from your server, sets up its emulator and keeps your saves on RomM.</p>
+    <div class="cta" id="download">
+      <a class="btn" data-os="linux" href="{{repo}}/releases/latest/download/Borne-linux-x86_64.tar.gz">Download for Linux</a>
+      <a class="btn" data-os="mac" href="{{repo}}/releases/latest/download/Borne-macos-arm64.zip">Download for macOS</a>
+      <a class="btn" data-os="windows" href="{{repo}}/releases/latest/download/Borne-windows-x86_64.zip">Download for Windows</a>
+    </div>
+    <p class="fine">Free, open source, in public beta. <a href="docs/install.html">How to install it</a></p>
+  </section>
+
+  <figure class="showcase">
+    <div class="pills" role="group" aria-label="Screens of Borne">
+      <button type="button" aria-pressed="true" data-tint="#1F4BD8" data-shot="assets/shots/home.webp" data-alt="The home: the games played lately, the one selected large with its name">Home</button>
+      <button type="button" aria-pressed="false" data-tint="#6A4FB3" data-shot="assets/shots/game.webp" data-alt="A game's page: Play, play with a friend, favourites, settings, and its box in 3D">Game</button>
+      <button type="button" aria-pressed="false" data-tint="#E60012" data-shot="assets/shots/store.webp" data-alt="The Store: the consoles of your own server as slanted cards in their colours">Store</button>
+      <button type="button" aria-pressed="false" data-tint="#1F4BD8" data-shot="assets/shots/search.webp" data-alt="The search: an on-screen keyboard, criteria such as the number of players, and the games found">Search</button>
+      <button type="button" aria-pressed="false" data-tint="#6A3E8F" data-shot="assets/shots/profiles.webp" data-alt="Who's playing? The profiles, each with its RomM account">Profiles</button>
+    </div>
+    <div class="screen"><img id="screen-img" src="assets/shots/home.webp" width="1600" height="900" alt="The home: the games played lately, the one selected large with its name"></div>
+    <figcaption>The games shown are invented. As on your TV, the frame takes the colour of the game's console.</figcaption>
+  </figure>
+
+  <section class="band">
+    <h2>You press Play. Borne does the rest.</h2>
+    <div class="trio">
+      <div><h3>No emulator to set up</h3><p>Each one is downloaded from its official site, configured and kept up to date. Buttons are where the console had them, on any controller. <a href="docs/playing.html">What happens when you press Play</a></p></div>
+      <div><h3>Your saves follow you</h3><p>Fetched before a game, sent back after it, on every device. When two differ, Borne asks which to keep and archives the other. <a href="docs/saves.html">How saves work</a></p></div>
+      <div><h3>Everyone has a place</h3><p>A profile for each player with their own RomM account and saves. For a child, an age limit and a play time a day. <a href="docs/profiles.html">Profiles</a></p></div>
+    </div>
+  </section>
+
+  <section class="band split">
+    <div>
+      <h2>Boxes you can pick up</h2>
+      <p>Every game stands in its console's box, with its real spine. Turn it with the stick, flip it to read the back, or leave the controller down and let its video fill the screen.</p>
+      <p><a href="docs/library.html">Around the library</a></p>
+    </div>
+    <img src="assets/shots/folder.webp" width="1600" height="900" loading="lazy" alt="All my games: a shelf of boxes, sorted by last played">
+  </section>
+
+  <section class="band">
+    <h2>{{total}} systems</h2>
+    <p class="intro">From the NES to the Switch. Some need a BIOS or keys taken from your own console: the guide says which. <a href="docs/consoles.html">Emulators and files, console by console</a></p>
+    <div class="shelves">{{consoles}}</div>
+  </section>
+
+  <section class="band before">
+    <h2>Before you install it</h2>
+    <dl>
+      <div><dt>You need a RomM server</dt><dd>Borne is a client for <a href="https://github.com/rommapp/romm">RomM</a>, the self-hosted game library. It does nothing without one.</dd></div>
+      <div><dt>You bring the games</dt><dd>Borne holds no game, BIOS or key, and links to none.</dd></div>
+      <div><dt>It is a beta</dt><dd>It is played daily on one Linux PC and one Mac. Nobody has really played on Windows or a Steam Deck yet. Back up the saves you care about. <a href="docs/compatibility.html">Where Borne runs</a></dd></div>
+      <div><dt>Your system will warn you</dt><dd>Borne is not signed by Apple or Microsoft yet. <a href="docs/install.html">The guide</a> shows how to open it the first time.</dd></div>
+      <div><dt>It is made with AI</dt><dd>Borne is written with a lot of help from Claude, and tried by its author on real machines. The whole code is <a href="{{repo}}">public</a>.</dd></div>
+    </dl>
+  </section>
+
+  <section class="band last">
+    <h2>Stuck, or curious?</h2>
+    <p class="intro">The <a href="docs/">guide</a> explains every screen. If something breaks, <a href="docs/troubleshooting.html">start here</a>, then <a href="{{repo}}/issues/new/choose">tell us</a>: at this stage, your report is what helps most.</p>
+  </section>
+</main>

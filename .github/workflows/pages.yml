@@ -1,10 +1,19 @@
-# Publishes the website (website/) to GitHub Pages when it changes on main.
+# Builds the website (website/, and the guide in docs/guide) and publishes it to GitHub Pages when
+# it changes on main.
 name: Website
 
 on:
   push:
     branches: [main]
-    paths: ["website/**", ".github/workflows/pages.yml"]
+    paths:
+      - "website/**"
+      - "docs/guide/**"
+      - "docs/COMPATIBILITY.md"
+      - "CHANGELOG.md"
+      - "scripts/website/**"
+      - "core/src/emulators.json"
+      - "core/src/systemfiles.json"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -18,15 +27,19 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q markdown==3.11
+          /tmp/venv/bin/python scripts/website/build.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: website
+          path: website/_site
       - id: deploy
         uses: actions/deploy-pages@v5

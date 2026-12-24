@@ -39,7 +39,7 @@ python3 scripts/ci/core_texts.py          # after changing a message of the core
   emulators are published (GitHub, libretro's buildbot, Flathub). Emulators talk to their own
   services themselves (RetroAchievements through RetroArch, for example).
 - The specification ([`docs/SPEC.md`](docs/SPEC.md)) describes what Borne does: a change of
-  behaviour updates it, and the README when it shows to the player.
+  behaviour updates it, and the guide ([`docs/guide`](docs/guide/README.md)) when it shows to the player.
 - Commit messages: a short first line saying what changed for the player or the code
   (`area: what`), then why, in plain sentences.
 
