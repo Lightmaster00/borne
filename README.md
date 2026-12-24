@@ -27,7 +27,7 @@ emulator, keeps each player's saves on RomM, and gets out of the way.
 
 **You need** your own [RomM](https://github.com/rommapp/romm) server and your own games. Borne holds no
 game, BIOS or key, and links to none: use copies of games you own. It is not affiliated with RomM, any
-emulator or any console maker. The games in the picture above are invented.
+emulator or any console maker. The names and covers in the picture above belong to their publishers.
 
 ## Install
 
