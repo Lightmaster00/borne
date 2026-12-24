@@ -38,6 +38,8 @@ Item {
     // null for a console that asks little), and, for a game not here yet, the disk space it
     // lacks ({need, free}, null when there is room).
     property var performance: null
+    // Whether its emulator plays with a friend over the network (netplay.rs).
+    property bool online: false
     property var compat: null          // its compatibility here: {level, items} (compat.rs)
     property var space: null
     property string emuLanguage: "auto"
@@ -101,7 +103,7 @@ Item {
             // Where the player left off first, when there is one; every save state from a menu.
             const more = saveStates.length > (resumeState ? 1 : 0) ? [{ id: "states", label: qsTr("Save states") }] : []
             // Playing together: ask a friend, the session starts once the invitation is accepted.
-            const friend = { id: "friend", label: qsTr("Play with a friend") }
+            const friend = online ? { id: "friend", label: qsTr("Play with a friend") } : null
             return (resumeState ? [{ id: "continue", label: qsTr("Continue"), primary: true }, { id: "play", label: qsTr("Play") }]
                                 : [{ id: "play", label: qsTr("Play"), primary: true }]).concat(more, [friend, fav, set].filter(x => x))
         }

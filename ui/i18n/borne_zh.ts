@@ -1764,6 +1764,10 @@
         <source>the cross is on the bottom button or the right one</source>
         <translation>✕ 只能设在下方或右侧的按键上</translation>
     </message>
+    <message>
+        <source>this game cannot be played online with its emulator</source>
+        <translation>此游戏使用当前模拟器无法在线游玩</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

@@ -1764,6 +1764,10 @@
         <source>the cross is on the bottom button or the right one</source>
         <translation>✕ fica no botão de baixo ou no da direita</translation>
     </message>
+    <message>
+        <source>this game cannot be played online with its emulator</source>
+        <translation>este jogo não pode ser jogado online com seu emulador</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

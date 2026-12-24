@@ -1625,6 +1625,7 @@
  "no answer": "没有回应",
  "your friend does not have the same version of this game": "你的朋友没有这个游戏的相同版本",
  "your friend's game is not in your library": "你朋友的游戏不在你的库中",
+ "this game cannot be played online with its emulator": "此游戏使用当前模拟器无法在线游玩",
  "remote play is off for this profile": "此配置文件已关闭远程游玩",
  "you are not friends": "你们还不是好友",
  "the host did not say it was ready": "房主没有表示已准备好",

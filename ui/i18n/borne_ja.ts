@@ -1764,6 +1764,10 @@
         <source>the cross is on the bottom button or the right one</source>
         <translation>✕は下か右のボタンに割り当てます</translation>
     </message>
+    <message>
+        <source>this game cannot be played online with its emulator</source>
+        <translation>このゲームは現在のエミュレーターではオンラインでプレイできません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
