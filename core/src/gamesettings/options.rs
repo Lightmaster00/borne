@@ -174,13 +174,9 @@ pub fn emu_apply(program: &str, data: &Path, userdir: &Path, m: &Map<String, Val
                 ],
             )
         }
-        "shadps4" => ini(
-            &data.join("config.toml"),
-            &[
-                ("General", "isPS4Pro", if on("pro") { "true" } else { "false" }),
-                ("General", "isTrophyPopupDisabled", if s(m, "trophies") == "off" { "true" } else { "false" }),
-            ],
-        ),
+        "shadps4" => {
+            shadps4_settings(data, &[("neo_mode", json!(on("pro"))), ("notification_popup_disabled", json!(s(m, "trophies") == "off"))])
+        }
         _ => Ok(()),
     }
 }

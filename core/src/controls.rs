@@ -682,8 +682,19 @@ pub fn retroarch(app: &Shared, group: &str, remaps: &Path, core: &str, display: 
                 _ => "english",
             },
         )],
+        ("yabasanshiro", _) => vec![(
+            "yabasanshiro_system_language",
+            match language {
+                "ja" => "japanese",
+                "de" => "deutsch",
+                "fr" => "french",
+                "es" => "spanish",
+                "it" => "italian",
+                _ => "english",
+            },
+        )],
         ("neocd", _) => {
-            let japanese = app.db.setting("ui_lang").is_some_and(|l| l.starts_with("ja"));
+            let japanese = language == "ja";
             vec![("neocd_per_content_saves", "On"), ("neocd_region", if japanese { "Japan" } else { "USA" })]
         }
         _ => vec![],

@@ -196,6 +196,37 @@ fn json_patch(path: &Path, values: &[(&str, Value)]) -> Result<(), String> {
     crate::paths::write_atomic(path, serde_json::to_string_pretty(&v).unwrap()).map_err(|e| e.to_string())
 }
 
+/// shadPS4's general settings, by their names in config.json, which it reads since 0.16; made when
+/// missing: it would stop on a question about the older config.toml, still written for the
+/// versions before.
+fn shadps4_settings(data: &Path, values: &[(&str, Value)]) -> Result<(), String> {
+    for (key, v) in values {
+        let old = match *key {
+            "console_language" => ("Settings", "consoleLanguage"),
+            "neo_mode" => ("General", "isPS4Pro"),
+            "notification_popup_disabled" => ("General", "isTrophyPopupDisabled"),
+            _ => continue,
+        };
+        crate::emulators::ini_set(&data.join("config.toml"), &[(old.0, old.1, &v.to_string())])?;
+    }
+    let path = data.join("config.json");
+    let mut all = match std::fs::read_to_string(&path) {
+        // Not readable as it is: shadPS4's to deal with.
+        Ok(t) => match serde_json::from_str::<Value>(&t) {
+            Ok(v) if v.is_object() => v,
+            _ => return Ok(()),
+        },
+        Err(_) => json!({}),
+    };
+    if !all["General"].is_object() {
+        all["General"] = json!({});
+    }
+    for (key, v) in values {
+        all["General"][*key] = v.clone();
+    }
+    crate::paths::write_atomic(&path, serde_json::to_string_pretty(&all).unwrap_or_default()).map_err(|e| e.to_string())
+}
+
 /// Writes the values into a standalone emulator's configuration (its Borne-owned folder).
 pub fn apply(program: &str, data: &Path, userdir: &Path, m: &Map<String, Value>) -> Result<(), String> {
     let up = s(m, "upscale");
