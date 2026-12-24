@@ -1760,6 +1760,10 @@
         <source>FFmpeg is not installed on this computer</source>
         <translation>FFmpeg no está instalado en este ordenador</translation>
     </message>
+    <message>
+        <source>the cross is on the bottom button or the right one</source>
+        <translation>✕ va en el botón de abajo o en el de la derecha</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4922,6 +4926,22 @@
         <source>Turn off now</source>
         <translation>Apagar ahora</translation>
     </message>
+    <message>
+        <source>Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.</source>
+        <translation>Listo: ✕, ○, □ y △ están en su sitio. Para cambiarlos: Ajustes → Mandos.</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕</source>
+        <translation>Pulsa el botón que quieras para ✕</translation>
+    </message>
+    <message>
+        <source>The bottom button or the right one, please: the other three follow from it.</source>
+        <translation>El botón de abajo o el de la derecha: los otros tres se deducen.</translation>
+    </message>
+    <message>
+        <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation>Para los juegos de PlayStation. En su mando, ✕ es el botón de abajo; ○, □ y △ se colocan solos.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7481,6 +7501,18 @@
     <message>
         <source>Videos in HD</source>
         <translation>Vídeos en HD</translation>
+    </message>
+    <message>
+        <source>PlayStation buttons</source>
+        <translation>Botones de PlayStation</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕ and the others follow, whatever Steam does with this controller</source>
+        <translation>Pulsa el botón que quieras para ✕ y los demás lo siguen, haga lo que haga Steam con este mando</translation>
+    </message>
+    <message>
+        <source>Choose ✕</source>
+        <translation>Elegir ✕</translation>
     </message>
 </context>
 <context>

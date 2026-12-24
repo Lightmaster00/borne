@@ -1760,6 +1760,10 @@
         <source>FFmpeg is not installed on this computer</source>
         <translation>这台电脑未安装 FFmpeg</translation>
     </message>
+    <message>
+        <source>the cross is on the bottom button or the right one</source>
+        <translation>✕ 只能设在下方或右侧的按键上</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4922,6 +4926,22 @@
         <source>Turn off now</source>
         <translation>立即关机</translation>
     </message>
+    <message>
+        <source>Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.</source>
+        <translation>完成：✕、○、□ 和 △ 已就位。如需更改：设置 → 手柄。</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕</source>
+        <translation>按下你想用作 ✕ 的按键</translation>
+    </message>
+    <message>
+        <source>The bottom button or the right one, please: the other three follow from it.</source>
+        <translation>请按下方或右侧的按键：其余三个会随之确定。</translation>
+    </message>
+    <message>
+        <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation>用于 PlayStation 游戏。在其原装手柄上，✕ 是四个键中下方的那个；○、□ 和 △ 会自动对应。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7481,6 +7501,18 @@
     <message>
         <source>Videos in HD</source>
         <translation>高清视频</translation>
+    </message>
+    <message>
+        <source>PlayStation buttons</source>
+        <translation>PlayStation 按键</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕ and the others follow, whatever Steam does with this controller</source>
+        <translation>按下你想用作 ✕ 的按键，其余按键随之确定，不受 Steam 对此手柄设置的影响</translation>
+    </message>
+    <message>
+        <source>Choose ✕</source>
+        <translation>选择 ✕</translation>
     </message>
 </context>
 <context>

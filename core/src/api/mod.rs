@@ -23,6 +23,7 @@
 //!   POST   /api/v1/emulators/<program>/options            { key, value | "default" }
 //!   GET    /api/v1/controls  ·  POST {key, value|"default"} | {button, pad}   controls for every game
 //!   GET    /api/v1/consoles/<slug>/controls  ·  POST (same)   a console's controls
+//!   POST   /api/v1/controls/cross {button}   the PlayStation cross on a Nintendo pad behind Steam
 //!   POST   /api/v1/controls/capture {on}     next pad button pressed sent as a "capture" event
 //!   GET    /api/v1/consoles  ·  POST /consoles/chosen {shown?}  ·  POST /consoles/<slug>/shown {shown}
 //!   GET    /api/v1/server/discover                       RomM servers on the local network

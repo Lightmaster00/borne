@@ -90,6 +90,13 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             crate::pad::capture(on);
             ok(req, json!({ "on": on }))
         }
+        // The button chosen for the PlayStation's cross ({button: a, b or later}).
+        (Method::Post, ["api", "v1", "controls", "cross"]) => {
+            match crate::controls::choose_cross(app, body_json(&mut req)["button"].as_str().unwrap_or("")) {
+                Ok(()) => ok(req, crate::controls::view(app, crate::controls::ALL_GAMES, "")),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         // The consoles shown in Borne, and what their games need of this machine (consoles.rs).
         (Method::Get, ["api", "v1", "consoles"]) => ok(req, crate::consoles::list(app)),
         (Method::Post, ["api", "v1", "consoles", "chosen"]) => {

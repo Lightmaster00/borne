@@ -264,6 +264,7 @@ QtObject {
         })
         else if (id === "steam-remove") actions.win.api("DELETE", "/api/v1/steam", null, function (r) { if (r) actions.settingsPage.steam = r })
         else if (id === "controls") actions.win.controlsChange(payload.scope, { key: payload.key, value: payload.value })
+        else if (id === "controls-cross") actions.win.askCross(null)
         else if (id === "controls-capture") actions.win.startCapture(payload.scope, payload.button, payload.name)
         else if (id === "console-emu") actions.win.api("POST", "/api/v1/consoles/" + payload.slug + "/emulator", { engine: payload.engine }, function (r, err) {
             if (err) actions.toasts.show(CoreText.tr(err), "error")

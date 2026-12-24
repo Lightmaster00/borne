@@ -407,6 +407,8 @@ pub fn view(app: &Shared, group: &str, program: &str) -> Value {
         "console": console,
         "family": family,
         "buttons": buttons,
+        // The PlayStation's cross can be chosen by pressing it (null: nothing to choose).
+        "cross": nintendo_behind_steam(app).then(|| app.db.setting(CROSS).unwrap_or_default()),
     })
 }
 
@@ -482,6 +484,46 @@ fn name_ok(b: &str) -> Option<&'static str> {
     BUTTONS.iter().find(|x| x.0 == b).map(|x| x.0)
 }
 
+/// The button the player wants for the PlayStation's cross, on a Nintendo pad behind Steam: "a" or
+/// "b" (bottom or right, as the emulators hear it), "later" when the question was left.
+const CROSS: &str = "controls.cross";
+
+fn is_playstation(app: &Shared, group: &str) -> bool {
+    let c = if let Some(c) = group.strip_prefix("@console:") { Some(c.to_string()) } else { console_of(app, group) };
+    c.is_some_and(|c| matches!(c.as_str(), "psx" | "ps" | "ps2" | "ps3" | "psp") || c.starts_with("ps4"))
+}
+
+/// A Nintendo pad played through Steam's virtual one, hidden by Steam or not (on some systems it
+/// leaves the real pad visible beside its own). Steam lays its buttons out by letters or by place,
+/// as set there, and says nowhere which.
+fn nintendo_behind_steam(app: &Shared) -> bool {
+    let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
+    s.ids.iter().any(|x| x.0 == 0x28de) && (crate::pad::steam_hidden().iter().any(|x| x.0 == 0x057e) || s.ids.iter().any(|x| x.0 == 0x057e))
+}
+
+/// Whether to ask, before this game, which button is the cross.
+pub fn asks_cross(app: &Shared, group: &str) -> bool {
+    app.db.setting(CROSS).is_none_or(|c| c.is_empty()) && is_playstation(app, group) && nintendo_behind_steam(app)
+}
+
+/// The player's answer: the button pressed, or "later" (not asked again; Settings has it).
+pub fn choose_cross(app: &Shared, pressed: &str) -> Result<(), String> {
+    if !["a", "b", "later"].contains(&pressed) {
+        return Err("the cross is on the bottom button or the right one".into());
+    }
+    if pressed != "later" {
+        // The answer is the whole truth: a layout swapped by hand to make up for it would undo it.
+        for g in std::iter::once(ALL_GAMES.to_string()).chain(["psx", "ps2", "ps3", "psp"].iter().map(|c| console_group(c))) {
+            if own(app, &g, "face").as_deref() == Some("swap") {
+                app.db.set_setting(&key(&g, "face"), "");
+            }
+        }
+    }
+    app.db.set_setting(CROSS, pressed);
+    app.db.log("controls", &format!("PlayStation cross on Steam's button: {pressed}"));
+    Ok(())
+}
+
 /// Which RetroPad button each pad button presses for this game (by RetroPad id).
 fn mapping(app: &Shared, group: &str) -> Vec<(&'static str, u8)> {
     let id = |name: &str| BUTTONS.iter().find(|b| b.0 == name).map(|b| b.1);
@@ -490,13 +532,14 @@ fn mapping(app: &Shared, group: &str) -> Vec<(&'static str, u8)> {
     // back in their places, as with the pad itself.
     // Steam's "Nintendo button layout" can be off, though: then it lays them out by place already.
     // Which one is seen from the presses heard on both pads (pad.rs).
-    let steam_nintendo = crate::pad::steam_by_letters() && {
-        let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
-        // Hidden by Steam or not: on some systems it leaves the real pad visible beside its own.
-        s.ids.iter().any(|x| x.0 == 0x28de)
-            && (crate::pad::steam_hidden().iter().any(|x| x.0 == 0x057e) || s.ids.iter().any(|x| x.0 == 0x057e))
+    let behind = nintendo_behind_steam(app);
+    let swapped = get(app, group, "face").0 == "swap";
+    // For a PlayStation's games, the player's own answer (`choose_cross`) before any guess.
+    let cross = app.db.setting(CROSS).filter(|c| behind && matches!(c.as_str(), "a" | "b") && is_playstation(app, group));
+    let swap = match cross {
+        Some(c) => (c == "b") != swapped,
+        None => swapped != (behind && crate::pad::steam_by_letters()),
     };
-    let swap = (get(app, group, "face").0 == "swap") != steam_nintendo;
     BUTTONS
         .iter()
         .map(|(name, own)| {
@@ -691,6 +734,37 @@ mod tests {
         assert!(values("map.a").contains(&"select".to_string()));
         assert_eq!(keys().len(), 13);
         assert!(values("nope").is_empty());
+    }
+
+    /// A Switch Pro Controller behind Steam: whatever Steam does with its buttons, the one the
+    /// player pressed for the cross is the cross, and only on PlayStations.
+    #[test]
+    fn the_cross_is_the_button_the_player_pressed() {
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        let (ps2, snes) = (console_group("ps2"), console_group("snes"));
+        let id = |n: &str| BUTTONS.iter().find(|b| b.0 == n).unwrap().1;
+        // The pad's button that gives `button` in this console's games.
+        let gives = |g: &str, button: &str| mapping(&app, g).into_iter().find(|(_, i)| *i == id(button)).unwrap().0;
+        assert!(!asks_cross(&app, &ps2), "an ordinary pad: nothing to ask");
+        app.pads.lock().unwrap().ids = vec![(0x057e, 0x2009), (0x28de, 0x11ff)];
+        assert!(asks_cross(&app, &ps2) && !asks_cross(&app, &snes));
+        let before = gives(&snes, "a");
+        // A layout swapped by hand before is dropped: the answer says it all.
+        app.db.set_setting(&key(ALL_GAMES, "face"), "swap");
+        for (pressed, circle, square, triangle) in [("a", "b", "x", "y"), ("b", "a", "y", "x")] {
+            choose_cross(&app, pressed).unwrap();
+            assert_eq!([gives(&ps2, "a"), gives(&ps2, "b"), gives(&ps2, "x"), gives(&ps2, "y")], [pressed, circle, square, triangle]);
+        }
+        assert_eq!(gives(&snes, "a"), before);
+        assert!(!asks_cross(&app, &ps2));
+        // Swapped afterwards for one console, on purpose: it is.
+        app.db.set_setting(&key(&ps2, "face"), "swap");
+        assert_eq!(gives(&ps2, "a"), "a");
+        assert!(choose_cross(&app, "start").is_err());
+        // Left without an answer: Borne's guess, and not asked again.
+        choose_cross(&app, "later").unwrap();
+        assert!(!asks_cross(&app, &ps2));
     }
 
     #[test]

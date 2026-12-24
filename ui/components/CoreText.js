@@ -10,6 +10,7 @@ function entries() {
         // Games and playing
         ["a game is already running", qsTr("a game is already running")],
         ["not available in the Flatpak version yet", qsTr("not available in the Flatpak version yet")],
+        ["the cross is on the bottom button or the right one", qsTr("the cross is on the bottom button or the right one")],
         ["not available for this computer", qsTr("not available for this computer")],
         ["FFmpeg is not installed on this computer", qsTr("FFmpeg is not installed on this computer")],
         ["not available in this copy of Borne", qsTr("not available in this copy of Borne")],

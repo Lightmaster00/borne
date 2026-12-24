@@ -1760,6 +1760,10 @@
         <source>FFmpeg is not installed on this computer</source>
         <translation>FFmpeg ist auf diesem Computer nicht installiert</translation>
     </message>
+    <message>
+        <source>the cross is on the bottom button or the right one</source>
+        <translation>✕ liegt auf der unteren oder der rechten Taste</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4922,6 +4926,22 @@
         <source>Turn off now</source>
         <translation>Jetzt ausschalten</translation>
     </message>
+    <message>
+        <source>Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.</source>
+        <translation>Fertig: ✕, ○, □ und △ sitzen richtig. Zum Ändern: Einstellungen → Controller.</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕</source>
+        <translation>Drücke die Taste, die ✕ sein soll</translation>
+    </message>
+    <message>
+        <source>The bottom button or the right one, please: the other three follow from it.</source>
+        <translation>Bitte die untere oder die rechte Taste: Die anderen drei ergeben sich daraus.</translation>
+    </message>
+    <message>
+        <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation>Für PlayStation-Spiele. Auf deren Controller ist ✕ die untere der vier Tasten; ○, □ und △ folgen von selbst.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7481,6 +7501,18 @@
     <message>
         <source>Videos in HD</source>
         <translation>Videos in HD</translation>
+    </message>
+    <message>
+        <source>PlayStation buttons</source>
+        <translation>PlayStation-Tasten</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕ and the others follow, whatever Steam does with this controller</source>
+        <translation>Drücke die Taste, die ✕ sein soll, und die anderen folgen, egal was Steam mit diesem Controller macht</translation>
+    </message>
+    <message>
+        <source>Choose ✕</source>
+        <translation>✕ wählen</translation>
     </message>
 </context>
 <context>

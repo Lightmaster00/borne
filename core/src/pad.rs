@@ -373,6 +373,10 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                     if steam_pad && hidden.contains(&ids) {
                         continue;
                     }
+                    // A button waited for (the controls): as the games hear it, on Steam's pad.
+                    if steam_pad && ids.0 == 0x057e && CAPTURE.load(std::sync::atomic::Ordering::SeqCst) {
+                        continue;
+                    }
                     if matches!(ev.event, EventType::ButtonPressed(..)) && twins.heard(usize::from(ev.id), Instant::now()) {
                         mirrored = mirrors(&gilrs, &twins);
                         let places = gilrs

@@ -187,6 +187,10 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 if !crate::kids::may_play(app, rom_id) {
                     return err(req, 403, "this game is not for this profile");
                 }
+                // Which button is the PlayStation's cross, on a Nintendo pad behind Steam: asked once.
+                if app.db.game(rom_id).is_some_and(|g| crate::controls::asks_cross(app, &g.group_key)) && !crate::emulators::playing() {
+                    return ok(req, json!({ "ask_cross": true }));
+                }
                 match crate::consoles::before_play(app, rom_id, anyway) {
                     Some(ask) => ok(req, ask),
                     None => match crate::emulators::play_from(app, rom_id, state.as_deref(), &saves) {

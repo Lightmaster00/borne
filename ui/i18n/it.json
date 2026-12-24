@@ -1861,5 +1861,13 @@
  "Not ready: %1": "Non pronto: %1",
  "Videos in HD": "Video in HD",
  "When a game's video is coarse, its trailer is taken from YouTube, up to 1080p, the first time you open its page. YouTube's terms do not allow downloading its videos: this is your choice.": "Quando il video di un gioco è di bassa qualità, il suo trailer viene preso da YouTube, fino a 1080p, la prima volta che apri la sua pagina. Le condizioni di YouTube non permettono di scaricare i suoi video: la scelta è tua.",
- "not available for this computer": "non disponibile per questo computer"
+ "not available for this computer": "non disponibile per questo computer",
+ "Press the button you want for ✕": "Premi il pulsante che vuoi per ✕",
+ "The bottom button or the right one, please: the other three follow from it.": "Il pulsante in basso o quello a destra: gli altri tre ne derivano.",
+ "For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.": "Per i giochi PlayStation. Sul suo controller, ✕ è il pulsante in basso; ○, □ e △ si sistemano da soli.",
+ "Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.": "Fatto: ✕, ○, □ e △ sono a posto. Per cambiarli: Impostazioni → Controller.",
+ "PlayStation buttons": "Pulsanti PlayStation",
+ "Press the button you want for ✕ and the others follow, whatever Steam does with this controller": "Premi il pulsante che vuoi per ✕ e gli altri lo seguono, qualunque cosa faccia Steam con questo controller",
+ "Choose ✕": "Scegli ✕",
+ "the cross is on the bottom button or the right one": "✕ va sul pulsante in basso o su quello a destra"
 }

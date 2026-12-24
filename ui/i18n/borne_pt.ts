@@ -1760,6 +1760,10 @@
         <source>FFmpeg is not installed on this computer</source>
         <translation>O FFmpeg não está instalado neste computador</translation>
     </message>
+    <message>
+        <source>the cross is on the bottom button or the right one</source>
+        <translation>✕ fica no botão de baixo ou no da direita</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4922,6 +4926,22 @@
         <source>Turn off now</source>
         <translation>Desligar agora</translation>
     </message>
+    <message>
+        <source>Done: ✕, ○, □ and △ are in place. To change them: Settings → Controllers.</source>
+        <translation>Pronto: ✕, ○, □ e △ estão no lugar. Para mudar: Definições → Comandos.</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕</source>
+        <translation>Prime o botão que queres para ✕</translation>
+    </message>
+    <message>
+        <source>The bottom button or the right one, please: the other three follow from it.</source>
+        <translation>O botão de baixo ou o da direita: os outros três seguem-no.</translation>
+    </message>
+    <message>
+        <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation>Para os jogos PlayStation. No seu comando, ✕ é o botão de baixo; ○, □ e △ ajustam-se sozinhos.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -7481,6 +7501,18 @@
     <message>
         <source>Videos in HD</source>
         <translation>Vídeos em HD</translation>
+    </message>
+    <message>
+        <source>PlayStation buttons</source>
+        <translation>Botões PlayStation</translation>
+    </message>
+    <message>
+        <source>Press the button you want for ✕ and the others follow, whatever Steam does with this controller</source>
+        <translation>Prime o botão que queres para ✕ e os outros seguem-no, faça o Steam o que fizer com este comando</translation>
+    </message>
+    <message>
+        <source>Choose ✕</source>
+        <translation>Escolher ✕</translation>
     </message>
 </context>
 <context>

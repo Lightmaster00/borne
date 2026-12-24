@@ -70,7 +70,15 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             let names: Vec<String> = query(q, "names").unwrap_or_default().split(',').filter(|n| !n.is_empty()).map(String::from).collect();
             let mut s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
             s.guids = vec!["030000005e0400008e02000014010000".into(); names.len()];
-            s.ids = vec![(0x045e, 0x028e); names.len()];
+            // "Steam…" and "Nintendo…": Steam's virtual pad, a Switch Pro Controller.
+            s.ids = names
+                .iter()
+                .map(|n| match n {
+                    n if n.starts_with("Steam") => (0x28de, 0x11ff),
+                    n if n.starts_with("Nintendo") => (0x057e, 0x2009),
+                    _ => (0x045e, 0x028e),
+                })
+                .collect();
             s.os_names = names.clone();
             s.pads = names;
             s.last = Some(0);
