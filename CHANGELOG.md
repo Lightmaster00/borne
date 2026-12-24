@@ -6,6 +6,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) plays in French, German and Dutch: this edition holds them but always fell back to English
 - PlayStation games on a Switch controller through Steam: Borne asks once which button is ✕ (press it) and places the others; Settings → Controllers asks again
 - The first game of the home opens its page like the others, instead of starting at once ("Continue" is the page's first button)
 - Videos in HD (Settings → Library, off by default): a game whose video is coarse gets its trailer from YouTube, up to 1080p, the first time its page is opened. YouTube's terms do not allow downloading its videos: it is the player's choice. Needs FFmpeg on the computer

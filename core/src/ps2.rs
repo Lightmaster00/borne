@@ -109,6 +109,19 @@ fn with_language(old: Option<Vec<u8>>, bios: Bios, language: &str) -> Vec<u8> {
     n
 }
 
+/// Editions that ignore a language their disc holds: (PCSX2's CRC, the languages it refuses, the
+/// patch that lets them through).
+const LOCKED: &[(u32, &[&str], &str)] = &[
+    // Need for Speed: Most Wanted (SLES-53559): its texts are there in ten languages, but its
+    // program turns anything but English, Italian and Spanish into English.
+    (0xCA2A_1B04, &["fr", "de", "nl"], "patch=0,EE,00312A04,word,0000102D\n"),
+];
+
+/// The patch this game needs to start in this language, if any.
+pub fn language_patch(crc: u32, language: &str) -> Option<&'static str> {
+    LOCKED.iter().find(|(c, l, _)| *c == crc && l.contains(&language)).map(|x| x.2)
+}
+
 /// Before a game: the BIOS PCSX2 starts with, and its language.
 pub fn console(app: &Shared, data: &Path, regions: &str, language: &str) -> Result<(), String> {
     let files = crate::systemfiles::ps2_bios(app);
@@ -165,6 +178,14 @@ mod tests {
         assert_eq!(pick("Japan", "ja"), "j");
         assert_eq!(pick("", "fr"), "e2");
         assert_eq!(choose(&list[..1], b'E').unwrap().0, PathBuf::from("j"));
+    }
+
+    #[test]
+    fn a_locked_language_is_let_through() {
+        assert!(language_patch(0xCA2A_1B04, "fr").unwrap().starts_with("patch=0,EE,00312A04,"));
+        // Those the edition speaks already, and any other game: nothing to patch.
+        assert_eq!(language_patch(0xCA2A_1B04, "it"), None);
+        assert_eq!(language_patch(0x1234_5678, "fr"), None);
     }
 
     #[test]
