@@ -6,6 +6,10 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+Nothing yet.
+
+## 0.4.0 (2026-12-24)
+
 - PlayStation 4, PS Vita and Xbox 360 games start in the language chosen in Borne, and Saturn games with its second core too. PS Vita and Xbox 360: from the emulator's second start, once it has made its settings
 - PlayStation 4: the PS4 Pro mode and the trophy messages chosen in Borne are heard again (shadPS4 changed its settings file)
 - Need for Speed: Most Wanted (PlayStation 2, SLES-53559) plays in French, German and Dutch: this edition holds them but always fell back to English
