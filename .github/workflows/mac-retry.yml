@@ -1,0 +1,40 @@
+# GitHub does not always have a Mac to lend: the dev version then goes out without it, and the Macs
+# are offered nothing until a later build has one (four versions in a row on 23 December 2026).
+# Every hour, the latest dev build that never got its Mac is asked for again: only the Mac's part is
+# built, then the same version is published with it.
+name: Mac retry
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: mac-retry
+
+jobs:
+  retry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ask again for the Mac the latest build never got
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions
+        run: |
+          # The latest build of main only: an older one would put an old version back.
+          read -r run status attempt < <(gh api "$RUNS/workflows/release.yml/runs?branch=main&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.id) \(.status) \(.run_attempt)"')
+          if [ "$status" != completed ]; then echo "Build $run is still running"; exit 0; fi
+          if [ "$attempt" -ge 8 ]; then echo "Build $run was asked for $attempt times: enough"; exit 0; fi
+          # Cancelled without a machine: a Mac build that failed by itself would fail again. The
+          # rest must have been published.
+          ask=$(gh api "$RUNS/runs/$run/jobs" --jq '
+            any(.jobs[]; (.name | startswith("macOS")) and .conclusion == "cancelled" and ((.steps // []) | length) == 0)
+            and any(.jobs[]; .name == "Publish" and .conclusion == "success")')
+          if [ "$ask" != true ]; then echo "Build $run lacks no Mac"; exit 0; fi
+          gh api -X POST "$RUNS/runs/$run/rerun-failed-jobs"
+          echo "Build $run: the Mac asked for again (attempt $((attempt + 1)))"
