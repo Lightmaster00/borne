@@ -8,6 +8,10 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 Nothing yet.
 
+## 0.4.1 (2026-12-24)
+
+- "Play with a friend" shows only on the games that can be played online: for two players or more, on a console and an emulator that allow it. An invitation is refused at once when the two sides do not use the same emulator
+
 ## 0.4.0 (2026-12-24)
 
 - PlayStation 4, PS Vita and Xbox 360 games start in the language chosen in Borne, and Saturn games with its second core too. PS Vita and Xbox 360: from the emulator's second start, once it has made its settings

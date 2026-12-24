@@ -283,6 +283,54 @@ pub fn retroarch_version(app: &Shared) -> String {
     crate::emuinstall::installed(app, "retroarch").and_then(|v| v["version"].as_str().map(String::from)).unwrap_or_default()
 }
 
+/// The RetroArch cores that play over the network: those whose save states libretro calls
+/// deterministic (`savestate_features` in its core info files, December 2026), which RetroArch's
+/// netplay needs to keep both sides in step. Left out though they are: the handhelds' cores
+/// (Gambatte, mGBA, Beetle NeoPop…), one screen and one controller, where a friend could only watch.
+const CORES: &[&str] = &[
+    "a5200",
+    "fbneo",
+    "fceumm",
+    "gearcoleco",
+    "genesis_plus_gx",
+    "mame",
+    "mednafen_pce_fast",
+    "mednafen_psx_hw",
+    "mednafen_saturn",
+    "mednafen_supergrafx",
+    "mesen",
+    "nestopia",
+    "picodrive",
+    "snes9x",
+    "stella",
+    "virtualjaguar",
+];
+
+/// Consoles in hand played by a core of the list all the same.
+const HANDHELDS: &[&str] = &["gamegear"];
+
+/// The core a game would play over the network with; None when it cannot be: its console, the
+/// emulator chosen for it, or a game known to be for one player.
+pub fn core_for(app: &Shared, game: &crate::db::GameRow) -> Option<String> {
+    let core = crate::emulators::chosen_for_game(app, &game.platform_slug, &game.group_key)?.core?;
+    let extra: Vec<serde_json::Value> = app.db.game_extra(game.rom_id).and_then(|e| serde_json::from_str(&e).ok()).into_iter().collect();
+    let most = crate::criteria::of(&extra, game.players.as_deref().unwrap_or(""), "").0;
+    can_play(&game.platform_slug, &core, most).then_some(core)
+}
+
+/// `most`: the players the game is for, 0 when nobody says.
+fn can_play(console: &str, core: &str, most: u64) -> bool {
+    CORES.contains(&core) && !HANDHELDS.contains(&console) && most != 1
+}
+
+/// What both sides must have alike to play this game: RetroArch's version and the core.
+pub fn emulator(app: &Shared, core: &str) -> String {
+    match retroarch_version(app) {
+        v if v.is_empty() => v,
+        v => format!("{v} {core}"),
+    }
+}
+
 /// Remote play for a profile: always for the others; for a child's, off until its parent turns it
 /// on with the parent code (`netplay.<profile id>` = "on").
 pub fn remote_play(app: &Shared, profile: &str) -> bool {
@@ -637,7 +685,10 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
             let mine = sha1.as_deref().and_then(|s| app.db.game_by_sha1(s));
             let problem = match &mine {
                 None => Some("your friend's game is not in your library".to_string()),
-                Some(g) => mismatch(g.sha1.as_deref(), sha1.as_deref(), &retroarch_version(&app), &emu).then(|| MISMATCH.to_string()),
+                Some(g) => match core_for(&app, g) {
+                    None => Some(MISMATCH.to_string()),
+                    Some(core) => mismatch(g.sha1.as_deref(), sha1.as_deref(), &emulator(&app, &core), &emu).then(|| MISMATCH.to_string()),
+                },
             };
             if let Some(reason) = problem {
                 let _ = send_msg(&mut send, &Msg::Decline { game, reason: Some(reason) }).await;
@@ -700,6 +751,40 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_games_that_play_online_offer_it() {
+        assert!(can_play("snes", "snes9x", 2));
+        // Nobody says how many play: offered.
+        assert!(can_play("genesis", "genesis_plus_gx", 0));
+        assert!(!can_play("snes", "snes9x", 1), "one player");
+        assert!(!can_play("n64", "mupen64plus_next", 4), "its states do not keep both sides in step");
+        assert!(!can_play("gb", "gambatte", 2), "a console in hand");
+        assert!(!can_play("gamegear", "genesis_plus_gx", 2));
+        // Every core named here is one Borne plays.
+        let known: Vec<String> = [
+            "nes",
+            "snes",
+            "genesis",
+            "arcade",
+            "psx",
+            "saturn",
+            "tg16",
+            "supergrafx",
+            "atari2600",
+            "atari5200",
+            "colecovision",
+            "jaguar",
+            "sega32",
+        ]
+        .iter()
+        .flat_map(|c| crate::emulators::engines(c))
+        .filter_map(|e| e.core)
+        .collect();
+        for c in CORES {
+            assert!(known.iter().any(|k| k == c), "{c}");
+        }
+    }
 
     #[test]
     fn messages_round_trip() {

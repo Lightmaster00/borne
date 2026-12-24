@@ -12,11 +12,20 @@ later joins in; for the others, start the game again from the menu in the game.
 
 New, and little tried so far: [tell us how it goes](https://github.com/Lightmaster00/borne/issues/new/choose).
 
-It works for the consoles played by **RetroArch** (NES, Super Nintendo, Mega Drive…), when both of you have:
+**Play with a friend** is on a game's page when that game can be played online: for two players or more, on one of
+these consoles, with an emulator that keeps both sides in step.
+
+- **Nintendo**: NES, Famicom Disk System, Super Nintendo (with Snes9x).
+- **Sega**: Master System, Mega Drive, Mega-CD, 32X, Saturn (with Beetle Saturn).
+- **PlayStation**: with Beetle PSX HW, to choose in **Settings → Consoles** or in the game's settings.
+- **Arcade and Neo Geo**, **PC Engine**, SuperGrafx, Atari 2600 and 5200, ColecoVision, Jaguar.
+
+The others cannot, Nintendo 64, PlayStation 2, Dreamcast and the consoles in hand among them. You both need:
 
 - Borne, with the game in the RomM server each of you uses;
 - **exactly the same game file**, Borne checks it;
-- the same version of RetroArch, which Borne installs.
+- the same version of RetroArch, which Borne installs, and the same emulator for this game;
+- the same version of Borne.
 
 ### Become friends
 

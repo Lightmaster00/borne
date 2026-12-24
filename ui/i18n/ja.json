@@ -1625,6 +1625,7 @@
  "no answer": "応答なし",
  "your friend does not have the same version of this game": "フレンドはこのゲームの同じバージョンを持っていません",
  "your friend's game is not in your library": "フレンドのゲームがライブラリにありません",
+ "this game cannot be played online with its emulator": "このゲームは現在のエミュレーターではオンラインでプレイできません",
  "remote play is off for this profile": "このプロファイルではリモートプレイは無効です",
  "you are not friends": "フレンドではありません",
  "the host did not say it was ready": "ホストの準備完了が届きませんでした",

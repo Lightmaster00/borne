@@ -2193,6 +2193,7 @@ Window {
             gameLanguages: win.page && win.page.languages ? win.page.languages : []
             uiLang: win.gameLang
             emulator: win.page && win.page.emulator ? win.page.emulator : ""
+            online: !!(win.page && win.page.online)
             device: win.page && win.page.device ? win.page.device : ""
             deviceWanted: win.page && win.page.device_wanted ? win.page.device_wanted : ""
             installMode: win.page ? win.page.install_mode : "download"

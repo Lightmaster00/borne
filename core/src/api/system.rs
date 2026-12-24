@@ -274,8 +274,11 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                             Some(g) => g,
                             None => return err(req, 404, "no such game"),
                         };
-                        // The invitation carries the game's file (its SHA-1) and the emulator's
-                        // version: both sides check them before anything starts.
+                        // The invitation carries the game's file (its SHA-1), the emulator's
+                        // version and its core: both sides check them before anything starts.
+                        let Some(core) = crate::netplay::core_for(app, &game) else {
+                            return err(req, 400, "this game cannot be played online with its emulator");
+                        };
                         match crate::netplay::invite(
                             app,
                             &p.id,
@@ -283,7 +286,7 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                             game_id,
                             game.name.clone(),
                             game.sha1.clone(),
-                            crate::netplay::retroarch_version(app),
+                            crate::netplay::emulator(app, &core),
                         ) {
                             Ok(()) => ok(req, json!({ "sent": true, "game": game_id })),
                             Err(e) => err(req, 502, &e),

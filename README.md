@@ -52,7 +52,7 @@ warnings each system shows, and how to remove Borne. It then updates itself, onl
 - **Profiles**, each with its RomM account, and child profiles with an age limit and a play time a day.
 - **Controllers set for every emulator**, with the console's own buttons, up to eight players.
 - **Download or play from the network**, versions and languages, cheats, manuals, hack-ROMs, play time,
-  screenshots, RetroAchievements, and online play for RetroArch's consoles.
+  screenshots, RetroAchievements, and [online play](docs/guide/together.md) on some consoles.
 - **In eight languages**: English, French, Spanish, Italian, German, Portuguese, Japanese, Simplified Chinese.
 
 No account, no telemetry: [what Borne connects to](docs/guide/privacy.md).
