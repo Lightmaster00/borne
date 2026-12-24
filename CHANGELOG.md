@@ -6,6 +6,10 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+Nothing yet.
+
+## 0.4.1 (2026-12-24)
+
 - "Play with a friend" shows only on the games that can be played online: for two players or more, on a console and an emulator that allow it. An invitation is refused at once when the two sides do not use the same emulator
 
 ## 0.4.0 (2026-12-24)
