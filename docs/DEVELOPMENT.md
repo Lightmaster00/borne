@@ -40,6 +40,7 @@ scripts/
   romm-dev/           a development RomM with a generated test library
   flatpak/            the crates of Cargo.lock as flatpak-builder sources
   assets/             UI sounds generator
+  website/            builds the site from website/ and docs/guide, and the guide's table of consoles
   brand/make-font.py  Borne Blocks, the logo's lettering as a font (the website's titles)
 tests/
   integration_romm.py end-to-end against a real RomM (pairing, sync, downloads, mount, settings…)
@@ -133,8 +134,13 @@ translated by `ui/components/CoreText.js`.
   builds the Linux package (and its AppImage), the Flatpak bundle, Borne.app and the Windows
   package, runs the startup tests (English, French) and the update test on each, splits each
   package into parts, and replaces the **`dev`** pre-release. A tag `vX.Y.Z` publishes a **stable** release instead.
-- **Website** (`.github/workflows/pages.yml`): publishes `website/` to GitHub Pages
-  (https://lightmaster00.github.io/borne/) when it changes on `main`. The screenshots in
+- **Website** (`.github/workflows/pages.yml`): builds the site with `scripts/website/build.py` and publishes
+  it to GitHub Pages (https://lightmaster00.github.io/borne/) when it changes on `main`. The home is
+  `website/home.html`; the rest is the guide, written once in `docs/guide` and readable on GitHub as it is.
+  To see it: `pip install markdown==3.11`, `python3 scripts/website/build.py`, then
+  `python3 -m http.server -d website/_site`. A broken link stops the build. The table of consoles is made from
+  `core/src/emulators.json` and `systemfiles.json`: after changing them, `python3
+  scripts/website/consoles.py --write` (CI checks it). A change the player sees updates the guide. The screenshots in
   `website/assets/shots` are captures of the app in English on a library of invented games: no real
   cover there. Regenerate the icon PNG with `rsvg-convert -w 1024 -h 1024 resources/borne.svg
   -o resources/borne.png`.

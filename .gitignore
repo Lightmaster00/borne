@@ -20,3 +20,7 @@ build-flatpak/
 
 # macOS
 .DS_Store
+
+# The website, as scripts/website/build.py makes it
+/website/_site/
+__pycache__/

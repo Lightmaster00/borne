@@ -72,9 +72,14 @@ jobs:
         run: python3 tests/background_test.py core/target/release/borne
       - name: Every message of the core translated
         run: python3 scripts/ci/core_texts.py
+      - name: Website and guide
+        run: |
+          python3 scripts/website/consoles.py
+          python3 -m venv "$RUNNER_TEMP/site" && "$RUNNER_TEMP/site/bin/pip" install -q markdown==3.11
+          "$RUNNER_TEMP/site/bin/python" scripts/website/build.py "$RUNNER_TEMP/_site"
       - name: Scripts
         run: |
-          python3 -m py_compile scripts/release/*.py scripts/i18n/*.py scripts/ci/*.py scripts/flatpak/*.py tests/*.py
+          python3 -m py_compile scripts/release/*.py scripts/i18n/*.py scripts/ci/*.py scripts/flatpak/*.py scripts/website/*.py tests/*.py
           bash -n scripts/*.sh scripts/ci/*.sh scripts/i18n/*.sh tests/*.sh
 
   windows:

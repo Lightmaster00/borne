@@ -21,6 +21,7 @@ body:
     attributes:
       label: System
       options:
+        - Bazzite
         - ChimeraOS
         - SteamOS (Steam Deck)
         - Another Linux
