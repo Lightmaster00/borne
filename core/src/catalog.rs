@@ -432,6 +432,14 @@ fn moved_groups(before: &std::collections::HashMap<i64, String>, after: &std::co
     to.into_iter().filter(|(_, n)| n.len() == 1).filter_map(|(o, n)| Some((o.clone(), n.into_iter().next()?.clone()))).collect()
 }
 
+/// The versions joined again outside a sync (ScreenScraper found some to be one game), with what the
+/// player has on them.
+pub fn join_versions(app: &Shared) {
+    let before = app.db.groups_of_games();
+    merge_groups(app);
+    follow_groups(app, &before);
+}
+
 /// Joins the versions of one game that RomM's ids left apart (see library::merge_groups).
 pub fn merge_groups(app: &Shared) {
     let rows: Vec<(i64, String, String, String, Option<String>)> = app
@@ -604,5 +612,23 @@ mod tests {
         assert_eq!(g.genres.as_deref(), Some("Action, Platform"));
         assert_eq!(g.summary, None, "empty summary ignored");
         assert_eq!(g.cover_remote.as_deref(), Some("/assets/x.png?ts=1"));
+    }
+
+    #[test]
+    fn versions_joined_by_screenscraper_keep_what_the_player_has() {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        let rom = |id: i64, name: &str, igdb: Option<i64>| {
+            map_rom(&json!({ "id": id, "platform_slug": "gba", "fs_name": name, "name": name, "igdb_id": igdb })).unwrap()
+        };
+        app.db.upsert_games(&[rom(1, "Golden Sun (Europe).gba", Some(5)), rom(2, "Ougon no Taiyou (Japan).gba", None)], 1);
+        let (one, other) = ("gba:igdb_id:5", app.db.game(2).unwrap().group_key);
+        app.db.set_favourite("p", &other, true);
+        for k in [one, &other] {
+            app.db.set_media(k, "ss", "", 0, 0, "found|77");
+        }
+        join_versions(&app);
+        assert_eq!(app.db.game(2).unwrap().group_key, one);
+        assert!(app.db.play_stats("p")[one].2, "still a favourite");
     }
 }

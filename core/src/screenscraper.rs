@@ -258,7 +258,38 @@ fn download(c: &Credentials, noted: &str) -> Result<Vec<u8>, String> {
     if resp.status().as_u16() != 200 {
         return Err(format!("image answered {}", resp.status().as_u16()));
     }
-    resp.body_mut().with_config().limit(30 << 20).read_to_vec().map_err(|_| "image download interrupted".to_string())
+    let bytes = resp.body_mut().with_config().limit(30 << 20).read_to_vec().map_err(|_| "image download interrupted".to_string())?;
+    if crate::catalog::looks_like_image(&bytes) {
+        return Ok(bytes);
+    }
+    // ScreenScraper answers a text (not an error code): "NOMEDIA" when it has none, else a passing
+    // word (quota, maintenance, too many threads).
+    let said = String::from_utf8_lossy(&bytes[..bytes.len().min(200)]).to_ascii_uppercase();
+    Err(if said.contains("NOMEDIA") { NO_IMAGE } else { "ScreenScraper did not send the image" }.to_string())
+}
+
+const NO_IMAGE: &str = "ScreenScraper has no such image";
+
+/// A failure that may be gone the next time (no network, the quota used up): the picture is asked
+/// again later, and there is no use in asking for the next one now.
+fn passing(e: &str) -> bool {
+    let answered = e.strip_prefix("image answered ").and_then(|c| c.parse::<u16>().ok());
+    match answered {
+        Some(code) => !matches!(code, 400 | 404 | 410),
+        None => ["image unreachable", "image download interrupted", "ScreenScraper did not send"].iter().any(|w| e.starts_with(w)),
+    }
+}
+
+/// Frees RUNNING however a run ends: after a panic it stayed taken, and nothing was fetched again
+/// until Borne was started anew.
+struct Running(Shared);
+impl Drop for Running {
+    fn drop(&mut self) {
+        RUNNING.store(false, Ordering::SeqCst);
+        if status_get().running {
+            status_set(&self.0, |s| s.running = false);
+        }
+    }
 }
 
 /// The record without the credentials ScreenScraper puts in its media addresses.
@@ -421,6 +452,7 @@ fn relocalize(app: &Shared) {
     }
     let app = app.clone();
     std::thread::spawn(move || {
+        let running = Running(app.clone());
         while RELOCALIZE.swap(false, Ordering::SeqCst) {
             for (i, key) in app.db.ss_record_keys().iter().enumerate() {
                 if let Some(rec) = app.db.ss_record(key).and_then(|j| serde_json::from_str::<Value>(&j).ok()) {
@@ -431,7 +463,7 @@ fn relocalize(app: &Shared) {
                 }
             }
         }
-        RUNNING.store(false, Ordering::SeqCst);
+        drop(running);
         app.emit(json!({ "type": "library" }));
     });
 }
@@ -812,6 +844,28 @@ pub fn choose_system_pic(app: &Shared, slug: &str, choice: &Value) -> Result<(),
     Ok(())
 }
 
+/// Games whose pictures were cut short (see `passing`): "ss_missing.<group>".
+const MISSING: &str = "ss_missing.";
+
+/// Their pictures, from the records kept (no new lookup).
+fn fetch_missing(app: &Shared, c: &Credentials) {
+    for (setting, _) in app.db.settings_with_prefix(MISSING) {
+        let key = setting[MISSING.len()..].to_string();
+        let Some(rec) = app.db.ss_record(&key).and_then(|r| serde_json::from_str::<Value>(&r).ok()) else {
+            app.db.delete_setting(&setting);
+            continue;
+        };
+        if STOP.load(Ordering::SeqCst) {
+            return;
+        }
+        fetch_game(app, c, &key, &rec);
+        app.emit(json!({ "type": "media", "group_key": key }));
+        if app.db.setting(&setting).is_some() {
+            return; // still no network, or no quota left
+        }
+    }
+}
+
 /// Fetches and stores one game's media from its ScreenScraper record.
 /// `rec` is the redacted record; the scans follow the interface language.
 fn fetch_game(app: &Shared, c: &Credentials, group_key: &str, rec: &Value) -> usize {
@@ -856,9 +910,16 @@ fn fetch_game(app: &Shared, c: &Credentials, group_key: &str, rec: &Value) -> us
                 }
                 stored += 1;
             }
-            Err(e) => app.db.log("screenscraper", &format!("{kind} of {group_key}: {e}")),
+            Err(e) => {
+                app.db.log("screenscraper", &format!("{kind} of {group_key}: {e}"));
+                if passing(&e) {
+                    app.db.set_setting(&format!("{MISSING}{group_key}"), "1");
+                    return stored;
+                }
+            }
         }
     }
+    app.db.delete_setting(&format!("{MISSING}{group_key}"));
     // The gameplay video is only noted here (redacted address): it is downloaded the first
     // time the game is shown with the video background, see `video`.
     let video =
@@ -1007,6 +1068,9 @@ fn spine_span(g: &image::GrayImage, ar: f64) -> Option<(u32, u32)> {
 /// Saturn, Mega-CD and Dreamcast covers whose left band was taken for a case hinge.
 fn refetch_fronts(app: &Shared, c: &Credentials) {
     for key in app.db.ss_record_keys() {
+        if STOP.load(Ordering::SeqCst) {
+            return;
+        }
         let (slug, flag) = (key.split(':').next().unwrap_or(""), format!("front_v3.{key}"));
         let damaged = matches!(slug, "wii" | "wiiu" | "3ds" | "nds" | "xbox360") && app.db.setting(&format!("front_v2.{key}")).is_none()
             || matches!(slug, "saturn" | "segacd" | "dc" | "neo-geo-cd");
@@ -1026,7 +1090,9 @@ fn refetch_fronts(app: &Shared, c: &Credentials) {
                 }
                 Err(e) => {
                     app.db.log("screenscraper", &format!("front of {key}: {e}"));
-                    continue; // tried again next time
+                    if passing(&e) {
+                        return; // tried again next time
+                    }
                 }
             }
         }
@@ -1034,6 +1100,9 @@ fn refetch_fronts(app: &Shared, c: &Credentials) {
     }
     // Their spines too: the white band on top of a Wii or 3DS spine was trimmed the same way.
     for key in app.db.ss_record_keys() {
+        if STOP.load(Ordering::SeqCst) {
+            return;
+        }
         let flag = format!("side_v3.{key}");
         if !matches!(key.split(':').next(), Some("wii" | "wiiu" | "3ds" | "nds" | "xbox360")) || app.db.setting(&flag).is_some() {
             continue;
@@ -1048,7 +1117,9 @@ fn refetch_fronts(app: &Shared, c: &Credentials) {
                 Ok((path, w, h)) => app.db.set_media(&key, "side", &path.to_string_lossy(), w, h, &format!("ss|{}", redact(url))),
                 Err(e) => {
                     app.db.log("screenscraper", &format!("spine of {key}: {e}"));
-                    continue;
+                    if passing(&e) {
+                        return;
+                    }
                 }
             }
         } else if let Some(ar) = app.db.media(&key, "front").filter(|m| m.h > 0).map(|m| m.w as f64 / m.h as f64) {
@@ -1140,6 +1211,9 @@ pub fn recut_cd_fronts(app: &Shared) {
 /// rest: taken once from the kept records.
 fn fetch_shots(app: &Shared, c: &Credentials) {
     for key in app.db.ss_record_keys() {
+        if STOP.load(Ordering::SeqCst) {
+            return;
+        }
         let flag = format!("shots_v1.{key}");
         if app.db.setting(&flag).is_some() {
             continue;
@@ -1147,14 +1221,15 @@ fn fetch_shots(app: &Shared, c: &Credentials) {
         let Some(rec) = app.db.ss_record(&key).and_then(|r| serde_json::from_str::<Value>(&r).ok()) else { continue };
         let medias: Vec<Value> = rec["jeu"]["medias"].as_array().cloned().unwrap_or_default();
         let regions = ui_regions(&ui_lang(app));
-        let mut failed = false;
         for (kind, ty) in [("shot", "ss"), ("shot-title", "sstitle")] {
             let Some(url) = pick(&medias, &[ty], &regions) else { continue };
             match download(c, url).and_then(|b| crate::media::store(app, &key, kind, &b)) {
                 Ok((path, w, h)) => app.db.set_media(&key, kind, &path.to_string_lossy(), w, h, &format!("ss|{}", redact(url))),
                 Err(e) => {
                     app.db.log("screenscraper", &format!("{kind} of {key}: {e}"));
-                    failed = true;
+                    if passing(&e) {
+                        return; // tried again next time
+                    }
                 }
             }
         }
@@ -1165,9 +1240,7 @@ fn fetch_shots(app: &Shared, c: &Credentials) {
                 app.db.set_media(&key, "video", "", 0, 0, &stamp);
             }
         }
-        if !failed {
-            app.db.set_setting(&flag, "1");
-        }
+        app.db.set_setting(&flag, "1");
     }
 }
 
@@ -1197,6 +1270,10 @@ pub fn start(app: &Shared, again: bool) {
     std::thread::Builder::new()
         .name("borne-screenscraper".into())
         .spawn(move || {
+            let running = Running(app.clone());
+            // Before anything is fetched: a stop asked from now on is heard.
+            STOP.store(false, Ordering::SeqCst);
+            PAUSED.store(false, Ordering::SeqCst);
             let keys: Vec<String> = app
                 .db
                 .group_keys()
@@ -1225,8 +1302,7 @@ pub fn start(app: &Shared, again: bool) {
             recut_spines(&app, &c);
             refetch_fronts(&app, &c);
             fetch_shots(&app, &c);
-            STOP.store(false, Ordering::SeqCst);
-            PAUSED.store(false, Ordering::SeqCst);
+            fetch_missing(&app, &c);
             status_set(&app, |s| {
                 s.threads = threads;
                 s.paused = false;
@@ -1281,11 +1357,11 @@ pub fn start(app: &Shared, again: bool) {
             status_set(&app, |s| s.paused = false);
             status_set(&app, |s| s.running = false);
             // Games ScreenScraper knows as one: their versions joined.
-            crate::catalog::merge_groups(&app);
+            crate::catalog::join_versions(&app);
             app.emit(json!({ "type": "library" }));
             let st = status_get();
             app.db.log("screenscraper", &format!("{} of {} game(s) found", st.found, st.done));
-            RUNNING.store(false, Ordering::SeqCst);
+            drop(running);
             // The language changed during the run: its scans now.
             relocalize(&app);
         })
@@ -1582,5 +1658,27 @@ mod tests {
         let picture = bytes.starts_with(&[0x89, b'P', b'N', b'G']) || bytes.starts_with(&[0xFF, 0xD8]);
         assert!(picture && bytes.len() > 1000, "a real picture ({} bytes)", bytes.len());
         eprintln!("record {id}: {} media, a picture of {} KB downloaded", medias.len(), bytes.len() / 1024);
+    }
+
+    #[test]
+    fn a_picture_is_asked_again_only_when_it_may_come() {
+        for e in ["image unreachable (network)", "image answered 430", "image answered 503", "ScreenScraper did not send the image"] {
+            assert!(passing(e), "{e}");
+        }
+        for e in ["image answered 404", NO_IMAGE, "unreadable image (x)", "unexpected media address"] {
+            assert!(!passing(e), "{e}");
+        }
+    }
+
+    #[test]
+    fn a_run_that_breaks_leaves_the_place_to_the_next() {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        RUNNING.store(true, Ordering::SeqCst);
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _running = Running(app.clone());
+            panic!("a picture the reader cannot take");
+        }));
+        assert!(!RUNNING.load(Ordering::SeqCst));
     }
 }

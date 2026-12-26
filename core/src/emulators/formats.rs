@@ -200,6 +200,13 @@ pub(super) fn vita_pkg_installed(app: &Shared, found: &Found, rom: &Path) -> Res
 /// A PS Vita game's title ID (PCSE00001…), from the param.sfo of its .vpk (a zip), when Vita3K
 /// has it installed already (`ux0/app/<ID>` in its file system).
 pub(super) fn vita_installed(data: &Path, vpk: &Path) -> Option<String> {
+    vita_title_id(vpk).filter(|tid| data.join("ux0/app").join(tid).is_dir())
+}
+
+/// A PS Vita game's title ID, from the param.sfo of its .vpk (a zip) or of its folder.
+pub fn vita_title_id(rom: &Path) -> Option<String> {
+    let dir = vita_content(rom);
+    let vpk = dir.as_deref().unwrap_or(rom);
     let sfo = if vpk.is_dir() {
         std::fs::read(vpk.join("sce_sys/param.sfo")).ok()?
     } else {
@@ -211,7 +218,7 @@ pub(super) fn vita_installed(data: &Path, vpk: &Path) -> Option<String> {
     };
     let tid = crate::savesync::sfo_value(&sfo, "TITLE_ID")?;
     let ok = tid.len() == 9 && tid.chars().all(|c| c.is_ascii_alphanumeric());
-    (ok && data.join("ux0/app").join(&tid).is_dir()).then_some(tid)
+    ok.then_some(tid)
 }
 
 /// The title ID of a CIA, read from its TMD (CIA header, then certificate chain and ticket,

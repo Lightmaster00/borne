@@ -432,8 +432,12 @@ async fn serve_pipes(conn: iroh::endpoint::Connection, port: u16) {
         match recv_frame(&mut recv).await {
             Ok(Msg::Pipe { .. }) => {
                 tokio::spawn(async move {
-                    if let Ok(sock) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
-                        pipe(sock, send, recv).await;
+                    // The host's emulator may still be opening its game: the friend's waits.
+                    for _ in 0..60 {
+                        if let Ok(sock) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
+                            return pipe(sock, send, recv).await;
+                        }
+                        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
                     }
                 });
             }
@@ -561,7 +565,10 @@ async fn friend_word(app: Shared, profile: String, peer: String, accepted: bool)
     if let Ok(conn) = ep.connect(target, ALPN).await {
         if let Ok((mut send, _)) = conn.open_bi().await {
             let msg = if accepted { Msg::FriendOk { peer: me } } else { Msg::Friend { peer: me } };
-            let _ = send_msg(&mut send, &msg).await;
+            // The connection closes with this function: only once the word has reached them.
+            if send_msg(&mut send, &msg).await.is_ok() {
+                let _ = tokio::time::timeout(std::time::Duration::from_secs(20), send.stopped()).await;
+            }
         }
     }
 }
@@ -624,9 +631,10 @@ pub fn serve(app: &Shared, profile: &str) -> Result<(), String> {
     if list.iter().any(|p| p == profile) {
         return Ok(());
     }
+    // Noted once it listens: a failure is tried again.
+    let ep = endpoint(app, profile)?;
     list.push(profile.to_string());
     drop(served);
-    let ep = endpoint(app, profile)?;
     let app = app.clone();
     let profile = profile.to_string();
     runtime().spawn(async move {
@@ -682,7 +690,14 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
             // The same game and the same emulator on both sides, or one clear word: each plays
             // the file of its own RomM, found here by the invitation's SHA-1 — the two libraries
             // do not share their identifiers.
-            let mine = sha1.as_deref().and_then(|s| app.db.game_by_sha1(s));
+            // Another profile is playing here now (a child's, perhaps): the question is not for it.
+            if app.active_profile().is_none_or(|p| p.id != profile) {
+                let _ = send_msg(&mut send, &Msg::Decline { game, reason: Some("no answer".into()) }).await;
+                conn.closed().await;
+                return;
+            }
+            // (A child's library does not show the games above its age: they are not in it.)
+            let mine = sha1.as_deref().and_then(|s| app.db.game_by_sha1(s)).filter(|g| crate::kids::may_play(&app, g.rom_id));
             let problem = match &mine {
                 None => Some("your friend's game is not in your library".to_string()),
                 Some(g) => match core_for(&app, g) {

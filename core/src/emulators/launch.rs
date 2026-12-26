@@ -895,6 +895,8 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     // A .cia is installed into Azahar once, then its installed program is what starts.
     if p.id == "azahar" && rom.extension().map(|x| x.eq_ignore_ascii_case("cia")).unwrap_or(false) {
         let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
+        // (On a Mac, the card it is installed on is the profile's own first.)
+        crate::savesync::claim(app, &profile, &p.id);
         rom = cia_installed(app, &profile, &found, &rom)?;
     }
     // A game on several discs: its playlist for an emulator that reads one, disc 1 for another
