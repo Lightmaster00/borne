@@ -113,8 +113,11 @@ fn with_language(old: Option<Vec<u8>>, bios: Bios, language: &str) -> Vec<u8> {
 /// patch that lets them through).
 const LOCKED: &[(u32, &[&str], &str)] = &[
     // Need for Speed: Most Wanted (SLES-53559): its texts are there in ten languages, but its
-    // program turns anything but English, Italian and Spanish into English.
-    (0xCA2A_1B04, &["fr", "de", "nl"], "patch=0,EE,00312A04,word,0000102D\n"),
+    // program turns anything but English, Italian and Spanish into English (first line). The
+    // police voices are on the disc in those three only, and the game sets up its table of sounds
+    // once they are loaded: without them, the scenes (safe house, shops) play from a table that
+    // was never made. Second line: the voices, and only them, stay in English.
+    (0xCA2A_1B04, &["fr", "de", "nl"], "patch=0,EE,00312A04,word,0000102D\npatch=0,EE,001A3CDC,word,0000102D\n"),
 ];
 
 /// The patch this game needs to start in this language, if any.
@@ -216,7 +219,10 @@ mod tests {
 
     #[test]
     fn a_locked_language_is_let_through() {
-        assert!(language_patch(0xCA2A_1B04, "fr").unwrap().starts_with("patch=0,EE,00312A04,"));
+        let patch = language_patch(0xCA2A_1B04, "fr").unwrap();
+        assert!(patch.starts_with("patch=0,EE,00312A04,"));
+        // Its voices are not on the disc in French: they are kept in English.
+        assert!(patch.lines().any(|l| l == "patch=0,EE,001A3CDC,word,0000102D"));
         // Those the edition speaks already, and any other game: nothing to patch.
         assert_eq!(language_patch(0xCA2A_1B04, "it"), None);
         assert_eq!(language_patch(0x1234_5678, "fr"), None);

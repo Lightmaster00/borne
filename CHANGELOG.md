@@ -7,6 +7,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 ## Next (in `dev`)
 
 - PlayStation 1 and 2: the buttons chosen in Borne are the only ones the emulator hears. A binding left from before in PCSX2 or DuckStation, or a controller profile set for the game in PCSX2, went on in their place
+- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) in French or German: the police voices stay in English, the texts in the language chosen. The disc has no voices in these languages, and the game could crash on entering the safe house or a shop
 - Wii U and PS Vita: the buttons chosen in Borne reach the emulator, which kept its own (PS Vita: L and R included, from the emulator's second start)
 - A console whose emulator does not take Borne's buttons (Nintendo DS with melonDS, Xbox 360) says so in Settings → Consoles
 - The diagnostic report holds the buttons PCSX2 was given
