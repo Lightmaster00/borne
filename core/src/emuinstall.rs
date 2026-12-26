@@ -759,13 +759,32 @@ fn unpack_release(app: &Shared, program: &str, version: &str, url: &str, sha256:
     }
     let exe = dir.join(exe.strip_prefix(&staging).map_err(|_| "unexpected program path")?);
     app.db.set_setting(&format!("emu_install.{program}"), &json!({ "version": version, "exe": exe }).to_string());
-    for e in std::fs::read_dir(&base).into_iter().flatten().flatten() {
-        if e.path() != dir {
-            let _ = std::fs::remove_dir_all(e.path());
-        }
+    let (a, id) = (app.clone(), program.to_string());
+    if crate::emulators::starting_or_playing() {
+        // A game started during the download runs on the old version: removed once it ends.
+        std::thread::spawn(move || {
+            while crate::emulators::starting_or_playing() {
+                std::thread::sleep(Duration::from_secs(5));
+            }
+            remove_old_versions(&a, &id);
+        });
+    } else {
+        remove_old_versions(&a, &id);
     }
     app.db.log("emulators", &format!("{program} {version} installed"));
     Ok(())
+}
+
+/// Every version of a program but the one installed now (and one being unpacked).
+fn remove_old_versions(app: &Shared, program: &str) {
+    let base = root(app).join(program);
+    let Some(exe) = installed(app, program).and_then(|v| v["exe"].as_str().map(PathBuf::from)) else { return };
+    for e in std::fs::read_dir(&base).into_iter().flatten().flatten() {
+        let p = e.path();
+        if !exe.starts_with(&p) && p.extension().is_none_or(|x| x != "part") {
+            let _ = std::fs::remove_dir_all(p);
+        }
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -1039,5 +1058,20 @@ mod tests {
         std::env::set_var("BORNE_EMU_MIRROR", "http://127.0.0.1:1");
         assert_eq!(net("https://api.github.com/repos/x"), "http://127.0.0.1:1/api.github.com/repos/x");
         std::env::remove_var("BORNE_EMU_MIRROR");
+    }
+
+    #[test]
+    fn the_version_installed_is_the_only_one_kept() {
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        let base = root(&app).join("eden");
+        for v in ["1.0", "1.1", "1.2.part"] {
+            std::fs::create_dir_all(base.join(v)).unwrap();
+        }
+        let exe = base.join("1.1/eden");
+        std::fs::write(&exe, b"x").unwrap();
+        app.db.set_setting("emu_install.eden", &json!({ "version": "1.1", "exe": exe }).to_string());
+        remove_old_versions(&app, "eden");
+        assert_eq!((base.join("1.0").exists(), base.join("1.1").exists(), base.join("1.2.part").exists()), (false, true, true));
     }
 }

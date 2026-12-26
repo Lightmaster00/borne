@@ -224,6 +224,8 @@ Window {
     // normally). B hides the offer until the next game.
     property var resumeCard: null        // { rom_id, state: string|null, modified, picture }
     property bool resumeDismissed: false
+    // A game just ended: the offer read again with the library, even when it was already the first.
+    property bool resumeDue: false
     function loadResumeCard() {
         const prevRom = resumeCard ? resumeCard.rom_id : -1
         resumeCard = null
@@ -472,6 +474,11 @@ Window {
         if (body !== null && body !== undefined) xhr.setRequestHeader("Content-Type", "application/json")
         xhr.send(body === null || body === undefined ? null : JSON.stringify(body))
     }
+    // The core's own words for an error (`api` gives them in the interface's language), to tell one
+    // from another.
+    function coreError(xhr) {
+        try { return JSON.parse(xhr.responseText).error || "" } catch (e) { return "" }
+    }
     function fileUrl(path, version) {
         return path ? apiBase + "/file?path=" + encodeURIComponent(path) + (version ? "&v=" + encodeURIComponent(version) : "") : ""
     }
@@ -558,7 +565,7 @@ Window {
             Cases.setRatios(shapes)
             consoles = out
             // The console filtered went away (hidden in Settings → Consoles): every console again.
-            if (consoleFilter && !out.some(c => c.slug === consoleFilter)) consoleFilter = ""
+            if (consoleFilter && !out.some(c => c.slug === consoleFilter)) { picking = false; folder = null; relayout() }
         })
     }
     // First import: an empty library being filled by its first sync is shown once its games and
@@ -643,6 +650,7 @@ Window {
             libShownSeq = seq
             libEtag = xhr ? (xhr.getResponseHeader("ETag") || "") : ""
             rows = r
+            if (resumeDue) { resumeDue = false; loadResumeCard() }
             followSide()
             loadMs = Date.now() - t0
             ready = true
@@ -1104,7 +1112,7 @@ Window {
         if (m.event === "invite") {
             menu.open(qsTr("%1 invites you to %2").arg(m.from || qsTr("A friend")).arg(m.name), "",
                 [{ id: "join", label: qsTr("Join") }, { id: "decline", label: qsTr("Decline") }],
-                function (c) { win.api("POST", "/api/v1/netplay/respond", { invite: m.invite, game: m.game, accept: c === "join" }, function () {}) })
+                function (c) { win.api("POST", "/api/v1/netplay/respond", { invite: m.invite, game: m.game, accept: c === "join" }, function () {}) }, 0, "decline")
         } else if (m.event === "answer" && !m.accepted) toasts.show(CoreText.tr(m.error || "declined"), "error")
         else if (m.event === "start_failed") toasts.show(CoreText.tr(m.error), "error")
     }
@@ -1156,6 +1164,7 @@ Window {
                 launchNote = s && s.saving ? qsTr("Sending the save to RomM…") : ""
                 launchPhase = "ending"; launchEnded.restart()
             }
+            resumeDue = true
             reloadGame(); libReload.restart()
         }
     }
@@ -1401,9 +1410,9 @@ Window {
     function enterLibrary(profile, code) {
         if (!code && leaveCode) code = leaveCode
         leaveCode = ""
-        api("POST", "/api/v1/profiles/" + profile.id + "/activate", code ? { code: code } : {}, function (r, err) {
+        api("POST", "/api/v1/profiles/" + profile.id + "/activate", code ? { code: code } : {}, function (r, err, xhr) {
             // Leaving a child profile: the parent code, then again.
-            if (err && err.indexOf("parent code") >= 0) {
+            if (err && coreError(xhr) === "parent code needed") {
                 enteringProfile = ""
                 askParentCode(qsTr("Leaving a child profile asks the parent code."), function (c) { if (c) win.enterLibrary(profile, c) })
                 return
@@ -1477,9 +1486,9 @@ Window {
     function profileLogin(username, profileId) {
         nameEntry.open(qsTr("Password for %1").arg(username), "", function (pw) {
             toasts.show(qsTr("Connecting %1…").arg(username), "info")
-            api("POST", "/api/v1/profiles/login", { username: username, password: pw, profile_id: profileId }, function (p, err) {
+            api("POST", "/api/v1/profiles/login", { username: username, password: pw, profile_id: profileId }, function (p, err, xhr) {
                 if (err) {
-                    toasts.show(err === "wrong user name or password" ? qsTr("Wrong user name or password.") : qsTr("RomM: %1").arg(err), "error")
+                    toasts.show(coreError(xhr) === "wrong user name or password" ? qsTr("Wrong user name or password.") : qsTr("RomM: %1").arg(err), "error")
                     showProfiles()
                     return
                 }

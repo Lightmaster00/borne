@@ -425,6 +425,16 @@ pub struct GameUpsert {
     pub extra: Option<String>,
 }
 
+/// Whether the database cannot be opened for a reason that passes (a full disk, a file held by
+/// another process, a folder not readable): it is sound, and must not be replaced by a new one.
+pub fn will_pass(e: &rusqlite::Error) -> bool {
+    use rusqlite::ErrorCode::*;
+    matches!(
+        e.sqlite_error_code(),
+        Some(DiskFull | DatabaseBusy | DatabaseLocked | CannotOpen | ReadOnly | PermissionDenied | SystemIoFailure | OutOfMemory)
+    )
+}
+
 impl Db {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
         let conn = Connection::open(path)?;
@@ -433,9 +443,10 @@ impl Db {
         conn.pragma_update(None, "foreign_keys", "ON")?;
         conn.execute_batch(SCHEMA)?;
         migrate(&conn)?;
+        // (Only a change is written: Borne still opens on a full disk.)
         conn.execute(
             "INSERT INTO settings(key, value) VALUES ('schema_version', ?1)
-             ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE value <> excluded.value",
             params![SCHEMA_VERSION.to_string()],
         )?;
         // The operations log only serves recent history: it must not grow forever.
@@ -704,6 +715,19 @@ impl Db {
             covers.clear();
         }
         covers
+    }
+
+    /// The games whose cover is not on disk, or is an older one (as `upsert_games` returns them):
+    /// a download cut, Borne closed before the end of the first sync.
+    pub fn covers_missing(&self) -> Vec<(i64, String, String)> {
+        let c = self.r();
+        let mut st = c.prepare("SELECT rom_id, cover_remote, cover_stamp, cover_local FROM games WHERE cover_remote IS NOT NULL").unwrap();
+        let rows: Vec<(i64, String, Option<String>, Option<String>)> =
+            st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect();
+        rows.into_iter()
+            .filter(|(_, remote, stamp, local)| stamp.as_ref() != Some(remote) || !local.as_ref().is_some_and(|p| Path::new(p).exists()))
+            .map(|(id, remote, _, _)| (id, remote.clone(), remote))
+            .collect()
     }
 
     pub fn game_extra(&self, rom_id: i64) -> Option<String> {
@@ -1399,5 +1423,39 @@ mod tests {
         db.update_download(a, "failed", 5, 10, Some("connection reset"));
         let again = db.enqueue_download(1).unwrap();
         assert_eq!(db.downloads().iter().map(|d| (d.id, d.state.as_str())).collect::<Vec<_>>(), [(again, "queued")]);
+    }
+
+    #[test]
+    fn a_cover_cut_or_changed_is_asked_again() {
+        let db = Db::memory();
+        let d = tempfile::tempdir().unwrap();
+        let game = |id: i64, cover: Option<&str>| GameUpsert {
+            rom_id: id,
+            platform_slug: "gba".into(),
+            name: format!("G{id}"),
+            cover_remote: cover.map(String::from),
+            ..Default::default()
+        };
+        db.upsert_games(&[game(1, Some("/a?ts=1")), game(2, Some("/b?ts=1")), game(3, None), game(4, Some("/d?ts=2"))], 1);
+        let file = d.path().join("1.png");
+        std::fs::write(&file, b"x").unwrap();
+        db.set_cover(1, &file.to_string_lossy(), "/a?ts=1");
+        db.set_cover(4, &file.to_string_lossy(), "/d?ts=1");
+        let ids = || db.covers_missing().into_iter().map(|c| c.0).collect::<Vec<_>>();
+        assert_eq!(ids(), vec![2, 4]);
+        std::fs::remove_file(&file).unwrap();
+        assert_eq!(ids(), vec![1, 2, 4]);
+    }
+
+    #[test]
+    fn only_a_damaged_database_is_replaced() {
+        let failed = |code: i32| rusqlite::Error::SqliteFailure(rusqlite::ffi::Error::new(code), None);
+        for code in [rusqlite::ffi::SQLITE_FULL, rusqlite::ffi::SQLITE_BUSY, rusqlite::ffi::SQLITE_CANTOPEN, rusqlite::ffi::SQLITE_IOERR] {
+            assert!(will_pass(&failed(code)));
+        }
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("borne.db");
+        std::fs::write(&path, vec![b'x'; 8192]).unwrap();
+        assert!(!will_pass(&Db::open(&path).err().unwrap()));
     }
 }

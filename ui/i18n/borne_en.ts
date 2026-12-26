@@ -1768,6 +1768,14 @@
         <source>this game cannot be played online with its emulator</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>%1: this device's copy could not be kept in the archive (%2): not replaced</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>

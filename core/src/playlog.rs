@@ -121,6 +121,7 @@ pub fn flush(app: &Shared) {
     // RomM out of reach: kept for next time. RomM skips one it already has (same start).
     let key = queue_key(&p.id);
     let mut q: Vec<Value> = app.db.setting(&key).and_then(|v| serde_json::from_str(&v).ok()).unwrap_or_default();
+    let read = q.clone();
     while !q.is_empty() {
         let n = q.len().min(100);
         match client.play_sessions(device.as_deref(), &q[..n]) {
@@ -141,10 +142,13 @@ pub fn flush(app: &Shared) {
             }
         }
     }
-    if q.is_empty() {
+    // A game may have ended while these were sent: its session, queued meanwhile, stays.
+    let mut kept: Vec<Value> = app.db.setting(&key).and_then(|v| serde_json::from_str(&v).ok()).unwrap_or_default();
+    kept.retain(|s| !read.contains(s) || q.contains(s));
+    if kept.is_empty() {
         app.db.delete_setting(&key);
     } else {
-        app.db.set_setting(&key, &Value::Array(q).to_string());
+        app.db.set_setting(&key, &Value::Array(kept).to_string());
     }
 
     // Screenshots, folder by game.
@@ -199,5 +203,29 @@ mod tests {
         let since = SystemTime::now() - std::time::Duration::from_secs(60);
         let found = new_pictures(&[d.path().to_path_buf(), d.path().join("missing")], since);
         assert_eq!(found, vec![sub.join("new.png")]);
+    }
+
+    #[test]
+    fn a_session_ended_while_others_are_sent_is_not_lost() {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        app.paths.ensure().unwrap();
+        let (a, first) = (std::sync::Arc::new(std::sync::Mutex::new(None::<Shared>)), json!({ "rom_id": 1, "start_time": "a" }));
+        let (later, seen) = (json!({ "rom_id": 2, "start_time": "b" }), a.clone());
+        let both = json!([first, later]).to_string();
+        let base = crate::romm::fake(move |_, _, _| {
+            // The game ends now, the first session on its way.
+            seen.lock().unwrap().as_ref().unwrap().db.set_setting("playq.p", &both);
+            (200, json!({ "created_count": 1, "skipped_count": 0 }).to_string().into_bytes())
+        });
+        *a.lock().unwrap() = Some(app.clone());
+        app.db.set_setting("romm_url", &base);
+        app.db.add_profile("p", "Light").unwrap();
+        app.db.set_paired("p", "light", 1, "");
+        app.db.set_setting("active_profile", "p");
+        crate::secrets::store(&app.paths, "p", "t").unwrap();
+        app.db.set_setting("playq.p", &json!([first]).to_string());
+        flush(&app);
+        assert_eq!(app.db.setting("playq.p"), Some(json!([later]).to_string()));
     }
 }

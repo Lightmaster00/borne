@@ -298,6 +298,7 @@ fn sync(app: &Shared) -> Result<(), RommError> {
         fetch_collections(app, &client);
         crate::mine::sync(app, &client);
         crate::elsewhere::refresh(app);
+        fetch_covers(app, &client, app.db.covers_missing());
         crate::media::prefetch(app, &client);
         crate::screenscraper::start(app, false);
         crate::hygiene::after_sync(app);

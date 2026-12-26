@@ -176,6 +176,8 @@ function entries() {
         ["the file could not be read: {}", qsTr("the file could not be read: %1")],
         ["no file chooser on this system: type the file's path", qsTr("no file chooser on this system: type the file's path")],
         ["no file chosen", qsTr("no file chosen")],
+        ["{}: this device's copy could not be kept in the archive ({}): not replaced", qsTr("%1: this device's copy could not be kept in the archive (%2): not replaced")],
+        ["{}: RomM's copy could not be kept in the archive ({}): not replaced", qsTr("%1: RomM's copy could not be kept in the archive (%2): not replaced")],
         ["RomM has no such file for this console", qsTr("RomM has no such file for this console")],
         // RomM, profiles
         ["wrong user name or password", qsTr("wrong user name or password")],

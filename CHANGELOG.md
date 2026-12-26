@@ -10,6 +10,17 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 - Need for Speed: Most Wanted (PlayStation 2, SLES-53559) in French or German: the police voices stay in English, the texts in the language chosen. The disc has no voices in these languages, and the game could crash on entering the safe house or a shop
 - Wii U and PS Vita: the buttons chosen in Borne reach the emulator, which kept its own (PS Vita: L and R included, from the emulator's second start)
 - A console whose emulator does not take Borne's buttons (Nintendo DS with melonDS, Xbox 360) says so in Settings → Consoles
+- GameCube: a game's saves go to RomM and come back. Dolphin adds the disc's region to the name of its memory card, and Borne looked for it without
+- GameCube: players 2 to 4 have a controller plugged in
+- Leaving a child profile asks the parent code in every language, not in English only
+- A save erased from this device comes back from RomM at the next start of its game, and no save is replaced when its copy cannot be kept in the archive
+- Games on several discs whose discs are separate on RomM, or played from the network: the discs are within reach of an emulator installed as a Flatpak
+- The covers a cut connection or Borne closed too early left out are fetched at the next sync
+- An emulator updated while a game is starting no longer loses its files under the game
+- A full disk no longer makes Borne start again from an empty library
+- A game that crashed after a while counts as played, in the statistics and in a child's daily time; a session ended while others were being sent to RomM is no longer lost
+- "Resume" on the home follows the last game even when it was already the first
+- Declining a friend's invitation with B tells them; hiding a console whose games are shown goes back to the list; giving up the choice of a system file no longer asks for its path; a controller switched off no longer leaves the game's case turning
 - The diagnostic report holds the buttons PCSX2 was given
 
 ## 0.4.1 (2026-12-24)

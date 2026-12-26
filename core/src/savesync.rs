@@ -7,7 +7,8 @@
 //! What is synced, per emulator (each game has its own files, so nothing is shared between games):
 //! - RetroArch: the battery save `<game>.srm` and the save states `<game>.state*`, sent with the
 //!   core's name as the emulator, as RomM's own player (EmulatorJS) does;
-//! - Dolphin: the game's own memory card (`GC/cards/<game>.raw`, set by Borne);
+//! - Dolphin: the game's own memory card (`GC/cards/<game>.<region>.raw`: set by Borne, the region
+//!   added by Dolphin), as `<game>.raw`;
 //! - DuckStation: the game's own memory card (`memcards/<game>_1.mcd`, cards per game file);
 //! - PCSX2: a memory card per game (`memcards/<game>.ps2`, set by Borne);
 //! - Eden and Citron: the game's save folder in the emulated console (by its title id), as a zip;
@@ -233,6 +234,25 @@ pub fn dolphin_card(app: &Shared, profile: &str, rom: &Path) -> PathBuf {
     app.paths.profiles().join(profile).join("dolphin/GC/cards").join(format!("{}.raw", stem(rom)))
 }
 
+/// The file Dolphin really keeps that card in: it puts the disc's region before the extension
+/// (`Game.EUR.raw`, Dolphin's GetMemcardPath). The region read on the disc, else the card already
+/// there. None: a disc that does not say (a .gcz), not played here yet.
+fn dolphin_card_file(app: &Shared, profile: &str, rom: &Path) -> Option<PathBuf> {
+    let card = dolphin_card(app, profile, rom);
+    let name = stem(rom);
+    // A region already at the end of the name is replaced, not doubled.
+    let name = [".USA", ".JAP", ".EUR", ".DEV"].iter().find_map(|r| name.strip_suffix(r)).unwrap_or(&name);
+    let of = |region: &str| card.with_file_name(format!("{name}.{region}.raw"));
+    if let Some(id) = crate::cheats::disc_id(rom) {
+        return Some(of(match id.as_bytes()[3] {
+            b'E' | b'N' => "USA",
+            b'J' | b'K' | b'W' => "JAP",
+            _ => "EUR",
+        }));
+    }
+    ["EUR", "USA", "JAP"].iter().map(|r| of(r)).filter(|p| p.is_file()).max_by_key(|p| mtime(p))
+}
+
 /// What is synced for this game with this emulator (save states are listed apart).
 pub fn items(app: &Shared, profile: &str, system: &str, program: &str, rom: &Path) -> Vec<Item> {
     let base = app.paths.profiles().join(profile);
@@ -245,7 +265,9 @@ pub fn items(app: &Shared, profile: &str, system: &str, program: &str, rom: &Pat
             remote_name: format!("{st}.srm"),
             folder: false,
         }],
-        "dolphin" => vec![Item { kind: "saves", local: dolphin_card(app, profile, rom), remote_name: format!("{st}.raw"), folder: false }],
+        "dolphin" => dolphin_card_file(app, profile, rom)
+            .map(|local| vec![Item { kind: "saves", local, remote_name: format!("{st}.raw"), folder: false }])
+            .unwrap_or_default(),
         "duckstation" => {
             let name = format!("{st}_1.mcd");
             vec![Item { kind: "saves", local: data.join("data/duckstation/memcards").join(&name), remote_name: name, folder: false }]
@@ -525,20 +547,23 @@ pub fn parse_time(s: &str) -> i64 {
     days * 86400 + (c[0] as i64) * 3600 + (c[1] as i64) * 60 + c.get(2).copied().unwrap_or(0.0) as i64 - offset
 }
 
-/// Copies a local file or folder to the profile's archive before it is replaced.
-fn archive(app: &Shared, profile: &str, item: &Item) {
-    let dir = app.paths.profiles().join(profile).join("archive").join(item.kind);
-    if std::fs::create_dir_all(&dir).is_err() {
-        return;
+/// Copies a local file or folder to the profile's archive before it is replaced. An error (a full
+/// disk): it is not to be replaced.
+fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
+    if hash(item).is_none() {
+        return Ok(()); // nothing there
     }
-    let dest = dir.join(format!("{}.{}", item.remote_name, now()));
-    if item.folder {
-        if let Ok(z) = zip_dir(&item.local) {
-            let _ = crate::paths::write_atomic(dest, z);
+    let kept = || -> Result<(), String> {
+        let dir = app.paths.profiles().join(profile).join("archive").join(item.kind);
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let dest = dir.join(format!("{}.{}", item.remote_name, now()));
+        if item.folder {
+            crate::paths::write_atomic(dest, zip_dir(&item.local)?).map_err(|e| e.to_string())
+        } else {
+            std::fs::copy(&item.local, dest).map(|_| ()).map_err(|e| e.to_string())
         }
-    } else if item.local.is_file() {
-        let _ = std::fs::copy(&item.local, dest);
-    }
+    };
+    kept().map_err(|e| format!("{}: this device's copy could not be kept in the archive ({e}): not replaced", item.remote_name))
 }
 
 fn zip_dir(dir: &Path) -> Result<Vec<u8>, String> {
@@ -604,7 +629,10 @@ fn take(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, re
     // With the device's id, RomM notes that this device now has that version.
     let dev = dev.filter(|_| it.kind == "saves").map(|d| format!("?device_id={}", crate::romm::percent_encode(d))).unwrap_or_default();
     client.fetch_to_file(&format!("/api/{}/{remote_id}/content{dev}", it.kind), &tmp, 512 << 20).map_err(|e| e.to_string())?;
-    archive(app, profile, it);
+    if let Err(e) = archive(app, profile, it) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
     if it.folder {
         let staging = it.local.with_extension("borne-new");
         let _ = std::fs::remove_dir_all(&staging);
@@ -619,12 +647,18 @@ fn take(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, re
     Ok(())
 }
 
-/// Keeps RomM's copy in the archive before this device's replaces it (nothing is lost).
-fn archive_remote(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, remote_id: i64) {
+/// Keeps RomM's copy in the archive before this device's replaces it (nothing is lost). An error:
+/// it is not to be replaced. One gone from RomM has nothing left to keep.
+fn archive_remote(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, remote_id: i64) -> Result<(), String> {
     let dir = app.paths.profiles().join(profile).join("archive").join(it.kind);
-    if std::fs::create_dir_all(&dir).is_ok() {
-        let dest = dir.join(format!("{}.romm.{}", it.remote_name.replace(['/', '\\'], "_"), now()));
-        let _ = client.fetch_to_file(&format!("/api/{}/{remote_id}/content", it.kind), &dest, 512 << 20);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let dest = dir.join(format!("{}.romm.{}", it.remote_name.replace(['/', '\\'], "_"), now()));
+    match client.fetch_to_file(&format!("/api/{}/{remote_id}/content", it.kind), &dest, 512 << 20) {
+        Ok(_) | Err(crate::romm::RommError::Http(404, _)) => Ok(()),
+        Err(e) => {
+            let _ = std::fs::remove_file(&dest);
+            Err(format!("{}: RomM's copy could not be kept in the archive ({e}): not replaced", it.remote_name))
+        }
     }
 }
 
@@ -780,11 +814,13 @@ fn settle(
         let key = state_key(profile, rom_id, &it);
         let prev = last(app, &key);
         let remote_time = parse_time(remote["updated_at"].as_str().unwrap_or(""));
-        if remote_time <= prev["remote"].as_i64().unwrap_or(0) {
+        let local_hash = hash(&it);
+        // A save gone from this device (an emulator's folder erased) comes back, seen before or not.
+        let gone = it.kind == "saves" && local_hash.is_none();
+        if remote_time <= prev["remote"].as_i64().unwrap_or(0) && !gone {
             continue;
         }
         let id = remote["id"].as_i64().ok_or("asset without id")?;
-        let local_hash = hash(&it);
         let local_changed = local_hash.is_some() && local_hash.as_deref() != prev["hash"].as_str();
         if local_changed {
             if it.kind == "states" {
@@ -798,7 +834,7 @@ fn settle(
                     Some("here") => {
                         // This device's copy goes to RomM after the game, RomM's kept in the
                         // archive.
-                        archive_remote(app, client, profile, &it, id);
+                        archive_remote(app, client, profile, &it, id)?;
                         let mut v = prev.clone();
                         v["remote"] = json!(remote_time);
                         v["force"] = json!(true);
@@ -977,7 +1013,7 @@ pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Res
         match choice {
             "here" => {
                 if remote_id > 0 {
-                    archive_remote(app, &client, profile, &it, remote_id);
+                    archive_remote(app, &client, profile, &it, remote_id)?;
                 }
                 let mut n = v.clone();
                 n["conflict"] = Value::Null;
@@ -1214,6 +1250,58 @@ mod tests {
         assert!(resolve(&app, "p", 1, &json!({ "01006A800016E000.zip": "there" })).unwrap().is_empty());
         assert_eq!(std::fs::read(dir.join("system_data.bin")).unwrap(), b"all the fighters");
         assert_eq!(std::fs::read_dir(app.paths.profiles().join("p/archive/saves")).unwrap().count(), 1);
+    }
+
+    /// Dolphin adds the disc's region to the card's name: the file Borne sends and brings back.
+    #[test]
+    fn a_gamecube_card_is_the_one_dolphin_keeps_and_comes_back_when_lost() {
+        let sent = std::sync::Arc::new(std::sync::Mutex::new(0));
+        let s = sent.clone();
+        let base = crate::romm::fake(move |m, path, _| match (m, path.split('?').next().unwrap()) {
+            ("GET", "/api/saves") => {
+                let there = json!([{ "id": 7, "file_name": "Melee.raw", "updated_at": "2026-12-01T10:00:00Z" }]);
+                (200, if *s.lock().unwrap() > 0 { there } else { json!([]) }.to_string().into_bytes())
+            }
+            ("GET", "/api/saves/7/content") => (200, b"card".to_vec()),
+            ("POST", "/api/saves") => {
+                *s.lock().unwrap() += 1;
+                (200, json!({ "id": 7, "updated_at": "2026-12-01T10:00:00Z" }).to_string().into_bytes())
+            }
+            _ => (404, vec![]),
+        });
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        app.paths.ensure().unwrap();
+        app.db.set_setting("romm_url", &base);
+        app.db.add_profile("p", "Light").unwrap();
+        app.db.set_paired("p", "light", 1, "");
+        app.db.set_setting("active_profile", "p");
+        crate::secrets::store(&app.paths, "p", "t").unwrap();
+        let rom = root.path().join("Melee.iso");
+        for (id, region) in [("GALE01", "USA"), ("GALJ01", "JAP"), ("GALP01", "EUR")] {
+            std::fs::write(&rom, id).unwrap();
+            assert!(items(&app, "p", "ngc", "dolphin", &rom)[0].local.ends_with(format!("Melee.{region}.raw")));
+        }
+        let it = items(&app, "p", "ngc", "dolphin", &rom).remove(0);
+        assert_eq!(it.remote_name, "Melee.raw");
+        std::fs::create_dir_all(it.local.parent().unwrap()).unwrap();
+        std::fs::write(&it.local, b"card").unwrap();
+        assert_eq!(push(&app, "p", 1, "ngc", "dolphin", &rom, "dolphin"), Ok(1));
+        // A disc that does not say its region: the card already there.
+        std::fs::write(&rom, [0u8; 16]).unwrap();
+        assert_eq!(items(&app, "p", "ngc", "dolphin", &rom)[0].local, it.local);
+        assert!(items(&app, "p", "ngc", "dolphin", Path::new("/g/Other.gcz")).is_empty());
+        std::fs::write(&rom, "GALP01").unwrap();
+        // Erased here since: RomM's comes back, though it is not newer than what was sent.
+        std::fs::remove_file(&it.local).unwrap();
+        pull(&app, "p", 1, "ngc", "dolphin", &rom, "dolphin", &Value::Null).unwrap();
+        assert_eq!(std::fs::read(&it.local).unwrap(), b"card");
+        // An archive that cannot be written: the copy here is not replaced.
+        std::fs::write(app.paths.profiles().join("p/archive"), b"in the way").unwrap();
+        std::fs::write(&it.local, b"played since").unwrap();
+        let client = app.client().unwrap();
+        assert!(take(&app, &client, "p", &it, 7, None).is_err());
+        assert_eq!(std::fs::read(&it.local).unwrap(), b"played since");
     }
 
     #[test]
