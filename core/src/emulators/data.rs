@@ -76,7 +76,7 @@ pub fn xdg_env(app: &Shared, profile: &str, program: &str) -> Vec<(String, Strin
     ]
 }
 
-/// Sets keys in an INI file, keeping everything else (created when missing).
+/// Sets keys in an INI file, each on one line, keeping everything else (created when missing).
 pub fn ini_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String> {
     let text = std::fs::read_to_string(path).unwrap_or_default();
     let mut lines: Vec<String> = text.lines().map(String::from).collect();
@@ -95,8 +95,19 @@ pub fn ini_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String>
         };
         let end = lines[start + 1..].iter().position(|l| l.trim_start().starts_with('[')).map(|i| start + 1 + i).unwrap_or(lines.len());
         let line = format!("{key} = {value}");
-        match lines[start + 1..end].iter().position(|l| l.split('=').next().map(|k| k.trim() == *key).unwrap_or(false)) {
-            Some(i) => lines[start + 1 + i] = line,
+        let same = |l: &String| l.split('=').next().map(|k| k.trim() == *key).unwrap_or(false);
+        match lines[start + 1..end].iter().position(same) {
+            Some(i) => {
+                let at = start + 1 + i;
+                lines[at] = line;
+                // The same key again: PCSX2 and DuckStation read every line of a button as one
+                // more binding, and an older one would go on beside the button chosen in Borne.
+                for j in (at + 1..end).rev() {
+                    if same(&lines[j]) {
+                        lines.remove(j);
+                    }
+                }
+            }
             None => lines.insert(end, line),
         }
     }

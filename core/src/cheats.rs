@@ -605,6 +605,9 @@ pub fn ps2_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path, group_ke
     let on: Vec<String> =
         app.db.setting(&enabled_key(&profile(app), rom_id)).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
     let crc = ps2_crc(rom);
+    if crate::ps2::drop_input_profile(data, crc) > 0 {
+        app.db.log("pads", "PCSX2: the game had its own controls there, Borne's take their place");
+    }
     let locked = crc.and_then(|c| crate::ps2::language_patch(c, language));
     let any = !on.is_empty() || locked.is_some();
     let ini = data.join("PCSX2/inis/PCSX2.ini");

@@ -94,21 +94,35 @@ pub fn sdl3_guid(guid: &str, os_name: &str) -> String {
 
 /// Cemu's controller profile of player `slot`: a Wii U GamePad (player 1) or a Pro Controller on
 /// the SDL pad, buttons by place (the Wii U's A on the right), as Cemu's own defaults.
-pub(super) fn cemu_controller(data: &Path, slot: usize, rank: usize, guid: &str, name: &str, device: &str) -> Result<(), String> {
+pub(super) fn cemu_controller(
+    data: &Path,
+    slot: usize,
+    rank: usize,
+    guid: &str,
+    name: &str,
+    device: &str,
+    src: &dyn Fn(&str) -> Option<&'static str>,
+) -> Result<(), String> {
     // Cemu's numbers: the emulated buttons, and the pad's (SDL buttons 0-31, then ZL ZR, the
     // D-pad, then the axes: left stick 38/44 for X+/X-, 39/45 for Y+/Y-, right stick 40/46,
     // 41/47, triggers 42/43).
-    let pairs: &[(u32, u32)] = &[
-        (1, 1),   // A ← east
-        (2, 0),   // B ← south
-        (3, 3),   // X ← north
-        (4, 2),   // Y ← west
-        (5, 9),   // L
-        (6, 10),  // R
-        (7, 42),  // ZL ← left trigger
-        (8, 43),  // ZR ← right trigger
-        (9, 6),   // +
-        (10, 4),  // -
+    let number = |b: &str| match b {
+        "a" => 0,
+        "b" => 1,
+        "x" => 2,
+        "y" => 3,
+        "l" => 9,
+        "r" => 10,
+        "l2" => 42,
+        "r2" => 43,
+        "start" => 6,
+        _ => 4,
+    };
+    // The Wii U's buttons by place (its A on the right), each on the pad button the game's
+    // controls give it.
+    let chosen = [(1, "b"), (2, "a"), (3, "y"), (4, "x"), (5, "l"), (6, "r"), (7, "l2"), (8, "r2"), (9, "start"), (10, "select")];
+    let mut pairs: Vec<(u32, u32)> = chosen.iter().filter_map(|(m, b)| Some((*m, number(src(b)?)))).collect();
+    pairs.extend([
         (11, 11), // up
         (12, 12), // down
         (13, 13), // left
@@ -124,14 +138,14 @@ pub(super) fn cemu_controller(data: &Path, slot: usize, rank: usize, guid: &str,
         (23, 46),
         (24, 40),
         (27, 5), // home ← guide
-    ];
+    ]);
     let kind = if slot == 0 && device != "pro" { "Wii U GamePad" } else { "Wii U Pro Controller" };
     let mut x = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<emulated_controller>\n    <type>{kind}</type>\n    <controller>\n        <api>SDLController</api>\n        <uuid>{}_{guid}</uuid>\n        <display_name>{}</display_name>\n        <rumble>0</rumble>\n        <axis><deadzone>0.25</deadzone><range>1</range></axis>\n        <rotation><deadzone>0.25</deadzone><range>1</range></rotation>\n        <trigger><deadzone>0.25</deadzone><range>1</range></trigger>\n        <mappings>\n",
         rank.saturating_sub(1),
         name.replace(['<', '>', '&'], "")
     );
-    for (m, b) in pairs {
+    for (m, b) in &pairs {
         x.push_str(&format!("            <entry><mapping>{m}</mapping><button>{b}</button></entry>\n"));
     }
     x.push_str("        </mappings>\n    </controller>\n</emulated_controller>\n");
@@ -160,7 +174,7 @@ mod cemu_tests {
         let text = std::fs::read_to_string(cfg.join("settings.xml")).unwrap();
         assert!(text.contains("<console_language>1</console_language>") && text.matches("<console_language>").count() == 1, "{text}");
         assert!(text.contains("<check_update>false</check_update>"));
-        cemu_controller(&data, 0, 1, &g, "Pad", "").unwrap();
+        cemu_controller(&data, 0, 1, &g, "Pad", "", &|b| crate::controls::BUTTONS.iter().find(|x| x.0 == b).map(|x| x.0)).unwrap();
         let x = std::fs::read_to_string(cfg.join("controllerProfiles/controller0.xml")).unwrap();
         assert!(x.contains("<type>Wii U GamePad</type>") && x.contains(&format!("<uuid>0_{g}</uuid>")));
         assert!(x.contains("<entry><mapping>1</mapping><button>1</button></entry>"), "A on the east button");

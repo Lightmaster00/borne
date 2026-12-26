@@ -113,13 +113,34 @@ fn with_language(old: Option<Vec<u8>>, bios: Bios, language: &str) -> Vec<u8> {
 /// patch that lets them through).
 const LOCKED: &[(u32, &[&str], &str)] = &[
     // Need for Speed: Most Wanted (SLES-53559): its texts are there in ten languages, but its
-    // program turns anything but English, Italian and Spanish into English.
-    (0xCA2A_1B04, &["fr", "de", "nl"], "patch=0,EE,00312A04,word,0000102D\n"),
+    // program turns anything but English, Italian and Spanish into English (first line). The
+    // police voices are on the disc in those three only, and the game sets up its table of sounds
+    // once they are loaded: without them, the scenes (safe house, shops) play from a table that
+    // was never made. Second line: the voices, and only them, stay in English.
+    (0xCA2A_1B04, &["fr", "de", "nl"], "patch=0,EE,00312A04,word,0000102D\npatch=0,EE,001A3CDC,word,0000102D\n"),
 ];
 
 /// The patch this game needs to start in this language, if any.
 pub fn language_patch(crc: u32, language: &str) -> Option<&'static str> {
     LOCKED.iter().find(|(c, l, _)| *c == crc && l.contains(&language)).map(|x| x.2)
+}
+
+/// A game's own controls in PCSX2 (`InputProfileName` in its gamesettings/<serial>_<CRC>.ini, kept
+/// from PCSX2's own windows) are read in place of those Borne writes: that choice is taken away,
+/// the profile itself kept. `crc` None (not an .iso): every game's. Returns the files changed.
+pub fn drop_input_profile(data: &Path, crc: Option<u32>) -> usize {
+    let mut changed = 0;
+    for e in std::fs::read_dir(data.join("PCSX2/gamesettings")).into_iter().flatten().flatten() {
+        let path = e.path();
+        let name = e.file_name().to_string_lossy().to_uppercase();
+        let ours = name.ends_with(".INI") && crc.is_none_or(|c| name.ends_with(&format!("{c:08X}.INI")));
+        let Some(text) = ours.then(|| std::fs::read_to_string(&path).ok()).flatten() else { continue };
+        let kept: Vec<&str> = text.lines().filter(|l| l.split('=').next().is_none_or(|k| k.trim() != "InputProfileName")).collect();
+        if kept.len() != text.lines().count() && crate::paths::write_atomic(&path, kept.join("\n") + "\n").is_ok() {
+            changed += 1;
+        }
+    }
+    changed
 }
 
 /// Before a game: the BIOS PCSX2 starts with, and its language.
@@ -149,6 +170,22 @@ pub fn console(app: &Shared, data: &Path, regions: &str, language: &str) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_games_own_profile_in_pcsx2_gives_way() {
+        let d = std::env::temp_dir().join(format!("borne-ps2-profile-{}", std::process::id()));
+        let g = d.join("PCSX2/gamesettings");
+        std::fs::create_dir_all(&g).unwrap();
+        let text = "[EmuCore]\nInputProfileName = mine\nEnableCheats = true\n";
+        std::fs::write(g.join("SLES-53559_CA2A1B04.ini"), text).unwrap();
+        std::fs::write(g.join("SLES-00001_00000001.ini"), text).unwrap();
+        assert_eq!(drop_input_profile(&d, Some(0xCA2A_1B04)), 1);
+        assert_eq!(std::fs::read_to_string(g.join("SLES-53559_CA2A1B04.ini")).unwrap(), "[EmuCore]\nEnableCheats = true\n");
+        assert_eq!(std::fs::read_to_string(g.join("SLES-00001_00000001.ini")).unwrap(), text);
+        assert_eq!(drop_input_profile(&d, Some(0xCA2A_1B04)), 0);
+        assert_eq!(drop_input_profile(&d.join("none"), None), 0);
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     /// A BIOS image of three files: RESET, ROMDIR, ROMVER.
     fn rom(ver: &str) -> Vec<u8> {
@@ -182,7 +219,10 @@ mod tests {
 
     #[test]
     fn a_locked_language_is_let_through() {
-        assert!(language_patch(0xCA2A_1B04, "fr").unwrap().starts_with("patch=0,EE,00312A04,"));
+        let patch = language_patch(0xCA2A_1B04, "fr").unwrap();
+        assert!(patch.starts_with("patch=0,EE,00312A04,"));
+        // Its voices are not on the disc in French: they are kept in English.
+        assert!(patch.lines().any(|l| l == "patch=0,EE,001A3CDC,word,0000102D"));
         // Those the edition speaks already, and any other game: nothing to patch.
         assert_eq!(language_patch(0xCA2A_1B04, "it"), None);
         assert_eq!(language_patch(0x1234_5678, "fr"), None);

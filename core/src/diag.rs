@@ -265,6 +265,14 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
         let _ = writeln!(r, "the same controller twice (places left out): {:?}", p.mirrors);
         let _ = writeln!(r, "steam lays a Nintendo pad out by: {}", if crate::pad::steam_by_letters() { "letters" } else { "place" });
     }
+    // The buttons the PlayStation 2's emulator was given last, as it reads them.
+    let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
+    let ini = crate::emulators::data_dir(app, &profile, "pcsx2").join("PCSX2/inis/PCSX2.ini");
+    let text = std::fs::read_to_string(ini).unwrap_or_default();
+    let pad: Vec<&str> = text.lines().skip_while(|l| l.trim() != "[Pad1]").take_while(|l| !l.trim().is_empty()).collect();
+    if !pad.is_empty() {
+        let _ = writeln!(r, "\n--- PCSX2, player 1 ---\n{}", pad.join("\n"));
+    }
     let _ = writeln!(r, "hardware: {}", crate::hardware::to_json(&crate::consoles::hardware(app)));
     r.push_str(&switch_report(app));
     let _ = writeln!(r, "\n--- log ---");

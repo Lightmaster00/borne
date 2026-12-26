@@ -7518,6 +7518,10 @@
         <source>Choose ✕</source>
         <translation>选择 ✕</translation>
     </message>
+    <message>
+        <source>%1 reads your controller by itself: these buttons change nothing there.</source>
+        <translation>%1 会自行读取手柄：此处的按键设置对它无效。</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>

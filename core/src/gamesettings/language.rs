@@ -113,7 +113,7 @@ pub fn language_apply(program: &str, data: &Path, userdir: &Path, code: &str) ->
         // PS Vita: Vita3K's config.yml, which it makes at its first start (its folder: macOS, then
         // Linux's per-profile one).
         "vita3k" => {
-            for path in [data.join("config.yml"), data.with_file_name("config.yml"), userdir.join("config/Vita3K/config.yml")] {
+            for path in super::pads::vita_configs(data, userdir) {
                 let Ok(text) = std::fs::read_to_string(&path) else { continue };
                 let new = vita_language(&text, sony_language(code));
                 if new != text {

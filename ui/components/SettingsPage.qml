@@ -370,6 +370,8 @@ Item {
         // Controls: this console's own over those for every game.
         if (consoleControls && consoleControls.console === c.slug && (devOn || consoleControls.options.some(o => o.key === "device"))) {
             rows.push(group(qsTr("Controls")))
+            if (!consoleControls.applies)
+                rows.push(note("ctl-none", qsTr("%1 reads your controller by itself: these buttons change nothing there.").arg(consoleControls.emulator || c.name)))
             Controls.rows(consoleControls, devOn, qsTr("every game")).filter(r => devOn || r.id === "ctl:device").forEach(r => rows.push(r))
         }
         const sf = sysOf(c.slug)
