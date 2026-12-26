@@ -64,6 +64,16 @@ pub fn controllers_as(
     if program == "shadps4" {
         return if players.is_empty() { Ok(()) } else { shadps4_controls(data, src) };
     }
+    if program == "vita3k" {
+        for path in if players.is_empty() { vec![] } else { vita_configs(data, userdir).to_vec() } {
+            let Ok(text) = std::fs::read_to_string(&path) else { continue };
+            let new = vita_controls(&text, src);
+            if new != text {
+                crate::paths::write_atomic(&path, new).map_err(|e| e.to_string())?;
+            }
+        }
+        return Ok(());
+    }
     // Cemu: the GamePad on player 1's pad, Pro Controllers for the others (their GUIDs as SDL 3
     // gives them, emulators/launch.rs). The settings that skip its first-start wizard come with it.
     if program == "cemu" {
@@ -76,7 +86,15 @@ pub fn controllers_as(
         }
         for (slot, p) in players.iter().take(8).enumerate() {
             if let Some(g) = p.guid.as_deref() {
-                cemu_controller(data, slot, p.rank.max(1), g, &p.name, if slot == 0 { device } else { "" })?;
+                cemu_controller(
+                    data,
+                    slot,
+                    p.rank.max(1),
+                    g,
+                    &p.name,
+                    if slot == 0 { device } else { "" },
+                    if slot == 0 { src } else { &same },
+                )?;
             }
         }
         return Ok(());
@@ -235,6 +253,44 @@ pub(super) fn shadps4_controls(data: &Path, src: &dyn Fn(&str) -> Option<&'stati
         }
     }
     crate::paths::write_atomic(dir.join("default.ini"), &t).map_err(|e| e.to_string())
+}
+
+/// Vita3K's `controller-binds` (config.yml): for each button of a standard pad, by SDL's numbers,
+/// the pad button that gives it; its triggers are written -4 and -5. Settings it has not made yet,
+/// or in another form, are left alone.
+pub(super) fn vita_controls(text: &str, src: &dyn Fn(&str) -> Option<&'static str>) -> String {
+    let n = |b: &str| match b {
+        "a" => 0,
+        "b" => 1,
+        "x" => 2,
+        "y" => 3,
+        "select" => 4,
+        "start" => 6,
+        "l" => 9,
+        "r" => 10,
+        "l2" => -4,
+        _ => -5,
+    };
+    let mut lines: Vec<String> = text.lines().map(String::from).collect();
+    let Some(at) = lines.iter().position(|l| l.trim_end() == "controller-binds:") else { return text.to_string() };
+    let count = lines[at + 1..].iter().take_while(|l| l.trim_start().starts_with("- ")).count();
+    if count < 15 {
+        return text.to_string();
+    }
+    for logical in ["a", "b", "x", "y", "select", "start", "l", "r"] {
+        // A button given by none keeps its own: Vita3K has no number for "none" that every
+        // version takes.
+        let Some(pad) = src(logical) else { continue };
+        let line = &mut lines[at + 1 + n(logical) as usize];
+        let indent = line.len() - line.trim_start().len();
+        *line = format!("{}- {}", " ".repeat(indent), n(pad));
+    }
+    lines.join("\n") + if text.ends_with('\n') { "\n" } else { "" }
+}
+
+/// Where Vita3K keeps its settings: macOS, then Linux's per-profile folder.
+pub(super) fn vita_configs(data: &Path, userdir: &Path) -> [PathBuf; 3] {
+    [data.join("config.yml"), data.with_file_name("config.yml"), userdir.join("config/Vita3K/config.yml")]
 }
 
 /// RPCS3's settings of one player (`Player N Input`), every control written: one left out stays

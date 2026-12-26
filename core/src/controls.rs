@@ -15,7 +15,8 @@ pub const BUTTONS: [(&str, u8); 10] =
 const OTHERS: [(&str, u8); 6] = [("up", 4), ("down", 5), ("left", 6), ("right", 7), ("l3", 14), ("r3", 15)];
 
 /// The programs whose controller Borne writes (the others read the pad as they find it).
-const APPLIES: [&str; 10] = ["retroarch", "dolphin", "pcsx2", "duckstation", "eden", "citron", "ryubing", "rpcs3", "azahar", "shadps4"];
+const APPLIES: [&str; 12] =
+    ["retroarch", "dolphin", "pcsx2", "duckstation", "eden", "citron", "ryubing", "rpcs3", "azahar", "shadps4", "cemu", "vita3k"];
 
 /// For each pad-space button (a, b, x, y, l, r, l2, r2, start, select), the pad button that gives
 /// it in this game, or None when the game's controls leave it on no button.
@@ -398,8 +399,9 @@ pub fn view(app: &Shared, group: &str, program: &str) -> Value {
         );
     }
     json!({
-        "applies": level != "game" || APPLIES.contains(&program),
-        "stick": level != "game" || program == "retroarch",
+        "applies": program.is_empty() && level != "game" || APPLIES.contains(&program),
+        "stick": program.is_empty() && level != "game" || program == "retroarch",
+        "emulator": crate::emulators::program(program).map(|p| p.name.clone()),
         "program": program,
         "pads": pads,
         "options": options,

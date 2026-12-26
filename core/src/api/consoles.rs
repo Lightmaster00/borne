@@ -74,13 +74,13 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         }
         // A console's controls (between every game's and a game's own).
         (Method::Get, ["api", "v1", "consoles", slug, "controls"]) => {
-            ok(req, crate::controls::view(app, &crate::controls::console_group(slug), ""))
+            ok(req, crate::controls::view(app, &crate::controls::console_group(slug), &console_program(app, slug)))
         }
         (Method::Post, ["api", "v1", "consoles", slug, "controls"]) => {
             let b = body_json(&mut req);
             let group = crate::controls::console_group(slug);
             match controls_change(app, &group, &b) {
-                Ok(()) => ok(req, crate::controls::view(app, &group, "")),
+                Ok(()) => ok(req, crate::controls::view(app, &group, &console_program(app, slug))),
                 Err(x) => err(req, 400, &x),
             }
         }
@@ -197,4 +197,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         },
         _ => Some(req),
     }
+}
+
+/// The program that runs a console's games ("" when none is known).
+fn console_program(app: &Shared, slug: &str) -> String {
+    crate::emulators::chosen(app, slug).map(|e| e.program).unwrap_or_default()
 }

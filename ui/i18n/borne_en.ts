@@ -7518,6 +7518,10 @@
         <source>Choose ✕</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>%1 reads your controller by itself: these buttons change nothing there.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Shelf</name>

@@ -463,3 +463,61 @@ fn first_run_windows_are_skipped() {
     assert!(r.contains("infoBoxEnabledWelcome = false"));
     let _ = std::fs::remove_dir_all(d);
 }
+
+/// PCSX2 reads every line of a button ("Cross = …" twice is two bindings): one left from before,
+/// the player's own in PCSX2, kept its button whatever was chosen in Borne.
+#[test]
+fn ps2_buttons_chosen_replace_every_older_binding() {
+    let d = std::env::temp_dir().join(format!("borne-ps2-twice-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let ini = d.join("PCSX2/inis/PCSX2.ini");
+    std::fs::create_dir_all(ini.parent().unwrap()).unwrap();
+    std::fs::write(
+        &ini,
+        "[Pad1]\nType = DualShock2\nCross = Keyboard/K\nCross = SDL-0/FaceSouth\nCircle = Keyboard/L\nCircle = SDL-0/FaceEast\n\n\
+         [GameList]\nRecursivePaths = /a\nRecursivePaths = /b\n\n[Pad2]\nCross = SDL-1/FaceSouth\n",
+    )
+    .unwrap();
+    let pad = [PadRef { index: 0, name: "Pad".into(), guid: None, rank: 1 }];
+    controllers("pcsx2", &d, &d, &pad, &swapped).unwrap();
+    let t = std::fs::read_to_string(&ini).unwrap();
+    let one = &t[..t.find("[GameList]").unwrap()];
+    assert_eq!(one.matches("Cross = ").count(), 1, "{t}");
+    assert!(one.contains("Cross = SDL-0/FaceEast\n") && one.contains("Circle = SDL-0/FaceSouth\n"), "{t}");
+    assert_eq!(t.matches("RecursivePaths").count(), 2, "what Borne does not set is kept: {t}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn cemu_gets_the_games_controls() {
+    let d = std::env::temp_dir().join(format!("borne-cemu-src-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let data = d.join("cemu/data/Cemu");
+    let pad = [PadRef { index: 0, name: "Pad".into(), guid: Some("030000005e0400008e02000014010000".into()), rank: 1 }];
+    let read = || std::fs::read_to_string(cemu_config(&data).join("controllerProfiles/controller0.xml")).unwrap();
+    let entry = |m: u32, b: u32| format!("<mapping>{m}</mapping><button>{b}</button>");
+    controllers("cemu", &data, &d, &pad, &same).unwrap();
+    assert!(read().contains(&entry(1, 1)) && read().contains(&entry(2, 0)) && read().contains(&entry(7, 42)));
+    controllers("cemu", &data, &d, &pad, &swapped).unwrap();
+    assert!(read().contains(&entry(1, 0)) && read().contains(&entry(2, 1)), "{}", read());
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Vita3K keeps one number per button of a standard pad, in its own settings.
+#[test]
+fn vita3k_gets_the_games_controls() {
+    let text = "pref-path: x\ncontroller-binds:\n  - 0\n  - 1\n  - 2\n  - 3\n  - 4\n  - 5\n  - 6\n  - 7\n  - 8\n  - 9\n  - 10\n  - 11\n  - 12\n  - 13\n  - 14\nlog-level: 0\n";
+    assert_eq!(vita_controls(text, &same), text);
+    let t = vita_controls(text, &swapped);
+    assert!(t.starts_with("pref-path: x\ncontroller-binds:\n  - 1\n  - 0\n  - 2\n") && t.ends_with("  - 14\nlog-level: 0\n"), "{t}");
+    // Settings not made yet, or in a form not known: left alone.
+    assert_eq!(vita_controls("controller-binds: []\n", &swapped), "controller-binds: []\n");
+}
+
+fn swapped(b: &str) -> Option<&'static str> {
+    match b {
+        "a" => Some("b"),
+        "b" => Some("a"),
+        x => same(x),
+    }
+}

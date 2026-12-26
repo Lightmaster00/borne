@@ -1824,5 +1824,6 @@
  "PlayStation buttons": "PlayStation 按键",
  "Press the button you want for ✕ and the others follow, whatever Steam does with this controller": "按下你想用作 ✕ 的按键，其余按键随之确定，不受 Steam 对此手柄设置的影响",
  "Choose ✕": "选择 ✕",
- "the cross is on the bottom button or the right one": "✕ 只能设在下方或右侧的按键上"
+ "the cross is on the bottom button or the right one": "✕ 只能设在下方或右侧的按键上",
+ "%1 reads your controller by itself: these buttons change nothing there.": "%1 会自行读取手柄：此处的按键设置对它无效。"
 }

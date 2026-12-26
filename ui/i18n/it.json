@@ -1870,5 +1870,6 @@
  "PlayStation buttons": "Pulsanti PlayStation",
  "Press the button you want for ✕ and the others follow, whatever Steam does with this controller": "Premi il pulsante che vuoi per ✕ e gli altri lo seguono, qualunque cosa faccia Steam con questo controller",
  "Choose ✕": "Scegli ✕",
- "the cross is on the bottom button or the right one": "✕ va sul pulsante in basso o su quello a destra"
+ "the cross is on the bottom button or the right one": "✕ va sul pulsante in basso o su quello a destra",
+ "%1 reads your controller by itself: these buttons change nothing there.": "%1 legge il tuo controller da solo: questi pulsanti lì non cambiano nulla."
 }

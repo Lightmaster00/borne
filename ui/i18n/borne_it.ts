@@ -7518,6 +7518,10 @@
         <source>Choose ✕</source>
         <translation>Scegli ✕</translation>
     </message>
+    <message>
+        <source>%1 reads your controller by itself: these buttons change nothing there.</source>
+        <translation>%1 legge il tuo controller da solo: questi pulsanti lì non cambiano nulla.</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>

@@ -7518,6 +7518,10 @@
         <source>Choose ✕</source>
         <translation>✕を選ぶ</translation>
     </message>
+    <message>
+        <source>%1 reads your controller by itself: these buttons change nothing there.</source>
+        <translation>%1 はコントローラーを直接読み取ります。ここのボタン設定は反映されません。</translation>
+    </message>
 </context>
 <context>
     <name>Shelf</name>

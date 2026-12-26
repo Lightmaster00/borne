@@ -1824,5 +1824,6 @@
  "PlayStation buttons": "PlayStationのボタン",
  "Press the button you want for ✕ and the others follow, whatever Steam does with this controller": "✕にしたいボタンを押すと、Steamの設定に関係なく残りのボタンも決まります",
  "Choose ✕": "✕を選ぶ",
- "the cross is on the bottom button or the right one": "✕は下か右のボタンに割り当てます"
+ "the cross is on the bottom button or the right one": "✕は下か右のボタンに割り当てます",
+ "%1 reads your controller by itself: these buttons change nothing there.": "%1 はコントローラーを直接読み取ります。ここのボタン設定は反映されません。"
 }
