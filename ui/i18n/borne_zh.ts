@@ -1768,6 +1768,14 @@
         <source>this game cannot be played online with its emulator</source>
         <translation>此游戏使用当前模拟器无法在线游玩</translation>
     </message>
+    <message>
+        <source>%1: this device's copy could not be kept in the archive (%2): not replaced</source>
+        <translation>%1：无法将此设备的副本存入存档（%2）：未替换</translation>
+    </message>
+    <message>
+        <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
+        <translation>%1：无法将 RomM 的副本存入存档（%2）：未替换</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

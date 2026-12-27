@@ -123,6 +123,13 @@ pub fn controllers_as(
             dev,
         )?;
     }
+    // The GameCube's four ports: a controller for each player (6, Dolphin's number for it), nothing
+    // in the others. Dolphin's own default plugs the first alone: a second player had no pad.
+    if program == "dolphin" && !players.is_empty() {
+        let ports: Vec<(String, &str)> = (0..4).map(|n| (format!("SIDevice{n}"), if n < players.len() { "6" } else { "0" })).collect();
+        let v: Vec<(&str, &str, &str)> = ports.iter().map(|(k, x)| ("Core", k.as_str(), *x)).collect();
+        crate::emulators::ini_set(&userdir.join("Config/Dolphin.ini"), &v)?;
+    }
     if !players.is_empty() && matches!(program, "pcsx2" | "duckstation") {
         playstation_ports(program, data, players.len(), multitap)?;
     }

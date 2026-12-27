@@ -320,6 +320,25 @@ fn switch_update_and_dlc_folders_are_given_to_the_emulator() {
 }
 
 #[test]
+fn dolphin_plugs_a_gamecube_controller_for_each_player() {
+    let d = tempfile::tempdir().unwrap();
+    let pad = |i: usize| PadRef { index: i, name: "Pad".to_string(), guid: None, rank: i + 1 };
+    let same = |b: &str| crate::controls::BUTTONS.iter().find(|x| x.0 == b).map(|x| x.0);
+    let ports = || {
+        let t = std::fs::read_to_string(d.path().join("Config/Dolphin.ini")).unwrap();
+        (0..4)
+            .map(|n| t.lines().find_map(|l| l.strip_prefix(&format!("SIDevice{n}"))).unwrap().trim_matches([' ', '=']).to_string())
+            .collect::<Vec<_>>()
+            .join("")
+    };
+    controllers("dolphin", d.path(), d.path(), &[pad(0), pad(1), pad(2)], &same).unwrap();
+    assert_eq!(ports(), "6660");
+    // Alone again: the others are unplugged.
+    controllers("dolphin", d.path(), d.path(), &[pad(0)], &same).unwrap();
+    assert_eq!(ports(), "6000");
+}
+
+#[test]
 fn dolphin_learns_the_pads_it_listed() {
     let d = std::env::temp_dir().join(format!("borne-dolphin-seen-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);

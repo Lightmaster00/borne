@@ -20,7 +20,10 @@ Rectangle {
     anchors.fill: parent
     color: Qt.rgba(0.047, 0.051, 0.063, 0.6)
 
-    function open(t, sub, list, cb, at) {
+    // `at`: the item selected at first; `back`: what B answers (nothing, unless given).
+    property string backAnswer: ""
+    function open(t, sub, list, cb, at, back) {
+        backAnswer = back || ""
         title = t
         subtitle = sub || ""
         items = list
@@ -46,7 +49,11 @@ Rectangle {
             close()
             if (cb) cb(it.id)
         }
-        else if (a === "b" || a === "start" || a === "y") close()
+        else if (a === "b" || a === "start" || a === "y") {
+            const cb = backAnswer ? callback : null
+            close()
+            if (cb) cb(backAnswer)
+        }
     }
 
 

@@ -195,7 +195,11 @@ fn main() {
     );
     // A damaged database must not keep Borne from starting: it is set aside (kept for a bug
     // report) and a new one is made; the catalog comes back with the next sync.
+    // One that is only out of reach (a full disk) is left as it is, for the next start.
     let db = db::Db::open(&paths.db()).or_else(|e| {
+        if db::will_pass(&e) {
+            return Err(std::io::Error::other(e.to_string()));
+        }
         crate::logfile::write("main", &format!("unreadable local database: {e}; starting a new one"));
         let aside = paths.db().with_extension(format!("broken-{}", db::now()));
         std::fs::rename(paths.db(), &aside)?;

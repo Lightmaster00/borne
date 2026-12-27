@@ -470,7 +470,16 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                                 }
                             }
                         }
-                        EventType::Disconnected => held.clear(),
+                        EventType::Disconnected => {
+                            held.clear();
+                            // Its sticks let go with it: a case turned by it would turn for ever, and
+                            // its first push once back would do nothing.
+                            stick.retain(|(p, _), _| *p != pad_key);
+                            if (rx, ry) != (0.0, 0.0) {
+                                (rx, ry) = (0.0, 0.0);
+                                emit_stick(rx, ry);
+                            }
+                        }
                         _ => {}
                     }
                 }

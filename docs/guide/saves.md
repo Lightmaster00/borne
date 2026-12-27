@@ -31,6 +31,9 @@ Do not rely on save states alone for a long game.
 Most consoles take their save from RomM at once. For **Ryujinx (Ryubing)** and **Xbox 360**, the game must have
 saved once on the new device first; Borne then asks which save to keep.
 
+A **Wii U** game in a `.wud` or `.wux` file does not say which game it is: its saves stay on the computer that
+made them. A `.wua` file or a game in a folder does.
+
 ## Where the files are
 
 In [Borne's folder](install.md#where-things-are-kept), `profiles/<id>/` holds each profile's saves, and

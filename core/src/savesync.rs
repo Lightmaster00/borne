@@ -7,12 +7,15 @@
 //! What is synced, per emulator (each game has its own files, so nothing is shared between games):
 //! - RetroArch: the battery save `<game>.srm` and the save states `<game>.state*`, sent with the
 //!   core's name as the emulator, as RomM's own player (EmulatorJS) does;
-//! - Dolphin: the game's own memory card (`GC/cards/<game>.raw`, set by Borne);
+//! - Dolphin: the game's own memory card (`GC/cards/<game>.<region>.raw`: set by Borne, the region
+//!   added by Dolphin), as `<game>.raw`;
 //! - DuckStation: the game's own memory card (`memcards/<game>_1.mcd`, cards per game file);
 //! - PCSX2: a memory card per game (`memcards/<game>.ps2`, set by Borne);
 //! - Eden and Citron: the game's save folder in the emulated console (by its title id), as a zip;
 //! - RPCS3: the game's save folders (by the serial in its name), as zips;
-//! - shadPS4, Ryujinx, Xenia: the game's save folder (title id), as a zip.
+//! - shadPS4, Ryujinx, Xenia: the game's save folder (title id), as a zip;
+//! - Dolphin for the Wii, Azahar, Cemu, Vita3K: the game's save folder in the emulated console, named
+//!   by the id read in the game, as a zip (a Wii U .wud or .wux, encrypted, does not say its id).
 //!
 //! Offline, the game starts with the local copy; sends are retried at the next start.
 
@@ -223,6 +226,65 @@ fn switch_save_dir(data: &Path, tid: &str) -> Option<PathBuf> {
         .map(|u| u.join(tid))
 }
 
+/// The 3DS's SD card in Azahar's folder.
+const N3DS_CARD: &str = "sdmc/Nintendo 3DS";
+
+/// A 3DS game's title id, from its header: a cartridge (NCSD, its first partition) or a program
+/// alone (NCCH: a .cxi, or the .app a .cia was installed as).
+pub fn n3ds_title_id(rom: &Path) -> Option<u64> {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut f = std::fs::File::open(rom).ok()?;
+    let mut head = [0u8; 0x200];
+    f.read_exact(&mut head).ok()?;
+    if &head[0x100..0x104] == b"NCSD" {
+        let at = u32::from_le_bytes(head[0x120..0x124].try_into().ok()?) as u64 * 0x200;
+        f.seek(SeekFrom::Start(at)).ok()?;
+        f.read_exact(&mut head).ok()?;
+    }
+    let id = u64::from_le_bytes(head[0x118..0x120].try_into().ok()?);
+    (&head[0x100..0x104] == b"NCCH" && id != 0).then_some(id)
+}
+
+/// A Wii U game's title id: from the meta.xml or app.xml beside its program (a game in a folder), or
+/// the folder's name inside a .wua ("0005000010101c00_v0", in the archive's list of names).
+pub fn wiiu_title_id(rom: &Path) -> Option<u64> {
+    let ext = rom.extension()?.to_string_lossy().to_lowercase();
+    let hex16 = |s: &str| s.get(..16).and_then(|h| u64::from_str_radix(h, 16).ok());
+    if ext == "rpx" {
+        let code = rom.parent()?;
+        return [code.join("../meta/meta.xml"), code.join("app.xml")].iter().find_map(|p| {
+            let text = std::fs::read_to_string(p).ok()?;
+            let tag = text.split("<title_id").nth(1)?;
+            hex16(tag.split_once('>')?.1.trim_start())
+        });
+    }
+    if ext != "wua" {
+        return None;
+    }
+    // Its end (ZArchive's footer, big endian): where each section is, the names the third.
+    use std::io::{Read, Seek, SeekFrom};
+    let mut f = std::fs::File::open(rom).ok()?;
+    f.seek(SeekFrom::End(-144)).ok()?;
+    let mut foot = [0u8; 144];
+    f.read_exact(&mut foot).ok()?;
+    if foot[140..] != [0x16, 0x9f, 0x52, 0xd6] {
+        return None;
+    }
+    let be = |o: usize| u64::from_be_bytes(foot[o..o + 8].try_into().unwrap());
+    let (at, size) = (be(32), be(40));
+    if size > 64 << 20 {
+        return None;
+    }
+    f.seek(SeekFrom::Start(at)).ok()?;
+    let mut names = vec![0u8; size as usize];
+    f.read_exact(&mut names).ok()?;
+    // The game's own folder, not its update's (0005000e) nor its extra content's (0005000c).
+    names.windows(18).filter(|w| &w[16..] == b"_v").filter_map(|w| hex16(std::str::from_utf8(w).ok()?)).find(|t| {
+        let kind = t >> 32;
+        kind == 0x0005_0000 || kind == 0x0005_0002
+    })
+}
+
 /// Whether a Switch save's folder holds a save (not only the size the emulator writes beside it).
 fn has_save(dir: &Path) -> bool {
     walk(dir).iter().any(|f| f.file_name().map(|n| n != ".yuzu_save_size").unwrap_or(false))
@@ -231,6 +293,25 @@ fn has_save(dir: &Path) -> bool {
 /// Dolphin's memory card for this game (Borne points slot A to it).
 pub fn dolphin_card(app: &Shared, profile: &str, rom: &Path) -> PathBuf {
     app.paths.profiles().join(profile).join("dolphin/GC/cards").join(format!("{}.raw", stem(rom)))
+}
+
+/// The file Dolphin really keeps that card in: it puts the disc's region before the extension
+/// (`Game.EUR.raw`, Dolphin's GetMemcardPath). The region read on the disc, else the card already
+/// there. None: a disc that does not say (a .gcz), not played here yet.
+fn dolphin_card_file(app: &Shared, profile: &str, rom: &Path) -> Option<PathBuf> {
+    let card = dolphin_card(app, profile, rom);
+    let name = stem(rom);
+    // A region already at the end of the name is replaced, not doubled.
+    let name = [".USA", ".JAP", ".EUR", ".DEV"].iter().find_map(|r| name.strip_suffix(r)).unwrap_or(&name);
+    let of = |region: &str| card.with_file_name(format!("{name}.{region}.raw"));
+    if let Some(id) = crate::cheats::disc_id(rom) {
+        return Some(of(match id.as_bytes()[3] {
+            b'E' | b'N' => "USA",
+            b'J' | b'K' | b'W' => "JAP",
+            _ => "EUR",
+        }));
+    }
+    ["EUR", "USA", "JAP"].iter().map(|r| of(r)).filter(|p| p.is_file()).max_by_key(|p| mtime(p))
 }
 
 /// What is synced for this game with this emulator (save states are listed apart).
@@ -245,7 +326,43 @@ pub fn items(app: &Shared, profile: &str, system: &str, program: &str, rom: &Pat
             remote_name: format!("{st}.srm"),
             folder: false,
         }],
-        "dolphin" => vec![Item { kind: "saves", local: dolphin_card(app, profile, rom), remote_name: format!("{st}.raw"), folder: false }],
+        // The Wii's own memory: a folder per game, by the first four letters of its disc id.
+        "dolphin" if system == "wii" => match crate::cheats::disc_id(rom).map(|id| id[..4].to_string()) {
+            Some(id) => {
+                let hex: String = id.bytes().map(|b| format!("{b:02x}")).collect();
+                let dir = base.join("dolphin/Wii/title/00010000").join(hex).join("data");
+                vec![Item { kind: "saves", local: dir, remote_name: format!("{id}.zip"), folder: true }]
+            }
+            None => vec![],
+        },
+        // Azahar: the console's SD card.
+        "azahar" => match n3ds_title_id(rom) {
+            Some(t) => {
+                let dir = data
+                    .join(N3DS_CARD)
+                    .join("00000000000000000000000000000000/00000000000000000000000000000000/title")
+                    .join(format!("{:08x}/{:08x}/data", t >> 32, t & 0xffff_ffff));
+                vec![Item { kind: "saves", local: dir, remote_name: format!("{t:016X}.zip"), folder: true }]
+            }
+            None => vec![],
+        },
+        "cemu" => match wiiu_title_id(rom) {
+            Some(t) => {
+                let dir = data.join("mlc01/usr/save").join(format!("{:08x}/{:08x}/user", t >> 32, t & 0xffff_ffff));
+                vec![Item { kind: "saves", local: dir, remote_name: format!("{t:016X}.zip"), folder: true }]
+            }
+            None => vec![],
+        },
+        "vita3k" => match crate::emulators::vita_title_id(rom) {
+            Some(id) => {
+                let dir = data.join("ux0/user/00/savedata").join(&id);
+                vec![Item { kind: "saves", local: dir, remote_name: format!("{id}.zip"), folder: true }]
+            }
+            None => vec![],
+        },
+        "dolphin" => dolphin_card_file(app, profile, rom)
+            .map(|local| vec![Item { kind: "saves", local, remote_name: format!("{st}.raw"), folder: false }])
+            .unwrap_or_default(),
         "duckstation" => {
             let name = format!("{st}_1.mcd");
             vec![Item { kind: "saves", local: data.join("data/duckstation/memcards").join(&name), remote_name: name, folder: false }]
@@ -325,12 +442,16 @@ fn save_root(program: &str) -> Option<&'static str> {
         "ryubing" => "bis/user/save",
         "shadps4" => "savedata",
         "xenia" => "content",
+        // (The games installed from a .cia are on the same card, and go with it.)
+        "azahar" => N3DS_CARD,
+        "cemu" => "mlc01/usr/save",
+        "vita3k" => "ux0/user/00/savedata",
         _ => return None,
     })
 }
 
 /// Profiles never share saves. Most emulators keep theirs in each profile's own folder; on macOS,
-/// Eden, Citron, Ryujinx, RPCS3 and PCSX2 keep theirs in one folder for the whole Mac. Before a
+/// Eden, Citron, Ryujinx, RPCS3, PCSX2, Azahar, Cemu and Vita3K keep theirs in one folder for the whole Mac. Before a
 /// game, the saves there are set aside for the profile that last played (`profiles/<id>/stash/`)
 /// and the playing profile's own are put back, so a profile never sees, nor sends to its RomM
 /// account, another's saves.
@@ -525,20 +646,36 @@ pub fn parse_time(s: &str) -> i64 {
     days * 86400 + (c[0] as i64) * 3600 + (c[1] as i64) * 60 + c.get(2).copied().unwrap_or(0.0) as i64 - offset
 }
 
-/// Copies a local file or folder to the profile's archive before it is replaced.
-fn archive(app: &Shared, profile: &str, item: &Item) {
-    let dir = app.paths.profiles().join(profile).join("archive").join(item.kind);
-    if std::fs::create_dir_all(&dir).is_err() {
-        return;
+/// Copies a local file or folder to the profile's archive before it is replaced. An error (a full
+/// disk): it is not to be replaced.
+fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
+    if hash(item).is_none() {
+        return Ok(()); // nothing there
     }
-    let dest = dir.join(format!("{}.{}", item.remote_name, now()));
-    if item.folder {
-        if let Ok(z) = zip_dir(&item.local) {
-            let _ = crate::paths::write_atomic(dest, z);
+    let kept = || -> Result<(), String> {
+        let dir = app.paths.profiles().join(profile).join("archive").join(item.kind);
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let dest = dir.join(format!("{}.{}", item.remote_name, now()));
+        if item.folder {
+            crate::paths::write_atomic(dest, zip_dir(&item.local)?).map_err(|e| e.to_string())
+        } else {
+            std::fs::copy(&item.local, dest).map(|_| ()).map_err(|e| e.to_string())
         }
-    } else if item.local.is_file() {
-        let _ = std::fs::copy(&item.local, dest);
+    };
+    kept().map_err(|e| format!("{}: this device's copy could not be kept in the archive ({e}): not replaced", item.remote_name))
+}
+
+fn empty_dirs(dir: &Path) -> Vec<PathBuf> {
+    let mut out = vec![];
+    for p in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir() && !p.is_symlink()) {
+        if std::fs::read_dir(&p).is_ok_and(|mut d| d.next().is_none()) {
+            out.push(p);
+        } else {
+            out.extend(empty_dirs(&p));
+        }
     }
+    out.sort();
+    out
 }
 
 fn zip_dir(dir: &Path) -> Result<Vec<u8>, String> {
@@ -546,6 +683,10 @@ fn zip_dir(dir: &Path) -> Result<Vec<u8>, String> {
     {
         let mut z = zip::ZipWriter::new(&mut buf);
         let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+        // A folder a game made and left empty is part of its save too.
+        for d in empty_dirs(dir) {
+            z.add_directory(d.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/"), opts).map_err(|e| e.to_string())?;
+        }
         for f in walk(dir) {
             let rel = f.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/");
             z.start_file(rel, opts).map_err(|e| e.to_string())?;
@@ -604,7 +745,10 @@ fn take(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, re
     // With the device's id, RomM notes that this device now has that version.
     let dev = dev.filter(|_| it.kind == "saves").map(|d| format!("?device_id={}", crate::romm::percent_encode(d))).unwrap_or_default();
     client.fetch_to_file(&format!("/api/{}/{remote_id}/content{dev}", it.kind), &tmp, 512 << 20).map_err(|e| e.to_string())?;
-    archive(app, profile, it);
+    if let Err(e) = archive(app, profile, it) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
     if it.folder {
         let staging = it.local.with_extension("borne-new");
         let _ = std::fs::remove_dir_all(&staging);
@@ -619,12 +763,18 @@ fn take(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, re
     Ok(())
 }
 
-/// Keeps RomM's copy in the archive before this device's replaces it (nothing is lost).
-fn archive_remote(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, remote_id: i64) {
+/// Keeps RomM's copy in the archive before this device's replaces it (nothing is lost). An error:
+/// it is not to be replaced. One gone from RomM has nothing left to keep.
+fn archive_remote(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, remote_id: i64) -> Result<(), String> {
     let dir = app.paths.profiles().join(profile).join("archive").join(it.kind);
-    if std::fs::create_dir_all(&dir).is_ok() {
-        let dest = dir.join(format!("{}.romm.{}", it.remote_name.replace(['/', '\\'], "_"), now()));
-        let _ = client.fetch_to_file(&format!("/api/{}/{remote_id}/content", it.kind), &dest, 512 << 20);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let dest = dir.join(format!("{}.romm.{}", it.remote_name.replace(['/', '\\'], "_"), now()));
+    match client.fetch_to_file(&format!("/api/{}/{remote_id}/content", it.kind), &dest, 512 << 20) {
+        Ok(_) | Err(crate::romm::RommError::Http(404, _)) => Ok(()),
+        Err(e) => {
+            let _ = std::fs::remove_file(&dest);
+            Err(format!("{}: RomM's copy could not be kept in the archive ({e}): not replaced", it.remote_name))
+        }
     }
 }
 
@@ -663,6 +813,9 @@ pub fn pull(
         if switch_title(app, rom).is_none() {
             app.db.log("saves", &format!("game {rom_id}: its title id is unknown (file name, keys): its saves stay on this device"));
         }
+    }
+    if program == "cemu" && wiiu_title_id(rom).is_none() {
+        app.db.log("saves", &format!("game {rom_id}: this Wii U file does not say its title id: its saves stay on this device"));
     }
     // RPCS3: the folders it has not made here yet, by their names on RomM.
     if program == "rpcs3" {
@@ -780,11 +933,13 @@ fn settle(
         let key = state_key(profile, rom_id, &it);
         let prev = last(app, &key);
         let remote_time = parse_time(remote["updated_at"].as_str().unwrap_or(""));
-        if remote_time <= prev["remote"].as_i64().unwrap_or(0) {
+        let local_hash = hash(&it);
+        // A save gone from this device (an emulator's folder erased) comes back, seen before or not.
+        let gone = it.kind == "saves" && local_hash.is_none();
+        if remote_time <= prev["remote"].as_i64().unwrap_or(0) && !gone {
             continue;
         }
         let id = remote["id"].as_i64().ok_or("asset without id")?;
-        let local_hash = hash(&it);
         let local_changed = local_hash.is_some() && local_hash.as_deref() != prev["hash"].as_str();
         if local_changed {
             if it.kind == "states" {
@@ -798,7 +953,7 @@ fn settle(
                     Some("here") => {
                         // This device's copy goes to RomM after the game, RomM's kept in the
                         // archive.
-                        archive_remote(app, client, profile, &it, id);
+                        archive_remote(app, client, profile, &it, id)?;
                         let mut v = prev.clone();
                         v["remote"] = json!(remote_time);
                         v["force"] = json!(true);
@@ -977,7 +1132,7 @@ pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Res
         match choice {
             "here" => {
                 if remote_id > 0 {
-                    archive_remote(app, &client, profile, &it, remote_id);
+                    archive_remote(app, &client, profile, &it, remote_id)?;
                 }
                 let mut n = v.clone();
                 n["conflict"] = Value::Null;
@@ -1214,6 +1369,118 @@ mod tests {
         assert!(resolve(&app, "p", 1, &json!({ "01006A800016E000.zip": "there" })).unwrap().is_empty());
         assert_eq!(std::fs::read(dir.join("system_data.bin")).unwrap(), b"all the fighters");
         assert_eq!(std::fs::read_dir(app.paths.profiles().join("p/archive/saves")).unwrap().count(), 1);
+    }
+
+    /// Dolphin adds the disc's region to the card's name: the file Borne sends and brings back.
+    #[test]
+    fn a_gamecube_card_is_the_one_dolphin_keeps_and_comes_back_when_lost() {
+        let sent = std::sync::Arc::new(std::sync::Mutex::new(0));
+        let s = sent.clone();
+        let base = crate::romm::fake(move |m, path, _| match (m, path.split('?').next().unwrap()) {
+            ("GET", "/api/saves") => {
+                let there = json!([{ "id": 7, "file_name": "Melee.raw", "updated_at": "2026-12-01T10:00:00Z" }]);
+                (200, if *s.lock().unwrap() > 0 { there } else { json!([]) }.to_string().into_bytes())
+            }
+            ("GET", "/api/saves/7/content") => (200, b"card".to_vec()),
+            ("POST", "/api/saves") => {
+                *s.lock().unwrap() += 1;
+                (200, json!({ "id": 7, "updated_at": "2026-12-01T10:00:00Z" }).to_string().into_bytes())
+            }
+            _ => (404, vec![]),
+        });
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        app.paths.ensure().unwrap();
+        app.db.set_setting("romm_url", &base);
+        app.db.add_profile("p", "Light").unwrap();
+        app.db.set_paired("p", "light", 1, "");
+        app.db.set_setting("active_profile", "p");
+        crate::secrets::store(&app.paths, "p", "t").unwrap();
+        let rom = root.path().join("Melee.iso");
+        for (id, region) in [("GALE01", "USA"), ("GALJ01", "JAP"), ("GALP01", "EUR")] {
+            std::fs::write(&rom, id).unwrap();
+            assert!(items(&app, "p", "ngc", "dolphin", &rom)[0].local.ends_with(format!("Melee.{region}.raw")));
+        }
+        let it = items(&app, "p", "ngc", "dolphin", &rom).remove(0);
+        assert_eq!(it.remote_name, "Melee.raw");
+        std::fs::create_dir_all(it.local.parent().unwrap()).unwrap();
+        std::fs::write(&it.local, b"card").unwrap();
+        assert_eq!(push(&app, "p", 1, "ngc", "dolphin", &rom, "dolphin"), Ok(1));
+        // A disc that does not say its region: the card already there.
+        std::fs::write(&rom, [0u8; 16]).unwrap();
+        assert_eq!(items(&app, "p", "ngc", "dolphin", &rom)[0].local, it.local);
+        assert!(items(&app, "p", "ngc", "dolphin", Path::new("/g/Other.gcz")).is_empty());
+        std::fs::write(&rom, "GALP01").unwrap();
+        // Erased here since: RomM's comes back, though it is not newer than what was sent.
+        std::fs::remove_file(&it.local).unwrap();
+        pull(&app, "p", 1, "ngc", "dolphin", &rom, "dolphin", &Value::Null).unwrap();
+        assert_eq!(std::fs::read(&it.local).unwrap(), b"card");
+        // An archive that cannot be written: the copy here is not replaced.
+        std::fs::write(app.paths.profiles().join("p/archive"), b"in the way").unwrap();
+        std::fs::write(&it.local, b"played since").unwrap();
+        let client = app.client().unwrap();
+        assert!(take(&app, &client, "p", &it, 7, None).is_err());
+        assert_eq!(std::fs::read(&it.local).unwrap(), b"played since");
+    }
+
+    #[test]
+    fn saves_of_the_wii_3ds_wii_u_and_vita_are_found_by_the_games_id() {
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        let g = root.path();
+        let one = |system: &str, program: &str, rom: &Path| {
+            let it = items(&app, "p", system, program, rom).remove(0);
+            assert!(it.folder);
+            (it.local.to_string_lossy().replace('\\', "/"), it.remote_name)
+        };
+        // Wii: "RMCP" (Mario Kart Wii, Europe).
+        std::fs::write(g.join("kart.iso"), b"RMCP01").unwrap();
+        let (dir, name) = one("wii", "dolphin", &g.join("kart.iso"));
+        assert!(dir.ends_with("dolphin/Wii/title/00010000/524d4350/data"), "{dir}");
+        assert_eq!(name, "RMCP.zip");
+        // 3DS: a cartridge, then its program alone.
+        let mut ncch = vec![0u8; 0x200];
+        ncch[0x100..0x104].copy_from_slice(b"NCCH");
+        ncch[0x118..0x120].copy_from_slice(&0x0004_0000_0003_3500u64.to_le_bytes());
+        let mut ncsd = vec![0u8; 0x4000];
+        ncsd[0x100..0x104].copy_from_slice(b"NCSD");
+        ncsd[0x120..0x124].copy_from_slice(&0x20u32.to_le_bytes());
+        ncsd.extend(&ncch);
+        for (file, bytes) in [("oot.3ds", &ncsd), ("oot.app", &ncch)] {
+            std::fs::write(g.join(file), bytes).unwrap();
+            let (dir, name) = one("3ds", "azahar", &g.join(file));
+            assert!(dir.ends_with("title/00040000/00033500/data"), "{dir}");
+            assert_eq!(name, "0004000000033500.zip");
+        }
+        // Wii U: a game in a folder, then a .wua holding its update first.
+        for d in ["code", "meta"] {
+            std::fs::create_dir_all(g.join("mk8").join(d)).unwrap();
+        }
+        std::fs::write(g.join("mk8/code/Turbo.rpx"), b"x").unwrap();
+        std::fs::write(g.join("mk8/meta/meta.xml"), r#"<menu><title_id type="hexBinary" length="8">000500001010ED00</title_id></menu>"#)
+            .unwrap();
+        let mut wua = b"data\x130005000e1010ed00_v64\x130005000c1010ed00_v16\x130005000 01010ed00_v0".to_vec();
+        wua.retain(|b| *b != b' ');
+        let names = wua.len() as u64 - 4;
+        let mut foot = vec![0u8; 144];
+        foot[32..40].copy_from_slice(&4u64.to_be_bytes());
+        foot[40..48].copy_from_slice(&names.to_be_bytes());
+        foot[140..].copy_from_slice(&0x169f_52d6u32.to_be_bytes());
+        wua.extend(foot);
+        std::fs::write(g.join("mk8.wua"), wua).unwrap();
+        for rom in ["mk8/code/Turbo.rpx", "mk8.wua"] {
+            let (dir, name) = one("wiiu", "cemu", &g.join(rom));
+            assert!(dir.ends_with("mlc01/usr/save/00050000/1010ed00/user"), "{dir}");
+            assert_eq!(name, "000500001010ED00.zip");
+        }
+        assert!(items(&app, "p", "wiiu", "cemu", &g.join("mk8.wux")).is_empty());
+        // A folder left empty by the game comes back with the save.
+        let save = g.join("save");
+        std::fs::create_dir_all(save.join("00000001/photos")).unwrap();
+        std::fs::write(save.join("00000001/main"), b"x").unwrap();
+        std::fs::write(g.join("save.zip"), zip_dir(&save).unwrap()).unwrap();
+        crate::downloads::extract_zip(&g.join("save.zip"), &g.join("back"), &std::sync::atomic::AtomicBool::new(false)).unwrap();
+        assert!(g.join("back/00000001/photos").is_dir() && g.join("back/00000001/main").is_file());
     }
 
     #[test]

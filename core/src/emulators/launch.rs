@@ -69,6 +69,23 @@ pub(super) fn readable(path: &Path) -> Result<(), String> {
     }
 }
 
+/// The folders a game's files are in, for an emulator in a sandbox: its own, that of the file it
+/// links to, and for a playlist its discs' (Borne keeps some playlists apart from the discs).
+fn game_dirs(rom: &Path) -> Vec<PathBuf> {
+    let mut files = vec![rom.to_path_buf()];
+    files.extend(rom.canonicalize());
+    if rom.extension().is_some_and(|e| e.eq_ignore_ascii_case("m3u")) {
+        files.extend(crate::discs::read_playlist(rom));
+    }
+    let mut out: Vec<PathBuf> = vec![];
+    for dir in files.iter().filter_map(|f| f.parent()) {
+        if !out.iter().any(|d| d == dir) {
+            out.push(dir.to_path_buf());
+        }
+    }
+    out
+}
+
 /// The command that starts `rom` with the chosen engine.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn command(
@@ -317,8 +334,8 @@ pub(super) fn command(
             c.arg("run");
             // The sandbox ends with the `flatpak run` Borne started and stops.
             c.arg("--die-with-parent");
-            // The sandbox sees the game's folder and Borne's per-profile folders, nothing more.
-            if let Some(dir) = rom.parent() {
+            // The sandbox sees the game's folders and Borne's per-profile folders, nothing more.
+            for dir in game_dirs(rom) {
                 c.arg(format!("--filesystem={}:ro", dir.to_string_lossy()));
             }
             c.arg(format!("--filesystem={}", app.paths.profiles().to_string_lossy()));
@@ -753,7 +770,8 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         Err(e) if e == crate::stream::COMPRESSED || (g.local_state != "local" && downloading()) => {
             wait_for(rom_id);
             if !downloading() {
-                crate::downloads::enqueue(app, rom_id)?;
+                // Refused: the game must not start by itself at a later download.
+                crate::downloads::enqueue(app, rom_id).inspect_err(|_| forget_waiting())?;
             }
             return Ok(json!({ "running": false, "downloading": g.name }));
         }
@@ -773,7 +791,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         wait_for(rom_id);
         crate::emuinstall::want(Some(&p.id));
         if !crate::emuinstall::busy() {
-            crate::emuinstall::start(app, &p.id, e.core.clone().into_iter().collect())?;
+            crate::emuinstall::start(app, &p.id, e.core.clone().into_iter().collect()).inspect_err(|_| forget_waiting())?;
         }
         // Another emulator being installed (for the library) goes first: said, so the player
         // knows why nothing seems to happen.
@@ -877,6 +895,8 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     // A .cia is installed into Azahar once, then its installed program is what starts.
     if p.id == "azahar" && rom.extension().map(|x| x.eq_ignore_ascii_case("cia")).unwrap_or(false) {
         let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
+        // (On a Mac, the card it is installed on is the profile's own first.)
+        crate::savesync::claim(app, &profile, &p.id);
         rom = cia_installed(app, &profile, &found, &rom)?;
     }
     // A game on several discs: its playlist for an emulator that reads one, disc 1 for another
@@ -1141,4 +1161,23 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
     let app = app.clone();
     std::thread::spawn(move || follow(app, log, vec![], vec![]));
     Ok(s)
+}
+
+#[cfg(all(test, unix))]
+mod sandbox_tests {
+    #[test]
+    fn a_sandbox_sees_the_discs_of_a_playlist_kept_apart_and_a_links_file() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().canonicalize().unwrap();
+        for f in ["one/Game (Disc 1).iso", "two/Game (Disc 2).iso", "lists/x", "links/x"] {
+            std::fs::create_dir_all(root.join(f).parent().unwrap()).unwrap();
+            std::fs::write(root.join(f), b"x").unwrap();
+        }
+        let discs = [root.join("one/Game (Disc 1).iso"), root.join("two/Game (Disc 2).iso")];
+        let m3u = crate::discs::write_playlist(&root.join("lists"), &discs).unwrap();
+        assert_eq!(super::game_dirs(&m3u), vec![root.join("lists"), root.join("one"), root.join("two")]);
+        let link = root.join("links/Game.cci");
+        std::os::unix::fs::symlink(&discs[0], &link).unwrap();
+        assert_eq!(super::game_dirs(&link), vec![root.join("links"), root.join("one")]);
+    }
 }

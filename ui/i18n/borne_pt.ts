@@ -1768,6 +1768,14 @@
         <source>this game cannot be played online with its emulator</source>
         <translation>este jogo não pode ser jogado online com seu emulador</translation>
     </message>
+    <message>
+        <source>%1: this device's copy could not be kept in the archive (%2): not replaced</source>
+        <translation>%1: não foi possível guardar no arquivo a cópia deste dispositivo (%2): não substituída</translation>
+    </message>
+    <message>
+        <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
+        <translation>%1: não foi possível guardar no arquivo a cópia do RomM (%2): não substituída</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>

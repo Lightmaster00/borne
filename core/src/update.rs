@@ -362,6 +362,9 @@ pub fn check(app: &Shared, force: bool) {
     std::thread::spawn(move || {
         // BUSY freed however the check ends (an error, a panic).
         let _free = Free;
+        // A build already downloaded and waiting for its restart stays so.
+        let before = get_state();
+        let waiting = before.available.as_ref().map(|m| m.build).filter(|_| before.state == "ready");
         set_state(&app, |s| {
             s.state = "checking".into();
             s.error = None;
@@ -370,6 +373,8 @@ pub fn check(app: &Shared, force: bool) {
         set_state(&app, |s| {
             s.checked_at = Some(crate::db::now());
             match result {
+                Ok(m) if waiting == Some(m.build) => s.state = "ready".into(),
+                Err(_) if waiting.is_some() => s.state = "ready".into(),
                 Ok(m) if (force || m.build > build()) && m.assets.contains_key(&platform()) => {
                     let (size, parts) = download_size(&m.assets[&platform()]);
                     s.state = "available".into();
@@ -444,7 +449,10 @@ fn fetch_file(app: &Shared, url: &str, size: u64, sha256: &str, dest: &Path, off
     if !asset_url_allowed(url) {
         return Err("the update points to an unexpected address: refused".into());
     }
-    let resp = agent().get(url).call().map_err(|e| format!("download failed ({e})"))?;
+    // A transfer that stalls (the network gone, the computer put to sleep) ends with an error, not
+    // "downloading" until Borne is started again: what 64 KB/s would take, ten minutes at least.
+    let limit = Duration::from_secs((size / (64 * 1024)).max(600));
+    let resp = agent().get(url).config().timeout_recv_body(Some(limit)).build().call().map_err(|e| format!("download failed ({e})"))?;
     if !resp.status().is_success() {
         return Err(format!("download failed (HTTP {})", resp.status().as_u16()));
     }

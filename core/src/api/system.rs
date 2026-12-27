@@ -274,6 +274,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                             Some(g) => g,
                             None => return err(req, 404, "no such game"),
                         };
+                        if !crate::kids::may_play(app, game_id) {
+                            return err(req, 403, "this game is not for this profile");
+                        }
                         // The invitation carries the game's file (its SHA-1), the emulator's
                         // version and its core: both sides check them before anything starts.
                         let Some(core) = crate::netplay::core_for(app, &game) else {

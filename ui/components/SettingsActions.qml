@@ -216,9 +216,9 @@ QtObject {
         }
         else if (id.startsWith("sf-pick:")) {
             const k = id.substring(8).split("/")
-            actions.win.api("POST", "/api/v1/system-files/" + k[0] + "/" + k[1], { pick: true, title: "Borne" }, function (r, err) {
+            actions.win.api("POST", "/api/v1/system-files/" + k[0] + "/" + k[1], { pick: true, title: "Borne" }, function (r, err, xhr) {
                 if (!err) { actions.loadSettings(); return }
-                if (err.indexOf("no file chosen") >= 0) return
+                if (actions.win.coreError(xhr) === "no file chosen") return
                 // No file chooser here (game mode…): the path is typed.
                 actions.nameEntry.open(qsTr("Full path of the file"), "", function (p) {
                     actions.win.api("POST", "/api/v1/system-files/" + k[0] + "/" + k[1], { path: p }, function (r2, err2) { if (err2) actions.toasts.show(err2, "error"); actions.loadSettings() })

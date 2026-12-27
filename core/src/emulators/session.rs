@@ -142,6 +142,11 @@ pub fn playing() -> bool {
     SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_some()
 }
 
+/// A game is played, or about to be: its emulator's files are in use.
+pub fn starting_or_playing() -> bool {
+    playing() || STARTING.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 /// Whether the game is paused by the quit question (read by the Escape catcher, `quitkey.rs`, on Linux and Windows).
 #[cfg(any(target_os = "linux", windows))]
 pub fn paused() -> bool {
@@ -402,7 +407,8 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                 // A netplay session goes with the game: the friend is told, both sides close.
                 crate::netplay::session_ended(rom_id);
                 // Recently played and time played, for the library's "Recent" tab and sorting.
-                if error.is_none() {
+                // One that crashed once it ran was played all the same (a child's daily time too).
+                if error.is_none() || played >= RUNS_AFTER.as_secs() {
                     if let (Some(p), Some(g)) = (app.active_profile(), app.db.game(rom_id)) {
                         app.db.record_play(&p.id, &g.group_key, played as i64);
                         app.db.record_session(&p.id, &g.group_key, &g.platform_slug, played as i64);
