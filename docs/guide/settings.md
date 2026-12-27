@@ -1,6 +1,6 @@
 # Settings
 
-**Start** opens them from anywhere. Every line says what it does; this page is the map. The technical
+**Start** opens them from anywhere. Every line says what it does; this page is the map. The most technical
 settings stay hidden until you turn on **Developer mode** in **Help**.
 
 ![Settings](../../website/assets/shots/settings.webp)
@@ -59,6 +59,28 @@ again. Borne also keeps a weekly copy, the last four, in its `backups` folder.
 
 For a console Borne has no emulator for, its page in **Settings → Consoles** adds any program installed on the
 computer. `{rom}` in its arguments stands for the game's file.
+
+### Lines of your own in an emulator's settings
+
+For what Borne has no choice for. Turn on **Developer mode** in **Help**, then:
+
+- for one game: its page, **Y**, **Emulator**, **Add a line**;
+- for every game of an emulator: **Settings → Consoles**, the console, **Add a line**.
+
+A line is written as in the emulator's own file: the file when it has several, the section, the setting.
+
+| Emulator | For example |
+|---|---|
+| RetroArch | `video_frame_delay = 4` |
+| Dolphin | `Dolphin.ini [Core] MMU = True` (also `GFX.ini`, `GCPadNew.ini`, `WiimoteNew.ini`) |
+| PCSX2 | `[EmuCore/Speedhacks] EECycleRate = 1` |
+| DuckStation | `[CPU] OverclockEnable = true` |
+| Eden, Citron | `[Renderer] use_vsync = 0` |
+| Azahar | `[Core] cpu_clock_percentage = 200` |
+
+Your lines go over Borne's settings each time a game starts; a game's go over the emulator's. Once removed, or
+with developer mode off, what they replaced comes back. Folders, memory cards and accounts stay Borne's: your
+saves depend on them. If a game no longer starts, remove its lines first.
 
 ## From a terminal
 

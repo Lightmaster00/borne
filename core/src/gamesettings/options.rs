@@ -8,8 +8,13 @@ pub const EMU_OPTIONS: &[(&str, &str, &[&str], &str)] = &[
     ("retroarch", "runahead", &["off", "1", "2"], "off"),
     ("dolphin", "widescreen", &["off", "on"], "off"),
     ("dolphin", "overclock", &["off", "150", "200"], "off"),
+    // Off, as Dolphin itself now has it on a computer: faster, but some games freeze with it.
+    ("dolphin", "threads", &["off", "on"], "off"),
+    ("dolphin", "shaders", &["wait", "stand-in", "skip"], "wait"),
+    ("dolphin", "fastdisc", &["off", "on"], "off"),
     ("pcsx2", "widescreen", &["off", "on"], "off"),
     ("pcsx2", "renderer", &["auto", "software"], "auto"),
+    ("pcsx2", "threads", &["off", "on"], "off"),
     ("duckstation", "widescreen", &["off", "on"], "off"),
     ("duckstation", "pgxp", &["off", "on"], "off"),
     ("duckstation", "filtering", &["nearest", "bilinear"], "nearest"),
@@ -81,7 +86,7 @@ pub fn emu_view(app: &Shared, program: &str, group: &str) -> Value {
             })
         })
         .collect();
-    json!({ "program": program, "options": list })
+    json!({ "program": program, "options": list, "own": own_view(app, program, group) })
 }
 
 /// Sets a game's option, or the emulator's for all games ("default" removes it).
@@ -120,10 +125,28 @@ pub fn emu_apply(program: &str, data: &Path, userdir: &Path, m: &Map<String, Val
                 "200" => "2",
                 _ => "1",
             };
-            ini(&userdir.join("Config/GFX.ini"), &[("Settings", "wideScreenHack", if on("widescreen") { "True" } else { "False" })])?;
+            // Dolphin's own numbers: 0 waits for each new effect, 2 draws it with a slower general
+            // one meanwhile, 3 leaves it out until it is ready.
+            let shaders = match s(m, "shaders") {
+                "stand-in" => "2",
+                "skip" => "3",
+                _ => "0",
+            };
+            ini(
+                &userdir.join("Config/GFX.ini"),
+                &[
+                    ("Settings", "wideScreenHack", if on("widescreen") { "True" } else { "False" }),
+                    ("Settings", "ShaderCompilationMode", shaders),
+                ],
+            )?;
             ini(
                 &userdir.join("Config/Dolphin.ini"),
-                &[("Core", "OverclockEnable", if oc == "off" { "False" } else { "True" }), ("Core", "Overclock", ratio)],
+                &[
+                    ("Core", "OverclockEnable", if matches!(oc, "150" | "200") { "True" } else { "False" }),
+                    ("Core", "Overclock", ratio),
+                    ("Core", "CPUThread", if on("threads") { "True" } else { "False" }),
+                    ("Core", "FastDiscSpeed", if on("fastdisc") { "True" } else { "False" }),
+                ],
             )
         }
         "pcsx2" => ini(
@@ -131,6 +154,7 @@ pub fn emu_apply(program: &str, data: &Path, userdir: &Path, m: &Map<String, Val
             &[
                 ("EmuCore", "EnableWideScreenPatches", if on("widescreen") { "true" } else { "false" }),
                 ("EmuCore/GS", "Renderer", if s(m, "renderer") == "software" { "13" } else { "-1" }),
+                ("EmuCore/Speedhacks", "vuThread", if on("threads") { "true" } else { "false" }),
             ],
         ),
         "duckstation" => ini(

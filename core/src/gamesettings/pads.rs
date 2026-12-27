@@ -108,7 +108,9 @@ pub fn controllers_as(
         // PCSX2 and DuckStation number pads in SDL's list ("SDL-1"); Dolphin, the yuzu family,
         // Azahar and Ryujinx count among the pads of the same kind ("SDL/0/<name>", "port:0").
         let number = if matches!(program, "pcsx2" | "duckstation") { p.index } else { p.rank.max(1) - 1 };
-        let dev = if slot == 0 { device } else { "" };
+        // The Switch in hand is one player's; the Wii's players all hold the same controller (four
+        // Wii Remotes held sideways in New Super Mario Bros.).
+        let dev = if slot == 0 || program == "dolphin" { device } else { "" };
         player(
             program,
             data,
@@ -363,6 +365,54 @@ pub(super) fn dolphin_any_name(pairs: Vec<(String, String)>, index: usize, pad: 
             }
         })
         .collect()
+}
+
+/// How a Wii Remote is pointed (controls.rs): the stick that does it (the other one is the
+/// Nunchuk's); a pointer that stays where it is left, or one that follows the stick and goes back
+/// to the middle with it; a wider reach, for the games whose edges it does not touch.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Pointer {
+    pub left: bool,
+    pub follow: bool,
+    pub wide: bool,
+}
+
+/// Each player's pointer and Nunchuk stick in Dolphin's settings. A controller that does not
+/// point (sideways, Classic) gets none: the one of the game before would stay on its sticks.
+pub fn wii_pointer(userdir: &Path, players: &[PadRef], device: &str, p: Pointer) -> Result<(), String> {
+    let points = !matches!(device, "sideways" | "classic");
+    let (aim, walk) = if p.left { ("Left", "Right") } else { ("Right", "Left") };
+    let axes = [("Up", "Y+"), ("Down", "Y-"), ("Left", "X-"), ("Right", "X+")];
+    for (slot, x) in players.iter().take(4).enumerate() {
+        let on = |c: String| if points { format!("`{c}`") } else { String::new() };
+        let mut v: Vec<(String, String)> = vec![];
+        for (name, axis) in axes {
+            v.push((format!("IR/{name}"), on(format!("{aim} {axis}"))));
+            if !matches!(device, "remote" | "sideways" | "classic") {
+                v.push((format!("Nunchuk/Stick/{name}"), format!("`{walk} {axis}`")));
+            }
+        }
+        // Left where it is, the pointer needs a way back to the middle: a press on its stick. And
+        // a stick never rests exactly at zero: without a dead zone it would drift.
+        v.push(("IR/Recenter".into(), if p.follow { String::new() } else { on(format!("Thumb {}", &aim[..1])) }));
+        let seen = if slot == 0 && players.len() == 1 { dolphin_seen_pads(userdir) } else { vec![] };
+        let mut v = dolphin_any_name(v, x.rank.max(1) - 1, &x.name, &seen);
+        let fixed = [
+            ("Relative Input", if p.follow { "False" } else { "True" }),
+            ("Dead Zone", if p.follow { "0." } else { "12." }),
+            // Dolphin takes a stick's travel for a square: a real one, round, stopped short of the
+            // corners of the screen (at seven tenths of the way). One radius all around, a little
+            // under the full travel, which a used stick no longer gives.
+            ("Calibration", "95.00"),
+            ("Total Yaw", if p.wide { "35." } else { "25." }),
+            ("Total Pitch", if p.wide { "28." } else { "20." }),
+        ];
+        v.extend(fixed.map(|(k, x)| (format!("IR/{k}"), x.to_string())));
+        let section = format!("Wiimote{}", slot + 1);
+        let v: Vec<(&str, &str, &str)> = v.iter().map(|(k, x)| (section.as_str(), k.as_str(), x.as_str())).collect();
+        crate::emulators::ini_set(&userdir.join("Config/WiimoteNew.ini"), &v)?;
+    }
+    Ok(())
 }
 
 /// The pads Dolphin found when it last ran ("Added device: SDL/0/Name" in its log, which Borne

@@ -403,6 +403,25 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
             None => err(req, 404, "unknown game"),
         },
+        // A line of one's own in the emulator's settings, for this game ({was, line}: ownlines.rs).
+        (Method::Post, ["api", "v1", "games", id, "emulines"]) => match id.parse::<i64>().ok().and_then(|i| app.db.game(i)) {
+            Some(g) => {
+                let b = body_json(&mut req);
+                let Some(e) = crate::emulators::chosen_for_game(app, &g.platform_slug, &g.group_key) else {
+                    return err(req, 400, "no emulator for this console");
+                };
+                let (was, line) = (b["was"].as_str().unwrap_or(""), b["line"].as_str().unwrap_or(""));
+                match crate::gamesettings::own_set(app, &e.program, &g.group_key, was, line) {
+                    Ok(()) => {
+                        let mut v = crate::gamesettings::emu_view(app, &e.program, &g.group_key);
+                        v["engine"] = json!(e.name);
+                        ok(req, v)
+                    }
+                    Err(x) => err(req, 400, &x),
+                }
+            }
+            None => err(req, 404, "unknown game"),
+        },
         // ({page: true} from the game's page: a better video may be fetched behind, hdvideo.rs.)
         (Method::Post, ["api", "v1", "games", id, "gameplay"]) => match id.parse::<i64>() {
             Ok(rom_id) => {

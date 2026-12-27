@@ -188,13 +188,27 @@ fn values(k: &str) -> Vec<String> {
         "pad" => ["auto", "1", "2", "3", "4"].iter().map(|s| s.to_string()).collect(),
         "face" => vec!["same".into(), "swap".into()],
         "stick" => vec!["stick".into(), "dpad".into()],
+        "pointer" => vec!["right".into(), "left".into()],
+        "pointer.move" => vec!["stay".into(), "follow".into()],
+        "pointer.reach" => vec!["normal".into(), "wide".into()],
         _ if k.starts_with("map.") => std::iter::once("same".to_string()).chain(BUTTONS.iter().map(|b| b.0.to_string())).collect(),
         _ => vec![],
     }
 }
 
+/// How the Wii Remote is pointed: which stick, how the pointer moves, how far it goes. Kept for
+/// the Wii and its games only.
+const POINTER: [&str; 3] = ["pointer", "pointer.move", "pointer.reach"];
+
+/// The pointer's settings for a Wii game.
+pub fn pointer(app: &Shared, group: &str) -> crate::gamesettings::Pointer {
+    let is = |k: &str, v: &str| get(app, group, k).0 == v;
+    crate::gamesettings::Pointer { left: is("pointer", "left"), follow: is("pointer.move", "follow"), wide: is("pointer.reach", "wide") }
+}
+
 fn keys() -> Vec<String> {
     let mut k: Vec<String> = vec!["pad".into(), "face".into(), "stick".into()];
+    k.extend(POINTER.map(String::from));
     k.extend(BUTTONS.iter().map(|b| format!("map.{}", b.0)));
     k
 }
@@ -374,9 +388,12 @@ pub fn view(app: &Shared, group: &str, program: &str) -> Value {
     };
     let console =
         if level == "console" { group.trim_start_matches("@console:").to_string() } else { console_of(app, group).unwrap_or_default() };
+    // The pointer is the Wii Remote's, held to point.
+    let points = console == "wii" && matches!(device(app, group).as_str(), "nunchuk" | "remote");
     let mut options: Vec<Value> = keys()
         .iter()
         .filter(|k| level == "game" || k.as_str() != "pad")
+        .filter(|k| !POINTER.contains(&k.as_str()) || points)
         .map(|k| {
             let (value, own) = get(app, group, k);
             json!({ "key": k, "value": value, "own": own, "inherited": inherited(app, group, k), "values": values(k) })
@@ -435,7 +452,7 @@ pub fn set(app: &Shared, group: &str, k: &str, value: &str) -> Result<(), String
         return Ok(());
     }
     let vals = values(k);
-    if vals.is_empty() || (group.starts_with('@') && k == "pad") {
+    if vals.is_empty() || (group.starts_with('@') && k == "pad") || (POINTER.contains(&k) && console_level(app, group) != "wii") {
         return Err("unknown setting".into());
     }
     // A game set back to what it would get anyway keeps nothing of its own.
@@ -745,7 +762,7 @@ mod tests {
         assert_eq!(values("face"), vec!["same", "swap"]);
         assert_eq!(values("map.a")[0], "same");
         assert!(values("map.a").contains(&"select".to_string()));
-        assert_eq!(keys().len(), 13);
+        assert_eq!(keys().len(), 16);
         assert!(values("nope").is_empty());
     }
 
@@ -790,6 +807,27 @@ mod tests {
         assert_eq!(wanted_device("wii", "New Super Mario Bros. Wii"), Some("sideways"));
         assert_eq!(wanted_device("wii", "Mario Kart Wii"), None);
         assert_eq!(wanted_device("switch", "Super Mario Odyssey"), None);
+    }
+
+    /// The pointer is the Wii's: its console's choice, then the game's; nothing elsewhere, nor
+    /// for a Wii Remote that does not point.
+    #[test]
+    fn the_pointer_is_for_the_wii_held_to_point() {
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        let (wii, snes) = (console_group("wii"), console_group("snes"));
+        let shown = |g: &str| view(&app, g, "")["options"].as_array().unwrap().iter().any(|o| o["key"] == "pointer.move");
+        assert!(shown(&wii) && !shown(&snes) && !shown(ALL_GAMES));
+        assert!(set(&app, &snes, "pointer", "left").is_err() && set(&app, ALL_GAMES, "pointer", "left").is_err());
+        assert!(set(&app, &wii, "pointer", "up").is_err());
+        assert_eq!(pointer(&app, &wii), Default::default());
+        set(&app, &wii, "pointer", "left").unwrap();
+        set(&app, &wii, "pointer.move", "follow").unwrap();
+        assert_eq!(pointer(&app, &wii), crate::gamesettings::Pointer { left: true, follow: true, wide: false });
+        set(&app, &wii, "device", "sideways").unwrap();
+        assert!(!shown(&wii));
+        set(&app, &wii, "*", "default").unwrap();
+        assert_eq!(pointer(&app, &wii), Default::default());
     }
 
     #[test]

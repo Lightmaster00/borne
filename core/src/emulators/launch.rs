@@ -154,6 +154,13 @@ pub(super) fn command(
     };
     let userdir = app.paths.profiles().join(&profile).join(&p.id);
     std::fs::create_dir_all(&userdir).map_err(|e| e.to_string())?;
+    // The lines of the player's own (developer mode): those of the last game put back first, this
+    // one's written last, over Borne's settings.
+    let mut own = crate::gamesettings::own_lines(app, &p.id, &group);
+    if let Err(e) = crate::gamesettings::own_restore(&p.id, &data_dir(app, &profile, &p.id), &userdir) {
+        app.db.log("developer", &format!("{}: the last game's own lines could not be put back ({e})", p.id));
+        own.clear();
+    }
     crate::gamesettings::apply(&p.id, &data_dir(app, &profile, &p.id), &userdir, &display)?;
     crate::gamesettings::emu_apply(&p.id, &data_dir(app, &profile, &p.id), &userdir, &options)?;
     crate::gamesettings::language_apply(&p.id, &data_dir(app, &profile, &p.id), &userdir, &language)?;
@@ -255,6 +262,13 @@ pub(super) fn command(
     let device = crate::controls::device(app, &group);
     let multitap = matches!(crate::controls::multitap(app, &group, players.len()), Some("psx" | "ps2"));
     crate::gamesettings::controllers_as(&p.id, &data_dir(app, &profile, &p.id), &userdir, &players, &src, &device, multitap)?;
+    if p.id == "dolphin" && system == "wii" {
+        crate::gamesettings::wii_pointer(&userdir, &players, &device, crate::controls::pointer(app, &group))?;
+    }
+    if !own.is_empty() {
+        crate::gamesettings::own_apply(&p.id, &data_dir(app, &profile, &p.id), &userdir, &own)?;
+        app.db.log("developer", &format!("{}: {} line(s) of your own", p.id, own.len()));
+    }
     let _ = lang;
     let lang_dolphin = if system == "ngc" { dolphin_language(&language).unwrap_or("") } else { "" };
     let lang_wii = if system == "wii" { wii_language(&language) } else { "" };
@@ -307,7 +321,7 @@ pub(super) fn command(
         // A netplay session: RetroArch hosts on its port (the inviter's side) or joins the tunnel
         // at a local one (the acceptor's), armed by netplay.rs before the start.
         extra.extend(crate::netplay::take_launch(rom_id));
-        if let Some(user) = crate::devmode::retroarch_append(app) {
+        if let Some(user) = crate::devmode::retroarch_append(app, &crate::gamesettings::own_retroarch(&own)) {
             extra.extend(["--appendconfig".to_string(), user.to_string_lossy().into_owned()]);
         }
     }
@@ -1089,6 +1103,11 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
     let p = program(id).ok_or("unknown emulator")?;
     let found = find(app, &p.id).ok_or_else(|| format!("{} is not installed", p.name))?;
     let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
+    // Opened on Borne's settings, without the lines of the last game.
+    let userdir = app.paths.profiles().join(&profile).join(&p.id);
+    if let Err(e) = crate::gamesettings::own_restore(&p.id, &data_dir(app, &profile, &p.id), &userdir) {
+        app.db.log("developer", &format!("{}: the last game's own lines could not be put back ({e})", p.id));
+    }
     if let Err(e) = crate::devmode::snapshot(app, &p.id) {
         app.db.log("developer", &format!("{}: no copy of its settings ({e})", p.id));
     }

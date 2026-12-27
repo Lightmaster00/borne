@@ -357,7 +357,7 @@ pub fn undo(app: &Shared, program: &str) -> Result<usize, String> {
 // ---------- RetroArch ----------
 
 /// Keys RetroArch's own changes never override: Borne's folders and how it watches games.
-const RA_KEPT: &[&str] = &[
+pub const RA_KEPT: &[&str] = &[
     "libretro_directory",
     "system_directory",
     "savefile_directory",
@@ -452,10 +452,23 @@ pub fn retroarch_collect(app: &Shared) -> usize {
     changed.len()
 }
 
-/// RetroArch's changes of one's own, added on top of Borne's configuration before a game.
-pub fn retroarch_append(app: &Shared) -> Option<PathBuf> {
-    let p = retroarch_user(app);
-    (on() && p.is_file()).then_some(p)
+/// RetroArch's changes of one's own, added on top of Borne's configuration before a game: those
+/// made in its menu, then the lines typed in Borne for all games and for this one.
+pub fn retroarch_append(app: &Shared, own: &[(String, String)]) -> Option<PathBuf> {
+    if !on() {
+        return None;
+    }
+    let user = retroarch_user(app);
+    if own.is_empty() {
+        return user.is_file().then_some(user);
+    }
+    let mut all = std::fs::read_to_string(&user).map(|t| parse_cfg(&t)).unwrap_or_default();
+    all.retain(|(k, _)| !own.iter().any(|(o, _)| o == k));
+    all.extend(own.iter().cloned());
+    let path = user.with_file_name("retroarch-own.cfg");
+    let out: String = all.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
+    crate::paths::write_atomic(&path, out).ok()?;
+    Some(path)
 }
 
 fn retroarch_own_count(app: &Shared) -> usize {

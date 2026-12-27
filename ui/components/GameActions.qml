@@ -36,6 +36,27 @@ QtObject {
             })
         }
     }
+    // A line of one's own in an emulator's settings: added, changed or removed (EmuOptions.lineRows),
+    // for a game or for all of the emulator's (url), then what the core has now given to `done`.
+    // Refused, the line is typed again from where it was.
+    function ownLine(id, view, url, done) {
+        const own = view && view.own
+        if (!own) return
+        const was = id === "line-add" ? "" : own.lines[Number(id.split(":")[1])] || ""
+        if (id.startsWith("line-remove:")) sendLine(own, url, was, "", done)
+        // A new one starts as the example does, up to the setting's name: less to type on a pad.
+        else typeLine(own, url, was, was || own.example.replace(/[^\]\s]+ = .*$/, ""), done)
+    }
+    function typeLine(own, url, was, text, done) {
+        actions.nameEntry.open(qsTr("A line of the emulator's settings"), text, function (line) { actions.sendLine(own, url, was, line, done) }, own.example, false, 300)
+    }
+    function sendLine(own, url, was, line, done) {
+        actions.win.api("POST", url, { was: was, line: line }, function (r, err) {
+            if (!err) { done(r); return }
+            actions.toasts.show(CoreText.tr(err), "error")
+            if (line !== "") actions.typeLine(own, url, was, line, done)
+        })
+    }
     function gameSettingsAction(id, payload) {
         const g = actions.win.pageGame
         if (id === "close") { actions.sfx.play("back"); actions.gameSettingsPage.close(); return }
@@ -54,6 +75,7 @@ QtObject {
             actions.toasts.show(payload === "works" ? qsTr("Noted: it works well here.") : payload === "problem" ? qsTr("Noted: it has problems here.") : qsTr("Forgotten."), "info")
         })
         else if (id === "opt") actions.win.api("POST", base + "emuoptions", payload, function (r, err) { if (!failed(err)) actions.gameSettingsPage.emuOptions = r })
+        else if (id.startsWith("line-")) actions.ownLine(id, actions.gameSettingsPage.emuOptions, base + "emulines", function (r) { actions.gameSettingsPage.emuOptions = r })
         else if (id === "opt-reset") {
             const own = actions.gameSettingsPage.emuOptions.options.filter(o => o.own)
             let left = own.length

@@ -80,8 +80,8 @@ pub(super) fn player(
             let section = format!("GCPad{n1}");
             let v: Vec<(&str, &str, &str)> = pairs.iter().map(|(k, x)| (section.as_str(), k.as_str(), x.as_str())).collect();
             ini(&path, &v)?;
-            // Wii: an emulated Wii Remote on the same pad, by default with its Nunchuk and the
-            // pointer on the right stick (most Wii games need both); held alone, sideways (the
+            // Wii: an emulated Wii Remote on the same pad, by default with its Nunchuk (its stick and
+            // the pointer: wii_pointer); held alone, sideways (the
             // games played like a NES pad: 1 and 2 on the bottom and left buttons) or with a
             // Classic Controller when the game's controls say so. The other three remotes off.
             let common: Vec<(String, String)> = vec![
@@ -97,12 +97,6 @@ pub(super) fn player(
             ];
             let shake =
                 |b: &str| -> Vec<(String, String)> { ["X", "Y", "Z"].iter().map(|a| (format!("Shake/{a}"), bind(b, &n))).collect() };
-            let pointer: Vec<(String, String)> = vec![
-                ("IR/Up".into(), q("Right Y+")),
-                ("IR/Down".into(), q("Right Y-")),
-                ("IR/Left".into(), q("Right X-")),
-                ("IR/Right".into(), q("Right X+")),
-            ];
             let mut wii = common;
             match device {
                 "sideways" => {
@@ -125,7 +119,6 @@ pub(super) fn player(
                         ("Buttons/1".into(), bind("x", &n)),
                         ("Buttons/2".into(), bind("y", &n)),
                     ]);
-                    wii.extend(pointer);
                     wii.extend(shake("r"));
                 }
                 "classic" => {
@@ -173,15 +166,10 @@ pub(super) fn player(
                         ("Buttons/2".into(), bind("y", &n)),
                         ("Nunchuk/Buttons/C".into(), bind("l", &n)),
                         ("Nunchuk/Buttons/Z".into(), bind("l2", &n)),
-                        ("Nunchuk/Stick/Up".into(), q("Left Y+")),
-                        ("Nunchuk/Stick/Down".into(), q("Left Y-")),
-                        ("Nunchuk/Stick/Left".into(), q("Left X-")),
-                        ("Nunchuk/Stick/Right".into(), q("Left X+")),
                         ("Nunchuk/Shake/X".into(), bind("r", &n)),
                         ("Nunchuk/Shake/Y".into(), bind("r", &n)),
                         ("Nunchuk/Shake/Z".into(), bind("r", &n)),
                     ]);
-                    wii.extend(pointer);
                     wii.extend(shake("b"));
                 }
             }

@@ -117,6 +117,31 @@ pub fn ini_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String>
     crate::paths::write_atomic(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
 }
 
+/// A key's place in an INI file's lines: its section's bounds, then the key's own line.
+fn ini_find(lines: &[&str], section: &str, key: &str) -> Option<usize> {
+    let header = format!("[{section}]");
+    let start = lines.iter().position(|l| l.trim() == header)? + 1;
+    let end = lines[start..].iter().position(|l| l.trim_start().starts_with('[')).map(|i| start + i).unwrap_or(lines.len());
+    (start..end).find(|i| lines[*i].split_once('=').is_some_and(|(k, _)| k.trim() == key))
+}
+
+/// A key's value in an INI file, None when it has none.
+pub fn ini_get(path: &Path, section: &str, key: &str) -> Option<String> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let lines: Vec<&str> = text.lines().collect();
+    let i = ini_find(&lines, section, key)?;
+    lines[i].split_once('=').map(|(_, v)| v.trim().to_string())
+}
+
+/// Takes a key out of an INI file, everything else kept.
+pub fn ini_remove(path: &Path, section: &str, key: &str) -> Result<(), String> {
+    let Ok(text) = std::fs::read_to_string(path) else { return Ok(()) };
+    let mut lines: Vec<&str> = text.lines().collect();
+    let Some(i) = ini_find(&lines, section, key) else { return Ok(()) };
+    lines.remove(i);
+    crate::paths::write_atomic(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
+}
+
 /// The Wii's own list (SYSCONF, IPL.LNG).
 pub(super) fn wii_language(code: &str) -> &'static str {
     match code {

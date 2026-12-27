@@ -157,10 +157,6 @@
         <translation>体感：你的手柄有体感传感器。</translation>
     </message>
     <message>
-        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with the right stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
-        <translation>大多数 Wii 游戏需将 Wii 遥控器指向屏幕游玩：没有时指针用右摇杆移动，许多游戏操作不便。最佳：搭配感应条或 DolphinBar 的 Wii 遥控器。</translation>
-    </message>
-    <message>
         <source>Wii Remote: found.</source>
         <translation>Wii 遥控器：已找到。</translation>
     </message>
@@ -267,6 +263,10 @@
     <message>
         <source>You said it has problems here (%1, %2).</source>
         <translation>你说它在此有问题（%1，%2）。</translation>
+    </message>
+    <message>
+        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with a stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
+        <translation>大多数 Wii 游戏需将 Wii 遥控器指向屏幕游玩：没有时指针用摇杆移动，许多游戏操作不便。最佳：搭配感应条或 DolphinBar 的 Wii 遥控器。</translation>
     </message>
 </context>
 <context>
@@ -480,6 +480,54 @@
     <message>
         <source>Back to the controls of %1</source>
         <translation>恢复 %1 的操作</translation>
+    </message>
+    <message>
+        <source>Pointer</source>
+        <translation>指针</translation>
+    </message>
+    <message>
+        <source>Pointed with</source>
+        <translation>指向操作</translation>
+    </message>
+    <message>
+        <source>The other stick is the Nunchuk's</source>
+        <translation>另一个摇杆用于双节棍</translation>
+    </message>
+    <message>
+        <source>Right stick</source>
+        <translation>右摇杆</translation>
+    </message>
+    <message>
+        <source>When the stick is let go</source>
+        <translation>松开摇杆时</translation>
+    </message>
+    <message>
+        <source>Where it stays, a press on the stick brings the pointer back to the middle</source>
+        <translation>若停留在原处，按下摇杆可让指针回到中央</translation>
+    </message>
+    <message>
+        <source>Goes back to the middle</source>
+        <translation>回到中央</translation>
+    </message>
+    <message>
+        <source>Stays where it is</source>
+        <translation>停留在原处</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>范围</translation>
+    </message>
+    <message>
+        <source>Wide, for a game whose edges the pointer does not touch</source>
+        <translation>宽：用于指针够不到边缘的游戏</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>宽</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>标准</translation>
     </message>
 </context>
 <context>
@@ -1777,6 +1825,26 @@
         <translation>%1：无法将 RomM 的副本存入存档（%2）：未替换</translation>
     </message>
     <message>
+        <source>this emulator takes no line of your own</source>
+        <translation>此模拟器不支持自定义行</translation>
+    </message>
+    <message>
+        <source>this line cannot be read: write it as in the example</source>
+        <translation>无法读取此行：请按示例书写</translation>
+    </message>
+    <message>
+        <source>start the line with its file, as in the example</source>
+        <translation>请像示例那样以文件名开头</translation>
+    </message>
+    <message>
+        <source>this setting stays Borne's: saves, folders and accounts depend on it</source>
+        <translation>此设置由 Borne 管理：存档、文件夹和账户都依赖它</translation>
+    </message>
+    <message>
+        <source>too many lines of your own: remove some first</source>
+        <translation>自定义行过多：请先删除一些</translation>
+    </message>
+    <message>
         <source>this copy of the save is gone</source>
         <translation>此存档副本已不存在</translation>
     </message>
@@ -2217,10 +2285,6 @@
         <translation>Switch 如同手持</translation>
     </message>
     <message>
-        <source>Most Wii games: stick on the Nunchuk, pointer on the right stick</source>
-        <translation>大多数 Wii 游戏：双节棍摇杆，右摇杆控制指针</translation>
-    </message>
-    <message>
         <source>Pointer games without a Nunchuk</source>
         <translation>不用双节棍的指针游戏</translation>
     </message>
@@ -2263,6 +2327,10 @@
     <message>
         <source>Nunchuk stick</source>
         <translation>双节棍摇杆</translation>
+    </message>
+    <message>
+        <source>Most Wii games: a stick for the Nunchuk, the other for the pointer</source>
+        <translation>多数 Wii 游戏：一个摇杆用于双节棍，另一个用于指针</translation>
     </message>
 </context>
 <context>
@@ -2841,10 +2909,6 @@
         <translation><numerusform>%n 帧</numerusform></translation>
     </message>
     <message>
-        <source>Normal</source>
-        <translation>正常</translation>
-    </message>
-    <message>
         <source>Software</source>
         <translation>软件</translation>
     </message>
@@ -2887,6 +2951,78 @@
     <message>
         <source>On</source>
         <translation>开</translation>
+    </message>
+    <message>
+        <source>Several processor cores</source>
+        <translation>多个处理器核心</translation>
+    </message>
+    <message>
+        <source>New effects</source>
+        <translation>新特效</translation>
+    </message>
+    <message>
+        <source>Fast disc</source>
+        <translation>快速光盘</translation>
+    </message>
+    <message>
+        <source>Faster on a processor with four cores or more; turn it off if a game freezes</source>
+        <translation>在四核或更多核心的处理器上更快；如果游戏卡死请关闭</translation>
+    </message>
+    <message>
+        <source>The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment</source>
+        <translation>首次绘制特效时：游戏等待、用较慢的替代效果绘制，或暂时不显示</translation>
+    </message>
+    <message>
+        <source>Shorter loading times; a few games do not like it</source>
+        <translation>缩短加载时间；少数游戏不兼容</translation>
+    </message>
+    <message>
+        <source>Stand-in</source>
+        <translation>替代</translation>
+    </message>
+    <message>
+        <source>Left out</source>
+        <translation>不显示</translation>
+    </message>
+    <message>
+        <source>Wait</source>
+        <translation>等待</translation>
+    </message>
+    <message>
+        <source>Lines of your own</source>
+        <translation>自定义行</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>更改</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Add a line</source>
+        <translation>添加一行</translation>
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for this game only.</source>
+        <translation>仅针对此游戏，写入模拟器设置并覆盖 Borne 的设置。</translation>
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for all its games.</source>
+        <translation>针对该模拟器的所有游戏，写入其设置并覆盖 Borne 的设置。</translation>
+    </message>
+    <message>
+        <source>For example: %1</source>
+        <translation>例如：%1</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>添加</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>标准</translation>
     </message>
 </context>
 <context>
@@ -3081,6 +3217,10 @@
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+    <message>
+        <source>A line of the emulator's settings</source>
+        <translation>模拟器设置中的一行</translation>
     </message>
     <message>
         <source>Save put back. The one it replaces is kept in the list.</source>
@@ -3969,10 +4109,6 @@
         <translation>如果游戏或模拟器损坏了存档，可以恢复到之前的版本。当前存档也会保留，可以撤销。</translation>
     </message>
     <message>
-        <source>Put back</source>
-        <translation>恢复</translation>
-    </message>
-    <message>
         <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
         <translation>Borne 会在你每次游玩时保留存档副本：将显示在这里。</translation>
     </message>
@@ -3983,6 +4119,10 @@
     <message>
         <source>Incomplete: the game was cut off while saving</source>
         <translation>不完整：游戏在存档时中断</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>恢复</translation>
     </message>
 </context>
 <context>
@@ -7273,10 +7413,6 @@
     <message>
         <source>Close</source>
         <translation>关闭</translation>
-    </message>
-    <message>
-        <source>Each game can have its own (its page, Y). Applied the next time a game starts.</source>
-        <translation>每个游戏都可以有自己的设置（游戏页面，按 Y）。下次启动游戏时生效。</translation>
     </message>
     <message>
         <source>Borne and its emulators</source>

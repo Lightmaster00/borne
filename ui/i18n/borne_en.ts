@@ -73,10 +73,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with the right stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Wii Remote: found.</source>
         <translation type="unfinished" />
     </message>
@@ -266,6 +262,10 @@
     </message>
     <message>
         <source>You said it has problems here (%1, %2).</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with a stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -479,6 +479,54 @@
     </message>
     <message>
         <source>The console's controller shown to its games; each game can take another</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pointer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pointed with</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The other stick is the Nunchuk's</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Right stick</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>When the stick is let go</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Where it stays, a press on the stick brings the pointer back to the middle</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Goes back to the middle</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Stays where it is</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Wide, for a game whose edges the pointer does not touch</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Standard</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -1777,6 +1825,26 @@
         <translation type="unfinished" />
     </message>
     <message>
+        <source>this emulator takes no line of your own</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this line cannot be read: write it as in the example</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>start the line with its file, as in the example</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this setting stays Borne's: saves, folders and accounts depend on it</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>too many lines of your own: remove some first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>this copy of the save is gone</source>
         <translation type="unfinished" />
     </message>
@@ -2217,10 +2285,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Most Wii games: stick on the Nunchuk, pointer on the right stick</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Pointer games without a Nunchuk</source>
         <translation type="unfinished" />
     </message>
@@ -2262,6 +2326,10 @@
     </message>
     <message>
         <source>This game does not take the Pro Controller: Borne runs it as a Switch held in hand (undocked), where it plays with the buttons alone.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Most Wii games: a stick for the Nunchuk, the other for the pointer</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -2793,10 +2861,6 @@
         <translation><numerusform>%n frame</numerusform><numerusform>%n frames</numerusform></translation>
     </message>
     <message>
-        <source>Normal</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Software</source>
         <translation type="unfinished" />
     </message>
@@ -2886,6 +2950,78 @@
     </message>
     <message>
         <source>Shown</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Several processor cores</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>New effects</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Fast disc</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Faster on a processor with four cores or more; turn it off if a game freezes</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Shorter loading times; a few games do not like it</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Stand-in</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Left out</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Wait</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Lines of your own</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Add a line</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for this game only.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for all its games.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>For example: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Standard</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -3080,6 +3216,10 @@
     </message>
     <message>
         <source>Cancel</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>A line of the emulator's settings</source>
         <translation type="unfinished" />
     </message>
     <message>
@@ -3969,10 +4109,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Put back</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
         <translation type="unfinished" />
     </message>
@@ -3982,6 +4118,10 @@
     </message>
     <message>
         <source>Incomplete: the game was cut off while saving</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Put back</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -7272,10 +7412,6 @@
     </message>
     <message>
         <source>Updating…</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Each game can have its own (its page, Y). Applied the next time a game starts.</source>
         <translation type="unfinished" />
     </message>
     <message>

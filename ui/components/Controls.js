@@ -1,6 +1,6 @@
 // The controls rows, the same for every game (Settings → Controllers), a console (its page in
-// Settings → Consoles) and a game (its settings): who plays, the layout, the left stick and, in
-// the advanced display, each of the console's buttons with the pad button that does it now,
+// Settings → Consoles) and a game (its settings): who plays, the layout, the left stick, the
+// Wii's pointer and, when asked (advanced), each of the console's buttons with the pad button that does it now,
 // changed by pressing that pad button. Each level takes the one above until changed
 // (core/src/controls.rs). The rows' ids: "ctl:<key>" a setting, "ctl-btn:<button>" press the
 // pad button for a console button, "ctl-reset-buttons", "ctl-reset".
@@ -92,6 +92,16 @@ function rows(v, advanced, parentName) {
     if (v.stick)
         out.push(chips("stick", qsTr("Left stick"), qsTr("Also moves as the D-pad, for games made for a D-pad"),
                        x => x === "dpad" ? qsTr("Also the D-pad") : qsTr("Stick only")))
+    // The Wii Remote's pointer (the core gives these for the Wii only, held to point).
+    if (opt("pointer")) {
+        out.push({ id: "group:ctl-pointer", kind: "header", title: qsTr("Pointer"), items: [] })
+        out.push(chips("pointer", qsTr("Pointed with"), qsTr("The other stick is the Nunchuk's"),
+                       x => x === "left" ? qsTr("Left stick") : qsTr("Right stick")))
+        out.push(chips("pointer.move", qsTr("When the stick is let go"), qsTr("Where it stays, a press on the stick brings the pointer back to the middle"),
+                       x => x === "follow" ? qsTr("Goes back to the middle") : qsTr("Stays where it is")))
+        out.push(chips("pointer.reach", qsTr("Reach"), qsTr("Wide, for a game whose edges the pointer does not touch"),
+                       x => x === "wide" ? qsTr("Wide") : qsTr("Standard")))
+    }
     if (advanced) {
         out.push({ id: "group:ctl-buttons", kind: "header", title: qsTr("Buttons"), items: [] })
         const at = {}

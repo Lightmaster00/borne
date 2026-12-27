@@ -945,6 +945,7 @@ Window {
         else if (scope.startsWith("game:")) { if (pageGame && "game:" + pageGame.rom_id === scope) gameSettingsPage.controls = r }
         else settingsPage.controlsAll = r
     }
+    function ownLine(id, view, url, done) { gameActions.ownLine(id, view, url, done) }
     function controlsChange(scope, body) {
         api("POST", controlsUrl(scope), body, function (r, err) {
             if (err) { toasts.show(CoreText.tr(err), "error"); return }
@@ -2361,7 +2362,6 @@ Window {
             clip: true
             z: 24
             theme: win.theme
-            advanced: !!(win.settings && win.settings.dev && win.settings.dev.on)
             game: win.pageGame
             languages: gamePage.gameLanguages
             versions: gamePage.playable

@@ -73,10 +73,6 @@
         <translation>Mouvements : ta manette a des capteurs de mouvement.</translation>
     </message>
     <message>
-        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with the right stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
-        <translation>La plupart des jeux Wii se jouent avec une Wiimote pointée vers l'écran : sans elle, le pointeur se déplace au stick droit et beaucoup de jeux sont pénibles. L'idéal : une Wiimote avec une barre de capteurs ou une DolphinBar.</translation>
-    </message>
-    <message>
         <source>Wii Remote: found.</source>
         <translation>Wiimote : trouvée.</translation>
     </message>
@@ -267,6 +263,10 @@
     <message>
         <source>You said it has problems here (%1, %2).</source>
         <translation>Tu as dit qu’il a des problèmes ici (%1, %2).</translation>
+    </message>
+    <message>
+        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with a stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
+        <translation>La plupart des jeux Wii se jouent avec une Wiimote pointée vers l'écran : sans elle, le pointeur se déplace avec un stick et beaucoup de jeux sont pénibles. L'idéal : une Wiimote avec une barre de capteurs ou une DolphinBar.</translation>
     </message>
 </context>
 <context>
@@ -480,6 +480,54 @@
     <message>
         <source>The console's controller shown to its games; each game can take another</source>
         <translation>La manette de la console présentée à ses jeux ; chaque jeu peut en prendre une autre</translation>
+    </message>
+    <message>
+        <source>Pointer</source>
+        <translation>Pointeur</translation>
+    </message>
+    <message>
+        <source>Pointed with</source>
+        <translation>Pointer avec</translation>
+    </message>
+    <message>
+        <source>The other stick is the Nunchuk's</source>
+        <translation>L’autre stick est celui du Nunchuk</translation>
+    </message>
+    <message>
+        <source>Right stick</source>
+        <translation>Stick droit</translation>
+    </message>
+    <message>
+        <source>When the stick is let go</source>
+        <translation>Quand on lâche le stick</translation>
+    </message>
+    <message>
+        <source>Where it stays, a press on the stick brings the pointer back to the middle</source>
+        <translation>S’il reste où il est, un appui sur le stick ramène le pointeur au milieu</translation>
+    </message>
+    <message>
+        <source>Goes back to the middle</source>
+        <translation>Revient au milieu</translation>
+    </message>
+    <message>
+        <source>Stays where it is</source>
+        <translation>Reste où il est</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>Amplitude</translation>
+    </message>
+    <message>
+        <source>Wide, for a game whose edges the pointer does not touch</source>
+        <translation>Large : pour un jeu où le pointeur n’atteint pas les bords</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>Large</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standard</translation>
     </message>
 </context>
 <context>
@@ -1777,6 +1825,26 @@
         <translation>%1 : la copie de RomM n’a pas pu être gardée dans l’archive (%2) : elle n’est pas remplacée</translation>
     </message>
     <message>
+        <source>this emulator takes no line of your own</source>
+        <translation>cet émulateur n’accepte pas de ligne personnelle</translation>
+    </message>
+    <message>
+        <source>this line cannot be read: write it as in the example</source>
+        <translation>cette ligne est illisible : écris-la comme dans l’exemple</translation>
+    </message>
+    <message>
+        <source>start the line with its file, as in the example</source>
+        <translation>commence la ligne par son fichier, comme dans l’exemple</translation>
+    </message>
+    <message>
+        <source>this setting stays Borne's: saves, folders and accounts depend on it</source>
+        <translation>ce réglage reste à Borne : les sauvegardes, les dossiers et les comptes en dépendent</translation>
+    </message>
+    <message>
+        <source>too many lines of your own: remove some first</source>
+        <translation>trop de lignes personnelles : retires-en d’abord</translation>
+    </message>
+    <message>
         <source>this copy of the save is gone</source>
         <translation>cette copie de la sauvegarde n'existe plus</translation>
     </message>
@@ -2217,10 +2285,6 @@
         <translation>La Switch comme tenue en main</translation>
     </message>
     <message>
-        <source>Most Wii games: stick on the Nunchuk, pointer on the right stick</source>
-        <translation>La plupart des jeux Wii : stick sur le Nunchuk, pointeur sur le stick droit</translation>
-    </message>
-    <message>
         <source>Pointer games without a Nunchuk</source>
         <translation>Les jeux au pointeur sans Nunchuk</translation>
     </message>
@@ -2263,6 +2327,10 @@
     <message>
         <source>This game does not take the Pro Controller: Borne runs it as a Switch held in hand (undocked), where it plays with the buttons alone.</source>
         <translation>Ce jeu n'accepte pas la manette Pro : Borne le lance comme une Switch tenue en main (hors dock), où il se joue avec les boutons seuls.</translation>
+    </message>
+    <message>
+        <source>Most Wii games: a stick for the Nunchuk, the other for the pointer</source>
+        <translation>La plupart des jeux Wii : un stick pour le Nunchuk, l’autre pour le pointeur</translation>
     </message>
 </context>
 <context>
@@ -2793,10 +2861,6 @@
         <translation><numerusform>%n image</numerusform><numerusform>%n images</numerusform></translation>
     </message>
     <message>
-        <source>Normal</source>
-        <translation>Normales</translation>
-    </message>
-    <message>
         <source>Software</source>
         <translation>Logiciel</translation>
     </message>
@@ -2887,6 +2951,78 @@
     <message>
         <source>Shown</source>
         <translation>Affichée</translation>
+    </message>
+    <message>
+        <source>Several processor cores</source>
+        <translation>Plusieurs cœurs du processeur</translation>
+    </message>
+    <message>
+        <source>New effects</source>
+        <translation>Nouveaux effets</translation>
+    </message>
+    <message>
+        <source>Fast disc</source>
+        <translation>Disque rapide</translation>
+    </message>
+    <message>
+        <source>Faster on a processor with four cores or more; turn it off if a game freezes</source>
+        <translation>Plus rapide avec un processeur à quatre cœurs ou plus ; à désactiver si un jeu se fige</translation>
+    </message>
+    <message>
+        <source>The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment</source>
+        <translation>La première fois qu’un effet s’affiche : le jeu l’attend, un effet provisoire plus lent le remplace, ou il manque un instant</translation>
+    </message>
+    <message>
+        <source>Shorter loading times; a few games do not like it</source>
+        <translation>Chargements plus courts ; quelques jeux ne le supportent pas</translation>
+    </message>
+    <message>
+        <source>Stand-in</source>
+        <translation>Provisoire</translation>
+    </message>
+    <message>
+        <source>Left out</source>
+        <translation>Omis</translation>
+    </message>
+    <message>
+        <source>Wait</source>
+        <translation>Attendre</translation>
+    </message>
+    <message>
+        <source>Lines of your own</source>
+        <translation>Tes propres lignes</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Add a line</source>
+        <translation>Ajouter une ligne</translation>
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for this game only.</source>
+        <translation>Écrite dans les réglages de l’émulateur par-dessus ceux de Borne, pour ce jeu seulement.</translation>
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for all its games.</source>
+        <translation>Écrite dans les réglages de l’émulateur par-dessus ceux de Borne, pour tous ses jeux.</translation>
+    </message>
+    <message>
+        <source>For example: %1</source>
+        <translation>Par exemple : %1</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standard</translation>
     </message>
 </context>
 <context>
@@ -3081,6 +3217,10 @@
     <message>
         <source>Cancel</source>
         <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>A line of the emulator's settings</source>
+        <translation>Une ligne des réglages de l’émulateur</translation>
     </message>
     <message>
         <source>Save put back. The one it replaces is kept in the list.</source>
@@ -3969,10 +4109,6 @@
         <translation>Si le jeu ou son émulateur a abîmé ta sauvegarde, reviens à une version d'avant. Celle en place est gardée aussi : tu peux annuler ce retour.</translation>
     </message>
     <message>
-        <source>Put back</source>
-        <translation>Remettre</translation>
-    </message>
-    <message>
         <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
         <translation>Borne garde une copie de la sauvegarde chaque fois que tu joues : elles s'afficheront ici.</translation>
     </message>
@@ -3983,6 +4119,10 @@
     <message>
         <source>Incomplete: the game was cut off while saving</source>
         <translation>Incomplète : le jeu a été coupé pendant l'enregistrement</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>Remettre</translation>
     </message>
 </context>
 <context>
@@ -7273,10 +7413,6 @@
     <message>
         <source>Updating…</source>
         <translation>Mise à jour…</translation>
-    </message>
-    <message>
-        <source>Each game can have its own (its page, Y). Applied the next time a game starts.</source>
-        <translation>Chaque jeu peut avoir les siens (sa page, Y). Appliqué au prochain lancement d'un jeu.</translation>
     </message>
     <message>
         <source>Borne and its emulators</source>

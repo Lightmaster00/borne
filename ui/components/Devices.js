@@ -21,7 +21,7 @@ function hint(id) {
     case "pro": return qsTr("Most games")
     case "dual": return qsTr("For games that refuse the Pro Controller")
     case "handheld": return qsTr("The Switch as if held in hand")
-    case "nunchuk": return qsTr("Most Wii games: stick on the Nunchuk, pointer on the right stick")
+    case "nunchuk": return qsTr("Most Wii games: a stick for the Nunchuk, the other for the pointer")
     case "remote": return qsTr("Pointer games without a Nunchuk")
     case "sideways": return qsTr("Played like a NES pad: 1 and 2 on the bottom and left buttons")
     case "classic": return qsTr("Games that take the Classic Controller, Virtual Console")
@@ -41,12 +41,14 @@ function wantedNote(id, console) {
 // The console's controller's buttons, each with the place on your pad that gives it ("south",
 // "east", "west", "north", "lb", "rb", "lt", "rt", "start", "select", "ls", "rs"), as the
 // emulators Borne sets up bind them (the face buttons by position: Nintendo's A on the right).
-// label(place): how that place reads on your pad.
-function mapping(id, label) {
+// label(place): how that place reads on your pad. pointer: the stick that points ("left" or
+// "right"), the other one being the Nunchuk's.
+function mapping(id, label, pointer) {
+    const aim = pointer === "left" ? "ls" : "rs", walk = pointer === "left" ? "rs" : "ls"
     let rows
     switch (id) {
-    case "nunchuk": rows = [["A", "south"], [qsTr("B (trigger)"), "rt"], ["1", "west"], ["2", "north"], ["+", "start"], ["−", "select"], [qsTr("Pointer"), "rs"], [qsTr("Shake"), "east"], ["C", "lb"], ["Z", "lt"], [qsTr("Nunchuk stick"), "ls"]]; break
-    case "remote": rows = [["A", "south"], [qsTr("B (trigger)"), "rt"], ["1", "west"], ["2", "north"], ["+", "start"], ["−", "select"], [qsTr("Pointer"), "rs"], [qsTr("Shake"), "rb"]]; break
+    case "nunchuk": rows = [["A", "south"], [qsTr("B (trigger)"), "rt"], ["1", "west"], ["2", "north"], ["+", "start"], ["−", "select"], [qsTr("Pointer"), aim], [qsTr("Shake"), "east"], ["C", "lb"], ["Z", "lt"], [qsTr("Nunchuk stick"), walk]]; break
+    case "remote": rows = [["A", "south"], [qsTr("B (trigger)"), "rt"], ["1", "west"], ["2", "north"], ["+", "start"], ["−", "select"], [qsTr("Pointer"), aim], [qsTr("Shake"), "rb"]]; break
     case "sideways": rows = [["2", "south"], ["1", "west"], ["A", "east"], ["B", "north"], ["+", "start"], ["−", "select"], [qsTr("Shake"), "rb"]]; break
     default: rows = [["A", "east"], ["B", "south"], ["X", "north"], ["Y", "west"], ["L", "lb"], ["R", "rb"], ["ZL", "lt"], ["ZR", "rt"], ["+", "start"], ["−", "select"]]
     }

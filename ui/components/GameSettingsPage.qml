@@ -29,7 +29,6 @@ Item {
     property var saveCopies: null    // GET /games/<id>/savecopies
     property string apiBase: ""      // the core's address, for the boxes' pictures
     property var controls: null      // GET /games/<id>/controls
-    property bool advanced: false    // developer mode: each button, the emulator's options and the picture, for this game
     property var languages: []       // [{ code, version }] when the game exists in several
     property var versions: []        // the versions to choose from (raw API rows)
     property var versionLabel: function (v) { return String(v.rom_id) }
@@ -65,7 +64,7 @@ Item {
             { id: "emulator", name: qsTr("Emulator"), hint: emulator && emulator.own ? qsTr("Its own") : qsTr("As for its console") },
             { id: "cheats", name: qsTr("Cheats"), hint: cheats && cheats.cheats ? qsTr("%n on", "", cheats.cheats.filter(x => x.on).length) : "" }
         ]
-        if (advanced) s.splice(3, 0, { id: "picture", name: qsTr("Picture"), hint: qsTr("Shape, sharpness, filters") })
+        s.splice(3, 0, { id: "picture", name: qsTr("Picture"), hint: qsTr("Shape, sharpness, filters") })
         s.push({ id: "saves", name: qsTr("Saves"), hint: saveCopies && saveCopies.copies && saveCopies.copies.length ? qsTr("%n kept", "", saveCopies.copies.length) : "" })
         s.push({ id: "cover", name: qsTr("Cover and video"), hint: qsTr("ScreenScraper") })
         if (game && (game.local_state === "local" || game.linked || game.local_state === "missing"))
@@ -93,7 +92,7 @@ Item {
             const logical = { south: "a", east: "b", west: "x", north: "y", lb: "l", rb: "r", lt: "l2", rt: "r2", start: "start", select: "select" }
             const sticks = { ls: qsTr("Left stick"), rs: qsTr("Right stick") }
             const label = place => sticks[place] || (at[logical[place] || place] ? Controls.padLabel(fam, at[logical[place] || place]) : "—")
-            const map = dev ? Devices.mapping(dev.value, label)
+            const map = dev ? Devices.mapping(dev.value, label, (controls.options.find(o => o.key === "pointer") || {}).value)
                             : Controls.consoleButtons(controls ? controls.console : "").map(x => ({ from: x[1], to: at[x[0]] ? Controls.padLabel(fam, at[x[0]]) : "—" }))
             return { title: qsTr("%1 → %2").arg(famName).arg(name),
                      text: dev ? Devices.hint(dev.value) : qsTr("What each of your buttons does in the game."),
@@ -130,10 +129,6 @@ Item {
                   selected: report ? report.outcome : "",
                   items: [{ id: "", label: qsTr("Not said") }, { id: "works", label: qsTr("Works well") }, { id: "problem", label: qsTr("Has problems") }] }]
             const opts = emuOptions ? emuOptions.options : []
-            if (!advanced) {
-                r.push(note("applied", qsTr("Applied the next time the game starts.")))
-                return r
-            }
             r.push(group(emuOptions && emuOptions.engine ? qsTr("%1 options for this game").arg(emuOptions.engine) : qsTr("Options for this game")))
             if (!opts.length) r.push(note("no-opts", qsTr("This emulator has no option of its own here: the picture settings apply.")))
             for (const o of opts)
@@ -141,6 +136,7 @@ Item {
                          selected: o.value, items: o.values.map(v => ({ id: v, label: EmuOptions.label(o.key, v) })) })
             if (opts.some(o => o.own)) r.push({ id: "opt-reset", kind: "buttons", title: qsTr("This game's options"), desc: qsTr("Back to the emulator's options for all its games (Settings → Consoles)"),
                                                 items: [{ id: "opt-reset", label: qsTr("Reset") }] })
+            for (const x of EmuOptions.lineRows(emuOptions ? emuOptions.own : null, true)) r.push(x)
             r.push(note("applied", qsTr("Applied the next time the game starts.")))
             return r
         }
@@ -172,7 +168,7 @@ Item {
                     : qsTr("No emulator runs this game yet.")))
                 return r
             }
-            for (const x of Controls.rows(controls, advanced, game ? game.platform_name : "")) r.push(x)
+            for (const x of Controls.rows(controls, true, game ? game.platform_name : "")) r.push(x)
             r.push(note("applied", qsTr("Applied the next time the game starts.")))
             return r
         }

@@ -62,6 +62,15 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 Err(x) => err(req, 400, &x),
             }
         }
+        // A line of one's own in an emulator's settings, for every game it runs ({was, line}).
+        (Method::Post, ["api", "v1", "emulators", program, "lines"]) => {
+            let b = body_json(&mut req);
+            let all = crate::gamesettings::ALL_GAMES;
+            match crate::gamesettings::own_set(app, program, all, b["was"].as_str().unwrap_or(""), b["line"].as_str().unwrap_or("")) {
+                Ok(()) => ok(req, crate::gamesettings::emu_view(app, program, all)),
+                Err(x) => err(req, 400, &x),
+            }
+        }
         // The controls for every game (a game can still have its own).
         (Method::Get, ["api", "v1", "controls"]) => ok(req, crate::controls::view(app, crate::controls::ALL_GAMES, "")),
         (Method::Post, ["api", "v1", "controls"]) => {
