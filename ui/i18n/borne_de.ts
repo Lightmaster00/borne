@@ -1852,6 +1852,10 @@
         <source>this save has no place on this computer any more</source>
         <translation>für diesen Spielstand gibt es auf diesem Computer keinen Platz mehr</translation>
     </message>
+    <message>
+        <source>nothing to make faster in this emulator's settings</source>
+        <translation>in den Einstellungen dieses Emulators gibt es nichts zu beschleunigen</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2567,10 +2571,6 @@
         <translation>Das eigene Format des Spiels oder erzwungen</translation>
     </message>
     <message>
-        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer</source>
-        <translation>3D-Konsolen (GameCube, Wii, PS1, PS2): schärfer, braucht einen stärkeren Computer</translation>
-    </message>
-    <message>
         <source>2D consoles: crisp pixels, smoothed, or the look of an old TV</source>
         <translation>2D-Konsolen: scharfe Pixel, geglättet oder der Look eines alten Fernsehers</translation>
     </message>
@@ -2613,6 +2613,18 @@
     <message>
         <source>Off</source>
         <translation>Aus</translation>
+    </message>
+    <message>
+        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer. Automatic: what this one can take</source>
+        <translation>3D-Konsolen (GameCube, Wii, PS1, PS2): schärfer, braucht einen stärkeren Computer. Automatisch: was dieser schafft</translation>
+    </message>
+    <message>
+        <source>Automatic (%1)</source>
+        <translation>Automatisch (%1)</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
     </message>
 </context>
 <context>
@@ -3225,6 +3237,14 @@
     <message>
         <source>Save put back. The one it replaces is kept in the list.</source>
         <translation>Spielstand zurückgesetzt. Der ersetzte bleibt in der Liste.</translation>
+    </message>
+    <message>
+        <source>Speed first, from the next time the game starts.</source>
+        <translation>Tempo zuerst, ab dem nächsten Spielstart.</translation>
+    </message>
+    <message>
+        <source>Your own settings are back.</source>
+        <translation>Deine Einstellungen sind zurück.</translation>
     </message>
 </context>
 <context>
@@ -4123,6 +4143,14 @@
     <message>
         <source>Put back</source>
         <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Speed first</source>
+        <translation>Tempo zuerst</translation>
+    </message>
+    <message>
+        <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
+        <translation>Für ein Spiel, das ruckelt: niedrigere Auflösung und die schnelleren Einstellungen des Emulators, nur für dieses Spiel. Ausgeschaltet kommen deine zurück</translation>
     </message>
 </context>
 <context>

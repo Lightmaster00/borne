@@ -363,8 +363,8 @@ Item {
             Display.KEYS.forEach(k => {
                 const own = consoleDisplay.own ? consoleDisplay.own[k] : undefined
                 const all = consoleDisplay.global ? consoleDisplay.global[k] : undefined
-                const items = Display.values(k).map(v => ({ id: v, label: Display.label(k, v) }))
-                items.unshift({ id: "default", label: qsTr("As for all games") + (all !== undefined ? " (" + Display.label(k, all) + ")" : "") })
+                const items = Display.values(k).map(v => ({ id: v, label: Display.label(k, v, consoleDisplay.auto) }))
+                items.unshift({ id: "default", label: qsTr("As for all games") + (all !== undefined ? " (" + Display.label(k, all, consoleDisplay.auto) + ")" : "") })
                 rows.push({ id: "cdisp:" + k, kind: "chips", title: Display.title(k), desc: Display.desc(k), selected: own !== undefined ? own : "default", items: items })
             })
         }

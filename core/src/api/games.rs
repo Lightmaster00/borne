@@ -356,6 +356,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 Some(e) => {
                     let mut v = crate::gamesettings::emu_view(app, &e.program, &g.group_key);
                     v["engine"] = json!(e.name);
+                    v["speed"] = json!(crate::gamesettings::speed(app, &e.program, &g.platform_slug, &g.group_key));
                     ok(req, v)
                 }
                 None => ok(req, json!({ "program": "", "engine": "", "options": [] })),
@@ -396,8 +397,23 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     Ok(()) => {
                         let mut v = crate::gamesettings::emu_view(app, &e.program, &g.group_key);
                         v["engine"] = json!(e.name);
+                        v["speed"] = json!(crate::gamesettings::speed(app, &e.program, &g.platform_slug, &g.group_key));
                         ok(req, v)
                     }
+                    Err(x) => err(req, 400, &x),
+                }
+            }
+            None => err(req, 404, "unknown game"),
+        },
+        // Speed first, for a game that slows down here: {on} (speed.rs).
+        (Method::Post, ["api", "v1", "games", id, "speed"]) => match id.parse::<i64>().ok().and_then(|i| app.db.game(i)) {
+            Some(g) => {
+                let on = body_json(&mut req)["on"] == true;
+                let Some(e) = crate::emulators::chosen_for_game(app, &g.platform_slug, &g.group_key) else {
+                    return err(req, 400, "no emulator for this console");
+                };
+                match crate::gamesettings::speed_set(app, &e.program, &g.platform_slug, &g.group_key, on) {
+                    Ok(()) => ok(req, json!({ "speed": crate::gamesettings::speed(app, &e.program, &g.platform_slug, &g.group_key) })),
                     Err(x) => err(req, 400, &x),
                 }
             }
@@ -415,6 +431,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     Ok(()) => {
                         let mut v = crate::gamesettings::emu_view(app, &e.program, &g.group_key);
                         v["engine"] = json!(e.name);
+                        v["speed"] = json!(crate::gamesettings::speed(app, &e.program, &g.platform_slug, &g.group_key));
                         ok(req, v)
                     }
                     Err(x) => err(req, 400, &x),

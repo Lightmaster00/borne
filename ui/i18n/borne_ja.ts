@@ -1852,6 +1852,10 @@
         <source>this save has no place on this computer any more</source>
         <translation>このセーブの保存先がこのコンピューターにありません</translation>
     </message>
+    <message>
+        <source>nothing to make faster in this emulator's settings</source>
+        <translation>このエミュレーターの設定に高速化できる項目はありません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2567,10 +2571,6 @@
         <translation>ゲーム本来の比率、または固定</translation>
     </message>
     <message>
-        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer</source>
-        <translation>3D ゲーム機（GameCube、Wii、PS1、PS2）：より鮮明、高性能なコンピューターが必要</translation>
-    </message>
-    <message>
         <source>2D consoles: crisp pixels, smoothed, or the look of an old TV</source>
         <translation>2D ゲーム機：くっきりしたピクセル、スムージング、または昔のテレビ風</translation>
     </message>
@@ -2613,6 +2613,18 @@
     <message>
         <source>Off</source>
         <translation>オフ</translation>
+    </message>
+    <message>
+        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer. Automatic: what this one can take</source>
+        <translation>3D ゲーム機（GameCube、Wii、PS1、PS2）：より鮮明、高性能なコンピューターが必要。自動：このコンピューターに合う解像度</translation>
+    </message>
+    <message>
+        <source>Automatic (%1)</source>
+        <translation>自動（%1）</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自動</translation>
     </message>
 </context>
 <context>
@@ -3225,6 +3237,14 @@
     <message>
         <source>Save put back. The one it replaces is kept in the list.</source>
         <translation>セーブを戻しました。置き換えられたものも一覧に残ります。</translation>
+    </message>
+    <message>
+        <source>Speed first, from the next time the game starts.</source>
+        <translation>次回のゲーム開始から速度を優先します。</translation>
+    </message>
+    <message>
+        <source>Your own settings are back.</source>
+        <translation>元の設定に戻しました。</translation>
     </message>
 </context>
 <context>
@@ -4123,6 +4143,14 @@
     <message>
         <source>Put back</source>
         <translation>戻す</translation>
+    </message>
+    <message>
+        <source>Speed first</source>
+        <translation>速度優先</translation>
+    </message>
+    <message>
+        <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
+        <translation>動作が遅いゲーム用：このゲームだけ解像度を下げ、エミュレーターの高速設定を使います。オフにすると元の設定に戻ります</translation>
     </message>
 </context>
 <context>

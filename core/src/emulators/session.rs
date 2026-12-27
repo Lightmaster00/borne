@@ -31,6 +31,9 @@ pub(super) struct Session {
     /// Its processes (Unix: the process group; Windows: a job).
     pub(super) group: crate::sys::Group,
     pub(super) stopping: bool,
+    /// When it was asked to close: it has `GRACE` to do so (a save state to write) before it is
+    /// ended, whatever of it is left.
+    pub(super) asked: Option<Instant>,
     /// The line of the emulator's output that showed the game did not start, if any.
     pub(super) failure: Option<String>,
     /// Paused while the Guide menu is shown (the process group stopped).
@@ -64,6 +67,14 @@ pub(super) struct Session {
     /// The emulator opened on its own interface (developer mode), no game.
     pub(super) tool: bool,
     pub(super) app: Shared,
+}
+
+/// How long an emulator has to close by itself.
+pub(super) const GRACE: Duration = Duration::from_secs(5);
+
+/// Its time to close by itself is over.
+fn overdue(s: &Session) -> bool {
+    s.stopping && s.asked.is_some_and(|t| t.elapsed() >= GRACE)
 }
 
 /// Sends a signal to the game: its processes, and with `open`, the emulator's own processes.
@@ -111,6 +122,21 @@ fn parse_flatpak_ps(text: &str, id: &str) -> Vec<u32> {
             (f.next()? == id).then(|| f.next()?.parse().ok()).flatten()
         })
         .collect()
+}
+
+/// Asks what runs in this Flatpak application's sandboxes to close. False: nothing could be asked.
+fn flatpak_close(id: &str) -> bool {
+    let pids = host_sandbox_pids(id);
+    let ask = |pid: &u32| {
+        let args = ["--signal", "TERM", "--ns", &pid.to_string(), "--nslist", "pid"].map(String::from);
+        let mut c = if in_sandbox() { Command::new("flatpak-spawn") } else { Command::new("pkill") };
+        if in_sandbox() {
+            c.args(["--host", "pkill"]);
+        }
+        c.args(args).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+    };
+    // Every sandbox, not up to the first that answers.
+    pids.iter().map(ask).filter(|x| *x).count() > 0
 }
 
 /// Ends every sandbox of this Flatpak application.
@@ -319,7 +345,9 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                         signal_session(s, crate::sys::Signal::Kill);
                     }
                     if s.group.alive() {
-                        if s.stopping {
+                        // The first process gone (a launcher script), the emulator may still be
+                        // writing its save state: ended only once its time is over.
+                        if overdue(s) {
                             s.group.signal(crate::sys::Signal::Kill);
                         }
                         continue;
@@ -327,7 +355,7 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                     // A Flatpak's sandbox outlives its `flatpak run`: the game runs as long as it.
                     if let Some(id) = s.flatpak.clone() {
                         if flatpak_running(&id) {
-                            if s.stopping {
+                            if overdue(s) {
                                 flatpak_kill(&id);
                             }
                             drop(g);
@@ -764,15 +792,21 @@ pub fn stop() -> bool {
             }
             crate::savecopies::settled(&app, &profile, &system, &program, &rom, Duration::from_secs(6));
         }
-        if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
             if s.child.id() as i32 == pid {
-                signal_session(s, crate::sys::Signal::Close);
+                s.asked.get_or_insert_with(Instant::now);
+                // In a Flatpak, the emulator itself: `flatpak run` closed instead takes the sandbox
+                // down with it, and a save state is never written.
+                match flatpak.as_deref().map(flatpak_close) {
+                    Some(true) => {}
+                    _ => signal_session(s, crate::sys::Signal::Close),
+                }
             }
         }
-        if let Some(id) = flatpak {
-            std::thread::spawn(move || flatpak_kill(&id));
+        std::thread::sleep(GRACE);
+        if let Some(id) = flatpak.filter(|_| session_pid().map(|p| p as i32) == Some(pid)) {
+            flatpak_kill(&id);
         }
-        std::thread::sleep(Duration::from_secs(5));
         if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
             if s.child.id() as i32 == pid {
                 signal_session(s, crate::sys::Signal::Kill);

@@ -111,7 +111,7 @@ pub(super) fn command(
     };
     let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
     let group = app.db.game(rom_id).map(|g| g.group_key).unwrap_or_default();
-    let display = crate::gamesettings::resolve(app, system, &group);
+    let display = crate::gamesettings::in_effect(app, system, &group);
     let mut options = crate::gamesettings::emu_options(app, &p.id, &group);
     // A Switch game shown the handheld console runs undocked: docked, the handheld controller is
     // not connected and the game waits for one.
@@ -1015,6 +1015,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         child,
         group,
         stopping: false,
+        asked: None,
         sync,
         failure: None,
         paused: false,
@@ -1172,6 +1173,7 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
         child,
         group,
         stopping: false,
+        asked: None,
         sync: None,
         failure: None,
         paused: false,

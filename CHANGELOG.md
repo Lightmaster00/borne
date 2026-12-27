@@ -32,6 +32,9 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 - GameCube, Wii and PlayStation 2: several processor cores, for speed. GameCube and Wii: how new effects are drawn, against stutter, and a faster disc
 - Developer mode: lines of your own in the settings of RetroArch, Dolphin, PCSX2, DuckStation, Eden, Citron and Azahar, for all their games or for one. Borne does not write over them, and puts back what they replaced as soon as they are removed
 - A crash while a game saves no longer costs the save: Borne keeps a copy each time the game has saved, sees a save cut off and puts the last whole one back, before anything goes to RomM. The copies are on the game's page (Y, Saves): the last ten, and one a day for a week
+- Speed first, on a game's page (Y, Emulator): for a game that slows down, a lower resolution and the emulator's faster settings in one choice. Off, your own settings come back
+- The resolution of 3D games is chosen for the computer: twice the console's, or the console's own where the graphics card would not follow. A resolution you chose is kept
+- Quitting leaves an emulator the time to write its save state, one installed as a Flatpak included: it was ended at once
 - Quitting while a game saves waits for the end of the save
 - The diagnostic report holds what the emulator said of the last three games, not only of the last one
 

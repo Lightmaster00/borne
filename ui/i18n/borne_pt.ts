@@ -1852,6 +1852,10 @@
         <source>this save has no place on this computer any more</source>
         <translation>este save já não tem lugar neste computador</translation>
     </message>
+    <message>
+        <source>nothing to make faster in this emulator's settings</source>
+        <translation>nada para acelerar nas definições deste emulador</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2567,10 +2571,6 @@
         <translation>O formato próprio do jogo, ou forçado</translation>
     </message>
     <message>
-        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer</source>
-        <translation>Consolas 3D (GameCube, Wii, PS1, PS2): mais nítido, precisa de um computador mais potente</translation>
-    </message>
-    <message>
         <source>2D consoles: crisp pixels, smoothed, or the look of an old TV</source>
         <translation>Consolas 2D: píxeis nítidos, suavizados ou o aspeto de uma TV antiga</translation>
     </message>
@@ -2613,6 +2613,18 @@
     <message>
         <source>Off</source>
         <translation>Desligado</translation>
+    </message>
+    <message>
+        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer. Automatic: what this one can take</source>
+        <translation>Consolas 3D (GameCube, Wii, PS1, PS2): mais nítido, precisa de um computador mais potente. Automático: o que este aguenta</translation>
+    </message>
+    <message>
+        <source>Automatic (%1)</source>
+        <translation>Automático (%1)</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automático</translation>
     </message>
 </context>
 <context>
@@ -3225,6 +3237,14 @@
     <message>
         <source>Save put back. The one it replaces is kept in the list.</source>
         <translation>Save reposto. O que ele substitui fica guardado na lista.</translation>
+    </message>
+    <message>
+        <source>Speed first, from the next time the game starts.</source>
+        <translation>Prioridade à fluidez a partir do próximo arranque do jogo.</translation>
+    </message>
+    <message>
+        <source>Your own settings are back.</source>
+        <translation>As tuas definições voltaram.</translation>
     </message>
 </context>
 <context>
@@ -4123,6 +4143,14 @@
     <message>
         <source>Put back</source>
         <translation>Repor</translation>
+    </message>
+    <message>
+        <source>Speed first</source>
+        <translation>Prioridade à fluidez</translation>
+    </message>
+    <message>
+        <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
+        <translation>Para um jogo que fica lento: resolução mais baixa e definições rápidas do emulador, só para este jogo. Ao desativar, voltam as tuas</translation>
     </message>
 </context>
 <context>

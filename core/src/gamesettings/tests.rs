@@ -38,7 +38,7 @@ use super::*;
 #[test]
 fn values_are_checked() {
     assert!(valid("aspect", "16:9") && !valid("aspect", "21:9") && !valid("nope", "1"));
-    assert_eq!(default_of("upscale"), Some("2"));
+    assert_eq!(default_of("upscale"), Some("auto"));
 }
 
 #[test]

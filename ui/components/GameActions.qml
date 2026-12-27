@@ -74,6 +74,10 @@ QtObject {
             if (actions.win.page) actions.win.page = Object.assign({}, actions.win.page, { compat: r.compat })
             actions.toasts.show(payload === "works" ? qsTr("Noted: it works well here.") : payload === "problem" ? qsTr("Noted: it has problems here.") : qsTr("Forgotten."), "info")
         })
+        else if (id === "speed") actions.win.api("POST", base + "speed", { on: payload }, function (r, err) {
+            if (!failed(err)) actions.toasts.show(payload ? qsTr("Speed first, from the next time the game starts.") : qsTr("Your own settings are back."), "info")
+            actions.loadGameSettings(g, ["emuoptions", "display"])
+        })
         else if (id === "opt") actions.win.api("POST", base + "emuoptions", payload, function (r, err) { if (!failed(err)) actions.gameSettingsPage.emuOptions = r })
         else if (id.startsWith("line-")) actions.ownLine(id, actions.gameSettingsPage.emuOptions, base + "emulines", function (r) { actions.gameSettingsPage.emuOptions = r })
         else if (id === "opt-reset") {
