@@ -111,14 +111,12 @@ fn with_language(old: Option<Vec<u8>>, bios: Bios, language: &str) -> Vec<u8> {
 
 /// Editions that ignore a language their disc holds: (PCSX2's CRC, the languages it refuses, the
 /// patch that lets them through).
-const LOCKED: &[(u32, &[&str], &str)] = &[
-    // Need for Speed: Most Wanted (SLES-53559): its texts are there in ten languages, but its
-    // program turns anything but English, Italian and Spanish into English (first line). The
-    // police voices are on the disc in those three only, and the game sets up its table of sounds
-    // once they are loaded: without them, the scenes (safe house, shops) play from a table that
-    // was never made. Second line: the voices, and only them, stay in English.
-    (0xCA2A_1B04, &["fr", "de", "nl"], "patch=0,EE,00312A04,word,0000102D\npatch=0,EE,001A3CDC,word,0000102D\n"),
-];
+///
+/// None for now. Need for Speed: Most Wanted (SLES-53559, CRC CA2A1B04) holds its texts in ten
+/// languages and falls back to English for all but three; let through (`00312A04 0000102D`, and
+/// `001A3CDC 0000102D` for its voices), it played in French but still crashed ("Jump to…") while
+/// saving. A game that runs in English is worth more than one that breaks its save in French.
+const LOCKED: &[(u32, &[&str], &str)] = &[];
 
 /// The patch this game needs to start in this language, if any.
 pub fn language_patch(crc: u32, language: &str) -> Option<&'static str> {
@@ -218,11 +216,9 @@ mod tests {
     }
 
     #[test]
-    fn a_locked_language_is_let_through() {
-        let patch = language_patch(0xCA2A_1B04, "fr").unwrap();
-        assert!(patch.starts_with("patch=0,EE,00312A04,"));
-        // Its voices are not on the disc in French: they are kept in English.
-        assert!(patch.lines().any(|l| l == "patch=0,EE,001A3CDC,word,0000102D"));
+    fn no_language_is_let_through_for_now() {
+        // Need for Speed: Most Wanted is left as it is: it crashed with its patch on.
+        assert_eq!(language_patch(0xCA2A_1B04, "fr"), None);
         // Those the edition speaks already, and any other game: nothing to patch.
         assert_eq!(language_patch(0xCA2A_1B04, "it"), None);
         assert_eq!(language_patch(0x1234_5678, "fr"), None);

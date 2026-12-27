@@ -15,6 +15,7 @@ import "components/Shelf.js" as Shelf
 import "components/ConsoleNeeds.js" as ConsoleNeeds
 import "components/CoreText.js" as CoreText
 import "components/PadBattery.js" as PadBattery
+import "components/When.js" as When
 
 Window {
     id: win
@@ -1171,6 +1172,8 @@ Window {
     }
     function onSaves(m) {
         const note = m.note
+        // Cut off by a crash while the game wrote it: Borne put the last whole one back.
+        if (m.mended) toasts.show(qsTr("The game was cut off while saving. Your save from before is back: %1.").arg(When.when(m.mended)), "info")
         // A save changed on another device meanwhile: asked once back in Borne (or, for a game
         // that was waiting for its download, before it starts).
         if (m.conflicts && m.conflicts.length) {

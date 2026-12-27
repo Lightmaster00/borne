@@ -12,6 +12,7 @@ import "Display.js" as Display
 import "EmuOptions.js" as EmuOptions
 import "Controls.js" as Controls
 import "Devices.js" as Devices
+import "When.js" as When
 import Borne.Theme
 
 Item {
@@ -25,6 +26,7 @@ Item {
     property var display: null       // GET /games/<id>/display
     property var cheats: null        // GET /games/<id>/cheats
     property var images: null        // GET /games/<id>/screenscraper
+    property var saveCopies: null    // GET /games/<id>/savecopies
     property string apiBase: ""      // the core's address, for the boxes' pictures
     property var controls: null      // GET /games/<id>/controls
     property var languages: []       // [{ code, version }] when the game exists in several
@@ -63,6 +65,7 @@ Item {
             { id: "cheats", name: qsTr("Cheats"), hint: cheats && cheats.cheats ? qsTr("%n on", "", cheats.cheats.filter(x => x.on).length) : "" }
         ]
         s.splice(3, 0, { id: "picture", name: qsTr("Picture"), hint: qsTr("Shape, sharpness, filters") })
+        s.push({ id: "saves", name: qsTr("Saves"), hint: saveCopies && saveCopies.copies && saveCopies.copies.length ? qsTr("%n kept", "", saveCopies.copies.length) : "" })
         s.push({ id: "cover", name: qsTr("Cover and video"), hint: qsTr("ScreenScraper") })
         if (game && (game.local_state === "local" || game.linked || game.local_state === "missing"))
             s.push({ id: "storage", name: qsTr("Storage"), hint: game.local_state === "local" ? qsTr("On this device") : game.linked ? qsTr("Network mount") : "" })
@@ -108,6 +111,7 @@ Item {
             return { title: qsTr("Cover and video"), text: qsTr("Images and video come from ScreenScraper; choose another edition's box or search for the right game."),
                      covers: covers, chosen: images && images.chosen ? images.chosen : "" }
         }
+        if (id === "saves") return { title: qsTr("Saves"), text: qsTr("If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.") }
         return { title: qsTr("Storage"), text: qsTr("Saves stay on RomM whatever you remove here.") }
     }
 
@@ -211,6 +215,14 @@ Item {
                      selected: game.hack ? "on" : "off", items: [{ id: "off", label: qsTr("No") }, { id: "on", label: qsTr("Yes") }] })
             return r
         }
+        // The save as it was before each game (savecopies.rs).
+        if (id === "saves") {
+            const copies = saveCopies && saveCopies.copies ? saveCopies.copies : []
+            if (!copies.length) return [note("saves-none", qsTr("Borne keeps a copy of the save each time you play: they will be listed here."))]
+            const r = [group(qsTr("Kept while you play"))]
+            for (const c of copies) r.push({ id: "save:" + c.time, kind: "buttons", title: When.when(c.time), desc: c.broken ? qsTr("Incomplete: the game was cut off while saving") : "", items: [{ id: "save-back", label: qsTr("Put back") }] })
+            return r
+        }
         if (id === "cover") {
             const r = [group(qsTr("Cover"))]
             const regions = images && images.regions ? images.regions : []
@@ -277,6 +289,7 @@ Item {
         else if (r.id === "version") page.action("version", item.id)
         else if (r.id === "hack") page.action("hack", item.id === "on")
         else if (r.id === "region") page.action("region", item.id)
+        else if (r.id.startsWith("save:")) page.action("save-back", Number(r.id.substring(5)))
         else if (r.id === "sound") page.action("sound", item.id === "on")
         else page.action(item.id, null)
     }

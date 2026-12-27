@@ -7,7 +7,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 ## Next (in `dev`)
 
 - PlayStation 1 and 2: the buttons chosen in Borne are the only ones the emulator hears. A binding left from before in PCSX2 or DuckStation, or a controller profile set for the game in PCSX2, went on in their place
-- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) in French or German: the police voices stay in English, the texts in the language chosen. The disc has no voices in these languages, and the game could crash on entering the safe house or a shop
+- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) is back to English for French, German and Dutch: with the change that let them through, it could crash, even while saving
 - Wii U and PS Vita: the buttons chosen in Borne reach the emulator, which kept its own (PS Vita: L and R included, from the emulator's second start)
 - A console whose emulator does not take Borne's buttons (Nintendo DS with melonDS, Xbox 360) says so in Settings → Consoles
 - GameCube: a game's saves go to RomM and come back. Dolphin adds the disc's region to the name of its memory card, and Borne looked for it without
@@ -31,6 +31,9 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 - A game's page, Y: each button, the emulator's options and the picture show without developer mode; so do a console's, in Settings → Consoles
 - GameCube, Wii and PlayStation 2: several processor cores, for speed. GameCube and Wii: how new effects are drawn, against stutter, and a faster disc
 - Developer mode: lines of your own in the settings of RetroArch, Dolphin, PCSX2, DuckStation, Eden, Citron and Azahar, for all their games or for one. Borne does not write over them, and puts back what they replaced as soon as they are removed
+- A crash while a game saves no longer costs the save: Borne keeps a copy each time the game has saved, sees a save cut off and puts the last whole one back, before anything goes to RomM. The copies are on the game's page (Y, Saves): the last ten, and one a day for a week
+- Quitting while a game saves waits for the end of the save
+- The diagnostic report holds what the emulator said of the last three games, not only of the last one
 
 ## 0.4.1 (2026-12-24)
 

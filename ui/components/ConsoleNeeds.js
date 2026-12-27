@@ -109,7 +109,7 @@ function compatText(i) {
     }
     if (i.code === "report") {
         const r = i.report || {}
-        const day = r.date ? new Date(r.date).toLocaleDateString(Qt.locale(), Locale.ShortFormat) : ""
+        const day = r.date ? new Date(r.date).toLocaleDateString(Qt.locale(), 1 /* Locale.ShortFormat */) : ""
         return r.outcome === "works" ? qsTr("You said it works well here (%1, %2).").arg(r.emulator).arg(day)
                                      : qsTr("You said it has problems here (%1, %2).").arg(r.emulator).arg(day)
     }

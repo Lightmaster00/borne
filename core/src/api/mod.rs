@@ -128,6 +128,7 @@
 //!   POST   /api/v1/debug/pad?action=…[&place=N][&repeat=1]  automated tests (BORNE_DEBUG_INPUT=1)
 //!   POST   /api/v1/debug/pads?names=A,B,C         automated tests: pads as connected
 //!   POST   /api/v1/debug/shot?name=…             automated tests: a picture of the window (reports/shots/)
+//!   GET    /api/v1/games/<id>/savecopies                  the copies of its save kept before each game; POST { time }: back to one
 //!   POST   /api/v1/debug/stick?x=…&y=…           automated tests: the right stick
 
 use crate::state::Shared;

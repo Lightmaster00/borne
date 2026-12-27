@@ -104,6 +104,9 @@
  "%n in progress": [
   "%n 件進行中"
  ],
+ "%n kept": [
+  "%n 件"
+ ],
  "%n min left": [
   "残り %n 分"
  ],
@@ -153,17 +156,23 @@
  "A notice on screen when a trophy is won": "トロフィー獲得時に画面に通知",
  "A picture file on this computer (PNG with a transparent background looks best)": "このコンピューター上の画像ファイル（背景が透明な PNG がおすすめ）",
  "Add a line": "行を追加",
+ "Borne keeps a copy of the save each time you play: they will be listed here.": "Borneは遊ぶたびにセーブのコピーを保存します。ここに表示されます。",
  "Fast disc": "高速ディスク",
  "Faster on a processor with four cores or more; turn it off if a game freezes": "4コア以上のCPUで高速になります。ゲームが固まる場合はオフにしてください",
  "For example: %1": "例：%1",
  "Goes back to the middle": "中央に戻る",
+ "If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.": "ゲームやエミュレーターがセーブを壊した場合、以前のものに戻せます。現在のセーブも残るので、元に戻せます。",
+ "Incomplete: the game was cut off while saving": "不完全：セーブ中にゲームが中断されました",
+ "Kept while you play": "プレイ中に保存",
  "Left out": "省略",
  "Lines of your own": "自分で追加した行",
  "Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with a stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.": "ほとんどの Wii ゲームは Wii リモコンを画面に向けて遊びます：ない場合はスティックでポインターを動かし、多くのゲームが遊びにくくなります。おすすめ：センサーバーまたは DolphinBar 付きの Wii リモコン。",
  "Most Wii games: a stick for the Nunchuk, the other for the pointer": "ほとんどのWiiゲーム：片方のスティックがヌンチャク、もう片方がポインター",
  "New effects": "新しいエフェクト",
  "Pointed with": "ポインターの操作",
+ "Put back": "戻す",
  "Reach": "移動範囲",
+ "Save put back. The one it replaces is kept in the list.": "セーブを戻しました。置き換えられたものも一覧に残ります。",
  "See it now": "今すぐ見る",
  "Actions": "アクション",
  "Add": "追加",
@@ -904,9 +913,12 @@
  "Syncing the library…": "ライブラリを同期中…",
  "System files": "システムファイル",
  "The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment": "エフェクトを初めて描くとき：ゲームが待つ、低速の代用で描く、または一瞬省略します",
+ "The game was cut off while saving. Your save from before is back: %1.": "セーブ中にゲームが中断されました。以前のセーブに戻しました：%1。",
  "The other stick is the Nunchuk's": "もう一方のスティックはヌンチャク用です",
+ "this copy of the save is gone": "このセーブのコピーはもうありません",
  "this emulator takes no line of your own": "このエミュレーターには行を追加できません",
  "this line cannot be read: write it as in the example": "この行は読み取れません。例のとおりに書いてください",
+ "this save has no place on this computer any more": "このセーブの保存先がこのコンピューターにありません",
  "this setting stays Borne's: saves, folders and accounts depend on it": "この設定はBorneが管理します。セーブ、フォルダー、アカウントに関わるためです",
  "too many lines of your own: remove some first": "追加した行が多すぎます。先にいくつか削除してください",
  "TV": "テレビ",

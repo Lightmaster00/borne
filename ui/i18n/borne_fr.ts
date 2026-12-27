@@ -1844,6 +1844,14 @@
         <source>too many lines of your own: remove some first</source>
         <translation>trop de lignes personnelles : retires-en d’abord</translation>
     </message>
+    <message>
+        <source>this copy of the save is gone</source>
+        <translation>cette copie de la sauvegarde n'existe plus</translation>
+    </message>
+    <message>
+        <source>this save has no place on this computer any more</source>
+        <translation>cette sauvegarde n'a plus d'emplacement sur cet ordinateur</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3214,6 +3222,10 @@
         <source>A line of the emulator's settings</source>
         <translation>Une ligne des réglages de l’émulateur</translation>
     </message>
+    <message>
+        <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation>Sauvegarde remise en place. Celle qu'elle remplace est gardée dans la liste.</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -4083,6 +4095,34 @@
     <message>
         <source>Yes</source>
         <translation>Oui</translation>
+    </message>
+    <message>
+        <source>Saves</source>
+        <translation>Sauvegardes</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n kept</source>
+        <translation><numerusform>%n gardée</numerusform><numerusform>%n gardées</numerusform></translation>
+    </message>
+    <message>
+        <source>If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.</source>
+        <translation>Si le jeu ou son émulateur a abîmé ta sauvegarde, reviens à une version d'avant. Celle en place est gardée aussi : tu peux annuler ce retour.</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne garde une copie de la sauvegarde chaque fois que tu joues : elles s'afficheront ici.</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>Gardées pendant que tu joues</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>Incomplète : le jeu a été coupé pendant l'enregistrement</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>Remettre</translation>
     </message>
 </context>
 <context>
@@ -5094,6 +5134,10 @@
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>Pour les jeux PlayStation. Sur sa manette, ✕ est le bouton du bas ; ○, □ et △ suivent tout seuls.</translation>
     </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>Le jeu a été coupé pendant l'enregistrement. Ta sauvegarde d'avant est de retour : %1.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -5366,22 +5410,6 @@
 </context>
 <context>
     <name>SaveConflict</name>
-    <message>
-        <source>Date unknown</source>
-        <translation>Date inconnue</translation>
-    </message>
-    <message>
-        <source>Today at %1</source>
-        <translation>Aujourd’hui à %1</translation>
-    </message>
-    <message>
-        <source>Yesterday at %1</source>
-        <translation>Hier à %1</translation>
-    </message>
-    <message>
-        <source>%1 at %2</source>
-        <translation>%1 à %2</translation>
-    </message>
     <message>
         <source>Which save do you keep?</source>
         <translation>Quelle sauvegarde garder ?</translation>
@@ -8150,6 +8178,25 @@
     <message>
         <source>Continue</source>
         <translation>Continuer</translation>
+    </message>
+</context>
+<context>
+    <name>When</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>Date inconnue</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>Aujourd’hui à %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>Hier à %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 à %2</translation>
     </message>
 </context>
 <context>

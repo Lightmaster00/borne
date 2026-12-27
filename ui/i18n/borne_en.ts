@@ -1844,6 +1844,14 @@
         <source>too many lines of your own: remove some first</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>this copy of the save is gone</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this save has no place on this computer any more</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3214,6 +3222,10 @@
         <source>A line of the emulator's settings</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -4082,6 +4094,34 @@
     </message>
     <message>
         <source>Yes</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Saves</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n kept</source>
+        <translation><numerusform>%n kept</numerusform><numerusform>%n kept</numerusform></translation>
+    </message>
+    <message>
+        <source>If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Put back</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -5094,6 +5134,10 @@
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -5366,22 +5410,6 @@
 </context>
 <context>
     <name>SaveConflict</name>
-    <message>
-        <source>Date unknown</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Today at %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Yesterday at %1</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>%1 at %2</source>
-        <translation type="unfinished" />
-    </message>
     <message>
         <source>Which save do you keep?</source>
         <translation type="unfinished" />
@@ -8149,6 +8177,25 @@
     </message>
     <message>
         <source>Continue</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>When</name>
+    <message>
+        <source>Date unknown</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>%1 at %2</source>
         <translation type="unfinished" />
     </message>
 </context>

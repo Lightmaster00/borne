@@ -284,6 +284,8 @@ function entries() {
         ["start the line with its file, as in the example", qsTr("start the line with its file, as in the example")],
         ["this setting stays Borne's: saves, folders and accounts depend on it", qsTr("this setting stays Borne's: saves, folders and accounts depend on it")],
         ["too many lines of your own: remove some first", qsTr("too many lines of your own: remove some first")],
+        ["this copy of the save is gone", qsTr("this copy of the save is gone")],
+        ["this save has no place on this computer any more", qsTr("this save has no place on this computer any more")],
         ["{} is not installed", qsTr("%1 is not installed")],
         ["{}: unreadable zstd data: {}", qsTr("%1: unreadable zstd data: %2")],
         ["{}: its compressed data cannot be read ({})", qsTr("%1: its compressed data cannot be read (%2)")],

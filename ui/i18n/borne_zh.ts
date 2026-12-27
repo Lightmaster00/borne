@@ -1844,6 +1844,14 @@
         <source>too many lines of your own: remove some first</source>
         <translation>自定义行过多：请先删除一些</translation>
     </message>
+    <message>
+        <source>this copy of the save is gone</source>
+        <translation>此存档副本已不存在</translation>
+    </message>
+    <message>
+        <source>this save has no place on this computer any more</source>
+        <translation>此存档在这台电脑上已没有对应位置</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3214,6 +3222,10 @@
         <source>A line of the emulator's settings</source>
         <translation>模拟器设置中的一行</translation>
     </message>
+    <message>
+        <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation>存档已恢复。被替换的存档保留在列表中。</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -4083,6 +4095,34 @@
     <message>
         <source>Yes</source>
         <translation>是</translation>
+    </message>
+    <message>
+        <source>Saves</source>
+        <translation>存档</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n kept</source>
+        <translation><numerusform>%n 份</numerusform></translation>
+    </message>
+    <message>
+        <source>If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.</source>
+        <translation>如果游戏或模拟器损坏了存档，可以恢复到之前的版本。当前存档也会保留，可以撤销。</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne 会在你每次游玩时保留存档副本：将显示在这里。</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>游玩时保留</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>不完整：游戏在存档时中断</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>恢复</translation>
     </message>
 </context>
 <context>
@@ -5094,6 +5134,10 @@
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>用于 PlayStation 游戏。在其原装手柄上，✕ 是四个键中下方的那个；○、□ 和 △ 会自动对应。</translation>
     </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>游戏在存档时中断。已恢复之前的存档：%1。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -5366,22 +5410,6 @@
 </context>
 <context>
     <name>SaveConflict</name>
-    <message>
-        <source>Date unknown</source>
-        <translation>日期未知</translation>
-    </message>
-    <message>
-        <source>Today at %1</source>
-        <translation>今天 %1</translation>
-    </message>
-    <message>
-        <source>Yesterday at %1</source>
-        <translation>昨天 %1</translation>
-    </message>
-    <message>
-        <source>%1 at %2</source>
-        <translation>%1 %2</translation>
-    </message>
     <message>
         <source>Which save do you keep?</source>
         <translation>保留哪个存档？</translation>
@@ -8150,6 +8178,25 @@
     <message>
         <source>Continue</source>
         <translation>继续</translation>
+    </message>
+</context>
+<context>
+    <name>When</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>日期未知</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>今天 %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>昨天 %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 %2</translation>
     </message>
 </context>
 <context>

@@ -104,6 +104,9 @@
  "%n in progress": [
   "%n 个进行中"
  ],
+ "%n kept": [
+  "%n 份"
+ ],
  "%n min left": [
   "剩余 %n 分钟"
  ],
@@ -153,17 +156,23 @@
  "A notice on screen when a trophy is won": "获得奖杯时在屏幕上提示",
  "A picture file on this computer (PNG with a transparent background looks best)": "此电脑上的图片文件（透明背景的 PNG 效果最佳）",
  "Add a line": "添加一行",
+ "Borne keeps a copy of the save each time you play: they will be listed here.": "Borne 会在你每次游玩时保留存档副本：将显示在这里。",
  "Fast disc": "快速光盘",
  "Faster on a processor with four cores or more; turn it off if a game freezes": "在四核或更多核心的处理器上更快；如果游戏卡死请关闭",
  "For example: %1": "例如：%1",
  "Goes back to the middle": "回到中央",
+ "If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.": "如果游戏或模拟器损坏了存档，可以恢复到之前的版本。当前存档也会保留，可以撤销。",
+ "Incomplete: the game was cut off while saving": "不完整：游戏在存档时中断",
+ "Kept while you play": "游玩时保留",
  "Left out": "不显示",
  "Lines of your own": "自定义行",
  "Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with a stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.": "大多数 Wii 游戏需将 Wii 遥控器指向屏幕游玩：没有时指针用摇杆移动，许多游戏操作不便。最佳：搭配感应条或 DolphinBar 的 Wii 遥控器。",
  "Most Wii games: a stick for the Nunchuk, the other for the pointer": "多数 Wii 游戏：一个摇杆用于双节棍，另一个用于指针",
  "New effects": "新特效",
  "Pointed with": "指向操作",
+ "Put back": "恢复",
  "Reach": "范围",
+ "Save put back. The one it replaces is kept in the list.": "存档已恢复。被替换的存档保留在列表中。",
  "See it now": "立即查看",
  "Actions": "操作",
  "Add": "添加",
@@ -904,9 +913,12 @@
  "Syncing the library…": "正在同步游戏库…",
  "System files": "系统文件",
  "The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment": "首次绘制特效时：游戏等待、用较慢的替代效果绘制，或暂时不显示",
+ "The game was cut off while saving. Your save from before is back: %1.": "游戏在存档时中断。已恢复之前的存档：%1。",
  "The other stick is the Nunchuk's": "另一个摇杆用于双节棍",
+ "this copy of the save is gone": "此存档副本已不存在",
  "this emulator takes no line of your own": "此模拟器不支持自定义行",
  "this line cannot be read: write it as in the example": "无法读取此行：请按示例书写",
+ "this save has no place on this computer any more": "此存档在这台电脑上已没有对应位置",
  "this setting stays Borne's: saves, folders and accounts depend on it": "此设置由 Borne 管理：存档、文件夹和账户都依赖它",
  "too many lines of your own: remove some first": "自定义行过多：请先删除一些",
  "TV": "电视",
