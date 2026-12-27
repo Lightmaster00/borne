@@ -30,7 +30,7 @@ On PlayStation Vita, Xbox 360 and 3DS, the language applies from the second time
 
 ### Picture in the games
 
-**Settings → Games and saves → Picture in every game**: shape (original or stretched), resolution, sharp or smooth
+**Settings → Games and saves → Picture in every game**: shape (original or stretched), resolution (automatic: what your graphics card can take), sharp or smooth
 pixels, CRT look, and a frame that fills the black bars. A console can have its own, and so can a game.
 
 ### Videos

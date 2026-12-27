@@ -173,6 +173,7 @@ const GROUP_SETTINGS: &[(&str, bool)] = &[
     ("display.game.", true),
     ("emuopt.", true),
     ("emuown.", true),
+    ("speed.", true),
     ("controls.game.", true),
 ];
 

@@ -28,7 +28,8 @@ Start with **Settings → Overview**: it lists what Borne knows is missing.
 ## It is slow, or the sound cuts
 
 - Look at the game's fact sheet: it says whether this computer is strong enough.
-- Lower the resolution: **Y** on the game's page, then **Emulator** or **Picture**.
+- **Y** on the game's page, **Emulator**, then **Speed first**: a lower resolution and the emulator's faster
+  settings, for this game only. Turn it off and your own settings come back.
 - The first minutes of a Switch, PS3 or Wii U game stutter while the emulator prepares its graphics. It gets better.
 - Sound that cuts in every game and in Borne too comes from the system. On Linux with PipeWire, try
   `pw-metadata -n settings 0 clock.force-quantum 2048`; if it helps, make it permanent in PipeWire's settings.

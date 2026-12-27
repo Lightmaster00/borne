@@ -279,6 +279,7 @@ function entries() {
         ["the AppImage could not be opened: {}", qsTr("the AppImage could not be opened: %1")],
         ["the .pkg could not be taken out of the zip: {}", qsTr("the .pkg could not be taken out of the zip: %1")],
         ["developer mode is off", qsTr("developer mode is off")],
+        ["nothing to make faster in this emulator's settings", qsTr("nothing to make faster in this emulator's settings")],
         ["this emulator takes no line of your own", qsTr("this emulator takes no line of your own")],
         ["this line cannot be read: write it as in the example", qsTr("this line cannot be read: write it as in the example")],
         ["start the line with its file, as in the example", qsTr("start the line with its file, as in the example")],

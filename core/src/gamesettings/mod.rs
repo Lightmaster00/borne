@@ -22,6 +22,7 @@ mod options;
 mod ownlines;
 mod pads;
 mod player;
+mod speed;
 #[cfg(test)]
 mod tests;
 
@@ -31,10 +32,12 @@ pub use options::*;
 pub use ownlines::*;
 pub use pads::*;
 use player::*;
+pub use speed::*;
 
 pub const KEYS: [(&str, &[&str], &str); 6] = [
     ("aspect", &["auto", "4:3", "16:9", "stretch"], "auto"),
-    ("upscale", &["1", "2", "3", "4"], "2"),
+    // "auto": what this machine's graphics card can take (`upscale_for`).
+    ("upscale", &["auto", "1", "2", "3", "4"], "auto"),
     ("smooth", &["sharp", "smooth", "crt"], "sharp"),
     ("integer", &["off", "on"], "off"),
     ("fps", &["off", "on"], "off"),
@@ -88,6 +91,32 @@ pub fn resolve(app: &Shared, console: &str, group: &str) -> Map<String, Value> {
     m
 }
 
+/// The resolution "auto" stands for, on this machine and for this console: twice the console's own,
+/// or its own when the graphics card would not follow (a mini PC's, for a GameCube game; one that
+/// is only good, for a Switch, PS3 or Xbox 360 game, already drawn in high definition). A card whose name is
+/// not known is trusted.
+pub fn upscale_for(console: &str, hw: &crate::hardware::Hardware) -> &'static str {
+    let enough = match console {
+        "switch" | "switch-2" | "ps3" | "xbox360" => 4,
+        "ps2" | "ngc" | "wii" | "3ds" | "n3ds" => 2,
+        "psx" | "ps" => 1,
+        _ => 2,
+    };
+    match crate::perf::gpu_class(&hw.gpu, hw.vram_mb) {
+        Some(c) if c < enough => "1",
+        _ => "2",
+    }
+}
+
+/// The values a game starts with: "auto" replaced by what it stands for here.
+pub fn in_effect(app: &Shared, console: &str, group: &str) -> Map<String, Value> {
+    let mut m = resolve(app, console, group);
+    if s(&m, "upscale") == "auto" {
+        m.insert("upscale".into(), json!(upscale_for(console, &crate::consoles::hardware(app))));
+    }
+    m
+}
+
 /// The values kept at a scope and those in effect there.
 pub fn view(app: &Shared, scope: Scope, console: &str) -> Value {
     let owned: Map<String, Value> = KEYS.iter().filter_map(|(k, _, _)| own(app, &scope, k).map(|v| (k.to_string(), json!(v)))).collect();
@@ -99,6 +128,8 @@ pub fn view(app: &Shared, scope: Scope, console: &str) -> Value {
     json!({
         "keys": KEYS.iter().map(|(k, vals, _)| json!({ "key": k, "values": vals })).collect::<Vec<_>>(),
         "own": owned,
+        // What "auto" stands for (none for all consoles at once: it differs).
+        "auto": if console.is_empty() { Value::Null } else { json!({ "upscale": upscale_for(console, &crate::consoles::hardware(app)) }) },
         "effective": effective,
         "global": resolve(app, "\u{0}", "\u{0}"),
     })

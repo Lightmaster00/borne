@@ -1852,6 +1852,10 @@
         <source>this save has no place on this computer any more</source>
         <translation>此存档在这台电脑上已没有对应位置</translation>
     </message>
+    <message>
+        <source>nothing to make faster in this emulator's settings</source>
+        <translation>此模拟器的设置中没有可加速的项目</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2567,10 +2571,6 @@
         <translation>游戏原本的比例，或强制比例</translation>
     </message>
     <message>
-        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer</source>
-        <translation>3D 主机（GameCube、Wii、PS1、PS2）：更清晰，需要更强的电脑</translation>
-    </message>
-    <message>
         <source>2D consoles: crisp pixels, smoothed, or the look of an old TV</source>
         <translation>2D 主机：清晰像素、平滑处理或老电视效果</translation>
     </message>
@@ -2613,6 +2613,18 @@
     <message>
         <source>Off</source>
         <translation>关</translation>
+    </message>
+    <message>
+        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer. Automatic: what this one can take</source>
+        <translation>3D 主机（GameCube、Wii、PS1、PS2）：更清晰，需要更强的电脑。自动：按这台电脑的能力选择</translation>
+    </message>
+    <message>
+        <source>Automatic (%1)</source>
+        <translation>自动（%1）</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
     </message>
 </context>
 <context>
@@ -3225,6 +3237,14 @@
     <message>
         <source>Save put back. The one it replaces is kept in the list.</source>
         <translation>存档已恢复。被替换的存档保留在列表中。</translation>
+    </message>
+    <message>
+        <source>Speed first, from the next time the game starts.</source>
+        <translation>下次启动游戏时起速度优先。</translation>
+    </message>
+    <message>
+        <source>Your own settings are back.</source>
+        <translation>已恢复你的设置。</translation>
     </message>
 </context>
 <context>
@@ -4123,6 +4143,14 @@
     <message>
         <source>Put back</source>
         <translation>恢复</translation>
+    </message>
+    <message>
+        <source>Speed first</source>
+        <translation>速度优先</translation>
+    </message>
+    <message>
+        <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
+        <translation>用于运行缓慢的游戏：仅对此游戏降低分辨率并使用模拟器的快速设置。关闭后恢复你的设置</translation>
     </message>
 </context>
 <context>

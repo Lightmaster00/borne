@@ -128,6 +128,10 @@ Item {
                   desc: qsTr("Once you have played it: shown on its page, and in the diagnostic report"),
                   selected: report ? report.outcome : "",
                   items: [{ id: "", label: qsTr("Not said") }, { id: "works", label: qsTr("Works well") }, { id: "problem", label: qsTr("Has problems") }] }]
+            // Offered when there is something to gain (core/src/gamesettings/speed.rs).
+            if (emuOptions && typeof emuOptions.speed === "boolean")
+                r.push({ id: "speed", kind: "chips", title: qsTr("Speed first"), desc: qsTr("For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back"),
+                         selected: emuOptions.speed ? "on" : "off", items: [{ id: "off", label: qsTr("Off") }, { id: "on", label: qsTr("On") }] })
             const opts = emuOptions ? emuOptions.options : []
             r.push(group(emuOptions && emuOptions.engine ? qsTr("%1 options for this game").arg(emuOptions.engine) : qsTr("Options for this game")))
             if (!opts.length) r.push(note("no-opts", qsTr("This emulator has no option of its own here: the picture settings apply.")))
@@ -143,10 +147,10 @@ Item {
         if (id === "picture") {
             if (!display) return [note("loading", qsTr("Loading…"))]
             const r = Display.KEYS.map(k => {
-                const items = [{ id: "default", label: qsTr("As for its console") }].concat(Display.values(k).map(v => ({ id: v, label: Display.label(k, v) })))
+                const items = [{ id: "default", label: qsTr("As for its console") }].concat(Display.values(k).map(v => ({ id: v, label: Display.label(k, v, display.auto) })))
                 const own = display.own[k]
                 return { id: "disp:" + k, kind: "chips", title: Display.title(k),
-                         desc: Display.desc(k) + (own === undefined ? " · " + qsTr("now: %1").arg(Display.label(k, display.effective[k])) : ""),
+                         desc: Display.desc(k) + (own === undefined ? " · " + qsTr("now: %1").arg(Display.label(k, display.effective[k], display.auto)) : ""),
                          selected: own !== undefined ? own : "default", items: items }
             })
             r.push(note("applied", qsTr("Applied the next time the game starts.")))
@@ -277,6 +281,7 @@ Item {
         if (!item || item.disabled) return
         if (r.kind === "chips" && item.id === r.selected && !r.id.startsWith("disp:")) return
         if (r.id === "engine") page.action("engine", item.id)
+        else if (r.id === "speed") page.action("speed", item.id === "on")
         else if (r.id === "report") page.action("report", item.id)
         else if (r.id.startsWith("opt:")) page.action("opt", { key: r.id.substring(4), value: item.id })
         else if (r.id.startsWith("disp:")) page.action("display", { key: r.id.substring(5), value: item.id })

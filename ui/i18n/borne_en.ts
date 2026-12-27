@@ -1852,6 +1852,10 @@
         <source>this save has no place on this computer any more</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>nothing to make faster in this emulator's settings</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2567,10 +2571,6 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>2D consoles: even pixels, with borders</source>
         <translation type="unfinished" />
     </message>
@@ -2612,6 +2612,18 @@
     </message>
     <message>
         <source>CRT TV</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>3D consoles (GameCube, Wii, PS1, PS2): sharper, needs a stronger computer. Automatic: what this one can take</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Automatic (%1)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Automatic</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -3224,6 +3236,14 @@
     </message>
     <message>
         <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Speed first, from the next time the game starts.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Your own settings are back.</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4122,6 +4142,14 @@
     </message>
     <message>
         <source>Put back</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Speed first</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation type="unfinished" />
     </message>
 </context>
