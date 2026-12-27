@@ -575,13 +575,13 @@ fn dolphin_and_pcsx2_get_the_speed_options() {
     let d = tempfile::tempdir().unwrap();
     let get = |f: &str, s: &str, k: &str| crate::emulators::ini_get(&d.path().join(f), s, k).unwrap_or_default();
     let m = |v: Value| v.as_object().unwrap().clone();
-    emu_apply("dolphin", d.path(), d.path(), &m(json!({"threads": "off", "shaders": "stand-in", "fastdisc": "on", "overclock": "off"})))
+    emu_apply("dolphin", d.path(), d.path(), &m(json!({"threads": "on", "shaders": "stand-in", "fastdisc": "on", "overclock": "off"})))
         .unwrap();
-    assert_eq!(get("Config/Dolphin.ini", "Core", "CPUThread"), "False");
+    assert_eq!(get("Config/Dolphin.ini", "Core", "CPUThread"), "True");
     assert_eq!(get("Config/Dolphin.ini", "Core", "FastDiscSpeed"), "True");
     assert_eq!(get("Config/GFX.ini", "Settings", "ShaderCompilationMode"), "2");
     emu_apply("dolphin", d.path(), d.path(), &m(json!({}))).unwrap();
-    assert_eq!(get("Config/Dolphin.ini", "Core", "CPUThread"), "True");
+    assert_eq!(get("Config/Dolphin.ini", "Core", "CPUThread"), "False");
     assert_eq!(get("Config/Dolphin.ini", "Core", "OverclockEnable"), "False");
     emu_apply("pcsx2", d.path(), d.path(), &m(json!({"threads": "on"}))).unwrap();
     assert_eq!(get("PCSX2/inis/PCSX2.ini", "EmuCore/Speedhacks", "vuThread"), "true");

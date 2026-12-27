@@ -8,7 +8,8 @@ pub const EMU_OPTIONS: &[(&str, &str, &[&str], &str)] = &[
     ("retroarch", "runahead", &["off", "1", "2"], "off"),
     ("dolphin", "widescreen", &["off", "on"], "off"),
     ("dolphin", "overclock", &["off", "150", "200"], "off"),
-    ("dolphin", "threads", &["on", "off"], "on"),
+    // Off, as Dolphin itself now has it on a computer: faster, but some games freeze with it.
+    ("dolphin", "threads", &["off", "on"], "off"),
     ("dolphin", "shaders", &["wait", "stand-in", "skip"], "wait"),
     ("dolphin", "fastdisc", &["off", "on"], "off"),
     ("pcsx2", "widescreen", &["off", "on"], "off"),
@@ -143,7 +144,7 @@ pub fn emu_apply(program: &str, data: &Path, userdir: &Path, m: &Map<String, Val
                 &[
                     ("Core", "OverclockEnable", if matches!(oc, "150" | "200") { "True" } else { "False" }),
                     ("Core", "Overclock", ratio),
-                    ("Core", "CPUThread", if s(m, "threads") == "off" { "False" } else { "True" }),
+                    ("Core", "CPUThread", if on("threads") { "True" } else { "False" }),
                     ("Core", "FastDiscSpeed", if on("fastdisc") { "True" } else { "False" }),
                 ],
             )
