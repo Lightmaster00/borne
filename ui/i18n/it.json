@@ -118,6 +118,10 @@
   "%n in corso",
   "%n in corso"
  ],
+ "%n kept": [
+  "%n conservato",
+  "%n conservati"
+ ],
  "%n min left": [
   "%n min rimanenti",
   "%n min rimanenti"
@@ -176,6 +180,11 @@
  "A new version is available": "È disponibile una nuova versione",
  "A notice on screen when a trophy is won": "Un avviso sullo schermo quando si vince un trofeo",
  "A picture file on this computer (PNG with a transparent background looks best)": "Un file immagine su questo computer (un PNG con sfondo trasparente rende meglio)",
+ "Borne keeps a copy of the save before each game: the last ten are listed here.": "Borne conserva una copia del salvataggio prima di ogni partita: qui trovi le ultime dieci.",
+ "If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.": "Se il gioco o il suo emulatore ha rovinato il salvataggio, torna a uno precedente. Anche quello attuale viene conservato: puoi annullare.",
+ "Kept before each game": "Conservati prima di ogni partita",
+ "Put back": "Ripristina",
+ "Save put back. The one it replaces is kept in the list.": "Salvataggio ripristinato. Quello sostituito resta nell'elenco.",
  "See it now": "Vedila ora",
  "Actions": "Azioni",
  "Add": "Aggiungi",
@@ -915,6 +924,8 @@
  "Syncing %1/%2": "Sincronizzazione %1/%2",
  "Syncing the library…": "Sincronizzazione della libreria…",
  "System files": "File di sistema",
+ "this copy of the save is gone": "questa copia del salvataggio non c'è più",
+ "this save has no place on this computer any more": "questo salvataggio non ha più un posto su questo computer",
  "TV": "TV",
  "Test game mode (VRAM freed)": "Prova la modalità gioco (VRAM liberata)",
  "Texture filtering": "Filtro delle texture",

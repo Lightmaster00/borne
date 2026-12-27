@@ -26,6 +26,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 - Playing together: an invitation is no longer shown to another profile, nor a game above a child's age; a friend request reaches the friend; the friend's game waits for a host slow to open it
 - Declining a friend's invitation with B tells them; hiding a console whose games are shown goes back to the list; giving up the choice of a system file no longer asks for its path; a controller switched off no longer leaves the game's case turning
 - The diagnostic report holds the buttons PCSX2 was given
+- A save broken by a crash can be undone: Borne keeps a copy of the save before each game, the last ten, to put back from the game's page (Y, Saves)
 
 ## 0.4.1 (2026-12-24)
 

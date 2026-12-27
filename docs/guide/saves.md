@@ -34,10 +34,16 @@ saved once on the new device first; Borne then asks which save to keep.
 A **Wii U** game in a `.wud` or `.wux` file does not say which game it is: its saves stay on the computer that
 made them. A `.wua` file or a game in a folder does.
 
+## A broken save
+
+A crash while the game saves can break its memory card. Borne keeps a copy of the save before each game, the last
+ten that differ: the game's page, **Y**, **Saves**, then **Put back**. The save in place is kept too, so you can
+change your mind.
+
 ## Where the files are
 
 In [Borne's folder](install.md#where-things-are-kept), `profiles/<id>/` holds each profile's saves, and
-`profiles/<id>/archive/` those that were replaced. To put an old one back, close Borne and copy it over the
+`profiles/<id>/archive/` those that were replaced (in `before/`, the copies made before each game). To put an old one back, close Borne and copy it over the
 current one.
 
 ## Keep a copy

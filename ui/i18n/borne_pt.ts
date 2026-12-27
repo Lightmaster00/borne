@@ -1776,6 +1776,14 @@
         <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
         <translation>%1: não foi possível guardar no arquivo a cópia do RomM (%2): não substituída</translation>
     </message>
+    <message>
+        <source>this copy of the save is gone</source>
+        <translation>esta cópia do save já não existe</translation>
+    </message>
+    <message>
+        <source>this save has no place on this computer any more</source>
+        <translation>este save já não tem lugar neste computador</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3074,6 +3082,10 @@
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
+    <message>
+        <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation>Save reposto. O que ele substitui fica guardado na lista.</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3943,6 +3955,30 @@
     <message>
         <source>Yes</source>
         <translation>Sim</translation>
+    </message>
+    <message>
+        <source>Saves</source>
+        <translation>Saves</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n kept</source>
+        <translation><numerusform>%n guardado</numerusform><numerusform>%n guardados</numerusform></translation>
+    </message>
+    <message>
+        <source>If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.</source>
+        <translation>Se o jogo ou o emulador estragou o teu save, volta a um anterior. O atual também fica guardado: podes desfazer.</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save before each game: the last ten are listed here.</source>
+        <translation>O Borne guarda uma cópia do save antes de cada sessão: as dez últimas aparecem aqui.</translation>
+    </message>
+    <message>
+        <source>Kept before each game</source>
+        <translation>Guardados antes de cada sessão</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>Repor</translation>
     </message>
 </context>
 <context>
@@ -5226,22 +5262,6 @@
 </context>
 <context>
     <name>SaveConflict</name>
-    <message>
-        <source>Date unknown</source>
-        <translation>Data desconhecida</translation>
-    </message>
-    <message>
-        <source>Today at %1</source>
-        <translation>Hoje às %1</translation>
-    </message>
-    <message>
-        <source>Yesterday at %1</source>
-        <translation>Ontem às %1</translation>
-    </message>
-    <message>
-        <source>%1 at %2</source>
-        <translation>%1 às %2</translation>
-    </message>
     <message>
         <source>Which save do you keep?</source>
         <translation>Qual jogo salvo você mantém?</translation>
@@ -8014,6 +8034,25 @@
     <message>
         <source>Continue</source>
         <translation>Continuar</translation>
+    </message>
+</context>
+<context>
+    <name>When</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>Data desconhecida</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>Hoje às %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>Ontem às %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 às %2</translation>
     </message>
 </context>
 <context>

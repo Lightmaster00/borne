@@ -209,6 +209,24 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             Some(p) => ok(req, json!(crate::savesync::conflicts(app, &p.id, None))),
             None => ok(req, json!([])),
         },
+        // The copies of the save kept before each game; {time}: back to that one.
+        (Method::Get, ["api", "v1", "games", id, "savecopies"]) => match (id.parse::<i64>(), app.active_profile()) {
+            (Ok(rom_id), Some(p)) => ok(req, crate::savecopies::list(app, &p.id, rom_id)),
+            _ => ok(req, json!({ "copies": [] })),
+        },
+        (Method::Post, ["api", "v1", "games", id, "savecopies"]) => match (id.parse::<i64>(), app.active_profile()) {
+            (Ok(rom_id), Some(p)) => {
+                let time = body_json(&mut req)["time"].as_i64().unwrap_or(0);
+                if crate::emulators::starting_or_playing() {
+                    return err(req, 409, "a game is running: quit it first");
+                }
+                match crate::savecopies::go_back(app, &p.id, rom_id, time) {
+                    Ok(()) => ok(req, crate::savecopies::list(app, &p.id, rom_id)),
+                    Err(e) => err(req, 400, &e),
+                }
+            }
+            _ => err(req, 400, "no profile"),
+        },
         // The player's choice after a game: {choices: {name: "here" or "there"}}.
         (Method::Post, ["api", "v1", "games", id, "saves"]) => match (id.parse::<i64>(), app.active_profile()) {
             (Ok(rom_id), Some(p)) => {

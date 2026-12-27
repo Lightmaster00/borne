@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 // after it when RomM refused this device's copy. Left / right choose, A keeps, B cancels the start
 // (before) or asks again later (after). Several saves are asked one after the other.
 import QtQuick
+import "When.js" as When
 import Borne.Theme
 
 Item {
@@ -45,16 +46,6 @@ Item {
         }
         if (a === "b") { finish(false); return true }
         return true
-    }
-    // "Today at 14:32", "Yesterday at 9:05", or the date.
-    function when(secs) {
-        if (!secs) return qsTr("Date unknown")
-        const d = new Date(secs * 1000)
-        const time = d.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
-        const days = Math.floor(new Date().setHours(0, 0, 0, 0) / 86400000) - Math.floor(new Date(d).setHours(0, 0, 0, 0) / 86400000)
-        if (days <= 0) return qsTr("Today at %1").arg(time)
-        if (days === 1) return qsTr("Yesterday at %1").arg(time)
-        return qsTr("%1 at %2").arg(d.toLocaleDateString(Qt.locale(), Locale.ShortFormat)).arg(time)
     }
 
     visible: opacity > 0

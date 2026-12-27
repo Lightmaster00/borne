@@ -935,6 +935,10 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         }
         Err(err) => app.db.log("saves", &format!("{}: no sync before playing ({err})", g.name)),
     }
+    // The save as it is before this game: what to go back to if the game breaks it.
+    if let Err(err) = crate::savecopies::keep(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id)) {
+        app.db.log("saves", &format!("{}: no copy kept before playing ({err})", g.name));
+    }
     let resume = p.id == "retroarch" && resume_from(app, &profile, &system, &rom, state)?;
     let mut cmd = command(resume, app, &p, &e, &found, &system, &rom, &lang, rom_id)?;
     // Azahar on macOS warns with a window to close by hand (a mouse, no pad) when its parent is

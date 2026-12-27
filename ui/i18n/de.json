@@ -118,6 +118,10 @@
   "%n läuft",
   "%n laufen"
  ],
+ "%n kept": [
+  "%n gesichert",
+  "%n gesichert"
+ ],
  "%n min left": [
   "noch %n Min.",
   "noch %n Min."
@@ -176,6 +180,11 @@
  "A new version is available": "Eine neue Version ist verfügbar",
  "A notice on screen when a trophy is won": "Ein Hinweis auf dem Bildschirm, wenn eine Trophäe gewonnen wird",
  "A picture file on this computer (PNG with a transparent background looks best)": "Eine Bilddatei auf diesem Computer (PNG mit transparentem Hintergrund sieht am besten aus)",
+ "Borne keeps a copy of the save before each game: the last ten are listed here.": "Borne sichert den Spielstand vor jedem Spielstart: Die letzten zehn stehen hier.",
+ "If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.": "Hat das Spiel oder sein Emulator deinen Spielstand beschädigt, kehre zu einem früheren zurück. Der aktuelle bleibt ebenfalls erhalten: Du kannst es rückgängig machen.",
+ "Kept before each game": "Vor jedem Spielstart gesichert",
+ "Put back": "Zurücksetzen",
+ "Save put back. The one it replaces is kept in the list.": "Spielstand zurückgesetzt. Der ersetzte bleibt in der Liste.",
  "See it now": "Jetzt ansehen",
  "Actions": "Aktionen",
  "Add": "Hinzufügen",
@@ -915,6 +924,8 @@
  "Syncing %1/%2": "Synchronisiere %1/%2",
  "Syncing the library…": "Bibliothek wird synchronisiert…",
  "System files": "Systemdateien",
+ "this copy of the save is gone": "diese Kopie des Spielstands ist nicht mehr da",
+ "this save has no place on this computer any more": "für diesen Spielstand gibt es auf diesem Computer keinen Platz mehr",
  "TV": "Fernseher",
  "Test game mode (VRAM freed)": "Spielmodus testen (VRAM freigegeben)",
  "Texture filtering": "Texturfilterung",

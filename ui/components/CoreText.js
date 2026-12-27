@@ -279,6 +279,8 @@ function entries() {
         ["the AppImage could not be opened: {}", qsTr("the AppImage could not be opened: %1")],
         ["the .pkg could not be taken out of the zip: {}", qsTr("the .pkg could not be taken out of the zip: %1")],
         ["developer mode is off", qsTr("developer mode is off")],
+        ["this copy of the save is gone", qsTr("this copy of the save is gone")],
+        ["this save has no place on this computer any more", qsTr("this save has no place on this computer any more")],
         ["{} is not installed", qsTr("%1 is not installed")],
         ["{}: unreadable zstd data: {}", qsTr("%1: unreadable zstd data: %2")],
         ["{}: its compressed data cannot be read ({})", qsTr("%1: its compressed data cannot be read (%2)")],
