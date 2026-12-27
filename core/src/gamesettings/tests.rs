@@ -371,7 +371,7 @@ fn dolphin_finds_the_pad_under_any_of_its_names() {
         "{t}"
     );
     let w = std::fs::read_to_string(d.join("Config/WiimoteNew.ini")).unwrap();
-    assert!(w.contains("`SDL/0/Steam Virtual Gamepad:Right Y+`"), "{w}");
+    assert!(w.contains("`SDL/0/Steam Virtual Gamepad:Back`"), "{w}");
     crate::pad::set_known(vec![]);
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -387,7 +387,7 @@ fn controllers_follow_the_games_controls() {
     assert!(
         w.contains("[Wiimote1]")
             && w.contains("Extension = Nunchuk")
-            && w.contains("IR/Up = `Right Y+`")
+            && w.contains("Extension = Nunchuk")
             && w.contains("[Wiimote2]\nSource = 0")
     );
     // A and B swapped for a game; the second pad chosen.
@@ -539,4 +539,50 @@ fn swapped(b: &str) -> Option<&'static str> {
         "b" => Some("a"),
         x => same(x),
     }
+}
+
+#[test]
+fn the_wii_pointer_reaches_the_corners_and_stays_where_it_is_left() {
+    let d = tempfile::tempdir().unwrap();
+    let pad = |i: usize| PadRef { index: i, name: "Pad".to_string(), guid: None, rank: i + 1 };
+    let ini = |players: &[PadRef], dev: &str, p: Pointer| {
+        controllers_as("dolphin", d.path(), d.path(), players, &same, dev, false).unwrap();
+        wii_pointer(d.path(), players, dev, p).unwrap();
+    };
+    let read = |s: &str, k: &str| crate::emulators::ini_get(&d.path().join("Config/WiimoteNew.ini"), s, k).unwrap_or_default();
+    ini(&[pad(0)], "nunchuk", Pointer::default());
+    assert_eq!(read("Wiimote1", "IR/Up"), "`Right Y+`");
+    assert_eq!(read("Wiimote1", "IR/Recenter"), "`Thumb R`");
+    assert_eq!(read("Wiimote1", "IR/Relative Input"), "True");
+    assert_eq!(read("Wiimote1", "IR/Calibration"), "95.00");
+    assert_eq!(read("Wiimote1", "Nunchuk/Stick/Left"), "`Left X-`");
+    // On the left stick, following it, further: the Nunchuk goes to the other stick.
+    ini(&[pad(0)], "nunchuk", Pointer { left: true, follow: true, wide: true });
+    assert_eq!(read("Wiimote1", "IR/Up"), "`Left Y+`");
+    assert_eq!(read("Wiimote1", "IR/Recenter"), "");
+    assert_eq!(read("Wiimote1", "IR/Relative Input"), "False");
+    assert_eq!(read("Wiimote1", "IR/Total Yaw"), "35.");
+    assert_eq!(read("Wiimote1", "Nunchuk/Stick/Left"), "`Right X-`");
+    // Held sideways: no pointer left from the game before, and every player holds it so.
+    ini(&[pad(0), pad(1)], "sideways", Pointer::default());
+    assert_eq!(read("Wiimote1", "IR/Up"), "");
+    assert_eq!(read("Wiimote2", "Options/Sideways Wiimote"), "True");
+    assert_eq!(read("Wiimote2", "Extension"), "None");
+}
+
+#[test]
+fn dolphin_and_pcsx2_get_the_speed_options() {
+    let d = tempfile::tempdir().unwrap();
+    let get = |f: &str, s: &str, k: &str| crate::emulators::ini_get(&d.path().join(f), s, k).unwrap_or_default();
+    let m = |v: Value| v.as_object().unwrap().clone();
+    emu_apply("dolphin", d.path(), d.path(), &m(json!({"threads": "off", "shaders": "stand-in", "fastdisc": "on", "overclock": "off"})))
+        .unwrap();
+    assert_eq!(get("Config/Dolphin.ini", "Core", "CPUThread"), "False");
+    assert_eq!(get("Config/Dolphin.ini", "Core", "FastDiscSpeed"), "True");
+    assert_eq!(get("Config/GFX.ini", "Settings", "ShaderCompilationMode"), "2");
+    emu_apply("dolphin", d.path(), d.path(), &m(json!({}))).unwrap();
+    assert_eq!(get("Config/Dolphin.ini", "Core", "CPUThread"), "True");
+    assert_eq!(get("Config/Dolphin.ini", "Core", "OverclockEnable"), "False");
+    emu_apply("pcsx2", d.path(), d.path(), &m(json!({"threads": "on"}))).unwrap();
+    assert_eq!(get("PCSX2/inis/PCSX2.ini", "EmuCore/Speedhacks", "vuThread"), "true");
 }

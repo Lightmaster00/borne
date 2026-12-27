@@ -874,7 +874,7 @@ blocks a launch just because a game was not tested or a community database rates
 - No emulator window asks anything: first-run wizards (PCSX2, DuckStation, with their settings
   version so the file is kept), RPCS3's welcome window and update check, quit confirmations are
   turned off; the BIOS is chosen for PCSX2 and DuckStation; Dolphin gets a Wii Remote with its
-  Nunchuk on the pad (pointer on the right stick) besides the GameCube pad.
+  Nunchuk on the pad (the pointer on a stick: `gamesettings::wii_pointer`) besides the GameCube pad.
 - Pads: Eden and Citron bind the pad's raw controls, taken from SDL_GameControllerDB (bundled) for
   the connected pad; Azahar reads it through SDL's game-controller layer; RPCS3 gets every control
   in its own names. With no pad chosen for a game, the pad last used in Borne is given to it.
@@ -942,6 +942,13 @@ blocks a launch just because a game was not tested or a community database rates
   Wii Remote, motion sensors, Joy-Con; not power), `POST /games/<id>/play` answers
   `{running: false, needs, console}` and the interface asks "Play anyway" / "Not now"; Play anyway
   sends `{anyway: true}`, remembered per console (`consoles.needs_seen`).
+- Lines of one's own (`gamesettings/ownlines.rs`, developer mode, never changed from a child
+  profile): `emuown.<group|@all>.<program>`, a list of "File [Section] key = value". The file is
+  one of a fixed list per emulator, never a path; a line holds no line break; folders, memory
+  cards, accounts and RetroArch's command interfaces are refused (`kept`), when typed and again
+  when read. Written last before the start; what they replaced is noted beside the file
+  (`<file>.borne-own.json`) and put back before the next start, and before the emulator is opened.
+  RetroArch's go in an appended configuration, over the changes made in its menu.
 - Developer mode (`devmode.rs`, since 1.17; `dev.on`, off by default, Settings → Help): adds a
   Developer section. Open starts an emulator with no game on its own interface, in Borne's setup for
   the active profile (its XDG folders, Dolphin's `-u`, Xenia's content root, BIOS and keys of the
@@ -1034,18 +1041,24 @@ blocks a launch just because a game was not tested or a community database rates
   `controls.game.<group>.<key>` with the groups `@all`, `@console:<slug>` and the game's.
   Settings: player 1's controller (games only), the layout (as on the controller, or A↔B and X↔Y
   swapped), the left stick as the D-pad, and which pad button does each of the console's buttons.
-  Each button is set in developer mode only (`dev.on`; the layout and the stick always). There each of the console's own buttons (GameCube A, B, X, Y, Z…, PlayStation ✕ ○ □
+  Each button is set for a game and for a console; for every game, in developer mode only (`dev.on`). There each of the console's own buttons (GameCube A, B, X, Y, Z…, PlayStation ✕ ○ □
   △…, named in `ui/components/Controls.js`) shows the pad button doing it, named as printed on
   the player's pad (Xbox, PlayStation, Nintendo); "Press to change" waits for the next pad
   button pressed (`POST /api/v1/controls/capture`, a "capture" event by the button's place, ten
   seconds), and the two pad buttons concerned trade what they do (`{button, pad}`), the level's
   buttons first written out as they are. `{key: "map.*"}` gives a level's buttons back to the
   level above, `{key: "*"}` everything.
+- The Wii's pointer (`controls::POINTER`, a console's level or a game's, for a Wii Remote that
+  points): `pointer` `right` (default) or `left` (the Nunchuk's stick is the other one),
+  `pointer.move` `stay` (default: `IR/Relative Input`, a dead zone against drift, `IR/Recenter` on
+  the stick's click) or `follow`, `pointer.reach` `normal` or `wide` (`IR/Total Yaw`, `Total
+  Pitch`). `IR/Calibration` is one radius (95): Dolphin's default takes the stick's travel for a
+  square, and a round one stopped at 71 % of the way to the corners.
 - The controller the console sees (`controls::devices`, key `device`, a console's level or a
   game's, never every game's): Switch `pro` (default), `dual` (Joy-Con pair), `handheld`; Wii
-  `nunchuk` (default), `remote` (alone, pointer on the right stick), `sideways`, `classic`; Wii U
+  `nunchuk` (default), `remote` (alone), `sideways`, `classic`; Wii U
   `gamepad` (default), `pro`. A game without its own takes the one it is known to want
-  (`wanted_device`), else its console's. Written by `gamesettings::controllers_as` for player 1:
+  (`wanted_device`), else its console's. Written by `gamesettings::controllers_as` for player 1 (Dolphin: for every player):
   Eden / Citron `player_0_type` 0 / 1 / 4, in hand the same controls on `player_8_` (the handheld
   slot) connected, else `player_8_connected = false`; Ryujinx `controller_type` ProController /
   JoyconPair / Handheld, in hand at `player_index` Handheld (Player1 left free); Dolphin

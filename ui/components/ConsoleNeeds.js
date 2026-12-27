@@ -61,7 +61,7 @@ function text(w) {
         return missing ? qsTr("Some games are played by tilting the console: they need a pad with motion sensors (Switch Pro, DualShock 4, DualSense, Steam Deck).")
                        : qsTr("Motion: your pad has motion sensors.")
     case "wiimote":
-        return missing ? qsTr("Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with the right stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.")
+        return missing ? qsTr("Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with a stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.")
                        : qsTr("Wii Remote: found.")
     case "motion":
         return missing ? qsTr("Wii games ask you to shake the Remote: a pad with motion sensors or a Wii Remote is needed for those moves.")

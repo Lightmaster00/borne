@@ -157,10 +157,6 @@
         <translation>モーション：パッドにモーションセンサーがあります。</translation>
     </message>
     <message>
-        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with the right stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
-        <translation>ほとんどの Wii ゲームは Wii リモコンを画面に向けて遊びます：ない場合は右スティックでポインターを動かし、多くのゲームが遊びにくくなります。おすすめ：センサーバーまたは DolphinBar 付きの Wii リモコン。</translation>
-    </message>
-    <message>
         <source>Wii Remote: found.</source>
         <translation>Wii リモコン：検出されました。</translation>
     </message>
@@ -267,6 +263,10 @@
     <message>
         <source>You said it has problems here (%1, %2).</source>
         <translation>ここでは問題があると回答しました（%1、%2）。</translation>
+    </message>
+    <message>
+        <source>Most Wii games are played with a Wii Remote pointed at the screen: without one, the pointer moves with a stick and many games are awkward. Best: a Wii Remote with a sensor bar or a DolphinBar.</source>
+        <translation>ほとんどの Wii ゲームは Wii リモコンを画面に向けて遊びます：ない場合はスティックでポインターを動かし、多くのゲームが遊びにくくなります。おすすめ：センサーバーまたは DolphinBar 付きの Wii リモコン。</translation>
     </message>
 </context>
 <context>
@@ -480,6 +480,54 @@
     <message>
         <source>Back to the controls of %1</source>
         <translation>%1 の操作に戻す</translation>
+    </message>
+    <message>
+        <source>Pointer</source>
+        <translation>ポインター</translation>
+    </message>
+    <message>
+        <source>Pointed with</source>
+        <translation>ポインターの操作</translation>
+    </message>
+    <message>
+        <source>The other stick is the Nunchuk's</source>
+        <translation>もう一方のスティックはヌンチャク用です</translation>
+    </message>
+    <message>
+        <source>Right stick</source>
+        <translation>右スティック</translation>
+    </message>
+    <message>
+        <source>When the stick is let go</source>
+        <translation>スティックを離したとき</translation>
+    </message>
+    <message>
+        <source>Where it stays, a press on the stick brings the pointer back to the middle</source>
+        <translation>その場に残る場合、スティックを押し込むと中央に戻ります</translation>
+    </message>
+    <message>
+        <source>Goes back to the middle</source>
+        <translation>中央に戻る</translation>
+    </message>
+    <message>
+        <source>Stays where it is</source>
+        <translation>その場に残る</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>移動範囲</translation>
+    </message>
+    <message>
+        <source>Wide, for a game whose edges the pointer does not touch</source>
+        <translation>広い：ポインターが画面の端に届かないゲーム用</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>広い</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>標準</translation>
     </message>
 </context>
 <context>
@@ -1776,6 +1824,26 @@
         <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
         <translation>%1：RomMのコピーをアーカイブに保存できませんでした（%2）。置き換えていません</translation>
     </message>
+    <message>
+        <source>this emulator takes no line of your own</source>
+        <translation>このエミュレーターには行を追加できません</translation>
+    </message>
+    <message>
+        <source>this line cannot be read: write it as in the example</source>
+        <translation>この行は読み取れません。例のとおりに書いてください</translation>
+    </message>
+    <message>
+        <source>start the line with its file, as in the example</source>
+        <translation>例のように、行の先頭にファイル名を書いてください</translation>
+    </message>
+    <message>
+        <source>this setting stays Borne's: saves, folders and accounts depend on it</source>
+        <translation>この設定はBorneが管理します。セーブ、フォルダー、アカウントに関わるためです</translation>
+    </message>
+    <message>
+        <source>too many lines of your own: remove some first</source>
+        <translation>追加した行が多すぎます。先にいくつか削除してください</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -2209,10 +2277,6 @@
         <translation>Switch を手に持った状態</translation>
     </message>
     <message>
-        <source>Most Wii games: stick on the Nunchuk, pointer on the right stick</source>
-        <translation>ほとんどの Wii ゲーム：ヌンチャクにスティック、右スティックでポインター</translation>
-    </message>
-    <message>
         <source>Pointer games without a Nunchuk</source>
         <translation>ヌンチャクなしのポインターゲーム</translation>
     </message>
@@ -2255,6 +2319,10 @@
     <message>
         <source>Nunchuk stick</source>
         <translation>ヌンチャクのスティック</translation>
+    </message>
+    <message>
+        <source>Most Wii games: a stick for the Nunchuk, the other for the pointer</source>
+        <translation>ほとんどのWiiゲーム：片方のスティックがヌンチャク、もう片方がポインター</translation>
     </message>
 </context>
 <context>
@@ -2833,10 +2901,6 @@
         <translation><numerusform>%n フレーム</numerusform></translation>
     </message>
     <message>
-        <source>Normal</source>
-        <translation>標準</translation>
-    </message>
-    <message>
         <source>Software</source>
         <translation>ソフトウェア</translation>
     </message>
@@ -2879,6 +2943,78 @@
     <message>
         <source>On</source>
         <translation>オン</translation>
+    </message>
+    <message>
+        <source>Several processor cores</source>
+        <translation>複数のCPUコア</translation>
+    </message>
+    <message>
+        <source>New effects</source>
+        <translation>新しいエフェクト</translation>
+    </message>
+    <message>
+        <source>Fast disc</source>
+        <translation>高速ディスク</translation>
+    </message>
+    <message>
+        <source>Faster on a processor with four cores or more; turn it off if a game freezes</source>
+        <translation>4コア以上のCPUで高速になります。ゲームが固まる場合はオフにしてください</translation>
+    </message>
+    <message>
+        <source>The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment</source>
+        <translation>エフェクトを初めて描くとき：ゲームが待つ、低速の代用で描く、または一瞬省略します</translation>
+    </message>
+    <message>
+        <source>Shorter loading times; a few games do not like it</source>
+        <translation>ロード時間を短縮します。一部のゲームでは問題が出ます</translation>
+    </message>
+    <message>
+        <source>Stand-in</source>
+        <translation>代用</translation>
+    </message>
+    <message>
+        <source>Left out</source>
+        <translation>省略</translation>
+    </message>
+    <message>
+        <source>Wait</source>
+        <translation>待つ</translation>
+    </message>
+    <message>
+        <source>Lines of your own</source>
+        <translation>自分で追加した行</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Add a line</source>
+        <translation>行を追加</translation>
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for this game only.</source>
+        <translation>このゲームだけに、Borneの設定より優先してエミュレーターの設定に書き込みます。</translation>
+    </message>
+    <message>
+        <source>Written in the emulator's settings over Borne's, for all its games.</source>
+        <translation>このエミュレーターの全ゲームに、Borneの設定より優先して書き込みます。</translation>
+    </message>
+    <message>
+        <source>For example: %1</source>
+        <translation>例：%1</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>追加</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>標準</translation>
     </message>
 </context>
 <context>
@@ -3073,6 +3209,10 @@
     <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>A line of the emulator's settings</source>
+        <translation>エミュレーター設定の行</translation>
     </message>
 </context>
 <context>
@@ -7245,10 +7385,6 @@
     <message>
         <source>Close</source>
         <translation>閉じる</translation>
-    </message>
-    <message>
-        <source>Each game can have its own (its page, Y). Applied the next time a game starts.</source>
-        <translation>ゲームごとに個別設定できます（ゲームのページで Y）。次にゲームを起動したときに適用されます。</translation>
     </message>
     <message>
         <source>Borne and its emulators</source>

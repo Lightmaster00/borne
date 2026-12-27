@@ -252,6 +252,10 @@ QtObject {
         else if (id === "emu-option") actions.win.api("POST", "/api/v1/emulators/" + payload.program + "/options", { key: payload.key, value: payload.value }, function (r, err) {
             if (err) actions.toasts.show(CoreText.tr(err), "error"); else actions.settingsPage.consoleOpts = r
         })
+        else if (id.startsWith("line-")) {
+            const opts = actions.settingsPage.consoleOpts
+            if (opts) actions.win.ownLine(id, opts, "/api/v1/emulators/" + opts.program + "/lines", function (r) { if (actions.settingsPage.consoleOpts && actions.settingsPage.consoleOpts.program === r.program) actions.settingsPage.consoleOpts = r })
+        }
         else if (id === "emu-options-reset") {
             const own = actions.settingsPage.consoleOpts ? actions.settingsPage.consoleOpts.options.filter(o => o.own) : []
             for (const o of own) actions.win.api("POST", "/api/v1/emulators/" + payload.program + "/options", { key: o.key, value: "default" }, function (r) { if (r) actions.settingsPage.consoleOpts = r })

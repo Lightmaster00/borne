@@ -19,6 +19,8 @@
 //!   POST   /api/v1/games/<id>/cheats/file        PS2: the game's .pnach {path} | {url} | {pick}
 //!   GET    /api/v1/screenscraper/report          per console: found, not found (names), not looked up
 //!   GET    /api/v1/games/<id>/emuoptions                  the emulator's own options for this game
+//!   POST   /api/v1/games/<id>/emulines                    { was, line }: a line of one's own in the emulator's settings
+//!   POST   /api/v1/emulators/<program>/lines              the same for every game it runs
 //!   GET    /api/v1/emulators/<program>/options            the same for every game it runs
 //!   POST   /api/v1/emulators/<program>/options            { key, value | "default" }
 //!   GET    /api/v1/controls  ·  POST {key, value|"default"} | {button, pad}   controls for every game

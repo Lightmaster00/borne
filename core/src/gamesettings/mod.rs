@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 mod cemu;
 mod language;
 mod options;
+mod ownlines;
 mod pads;
 mod player;
 #[cfg(test)]
@@ -27,6 +28,7 @@ mod tests;
 pub use cemu::*;
 pub use language::*;
 pub use options::*;
+pub use ownlines::*;
 pub use pads::*;
 use player::*;
 

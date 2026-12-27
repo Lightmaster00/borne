@@ -42,6 +42,17 @@ Some consoles had several. **Settings → Consoles**, then the console, or the s
 - **Wii**: Wii Remote with Nunchuk, alone, sideways, or Classic Controller.
 - **Wii U**: GamePad or Pro Controller.
 
+## The Wii's pointer
+
+The Wii Remote points at the screen; on your controller, a stick does it. In the same place as above:
+
+- **Pointed with**: the right stick or the left one. With a Nunchuk, the other stick is the Nunchuk's.
+- **When the stick is let go**: the pointer stays where it is, and a press on the stick brings it back to the
+  middle; or it goes back there by itself.
+- **Reach**: **Wide** for a game whose edges the pointer does not touch.
+
+## Accessories
+
 Games made for an accessory (guitar, balance board, camera…) are recognised. When it is missing, Borne says
 so once before playing.
 

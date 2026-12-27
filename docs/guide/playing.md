@@ -55,6 +55,7 @@ game's page when it may be slow. It is a warning, never a lock.
 **Y** on a game's page: its version and language, controller, emulator and options, cheats, picture, cover
 and storage. What you leave alone follows its console.
 
-- **Emulator**: some consoles have several. If a game misbehaves on one, try another here.
+- **Emulator**: some consoles have several. If a game misbehaves on one, try another here. Its options are
+  below: widescreen, speed, how new effects are drawn…
 - **Cheats** come from public databases. For PlayStation 2, give a `.pnach` file.
 - **How it runs here**: say whether it works well. It is shown on the page and in the diagnostic report.

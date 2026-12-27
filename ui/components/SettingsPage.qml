@@ -345,7 +345,7 @@ Item {
                 items: [{ id: "own-add:" + c.slug, label: qsTr("Choose its program"), primary: !mine.length }] })
         }
         // The emulator's own options: for every game it runs (other consoles included).
-        const opts = (consoleOpts && p && consoleOpts.program === p.id ? consoleOpts.options : []).filter(o => devOn || basicOpts.includes(o.key))
+        const opts = consoleOpts && p && consoleOpts.program === p.id ? consoleOpts.options : []
         if (opts.length) {
             const shared = consoles.filter(x => x.slug !== c.slug && chosenOf(x) && chosenOf(x).program === p.id).map(x => x.name)
             rows.push(group(qsTr("%1 options").arg(p.name)))
@@ -356,8 +356,9 @@ Item {
             if (opts.some(o => o.own)) rows.push({ id: "opt-reset:" + p.id, kind: "buttons", title: qsTr("Back to Borne's choices"), desc: "",
                                                    items: [{ id: "opt-reset:" + p.id, label: qsTr("Reset") }] })
         }
+        if (consoleOpts && p && consoleOpts.program === p.id) EmuOptions.lineRows(consoleOpts.own, false).forEach(r => rows.push(r))
         // Picture: this console's own values over those for all games.
-        if (consoleDisplay && devOn) {
+        if (consoleDisplay) {
             rows.push(group(qsTr("Picture")))
             Display.KEYS.forEach(k => {
                 const own = consoleDisplay.own ? consoleDisplay.own[k] : undefined
@@ -368,11 +369,11 @@ Item {
             })
         }
         // Controls: this console's own over those for every game.
-        if (consoleControls && consoleControls.console === c.slug && (devOn || consoleControls.options.some(o => o.key === "device"))) {
+        if (consoleControls && consoleControls.console === c.slug) {
             rows.push(group(qsTr("Controls")))
             if (!consoleControls.applies)
                 rows.push(note("ctl-none", qsTr("%1 reads your controller by itself: these buttons change nothing there.").arg(consoleControls.emulator || c.name)))
-            Controls.rows(consoleControls, devOn, qsTr("every game")).filter(r => devOn || r.id === "ctl:device").forEach(r => rows.push(r))
+            Controls.rows(consoleControls, true, qsTr("every game")).forEach(r => rows.push(r))
         }
         const sf = sysOf(c.slug)
         if (sf && sf.items.length) {
@@ -415,8 +416,7 @@ Item {
             rows.push(group(qsTr("Controller each console's games see")))
             own.forEach(c => rows.push(link("go:console:" + c.slug, c.name, kinds[c.slug])))
         }
-        rows.push(note("ctl-note", devOn ? qsTr("Each console can have its own (Settings → Consoles → the console), and each game its own (its page, Y). Applied the next time a game starts.")
-                                         : qsTr("Each game can have its own (its page, Y). Applied the next time a game starts.")))
+        rows.push(note("ctl-note", qsTr("Each console can have its own (Settings → Consoles → the console), and each game its own (its page, Y). Applied the next time a game starts.")))
         return rows
     }
 
@@ -518,11 +518,9 @@ Item {
           intro: qsTr("Open an emulator on its own interface with Borne's setup and change what you like, give it extra arguments, or add emulators of your own. Borne copies an emulator's settings before opening it: Undo my changes puts them back. Turned off (Help), Borne plays as before and keeps what you did here for next time.") }
     ] : [])
     readonly property var dev: settings && settings.dev ? settings.dev : null
-    // Developer mode on: the technical settings show too (an emulator's every option, a console's own
-    // picture and controls, each button of the controller, the update channel…).
+    // Developer mode on: the technical settings show too (each button of the controller for every
+    // game, lines of one's own in an emulator's settings, the update channel…).
     readonly property bool devOn: !!(dev && dev.on)
-    // An emulator's options shown without it; the others are the developer's.
-    readonly property var basicOpts: ["rewind", "widescreen", "docked", "console", "trophies"]
     function when(t) { return new Date(t * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat) }
     function devRows() {
         const rows = [group(qsTr("This device")),
