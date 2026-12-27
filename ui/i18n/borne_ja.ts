@@ -3969,16 +3969,20 @@
         <translation>ゲームやエミュレーターがセーブを壊した場合、以前のものに戻せます。現在のセーブも残るので、元に戻せます。</translation>
     </message>
     <message>
-        <source>Borne keeps a copy of the save before each game: the last ten are listed here.</source>
-        <translation>Borneはゲーム開始前にセーブのコピーを保存します。最新の10件がここに表示されます。</translation>
-    </message>
-    <message>
-        <source>Kept before each game</source>
-        <translation>ゲーム開始前に保存</translation>
-    </message>
-    <message>
         <source>Put back</source>
         <translation>戻す</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borneは遊ぶたびにセーブのコピーを保存します。ここに表示されます。</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>プレイ中に保存</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>不完全：セーブ中にゲームが中断されました</translation>
     </message>
 </context>
 <context>
@@ -4989,6 +4993,10 @@
     <message>
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>PlayStationのゲーム用です。本来のコントローラーでは✕は4つのうち下のボタンです。○、□、△は自動で決まります。</translation>
+    </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>セーブ中にゲームが中断されました。以前のセーブに戻しました：%1。</translation>
     </message>
 </context>
 <context>

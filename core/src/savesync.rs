@@ -592,7 +592,7 @@ pub fn hash(item: &Item) -> Option<String> {
     Some(crate::emuinstall::sha256_bytes(&all))
 }
 
-fn mtime(p: &Path) -> i64 {
+pub fn mtime(p: &Path) -> i64 {
     let files = if p.is_dir() { walk(p) } else { vec![p.to_path_buf()] };
     files
         .iter()

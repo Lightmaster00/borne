@@ -222,9 +222,9 @@ Item {
         // The save as it was before each game (savecopies.rs).
         if (id === "saves") {
             const copies = saveCopies && saveCopies.copies ? saveCopies.copies : []
-            if (!copies.length) return [note("saves-none", qsTr("Borne keeps a copy of the save before each game: the last ten are listed here."))]
-            const r = [group(qsTr("Kept before each game"))]
-            for (const c of copies) r.push({ id: "save:" + c.time, kind: "buttons", title: When.when(c.time), desc: "", items: [{ id: "save-back", label: qsTr("Put back") }] })
+            if (!copies.length) return [note("saves-none", qsTr("Borne keeps a copy of the save each time you play: they will be listed here."))]
+            const r = [group(qsTr("Kept while you play"))]
+            for (const c of copies) r.push({ id: "save:" + c.time, kind: "buttons", title: When.when(c.time), desc: c.broken ? qsTr("Incomplete: the game was cut off while saving") : "", items: [{ id: "save-back", label: qsTr("Put back") }] })
             return r
         }
         if (id === "cover") {

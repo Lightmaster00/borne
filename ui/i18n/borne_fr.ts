@@ -3969,16 +3969,20 @@
         <translation>Si le jeu ou son émulateur a abîmé ta sauvegarde, reviens à une version d'avant. Celle en place est gardée aussi : tu peux annuler ce retour.</translation>
     </message>
     <message>
-        <source>Borne keeps a copy of the save before each game: the last ten are listed here.</source>
-        <translation>Borne garde une copie de la sauvegarde avant chaque partie : les dix dernières s'affichent ici.</translation>
-    </message>
-    <message>
-        <source>Kept before each game</source>
-        <translation>Gardées avant chaque partie</translation>
-    </message>
-    <message>
         <source>Put back</source>
         <translation>Remettre</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne garde une copie de la sauvegarde chaque fois que tu joues : elles s'afficheront ici.</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>Gardées pendant que tu joues</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>Incomplète : le jeu a été coupé pendant l'enregistrement</translation>
     </message>
 </context>
 <context>
@@ -4989,6 +4993,10 @@
     <message>
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>Pour les jeux PlayStation. Sur sa manette, ✕ est le bouton du bas ; ○, □ et △ suivent tout seuls.</translation>
+    </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>Le jeu a été coupé pendant l'enregistrement. Ta sauvegarde d'avant est de retour : %1.</translation>
     </message>
 </context>
 <context>

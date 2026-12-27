@@ -3969,16 +3969,20 @@
         <translation>如果游戏或模拟器损坏了存档，可以恢复到之前的版本。当前存档也会保留，可以撤销。</translation>
     </message>
     <message>
-        <source>Borne keeps a copy of the save before each game: the last ten are listed here.</source>
-        <translation>Borne 会在每次游戏前保留存档副本：最近十份显示在这里。</translation>
-    </message>
-    <message>
-        <source>Kept before each game</source>
-        <translation>每次游戏前保留</translation>
-    </message>
-    <message>
         <source>Put back</source>
         <translation>恢复</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne 会在你每次游玩时保留存档副本：将显示在这里。</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>游玩时保留</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>不完整：游戏在存档时中断</translation>
     </message>
 </context>
 <context>
@@ -4989,6 +4993,10 @@
     <message>
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>用于 PlayStation 游戏。在其原装手柄上，✕ 是四个键中下方的那个；○、□ 和 △ 会自动对应。</translation>
+    </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>游戏在存档时中断。已恢复之前的存档：%1。</translation>
     </message>
 </context>
 <context>

@@ -7,7 +7,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 ## Next (in `dev`)
 
 - PlayStation 1 and 2: the buttons chosen in Borne are the only ones the emulator hears. A binding left from before in PCSX2 or DuckStation, or a controller profile set for the game in PCSX2, went on in their place
-- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) in French or German: the police voices stay in English, the texts in the language chosen. The disc has no voices in these languages, and the game could crash on entering the safe house or a shop
+- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) is back to English for French, German and Dutch: with the change that let them through, it could crash, even while saving
 - Wii U and PS Vita: the buttons chosen in Borne reach the emulator, which kept its own (PS Vita: L and R included, from the emulator's second start)
 - A console whose emulator does not take Borne's buttons (Nintendo DS with melonDS, Xbox 360) says so in Settings → Consoles
 - GameCube: a game's saves go to RomM and come back. Dolphin adds the disc's region to the name of its memory card, and Borne looked for it without
@@ -26,7 +26,9 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 - Playing together: an invitation is no longer shown to another profile, nor a game above a child's age; a friend request reaches the friend; the friend's game waits for a host slow to open it
 - Declining a friend's invitation with B tells them; hiding a console whose games are shown goes back to the list; giving up the choice of a system file no longer asks for its path; a controller switched off no longer leaves the game's case turning
 - The diagnostic report holds the buttons PCSX2 was given
-- A save broken by a crash can be undone: Borne keeps a copy of the save before each game, the last ten, to put back from the game's page (Y, Saves)
+- A crash while a game saves no longer costs the save: Borne keeps a copy each time the game has saved, sees a save cut off and puts the last whole one back, before anything goes to RomM. The copies are on the game's page (Y, Saves): the last ten, and one a day for a week
+- Quitting while a game saves waits for the end of the save
+- The diagnostic report holds what the emulator said of the last three games, not only of the last one
 
 ## 0.4.1 (2026-12-24)
 

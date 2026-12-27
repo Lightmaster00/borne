@@ -3969,16 +3969,20 @@
         <translation>Hat das Spiel oder sein Emulator deinen Spielstand beschädigt, kehre zu einem früheren zurück. Der aktuelle bleibt ebenfalls erhalten: Du kannst es rückgängig machen.</translation>
     </message>
     <message>
-        <source>Borne keeps a copy of the save before each game: the last ten are listed here.</source>
-        <translation>Borne sichert den Spielstand vor jedem Spielstart: Die letzten zehn stehen hier.</translation>
-    </message>
-    <message>
-        <source>Kept before each game</source>
-        <translation>Vor jedem Spielstart gesichert</translation>
-    </message>
-    <message>
         <source>Put back</source>
         <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne sichert den Spielstand jedes Mal, wenn du spielst: Die Kopien erscheinen hier.</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>Beim Spielen gesichert</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>Unvollständig: Das Spiel wurde beim Speichern unterbrochen</translation>
     </message>
 </context>
 <context>
@@ -4989,6 +4993,10 @@
     <message>
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>Für PlayStation-Spiele. Auf deren Controller ist ✕ die untere der vier Tasten; ○, □ und △ folgen von selbst.</translation>
+    </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>Das Spiel wurde beim Speichern unterbrochen. Dein vorheriger Spielstand ist wieder da: %1.</translation>
     </message>
 </context>
 <context>

@@ -3969,15 +3969,19 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Borne keeps a copy of the save before each game: the last ten are listed here.</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <source>Kept before each game</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
         <source>Put back</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -4988,6 +4992,10 @@
     </message>
     <message>
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation type="unfinished" />
     </message>
 </context>

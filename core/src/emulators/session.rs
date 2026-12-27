@@ -63,6 +63,7 @@ pub(super) struct Session {
     pub(super) via_open: bool,
     /// The emulator opened on its own interface (developer mode), no game.
     pub(super) tool: bool,
+    pub(super) app: Shared,
 }
 
 /// Sends a signal to the game: its processes, and with `open`, the emulator's own processes.
@@ -140,6 +141,11 @@ pub fn playing() -> bool {
         return true;
     }
     SESSION.lock().unwrap_or_else(|e| e.into_inner()).is_some()
+}
+
+/// The process of the game played, telling one session from the next.
+pub(super) fn session_pid() -> Option<u32> {
+    SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.child.id())
 }
 
 /// A game is played, or about to be: its emulator's files are in use.
@@ -254,7 +260,20 @@ pub(super) fn current_log(path: &Path, since: std::time::SystemTime) -> Option<P
     (modified(&file)? >= since).then_some(file)
 }
 
-pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<String>) {
+/// The emulator's own log of the last three games, beside its output: it writes it anew each time,
+/// and starting the game again to look at a crash erased what the crash said.
+fn keep_own_logs(log: &Path, program: &str, own: impl Iterator<Item = PathBuf>) {
+    let name = |n: usize| log.with_file_name(format!("emulator-{program}-own-{n}.log"));
+    let Some(newest) = own.max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok()) else { return };
+    if std::fs::metadata(&newest).map_or(true, |m| m.len() > 8 << 20) {
+        return;
+    }
+    let _ = std::fs::rename(name(2), name(3));
+    let _ = std::fs::rename(name(1), name(2));
+    let _ = std::fs::copy(newest, name(1));
+}
+
+pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<PathBuf>, fails: Vec<String>) {
     let since = std::time::SystemTime::now() - Duration::from_secs(2);
     // Bytes already read, per file: the emulator's output, then its own logs.
     let mut read: HashMap<PathBuf, usize> = HashMap::new();
@@ -352,6 +371,7 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                             }
                         })
                     });
+                keep_own_logs(&log, &s.program, kept.iter().filter_map(|p| current_log(p, since)));
                 // This emulator's output kept apart (the diagnostic report shows each emulator's
                 // last run, not only the last game's).
                 let _ = std::fs::copy(&log, log.with_file_name(format!("emulator-{}.log", s.program)));
@@ -419,7 +439,14 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                     crate::playlog::record(&app, &p.id, rom_id, &program_id, played);
                 }
                 app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": error, "saving": sync.is_some() } }));
+                let mut mended = None;
                 let saved = sync.map(|(profile, system, program, rom, emu)| {
+                    // Cut off by a crash: the last whole one is back before anything goes to RomM.
+                    mended = crate::savecopies::mend(&app, &profile, rom_id, &system, &program, &rom);
+                    // As the game leaves it: some emulators write the end of a save as they close.
+                    if let Err(e) = crate::savecopies::keep(&app, &profile, rom_id, &system, &program, &rom, &emu) {
+                        app.db.log("saves", &format!("game {rom_id}: no copy kept after playing ({e})"));
+                    }
                     let sent = crate::savesync::push(&app, &profile, rom_id, &system, &program, &rom, &emu);
                     crate::savesync::played(&app, &profile);
                     sent
@@ -435,7 +462,7 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, fails: Vec<St
                 }
                 // A save RomM refused (changed on another device meanwhile): the player chooses.
                 let conflicts = app.active_profile().map(|p| crate::savesync::conflicts(&app, &p.id, Some(rom_id))).unwrap_or_default();
-                app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note, "conflicts": conflicts }));
+                app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note, "conflicts": conflicts, "mended": mended }));
                 return;
             }
             Err(e) => {
@@ -718,18 +745,33 @@ pub fn stop() -> bool {
     let Some(s) = g.as_mut() else { return false };
     s.stopping = true;
     let pid = s.child.id() as i32;
-    if let Some(id) = s.flatpak.clone() {
-        std::thread::spawn(move || flatpak_kill(&id));
-    }
+    let flatpak = s.flatpak.clone();
     // A game paused by the quit question runs again to receive the request (Windows: a frozen
     // window would not read it).
+    let was_paused = s.paused;
     if s.paused {
         signal_session(s, crate::sys::Signal::Resume);
         s.paused = false;
     }
-    signal_session(s, crate::sys::Signal::Close);
+    let (app, saving) = (s.app.clone(), s.sync.clone());
     drop(g);
     std::thread::spawn(move || {
+        // In the middle of a save: the emulator is closed once it is written.
+        if let Some((profile, system, program, rom, _)) = saving {
+            // (Paused in the middle of one, the game goes on writing first.)
+            if was_paused {
+                std::thread::sleep(Duration::from_millis(400));
+            }
+            crate::savecopies::settled(&app, &profile, &system, &program, &rom, Duration::from_secs(6));
+        }
+        if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+            if s.child.id() as i32 == pid {
+                signal_session(s, crate::sys::Signal::Close);
+            }
+        }
+        if let Some(id) = flatpak {
+            std::thread::spawn(move || flatpak_kill(&id));
+        }
         std::thread::sleep(Duration::from_secs(5));
         if let Some(s) = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
             if s.child.id() as i32 == pid {

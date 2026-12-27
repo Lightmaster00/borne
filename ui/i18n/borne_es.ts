@@ -3969,16 +3969,20 @@
         <translation>Si el juego o su emulador dañó tu partida, vuelve a una anterior. La actual también se guarda: puedes deshacerlo.</translation>
     </message>
     <message>
-        <source>Borne keeps a copy of the save before each game: the last ten are listed here.</source>
-        <translation>Borne guarda una copia de la partida antes de cada sesión: aquí aparecen las diez últimas.</translation>
-    </message>
-    <message>
-        <source>Kept before each game</source>
-        <translation>Guardadas antes de cada sesión</translation>
-    </message>
-    <message>
         <source>Put back</source>
         <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne guarda una copia de la partida cada vez que juegas: aparecerán aquí.</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>Guardadas mientras juegas</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>Incompleta: el juego se cortó mientras guardaba</translation>
     </message>
 </context>
 <context>
@@ -4989,6 +4993,10 @@
     <message>
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>Para los juegos de PlayStation. En su mando, ✕ es el botón de abajo; ○, □ y △ se colocan solos.</translation>
+    </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>El juego se cortó mientras guardaba. Tu partida anterior ha vuelto: %1.</translation>
     </message>
 </context>
 <context>
