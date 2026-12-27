@@ -575,7 +575,7 @@ fn walk(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// A file's or a folder's content hash (paths and bytes), to tell a change.
-fn hash(item: &Item) -> Option<String> {
+pub fn hash(item: &Item) -> Option<String> {
     if !item.folder {
         return std::fs::read(&item.local).ok().map(|b| crate::emuinstall::sha256_bytes(&b));
     }
@@ -592,7 +592,7 @@ fn hash(item: &Item) -> Option<String> {
     Some(crate::emuinstall::sha256_bytes(&all))
 }
 
-fn mtime(p: &Path) -> i64 {
+pub fn mtime(p: &Path) -> i64 {
     let files = if p.is_dir() { walk(p) } else { vec![p.to_path_buf()] };
     files
         .iter()
@@ -603,7 +603,7 @@ fn mtime(p: &Path) -> i64 {
         .unwrap_or(0)
 }
 
-fn now() -> i64 {
+pub fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
@@ -678,7 +678,7 @@ fn empty_dirs(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-fn zip_dir(dir: &Path) -> Result<Vec<u8>, String> {
+pub fn zip_dir(dir: &Path) -> Result<Vec<u8>, String> {
     let mut buf = std::io::Cursor::new(vec![]);
     {
         let mut z = zip::ZipWriter::new(&mut buf);
@@ -846,7 +846,7 @@ pub fn pull(
 }
 
 /// One thing at a time for a game: its files are not taken while they are sent, nor twice.
-fn alone(rom_id: i64) -> std::sync::Arc<std::sync::Mutex<()>> {
+pub fn alone(rom_id: i64) -> std::sync::Arc<std::sync::Mutex<()>> {
     type Locks = std::sync::Mutex<std::collections::HashMap<i64, std::sync::Arc<std::sync::Mutex<()>>>>;
     static LOCKS: std::sync::OnceLock<Locks> = std::sync::OnceLock::new();
     LOCKS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner()).entry(rom_id).or_default().clone()

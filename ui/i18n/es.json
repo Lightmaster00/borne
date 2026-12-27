@@ -118,6 +118,10 @@
   "%n en curso",
   "%n en curso"
  ],
+ "%n kept": [
+  "%n guardada",
+  "%n guardadas"
+ ],
  "%n min left": [
   "quedan %n min",
   "quedan %n min"
@@ -176,6 +180,12 @@
  "A new version is available": "Hay una nueva versión disponible",
  "A notice on screen when a trophy is won": "Un aviso en pantalla al conseguir un trofeo",
  "A picture file on this computer (PNG with a transparent background looks best)": "Un archivo de imagen de este ordenador (un PNG con fondo transparente queda mejor)",
+ "Borne keeps a copy of the save each time you play: they will be listed here.": "Borne guarda una copia de la partida cada vez que juegas: aparecerán aquí.",
+ "If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.": "Si el juego o su emulador dañó tu partida, vuelve a una anterior. La actual también se guarda: puedes deshacerlo.",
+ "Incomplete: the game was cut off while saving": "Incompleta: el juego se cortó mientras guardaba",
+ "Kept while you play": "Guardadas mientras juegas",
+ "Put back": "Restaurar",
+ "Save put back. The one it replaces is kept in the list.": "Partida restaurada. La que reemplaza se guarda en la lista.",
  "See it now": "Verla ahora",
  "Actions": "Acciones",
  "Add": "Añadir",
@@ -915,6 +925,9 @@
  "Syncing %1/%2": "Sincronizando %1/%2",
  "Syncing the library…": "Sincronizando la biblioteca…",
  "System files": "Archivos del sistema",
+ "The game was cut off while saving. Your save from before is back: %1.": "El juego se cortó mientras guardaba. Tu partida anterior ha vuelto: %1.",
+ "this copy of the save is gone": "esta copia de la partida ya no existe",
+ "this save has no place on this computer any more": "esta partida ya no tiene sitio en este ordenador",
  "TV": "TV",
  "Test game mode (VRAM freed)": "Probar el modo juego (VRAM liberada)",
  "Texture filtering": "Filtrado de texturas",

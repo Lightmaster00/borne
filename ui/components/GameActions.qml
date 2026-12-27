@@ -21,11 +21,12 @@ QtObject {
     function gameSettings(g) {
         actions.gameSettingsPage.emulator = null; actions.gameSettingsPage.emuOptions = null; actions.gameSettingsPage.display = null
         actions.gameSettingsPage.cheats = null; actions.gameSettingsPage.images = null; actions.gameSettingsPage.controls = null
+        actions.gameSettingsPage.saveCopies = null
         actions.gameSettingsPage.open()
-        actions.loadGameSettings(g, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper"])
+        actions.loadGameSettings(g, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper", "savecopies"])
     }
     function loadGameSettings(g, parts) {
-        const target = { emulator: "emulator", emuoptions: "emuOptions", display: "display", controls: "controls", cheats: "cheats", screenscraper: "images" }
+        const target = { emulator: "emulator", emuoptions: "emuOptions", display: "display", controls: "controls", cheats: "cheats", screenscraper: "images", savecopies: "saveCopies" }
         for (const p of parts) {
             if (p === "cheats" && !(g.local_state === "local" || g.linked)) continue
             actions.win.api("GET", "/api/v1/games/" + g.rom_id + "/" + p, null, function (r, err) {
@@ -95,6 +96,11 @@ QtObject {
         }
         else if (id === "ss-search") actions.nameEntry.open(qsTr("Search ScreenScraper"), g.name, function (name) { actions.settingsActions.searchScreenScraper(g, name) }, qsTr("Game name"))
         else if (id === "sound") actions.gamePage.sound = payload
+        else if (id === "save-back") actions.win.api("POST", base + "savecopies", { time: payload }, function (r, err) {
+            if (failed(err)) return
+            actions.gameSettingsPage.saveCopies = r
+            actions.toasts.show(qsTr("Save put back. The one it replaces is kept in the list."), "info")
+        })
         else if (id === "delete") actions.win.deleteLocal(g)
         else if (id === "unlink") actions.win.unlink(g)
     }
@@ -103,7 +109,7 @@ QtObject {
         target: actions.win
         function onPageGameChanged() {
             if (!actions.gameSettingsPage.visible) return
-            if (actions.win.pageGame) actions.loadGameSettings(actions.win.pageGame, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper"])
+            if (actions.win.pageGame) actions.loadGameSettings(actions.win.pageGame, ["emulator", "emuoptions", "display", "controls", "cheats", "screenscraper", "savecopies"])
             else actions.gameSettingsPage.close()
         }
     }

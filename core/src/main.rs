@@ -64,6 +64,8 @@ mod power;
 mod ps2;
 mod quitkey;
 mod romm;
+mod savecheck;
+mod savecopies;
 mod savesync;
 mod screenscraper;
 mod sdldb;

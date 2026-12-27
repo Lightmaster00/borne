@@ -1776,6 +1776,14 @@
         <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
         <translation>%1：RomMのコピーをアーカイブに保存できませんでした（%2）。置き換えていません</translation>
     </message>
+    <message>
+        <source>this copy of the save is gone</source>
+        <translation>このセーブのコピーはもうありません</translation>
+    </message>
+    <message>
+        <source>this save has no place on this computer any more</source>
+        <translation>このセーブの保存先がこのコンピューターにありません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3074,6 +3082,10 @@
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
+    <message>
+        <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation>セーブを戻しました。置き換えられたものも一覧に残ります。</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3943,6 +3955,34 @@
     <message>
         <source>Yes</source>
         <translation>はい</translation>
+    </message>
+    <message>
+        <source>Saves</source>
+        <translation>セーブ</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n kept</source>
+        <translation><numerusform>%n 件</numerusform></translation>
+    </message>
+    <message>
+        <source>If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.</source>
+        <translation>ゲームやエミュレーターがセーブを壊した場合、以前のものに戻せます。現在のセーブも残るので、元に戻せます。</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>戻す</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borneは遊ぶたびにセーブのコピーを保存します。ここに表示されます。</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>プレイ中に保存</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>不完全：セーブ中にゲームが中断されました</translation>
     </message>
 </context>
 <context>
@@ -4954,6 +4994,10 @@
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>PlayStationのゲーム用です。本来のコントローラーでは✕は4つのうち下のボタンです。○、□、△は自動で決まります。</translation>
     </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>セーブ中にゲームが中断されました。以前のセーブに戻しました：%1。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -5226,22 +5270,6 @@
 </context>
 <context>
     <name>SaveConflict</name>
-    <message>
-        <source>Date unknown</source>
-        <translation>日付不明</translation>
-    </message>
-    <message>
-        <source>Today at %1</source>
-        <translation>今日 %1</translation>
-    </message>
-    <message>
-        <source>Yesterday at %1</source>
-        <translation>昨日 %1</translation>
-    </message>
-    <message>
-        <source>%1 at %2</source>
-        <translation>%1 %2</translation>
-    </message>
     <message>
         <source>Which save do you keep?</source>
         <translation>どちらのセーブを残しますか？</translation>
@@ -8014,6 +8042,25 @@
     <message>
         <source>Continue</source>
         <translation>つづきから</translation>
+    </message>
+</context>
+<context>
+    <name>When</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>日付不明</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>今日 %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>昨日 %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 %2</translation>
     </message>
 </context>
 <context>

@@ -104,6 +104,9 @@
  "%n in progress": [
   "%n 个进行中"
  ],
+ "%n kept": [
+  "%n 份"
+ ],
  "%n min left": [
   "剩余 %n 分钟"
  ],
@@ -151,6 +154,12 @@
  "A new version is available": "有新版本可用",
  "A notice on screen when a trophy is won": "获得奖杯时在屏幕上提示",
  "A picture file on this computer (PNG with a transparent background looks best)": "此电脑上的图片文件（透明背景的 PNG 效果最佳）",
+ "Borne keeps a copy of the save each time you play: they will be listed here.": "Borne 会在你每次游玩时保留存档副本：将显示在这里。",
+ "If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.": "如果游戏或模拟器损坏了存档，可以恢复到之前的版本。当前存档也会保留，可以撤销。",
+ "Incomplete: the game was cut off while saving": "不完整：游戏在存档时中断",
+ "Kept while you play": "游玩时保留",
+ "Put back": "恢复",
+ "Save put back. The one it replaces is kept in the list.": "存档已恢复。被替换的存档保留在列表中。",
  "See it now": "立即查看",
  "Actions": "操作",
  "Add": "添加",
@@ -887,6 +896,9 @@
  "Syncing %1/%2": "正在同步 %1/%2",
  "Syncing the library…": "正在同步游戏库…",
  "System files": "系统文件",
+ "The game was cut off while saving. Your save from before is back: %1.": "游戏在存档时中断。已恢复之前的存档：%1。",
+ "this copy of the save is gone": "此存档副本已不存在",
+ "this save has no place on this computer any more": "此存档在这台电脑上已没有对应位置",
  "TV": "电视",
  "Test game mode (VRAM freed)": "测试游戏模式（已释放显存）",
  "Texture filtering": "纹理过滤",

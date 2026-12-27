@@ -1776,6 +1776,14 @@
         <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
         <translation>%1: Die Kopie von RomM konnte nicht archiviert werden (%2): nicht ersetzt</translation>
     </message>
+    <message>
+        <source>this copy of the save is gone</source>
+        <translation>diese Kopie des Spielstands ist nicht mehr da</translation>
+    </message>
+    <message>
+        <source>this save has no place on this computer any more</source>
+        <translation>für diesen Spielstand gibt es auf diesem Computer keinen Platz mehr</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3074,6 +3082,10 @@
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
+    <message>
+        <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation>Spielstand zurückgesetzt. Der ersetzte bleibt in der Liste.</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3943,6 +3955,34 @@
     <message>
         <source>Yes</source>
         <translation>Ja</translation>
+    </message>
+    <message>
+        <source>Saves</source>
+        <translation>Spielstände</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n kept</source>
+        <translation><numerusform>%n gesichert</numerusform><numerusform>%n gesichert</numerusform></translation>
+    </message>
+    <message>
+        <source>If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.</source>
+        <translation>Hat das Spiel oder sein Emulator deinen Spielstand beschädigt, kehre zu einem früheren zurück. Der aktuelle bleibt ebenfalls erhalten: Du kannst es rückgängig machen.</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne sichert den Spielstand jedes Mal, wenn du spielst: Die Kopien erscheinen hier.</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>Beim Spielen gesichert</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>Unvollständig: Das Spiel wurde beim Speichern unterbrochen</translation>
     </message>
 </context>
 <context>
@@ -4954,6 +4994,10 @@
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>Für PlayStation-Spiele. Auf deren Controller ist ✕ die untere der vier Tasten; ○, □ und △ folgen von selbst.</translation>
     </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>Das Spiel wurde beim Speichern unterbrochen. Dein vorheriger Spielstand ist wieder da: %1.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -5226,22 +5270,6 @@
 </context>
 <context>
     <name>SaveConflict</name>
-    <message>
-        <source>Date unknown</source>
-        <translation>Datum unbekannt</translation>
-    </message>
-    <message>
-        <source>Today at %1</source>
-        <translation>Heute um %1</translation>
-    </message>
-    <message>
-        <source>Yesterday at %1</source>
-        <translation>Gestern um %1</translation>
-    </message>
-    <message>
-        <source>%1 at %2</source>
-        <translation>%1 um %2</translation>
-    </message>
     <message>
         <source>Which save do you keep?</source>
         <translation>Welchen Spielstand behalten?</translation>
@@ -8014,6 +8042,25 @@
     <message>
         <source>Continue</source>
         <translation>Fortsetzen</translation>
+    </message>
+</context>
+<context>
+    <name>When</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>Datum unbekannt</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>Heute um %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>Gestern um %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 um %2</translation>
     </message>
 </context>
 <context>

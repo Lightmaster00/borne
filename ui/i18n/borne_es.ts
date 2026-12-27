@@ -1776,6 +1776,14 @@
         <source>%1: RomM's copy could not be kept in the archive (%2): not replaced</source>
         <translation>%1: no se pudo guardar en el archivo la copia de RomM (%2): no se sustituye</translation>
     </message>
+    <message>
+        <source>this copy of the save is gone</source>
+        <translation>esta copia de la partida ya no existe</translation>
+    </message>
+    <message>
+        <source>this save has no place on this computer any more</source>
+        <translation>esta partida ya no tiene sitio en este ordenador</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -3074,6 +3082,10 @@
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
+    <message>
+        <source>Save put back. The one it replaces is kept in the list.</source>
+        <translation>Partida restaurada. La que reemplaza se guarda en la lista.</translation>
+    </message>
 </context>
 <context>
     <name>GamePage</name>
@@ -3943,6 +3955,34 @@
     <message>
         <source>Yes</source>
         <translation>Sí</translation>
+    </message>
+    <message>
+        <source>Saves</source>
+        <translation>Partidas guardadas</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n kept</source>
+        <translation><numerusform>%n guardada</numerusform><numerusform>%n guardadas</numerusform></translation>
+    </message>
+    <message>
+        <source>If the game or its emulator broke your save, go back to one from before. The save in place is kept too: going back can be undone.</source>
+        <translation>Si el juego o su emulador dañó tu partida, vuelve a una anterior. La actual también se guarda: puedes deshacerlo.</translation>
+    </message>
+    <message>
+        <source>Put back</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>Borne keeps a copy of the save each time you play: they will be listed here.</source>
+        <translation>Borne guarda una copia de la partida cada vez que juegas: aparecerán aquí.</translation>
+    </message>
+    <message>
+        <source>Kept while you play</source>
+        <translation>Guardadas mientras juegas</translation>
+    </message>
+    <message>
+        <source>Incomplete: the game was cut off while saving</source>
+        <translation>Incompleta: el juego se cortó mientras guardaba</translation>
     </message>
 </context>
 <context>
@@ -4954,6 +4994,10 @@
         <source>For the PlayStation's games. On its own controller, ✕ is the bottom button of the four; ○, □ and △ follow by themselves.</source>
         <translation>Para los juegos de PlayStation. En su mando, ✕ es el botón de abajo; ○, □ y △ se colocan solos.</translation>
     </message>
+    <message>
+        <source>The game was cut off while saving. Your save from before is back: %1.</source>
+        <translation>El juego se cortó mientras guardaba. Tu partida anterior ha vuelto: %1.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -5226,22 +5270,6 @@
 </context>
 <context>
     <name>SaveConflict</name>
-    <message>
-        <source>Date unknown</source>
-        <translation>Fecha desconocida</translation>
-    </message>
-    <message>
-        <source>Today at %1</source>
-        <translation>Hoy a las %1</translation>
-    </message>
-    <message>
-        <source>Yesterday at %1</source>
-        <translation>Ayer a las %1</translation>
-    </message>
-    <message>
-        <source>%1 at %2</source>
-        <translation>%1 a las %2</translation>
-    </message>
     <message>
         <source>Which save do you keep?</source>
         <translation>¿Qué partida guardada conservas?</translation>
@@ -8014,6 +8042,25 @@
     <message>
         <source>Continue</source>
         <translation>Continuar</translation>
+    </message>
+</context>
+<context>
+    <name>When</name>
+    <message>
+        <source>Date unknown</source>
+        <translation>Fecha desconocida</translation>
+    </message>
+    <message>
+        <source>Today at %1</source>
+        <translation>Hoy a las %1</translation>
+    </message>
+    <message>
+        <source>Yesterday at %1</source>
+        <translation>Ayer a las %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 a las %2</translation>
     </message>
 </context>
 <context>

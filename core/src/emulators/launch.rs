@@ -935,6 +935,12 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         }
         Err(err) => app.db.log("saves", &format!("{}: no sync before playing ({err})", g.name)),
     }
+    // A save cut off the last time (Borne was gone, the power cut) first, then the save as it is
+    // before this game: what to go back to if the game breaks it.
+    crate::savecopies::mend(app, &profile, rom_id, &system, &p.id, &rom);
+    if let Err(err) = crate::savecopies::keep(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id)) {
+        app.db.log("saves", &format!("{}: no copy kept before playing ({err})", g.name));
+    }
     let resume = p.id == "retroarch" && resume_from(app, &profile, &system, &rom, state)?;
     let mut cmd = command(resume, app, &p, &e, &found, &system, &rom, &lang, rom_id)?;
     // Azahar on macOS warns with a window to close by hand (a mouse, no pad) when its parent is
@@ -983,6 +989,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     if let Some((profile, system, program, rom, emu)) = &sync {
         crate::savesync::playing(app, profile, rom_id, system, program, rom, emu, child.id());
     }
+    let watched = sync.clone();
     *SESSION.lock().unwrap_or_else(|e| e.into_inner()) = Some(Session {
         rom_id,
         name: g.name.clone(),
@@ -1013,7 +1020,15 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
             _ => None,
         },
         tool: false,
+        app: app.clone(),
     });
+    // A copy of the save each time the game has saved.
+    if let (Some((profile, system, program, rom, emu)), Some(pid)) = (watched, session_pid()) {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            crate::savecopies::watch(&app, &profile, rom_id, (system, program, rom, emu), || session_pid() == Some(pid));
+        });
+    }
     // A child profile's daily time, watched while the game runs.
     if let Some(b) = budget {
         let pid = SESSION.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|s| s.child.id() as i32);
@@ -1039,7 +1054,9 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     }
     let own: Vec<PathBuf> = dirs.iter().flat_map(|d| p.logs.iter().map(move |l| d.join(l))).collect();
     let app = app.clone();
-    std::thread::spawn(move || follow(app, log, own, fails));
+    // (PCSX2's is only kept: it names errors that stop nothing, not to be taken for a failed start.)
+    let kept: Vec<PathBuf> = own.iter().cloned().chain((p.id == "pcsx2").then(|| data.join("PCSX2/logs/emulog.txt"))).collect();
+    std::thread::spawn(move || follow(app, log, own, kept, fails));
     Ok(s)
 }
 
@@ -1155,11 +1172,12 @@ pub fn open_ui(app: &Shared, id: &str) -> Result<Value, String> {
             _ => None,
         },
         tool: true,
+        app: app.clone(),
     });
     let s = session();
     app.emit(json!({ "type": "session", "session": s }));
     let app = app.clone();
-    std::thread::spawn(move || follow(app, log, vec![], vec![]));
+    std::thread::spawn(move || follow(app, log, vec![], vec![], vec![]));
     Ok(s)
 }
 
