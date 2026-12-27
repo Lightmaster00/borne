@@ -101,7 +101,7 @@ impl<'a> Card<'a> {
     fn folder(&self, start: u32, count: usize) -> Option<Vec<(String, bool, usize, u32)>> {
         let data = self.chain(start, count.min(4096) * 512)?;
         let mut out = vec![];
-        for e in data.chunks_exact(512) {
+        for e in data.as_chunks::<512>().0 {
             let mode = u16::from_le_bytes([e[0], e[1]]);
             let name: Vec<u8> = e[64..96].iter().copied().take_while(|c| *c != 0).collect();
             if mode & 0x8000 != 0 && name != b"." && name != b".." {
@@ -113,7 +113,7 @@ impl<'a> Card<'a> {
 }
 
 fn words(b: &[u8]) -> Vec<u32> {
-    b.chunks_exact(4).map(|x| u32::from_le_bytes([x[0], x[1], x[2], x[3]])).collect()
+    b.as_chunks::<4>().0.iter().map(|x| u32::from_le_bytes(*x)).collect()
 }
 
 /// The files of a PlayStation 2 card's saves, and whether each holds something that can be read.
