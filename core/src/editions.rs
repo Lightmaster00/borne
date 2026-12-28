@@ -211,45 +211,131 @@ fn shares(program: &str) -> bool {
 }
 
 /// Before a game, its own save taken from RomM first: the last save of the game, when another
-/// version wrote it. True: it was given one.
+/// version wrote it. True: it was given one. `state`: the save state the player goes on from; one
+/// left since that save is further on, and is what is played. `choices`: as for `savesync::pull`.
+/// Err: another version's save changed on two devices, to be asked about first.
 #[allow(clippy::too_many_arguments)]
-pub fn before(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, emulator: &str, online: bool) -> bool {
+pub fn before(
+    app: &Shared,
+    profile: &str,
+    rom_id: i64,
+    system: &str,
+    program: &str,
+    rom: &Path,
+    emulator: &str,
+    state: Option<&str>,
+    online: bool,
+    choices: &Value,
+) -> Result<bool, Vec<Value>> {
     let with = if shares(program) { sharing(app, profile, rom_id) } else { vec![] };
-    let Some(mine) = save_of(app, profile, system, program, rom).filter(|_| !with.is_empty()) else { return false };
-    // A choice between two of its saves is the player's to make first.
-    if !savesync::conflicts(app, profile, Some(rom_id)).is_empty() {
-        return false;
-    }
+    let Some(mine) = save_of(app, profile, system, program, rom).filter(|_| !with.is_empty()) else { return Ok(false) };
+    let mut asked = vec![];
     let me = (rom_id, rom.to_path_buf(), String::new());
     let mut all = vec![(me, mine.clone())];
     for o in with {
         let Some(theirs) = save_of(app, profile, system, program, &o.1).filter(|t| t.local != mine.local) else { continue };
         // Played on another device: its save is on RomM.
         if online {
-            let _ = savesync::pull(app, profile, o.0, system, program, &o.1, emulator, &Value::Null);
+            match savesync::pull(app, profile, o.0, system, program, &o.1, emulator, choices) {
+                Ok(p) if !p.conflicts.is_empty() => {
+                    asked.extend(p.conflicts.into_iter().map(|mut c| {
+                        c["game"] = json!(format!("{} ({})", c["game"].as_str().unwrap_or(""), label(&o.2)));
+                        c
+                    }));
+                    continue;
+                }
+                Ok(_) => {}
+                Err(e) => app.db.log("saves", &format!("game {}: no sync before playing ({e})", o.0)),
+            }
         }
         // Cut off as it was written, and not played since.
         crate::savecopies::mend(app, profile, o.0, system, program, &o.1);
+        // In the list with the others, though it was never played here.
+        if let Err(e) = crate::savecopies::keep(app, profile, o.0, system, program, &o.1, emulator) {
+            app.db.log("saves", &format!("game {}: no copy kept ({e})", o.0));
+        }
         all.push((o, theirs));
     }
-    // The saves written since Borne last looked (another device, a copy put back) take their
-    // places after the others, in the order of their dates.
+    if !asked.is_empty() {
+        return Err(asked);
+    }
+    // The saves Borne has not seen take their places after the others. RomM's, in the order they
+    // were sent: a device sends one only once it has seen all the others (`unseen`). One of this
+    // device's that is not sent yet, when RomM has news: the two went on apart, the player says.
     let hash = |it: &Item| std::fs::read(&it.local).ok().filter(|b| !savecheck::blank(b)).and_then(|_| savesync::hash(it));
-    let mut news: Vec<(i64, i64, String)> = vec![];
+    let first = all.iter().all(|(o, _)| known(app, profile, o.0)["hash"].is_null());
+    let (mut theirs, mut ours) = (vec![], vec![]);
     for (o, it) in &all {
-        if let Some(h) = hash(it).filter(|h| known(app, profile, o.0)["hash"] != json!(h)) {
-            news.push((savesync::saved_at(app, profile, o.0, it), o.0, h));
+        let Some(h) = hash(it) else { continue };
+        let v = known(app, profile, o.0);
+        let (new, unsent) = (v["hash"] != json!(h), savesync::unsent(app, profile, o.0, it));
+        let one = (savesync::saved_at(app, profile, o.0, it), o.0, h);
+        match (new, unsent) {
+            (true, false) => theirs.push(one),
+            (true, true) if first => theirs.push(one),
+            (true, true) => ours.push((i64::MAX, one)),
+            (false, true) => ours.push((v["n"].as_i64().unwrap_or(0), one)),
+            (false, false) => {}
         }
     }
-    news.sort();
-    let mut n = last_place(app, profile, rom_id);
-    for (_, id, h) in news {
-        n += 1;
-        written(app, profile, id, &h, n);
+    theirs.sort();
+    ours.sort();
+    let last = last_place(app, profile, rom_id);
+    let latest = ours.pop();
+    // Older ones written with Borne gone before the end: before all the others.
+    let older: Vec<_> = ours.into_iter().filter(|o| o.0 == i64::MAX).map(|o| o.1).collect();
+    let mut ours = latest.filter(|o| o.0 >= last).map(|o| o.1);
+    let mut news = theirs;
+    let mut send = None;
+    if let (Some(o), Some(t)) = (ours.clone(), news.last().cloned()) {
+        let of = |id: i64| all.iter().find(|a| a.0 .0 == id);
+        let name = of(t.1).map(|a| format!("{BOTH}{}", a.1.remote_name)).unwrap_or_default();
+        match choices[&name].as_str() {
+            Some("here") => send = Some(o.1),
+            Some("there") => {
+                if let Some((_, it)) = of(o.1) {
+                    savesync::given(app, profile, o.1, it);
+                }
+                news.insert(0, o);
+                ours = None;
+            }
+            _ => {
+                let g = app.db.game(rom_id).map(|g| g.name).unwrap_or_default();
+                return Err(vec![
+                    json!({ "rom_id": rom_id, "game": g, "name": name, "kind": "saves", "here": o.0, "there": t.0, "device": "" }),
+                ]);
+            }
+        }
+    }
+    let mut n = last;
+    for (_, id, h) in older.into_iter().chain(news).chain(ours) {
+        let v = known(app, profile, id);
+        // (This device's last one, with nothing before it: there already.)
+        if n > last || v["hash"] != json!(h) || v["n"] != json!(last) {
+            n += 1;
+            written(app, profile, id, &h, n);
+        }
+    }
+    // This device's kept: RomM has it at once, no game of that version is about to end.
+    if let Some((o, _)) = send.filter(|id| *id != rom_id).and_then(|id| all.iter().find(|a| a.0 .0 == id)) {
+        if let Err(e) = savesync::push(app, profile, o.0, system, program, &o.1, emulator) {
+            app.db.log("saves", &format!("game {}: {e}", o.0));
+        }
     }
     // The last one this version can be given, if it is not its own.
     let place = |id: i64| known(app, profile, id)["n"].as_i64().unwrap_or(0);
     let here = if hash(&mine).is_some() { place(rom_id) } else { 0 };
+    // The state it goes on from is further on than any save: that is what is played.
+    if let Some(name) = state.filter(|_| program == "retroarch") {
+        let states = savesync::retroarch_states(app, profile, system, rom);
+        let chosen = states.iter().find(|p| p.file_name().is_some_and(|n| n.to_string_lossy() == name));
+        let latest = all.iter().filter(|(_, it)| hash(it).is_some()).max_by_key(|(o, _)| place(o.0));
+        if let (Some(p), Some((o, it))) = (chosen, latest) {
+            if savesync::mtime(p) > savesync::saved_at(app, profile, o.0, it) {
+                return Ok(false);
+            }
+        }
+    }
     all.retain(|(o, it)| o.0 != rom_id && hash(it).is_some() && place(o.0) > here);
     all.sort_by_key(|(o, _)| std::cmp::Reverse(place(o.0)));
     let found = all.into_iter().find_map(|(o, it)| {
@@ -259,7 +345,7 @@ pub fn before(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &
         }
         ready.map(|r| (o, r))
     });
-    let Some((from, ready)) = found else { return false };
+    let Some((from, ready)) = found else { return Ok(false) };
     let mut v = known(app, profile, rom_id);
     if savesync::hash(&mine).is_some() {
         match crate::savecopies::hold(app, profile, rom_id, system, program, rom, emulator) {
@@ -267,7 +353,7 @@ pub fn before(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &
             Ok(_) => {}
             Err(e) => {
                 app.db.log("saves", &format!("game {rom_id}: its save stays, no copy of it could be kept ({e})"));
-                return false;
+                return Ok(false);
             }
         }
     }
@@ -279,7 +365,7 @@ pub fn before(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &
             let remote_name = local.file_name().unwrap_or_default().to_string_lossy().into_owned();
             if let Err(e) = savesync::archive(app, profile, &Item { kind: "states", local, remote_name, folder: false }) {
                 app.db.log("saves", &format!("game {rom_id}: its save stays ({e})"));
-                return false;
+                return Ok(false);
             }
         }
     }
@@ -294,7 +380,7 @@ pub fn before(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &
     };
     if let Err(e) = write() {
         app.db.log("saves", &format!("game {rom_id}: the save of {} could not be written ({e})", from.2));
-        return false;
+        return Ok(false);
     }
     let h = savesync::hash(&mine);
     v["n"] = json!(place(from.0));
@@ -309,10 +395,29 @@ pub fn before(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &
     note(app, profile, rom_id, &v);
     savesync::given(app, profile, rom_id, &mine);
     app.db.log("saves", &format!("game {rom_id}: goes on from the save of {}", from.2));
-    true
+    Ok(true)
 }
 
-/// A version's save as the game has just written it, at this place among the game's.
+/// What begins the name of a choice between this device's last save and another version's.
+const BOTH: &str = "last:";
+
+/// Whether RomM holds a save, of any version this one shares with, that this device has not seen:
+/// played on another one meanwhile. Nothing is sent until it has, so that on RomM the last sent is
+/// the last played.
+pub fn unseen(app: &Shared, client: &crate::romm::Client, profile: &str, rom_id: i64, system: &str, program: &str) -> Result<bool, String> {
+    if !shares(program) {
+        return Ok(false);
+    }
+    for o in sharing(app, profile, rom_id) {
+        let Some(it) = save_of(app, profile, system, program, &o.1) else { continue };
+        if savesync::news(app, client, profile, o.0, &it)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// A version's save as a game wrote it, at this place among the game's.
 fn written(app: &Shared, profile: &str, rom_id: i64, hash: &str, n: i64) {
     let mut v = known(app, profile, rom_id);
     v["hash"] = json!(hash);
@@ -343,6 +448,13 @@ pub fn after(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &s
     }
     if let Some(h) = savesync::hash(&mine).filter(|h| v["hash"] != json!(h) && !savecheck::blank(&now)) {
         written(app, profile, rom_id, &h, last_place(app, profile, rom_id) + 1);
+        // One of another version still to be sent has had its turn: sent after this one, it would
+        // pass for the last.
+        for o in sharing(app, profile, rom_id) {
+            if let Some(it) = save_of(app, profile, system, program, &o.1).filter(|it| savesync::unsent(app, profile, o.0, it)) {
+                savesync::given(app, profile, o.0, &it);
+            }
+        }
     }
     match from.as_str() {
         Some(f) => json!({ "from": label(f), "erased": erased }),
@@ -545,7 +657,7 @@ mod tests {
         /// As a game starts: what it is given, then a copy.
         fn start(&self, id: i64) -> Option<Vec<u8>> {
             crate::savecopies::mend(&self.app, "p", id, "gba", "retroarch", &self.rom(id));
-            before(&self.app, "p", id, "gba", "retroarch", &self.rom(id), "core", false);
+            before(&self.app, "p", id, "gba", "retroarch", &self.rom(id), "core", None, false, &Value::Null).unwrap();
             self.keep(id);
             self.read(id)
         }
@@ -664,12 +776,13 @@ mod tests {
             let t =
                 if secs < 0 { t - std::time::Duration::from_secs(-secs as u64) } else { t + std::time::Duration::from_secs(secs as u64) };
             std::fs::File::options().write(true).open(d.save(id)).unwrap().set_modified(t).unwrap();
+            savesync::tests::CLOCK.with(|c| c.set(Some(t.duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64 + 10)));
         };
         // Both already there when Borne first looks.
         d.write(1, &sram(1));
         d.write(2, &sram(2));
-        at(1, -100);
         at(2, -200);
+        at(1, -100);
         assert_eq!(d.start(2), Some(sram(1)));
         assert!(d.listed(2).iter().any(|c| c.2 == sram(2)));
         d.write(2, &sram(3));
@@ -682,9 +795,10 @@ mod tests {
         // Both have, elsewhere: the later one.
         d.write(1, &sram(5));
         d.write(2, &sram(6));
-        at(1, 20);
         at(2, 10);
+        at(1, 20);
         assert_eq!((d.start(1), d.start(2)), (Some(sram(5)), Some(sram(5))));
+        savesync::tests::CLOCK.with(|c| c.set(None));
     }
 
     /// Resumed, a state from before would write the old save over.
@@ -696,7 +810,10 @@ mod tests {
         let states = d.app.paths.profiles().join("p/states/gba");
         std::fs::create_dir_all(&states).unwrap();
         std::fs::write(states.join(format!("{}.state.auto", savesync::stem(&d.rom(2)))), b"state").unwrap();
-        assert!(before(&d.app, "p", 2, "gba", "retroarch", &d.rom(2), "core", false), "so that nothing is resumed");
+        assert!(
+            before(&d.app, "p", 2, "gba", "retroarch", &d.rom(2), "core", None, false, &Value::Null).unwrap(),
+            "so that nothing is resumed"
+        );
         assert_eq!(std::fs::read_dir(d.app.paths.profiles().join("p/archive/states")).unwrap().count(), 1);
     }
 
@@ -705,6 +822,35 @@ mod tests {
         let one = ps1_card("BESLES-01234SAVE", 7);
         assert_eq!(converted(&one, Some("SLES-05555"), "SLES-06666", None, true).unwrap(), one);
         assert_eq!(converted(&card(0), None, "SLES-06666", None, false), None);
+    }
+
+    /// Cards damaged in every way: never a crash, nor a card made from one that cannot be read.
+    #[test]
+    fn a_damaged_card_is_never_handed_on_as_whole() {
+        let mut seed = 77u64;
+        let mut roll = move |n: usize| {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (seed >> 33) as usize % n
+        };
+        for whole in [ps1_card("BESLES-01234SAVE", 7), card(1500)] {
+            for n in 0..3000 {
+                let mut b = whole.clone();
+                for _ in 0..1 + roll(12) {
+                    // Mostly where the card says what is where.
+                    let at = if roll(3) > 0 { roll(b.len().min(24 * 1024)) } else { roll(b.len()) };
+                    b[at] = roll(256) as u8;
+                }
+                if n % 10 == 0 {
+                    b.truncate(roll(b.len()));
+                }
+                if let Some(made) = converted(&b, None, "SLES-09999", None, n % 2 == 0) {
+                    let (from, to) = (card_files(&b).unwrap(), card_files(&made).expect("what is made can be read"));
+                    let sum = |c: &std::collections::BTreeMap<String, Vec<u8>>| c.values().map(|d| d.len()).sum::<usize>();
+                    assert!(from.len() != to.len() || sum(&from) == sum(&to));
+                }
+                let _ = erased(&whole, &b);
+            }
+        }
     }
 
     /// Thousands of games on four versions, in any order: played on, begun again, cut off as they

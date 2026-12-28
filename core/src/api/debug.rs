@@ -20,7 +20,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             ok(req, json!({ "path": path }))
         }
         // Automated tests: a game's saves pulled from RomM or pushed to it as before and after a
-        // game (?action=pull|push; body {rom_id, system, program, rom, emulator, choices}).
+        // game (?action=pull|push, or start|end for all of it; body {rom_id, system, program, rom, emulator, choices}).
         (Method::Post, ["api", "v1", "debug", "savesync"]) if app.debug_input => {
             let b = body_json(&mut req);
             let Some(p) = app.active_profile() else { return err(req, 400, "no profile") };
@@ -45,7 +45,32 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     }
                     ok(req, json!({ "sent": r.as_ref().ok(), "error": r.err(), "conflicts": conflicts }))
                 }
-                _ => err(req, 400, "action: pull or push"),
+                // All that is done of a save before a game starts, then once it has ended.
+                Some("start") => {
+                    crate::savesync::retry_pending(app);
+                    let pulled = crate::savesync::pull(app, &p.id, rom_id, system, program, &rom, emulator, &b["choices"]);
+                    let online = pulled.is_ok();
+                    let conflicts = pulled.map(|r| r.conflicts).unwrap_or_default();
+                    if !conflicts.is_empty() {
+                        return ok(req, json!({ "conflicts": conflicts }));
+                    }
+                    crate::savecopies::mend(app, &p.id, rom_id, system, program, &rom);
+                    match crate::editions::before(app, &p.id, rom_id, system, program, &rom, emulator, None, online, &b["choices"]) {
+                        Ok(given) => {
+                            let kept = crate::savecopies::keep(app, &p.id, rom_id, system, program, &rom, emulator);
+                            ok(req, json!({ "conflicts": [], "given": given, "error": kept.err() }))
+                        }
+                        Err(conflicts) => ok(req, json!({ "conflicts": conflicts })),
+                    }
+                }
+                Some("end") => {
+                    crate::savecopies::mend(app, &p.id, rom_id, system, program, &rom);
+                    let edition = crate::editions::after(app, &p.id, rom_id, system, program, &rom);
+                    let kept = crate::savecopies::keep(app, &p.id, rom_id, system, program, &rom, emulator);
+                    let r = crate::savesync::push(app, &p.id, rom_id, system, program, &rom, emulator);
+                    ok(req, json!({ "sent": r.as_ref().ok(), "error": r.err().or(kept.err()), "edition": edition }))
+                }
+                _ => err(req, 400, "action: pull, push, start or end"),
             }
         }
         // Automated tests: a session of `seconds` on `program` that just ended, as after a game

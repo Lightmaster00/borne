@@ -429,6 +429,64 @@ try:
     check(any(".romm." in a for a in archived), "RomM's copy archived here first")
     check(me["paired"], "the profile's device known to RomM")
 
+    print("One save for the versions of a game, on two devices")
+    ids = {x["fs_name"]: x["id"] for x in romm("GET", "/api/roms?limit=200")["items"]}
+    europe, usa, japan = "Crystal Knights (Europe) (En,Fr,De)", "Crystal Knights (USA)", "Crystal Knights (Japan) (Rev 1)"
+    def version(n):
+        return {"rom_id": ids[n + ".nes"], "system": "nes", "program": "retroarch", "emulator": "fceumm", "rom": n + ".nes"}
+    def step(action, n, choices=None):
+        s, r = call(api, "POST", f"/api/v1/debug/savesync?action={action}", {**version(n), "choices": choices})
+        assert s == 200, (action, n, s, r)
+        return r
+    def file(n):
+        return os.path.join(data_dir, "profiles", p1["id"], "saves", "nes", n + ".srm")
+    def here(n):
+        try:
+            with open(file(n), "rb") as f:
+                return f.read()
+        except FileNotFoundError:
+            return None
+    def played(n, content):
+        with open(file(n), "wb") as f:
+            f.write(content)
+        time.sleep(1.1)
+        return step("end", n)
+    def there(n):
+        return [x for x in romm("GET", f"/api/saves?rom_id={ids[n + '.nes']}") if x["file_name"] == n + ".srm"]
+    def elsewhere(n, content):
+        time.sleep(1.1)
+        s, _ = romm_upload(f"/api/saves?rom_id={ids[n + '.nes']}&emulator=fceumm&device_id={other}&overwrite=true", n + ".srm", content)
+        assert s in (200, 201), s
+        time.sleep(1.1)
+    step("start", europe)
+    r = played(europe, b"one badge")
+    check(r["sent"] == 1, "a first version played: its save goes to RomM")
+    r = step("start", usa)
+    check(r["given"] and here(usa) == b"one badge", "another version with a language in common goes on from it")
+    r = step("end", usa)
+    check(r["sent"] == 0 and there(usa) == [], "not played on: nothing sent for it")
+    step("start", japan)
+    check(here(japan) is None, "a version with no language in common starts without it")
+    step("start", usa)
+    r = played(usa, b"two badges")
+    check(r["sent"] == 1 and len(there(usa)) == 1, "played on: sent as that version's")
+    step("start", europe)
+    check(here(europe) == b"two badges", "the first version goes on from the second's")
+    step("end", europe)
+    elsewhere(europe, b"three badges")
+    step("start", usa)
+    check(here(usa) == b"three badges", "played on another device meanwhile: its save goes on here, in the other version")
+    elsewhere(europe, b"four badges")
+    r = played(usa, b"another way")
+    check(r["sent"] == 0 and r["error"], "both devices went on apart: nothing is sent over the other's")
+    r = step("start", usa)
+    check(len(r["conflicts"]) == 1 and here(usa) == b"another way", "asked before the next game, nothing replaced")
+    r = step("start", usa, {r["conflicts"][0]["name"]: "there"})
+    check(r["conflicts"] == [] and here(usa) == b"four badges", "the other device's chosen: it goes on from there")
+    s, h = call(api, "GET", f"/api/v1/games/{ids[usa + '.nes']}/savecopies")
+    check(s == 200 and h["versions"] == 2 and len(h["copies"]) >= 5, "every save is in the game's list")
+    step("end", usa)
+
     print("Play time and screenshots on RomM")
     shots = os.path.join(data_dir, "profiles", p1["id"], "screenshots", "retroarch")
     os.makedirs(shots, exist_ok=True)

@@ -43,6 +43,9 @@ European discs that both hold French share one; a French and an English cartridg
 A new game begun over it becomes the game's save too, as on a single memory card. **Nothing is lost**: every save it takes
 the place of is kept first. **Y**, **Saves** lists them all, whichever version wrote them, with **Put back**.
 
+If you played one version here and another on a second device before they could catch up (off line, say), Borne asks which
+save goes on. It never chooses for you.
+
 If a game says the save is broken, quit without saving, then choose **This version's own** at the top of the same page: this
 version is kept apart, with the save it had before, or none. A version that erases the save it was given is kept apart
 by itself.

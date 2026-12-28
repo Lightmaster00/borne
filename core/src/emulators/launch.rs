@@ -955,7 +955,15 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     // before this game: what to go back to if the game breaks it.
     crate::savecopies::mend(app, &profile, rom_id, &system, &p.id, &rom);
     // The game's last save, whichever version wrote it (RomM out of reach: from this computer).
-    let given = crate::editions::before(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), online);
+    let given =
+        crate::editions::before(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), state, online, saves);
+    let given = match given {
+        Ok(given) => given,
+        Err(conflicts) => {
+            app.db.log("saves", &format!("{}: another version's save changed here and on RomM: asking which to keep", g.name));
+            return Ok(json!({ "running": false, "rom_id": rom_id, "game": g.name, "conflicts": conflicts }));
+        }
+    };
     if let Err(err) = crate::savecopies::keep(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id)) {
         app.db.log("saves", &format!("{}: no copy kept before playing ({err})", g.name));
     }
