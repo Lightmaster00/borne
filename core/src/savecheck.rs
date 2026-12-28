@@ -209,9 +209,8 @@ pub fn card_renamed(raw: &[u8], old: &str, new: &str) -> Option<Vec<u8>> {
     // A block the console was replacing when it was cut off: it puts its own copy back at the next
     // start, the old names with it.
     let block = u16::from_le_bytes([*raw.get(0x2C)?, *raw.get(0x2D)?]) as usize;
-    if u32_at(raw, 0x44)? != u32::MAX
-        && u32_at(raw, (u32_at(raw, 0x44)? as usize).checked_mul(block * c.step)?).is_some_and(|w| w != u32::MAX)
-    {
+    let spare = u32_at(raw, 0x44)?;
+    if spare != 0 && spare != u32::MAX && u32_at(raw, (spare as usize).checked_mul(block * c.step)?) != Some(u32::MAX) {
         return None;
     }
     let root = u32_at(raw, 0x3C)?;
@@ -322,6 +321,26 @@ pub mod tests {
         let mut deleted = whole.clone();
         deleted[4 * 1024 + 1024..4 * 1024 + 1026].copy_from_slice(&0x0427u16.to_le_bytes());
         assert!(!cut_off("Game.ps2", &whole, &deleted));
+    }
+
+    #[test]
+    fn a_card_takes_another_code() {
+        let from = card(1500);
+        let made = card_renamed(&from, "BESLES", "BASLUS").unwrap();
+        let (a, b) = (card_files(&from).unwrap(), card_files(&made).unwrap());
+        assert_eq!(b.keys().collect::<Vec<_>>(), ["BASLUS-1/BASLUS-1"]);
+        assert!(a.values().eq(b.values()), "what the saves hold is the same");
+        assert_eq!(card_renamed(&made, "BASLUS", "BESLES").unwrap(), from, "nothing else has changed");
+        assert_eq!(card_renamed(&from, "BESLES", "BE"), None);
+        // The console was replacing a block when it was cut off: left alone.
+        let mut cut = from.clone();
+        cut[0x2C..0x2E].copy_from_slice(&16u16.to_le_bytes());
+        cut[0x44..0x48].copy_from_slice(&7u32.to_le_bytes());
+        assert!(card_renamed(&cut, "BESLES", "BASLUS").is_some(), "its spare block is blank");
+        cut[7 * 16 * 512..7 * 16 * 512 + 4].copy_from_slice(&3u32.to_le_bytes());
+        assert_eq!(card_renamed(&cut, "BESLES", "BASLUS"), None);
+        // As the console computes them.
+        assert_eq!(correcting(&[0; 128]), [0x77, 0x7f, 0x7f]);
     }
 
     #[test]
