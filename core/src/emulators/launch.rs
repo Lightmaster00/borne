@@ -954,7 +954,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     // A save cut off the last time (Borne was gone, the power cut) first, then the save as it is
     // before this game: what to go back to if the game breaks it.
     crate::savecopies::mend(app, &profile, rom_id, &system, &p.id, &rom);
-    // Another edition's save, whichever was played last (RomM out of reach: from this computer).
+    // The game's last save, whichever version wrote it (RomM out of reach: from this computer).
     let given = crate::editions::before(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), online);
     if let Err(err) = crate::savecopies::keep(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id)) {
         app.db.log("saves", &format!("{}: no copy kept before playing ({err})", g.name));

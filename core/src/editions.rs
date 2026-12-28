@@ -1,17 +1,16 @@
-//! One game in several editions (another region, other languages, a revision): the player's save
-//! follows them, by itself. A console keeps a save under its edition's product code, and Borne
-//! gives each file its own memory card: a second edition would start from nothing.
+//! One save for a game, whichever of its versions is played (region, languages, revision): as a
+//! single memory card would be. The last save written, in any of them, is the one the next version
+//! started goes on from. A console keeps a save under its version's product code, and Borne gives
+//! each file its own memory card: the save is made to fit on the way.
 //!
-//! No list says which editions read each other's saves, so Borne tries. Before the game: the save
-//! must be whole, for the same part of the world, and be able to take the edition's product code,
-//! the one its program looks for. After it: a save the game went on writing in was read; one it
-//! emptied or wiped was not, and the edition goes on with its own, for good. The
-//! edition the save comes from keeps its own all along.
+//! Versions share it when they have a language in common: a French and an English cartridge each
+//! have their own, two European discs that both hold French have one. A version whose save Borne
+//! cannot make fit, or that the player keeps apart, has its own.
 //!
-//! Once the game has gone on with it, the two editions are one game: whichever was played last
-//! gives its save to the other. Never over something Borne is not sure of: both moved on, a save
-//! that does not go on from the one it would replace (a new game begun), a choice still to be
-//! made, and each keeps its own. The save replaced is kept first, read back, and held.
+//! Nothing is worked out from what is in a save. Whatever a save takes the place of is kept first,
+//! read back and held (`savecopies.rs`): the player goes back to any of them, from any version.
+//! One thing is looked at after a game: a version that erased the save it was given (a cartridge
+//! wiped, a card's save gone) could not read it, and is kept apart by itself.
 
 use crate::savecheck::{self, card_files, card_renamed};
 use crate::savesync::{self, Item};
@@ -23,9 +22,6 @@ use std::path::{Path, PathBuf};
 /// Consoles whose save is the cartridge's own memory: nothing in it says the edition.
 const CARTRIDGES: &[&str] =
     &["nes", "famicom", "snes", "sfam", "gb", "gbc", "gba", "genesis", "megadrive", "genesis-slash-megadrive", "sms", "gamegear", "n64"];
-
-/// A game closed this soon without having saved, twice in a row: it does not get past the save.
-const SHORT: u64 = 120;
 
 /// The save's product codes: the console's prefix for the edition's part of the world, and the
 /// disc's number ("BESLES-53559").
@@ -126,77 +122,6 @@ fn converted(card: &[u8], from: Option<&str>, to: &str, program: Option<&[u8]>, 
     (!inside).then(|| card_renamed(card, old, &new)).flatten()
 }
 
-/// What the game made of the save it was given.
-#[derive(Debug, PartialEq)]
-enum Verdict {
-    /// It saved, and what it was given is still there: it goes on from there.
-    Read,
-    /// It emptied it, or does not get past it.
-    Refused,
-    /// It saved something else in its place: another game begun, as far as Borne can tell.
-    Apart,
-    /// It has not saved.
-    Unknown,
-}
-
-fn verdict(given: &[u8], now: Option<&[u8]>) -> Verdict {
-    let Some(now) = now else { return Verdict::Refused };
-    if now == given {
-        return Verdict::Unknown;
-    }
-    if let Some(before) = card_files(given) {
-        let Some(after) = card_files(now) else { return Verdict::Refused };
-        // Saves of its own beside those it was given take nothing from them.
-        let whole = before.iter().filter(|(_, d)| !d.is_empty()).all(|(n, _)| after.get(n).is_some_and(|d| !d.is_empty()));
-        return match whole {
-            _ if before == after => Verdict::Unknown,
-            false => Verdict::Refused,
-            true if goes_on(given, now) => Verdict::Read,
-            true => Verdict::Apart,
-        };
-    }
-    // A cartridge's memory: a game that does not know what it finds there wipes it.
-    let said = |b: &&u8| **b != 0 && **b != 0xff;
-    match now.iter().filter(said).count() * 2 < given.iter().filter(said).count() {
-        true => Verdict::Refused,
-        false if goes_on(given, now) => Verdict::Read,
-        false => Verdict::Apart,
-    }
-}
-
-/// Whether a save goes on from another: most of what the old one says is still said in the new
-/// one, wherever it moved to (games write in turns in several places). A new game begun in its
-/// place, or a save sealed anew each time, does not show it: never taken for it.
-fn goes_on(old: &[u8], new: &[u8]) -> bool {
-    let alike = |old: &[u8], new: &[u8]| {
-        const N: usize = 8;
-        let there: std::collections::HashSet<&[u8]> = new.windows(N).collect();
-        // Filling says nothing.
-        let said: Vec<&[u8]> = old.as_chunks::<N>().0.iter().filter(|c| c.iter().any(|b| *b != c[0])).map(|c| &c[..]).collect();
-        (said.iter().filter(|c| there.contains(*c)).count(), said.len())
-    };
-    let (same, all) = match (card_files(old), card_files(new)) {
-        // Only the files that changed: an icon is the same in any game begun.
-        (Some(a), Some(b)) => a
-            .iter()
-            .filter(|(n, d)| b.get(*n) != Some(d))
-            .map(|(n, d)| b.get(n).map_or((0, d.len() / 8), |now| alike(d, now)))
-            .fold((0, 0), |t, x| (t.0 + x.0, t.1 + x.1)),
-        _ => alike(old, new),
-    };
-    same * 3 >= all * 2
-}
-
-/// What Borne knows of two editions: which was given the other's save last (`to`), whether it is
-/// still being tried, those that read it (`read`), both saves as they were then (`seen`).
-fn key(profile: &str, program: &str, a: i64, b: i64) -> String {
-    format!("editions.{profile}.{program}.{}.{}", a.min(b), a.max(b))
-}
-
-fn known(app: &Shared, key: &str) -> Value {
-    app.db.setting(key).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null)
-}
-
 /// The save as it was given, to be compared after the game.
 fn given_file(app: &Shared, profile: &str, rom_id: i64) -> PathBuf {
     app.paths.profiles().join(profile).join("archive/given").join(rom_id.to_string())
@@ -206,8 +131,8 @@ fn save_of(app: &Shared, profile: &str, system: &str, program: &str, rom: &Path)
     savesync::items(app, profile, system, program, rom).into_iter().find(|i| i.kind == "saves" && !i.folder)
 }
 
-/// An edition: its id, its file here or the name RomM gives it, its regions, its name.
-type Edition = (i64, PathBuf, String, String);
+/// An edition: its id, its file here or the name RomM gives it, its name.
+type Edition = (i64, PathBuf, String);
 
 /// The other editions of a game. A hack is a game of its own, and its versions have their own way (`hacks::carry_save`).
 fn others(app: &Shared, rom_id: i64) -> Vec<Edition> {
@@ -218,18 +143,12 @@ fn others(app: &Shared, rom_id: i64) -> Vec<Edition> {
         .filter(|o| o.rom_id != rom_id && o.platform_slug == g.platform_slug)
         // Another disc of the game is no other edition of it.
         .filter(|o| crate::discs::disc_number(&o.fs_name) == crate::discs::disc_number(&g.fs_name))
-        .map(|o| (o.rom_id, PathBuf::from(o.local_main.as_deref().unwrap_or(&o.fs_name)), o.regions.unwrap_or_default(), o.fs_name))
+        .map(|o| (o.rom_id, PathBuf::from(o.local_main.as_deref().unwrap_or(&o.fs_name)), o.fs_name))
         .collect()
 }
 
-/// Only for Japan, whose games write their own letters.
-fn japan(regions: &str) -> bool {
-    let mut r = regions.split(',').map(str::trim).filter(|r| !r.is_empty()).peekable();
-    r.peek().is_some() && r.all(|r| r == "Japan")
-}
-
 /// The other edition's save as this one reads it. None: it would not.
-fn fit(app: &Shared, rom_id: i64, system: &str, rom: &Path, save: &[u8], from: &Edition) -> Option<Vec<u8>> {
+fn fit(system: &str, rom: &Path, save: &[u8], from: &Edition) -> Option<Vec<u8>> {
     if savecheck::blank(save) {
         return None;
     }
@@ -238,148 +157,301 @@ fn fit(app: &Shared, rom_id: i64, system: &str, rom: &Path, save: &[u8], from: &
         let program = if ps2 { crate::cheats::ps2_program(rom).map(|p| p.1) } else { image_start(rom, 48 << 20) };
         return converted(save, serial(&from.1).as_deref(), &serial(rom)?, program.as_deref(), !ps2);
     }
-    let mine = app.db.game(rom_id).and_then(|g| g.regions).unwrap_or_default();
-    (CARTRIDGES.contains(&system) && japan(&mine) == japan(&from.2)).then(|| save.to_vec())
+    CARTRIDGES.contains(&system).then(|| save.to_vec())
 }
 
-/// Before a game (its own save taken from RomM first): the save of another of its editions, when
-/// this one has none, or when they are one game already and the other was played last.
+/// What Borne knows of a version's save, on this computer: `hash`, the save as Borne last saw it;
+/// `n`, its place among the game's (the highest is the last written); `given`, the saves put there
+/// from other versions ([{ hash, from, of }]: whose, and what it was there); `still`, whether the
+/// one in place is one of them, not written in since; `own`, the copy of the one it had before; `from`, whose it goes on from in
+/// the game being played; `apart`.
+fn key(profile: &str, rom_id: i64) -> String {
+    format!("edition.{profile}.{rom_id}")
+}
+
+fn known(app: &Shared, profile: &str, rom_id: i64) -> Value {
+    app.db.setting(&key(profile, rom_id)).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_else(|| json!({}))
+}
+
+fn note(app: &Shared, profile: &str, rom_id: i64, v: &Value) {
+    app.db.set_setting(&key(profile, rom_id), &v.to_string());
+}
+
+/// The highest place given to a save of the game, all versions together.
+fn last_place(app: &Shared, profile: &str, rom_id: i64) -> i64 {
+    let ids = others(app, rom_id).into_iter().map(|o| o.0).chain([rom_id]);
+    ids.map(|id| known(app, profile, id)["n"].as_i64().unwrap_or(0)).max().unwrap_or(0)
+}
+
+/// A version's languages (Europe alone says English), or its regions when nothing says them.
+fn languages(app: &Shared, rom_id: i64) -> Vec<String> {
+    let Some(g) = app.db.game(rom_id) else { return vec![] };
+    let said = crate::library::languages_of(&g);
+    let regions = g.regions.unwrap_or_default();
+    match said.is_empty() {
+        false => said,
+        true if regions.contains("Europe") => vec!["English".into()],
+        true => vec![format!("({regions})")],
+    }
+}
+
+/// The versions this one shares its save with.
+fn sharing(app: &Shared, profile: &str, rom_id: i64) -> Vec<Edition> {
+    if known(app, profile, rom_id)["apart"] == true {
+        return vec![];
+    }
+    let mine = languages(app, rom_id);
+    let one = |o: &Edition| known(app, profile, o.0)["apart"] != true && languages(app, o.0).iter().any(|l| mine.contains(l));
+    others(app, rom_id).into_iter().filter(one).collect()
+}
+
+/// Emulators whose saves Borne makes fit another version.
+fn shares(program: &str) -> bool {
+    matches!(program, "retroarch" | "pcsx2" | "duckstation")
+}
+
+/// Before a game, its own save taken from RomM first: the last save of the game, when another
+/// version wrote it. True: it was given one.
 #[allow(clippy::too_many_arguments)]
 pub fn before(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, emulator: &str, online: bool) -> bool {
-    if !matches!(program, "retroarch" | "pcsx2" | "duckstation") {
+    let with = if shares(program) { sharing(app, profile, rom_id) } else { vec![] };
+    let Some(mine) = save_of(app, profile, system, program, rom).filter(|_| !with.is_empty()) else { return false };
+    // A choice between two of its saves is the player's to make first.
+    if !savesync::conflicts(app, profile, Some(rom_id)).is_empty() {
         return false;
     }
-    let Some(mine) = save_of(app, profile, system, program, rom) else { return false };
-    let here = savesync::hash(&mine);
-    let states = if program == "retroarch" { savesync::retroarch_states(app, profile, system, rom) } else { vec![] };
-    // Played without saving in the game, by its save states alone: it has a game of its own. And
-    // a choice between two of its saves is the player's to make first.
-    if (here.is_none() && !states.is_empty()) || !savesync::conflicts(app, profile, Some(rom_id)).is_empty() {
-        return false;
-    }
-    let left_at = states.iter().map(|p| savesync::mtime(p)).max().unwrap_or(0);
-    let current = std::fs::read(&mine.local).ok();
-    let mut found: Vec<(i64, i64, Edition, Vec<u8>)> = vec![];
-    for o in others(app, rom_id) {
-        let k = known(app, &key(profile, program, rom_id, o.0));
+    let me = (rom_id, rom.to_path_buf(), String::new());
+    let mut all = vec![(me, mine.clone())];
+    for o in with {
         let Some(theirs) = save_of(app, profile, system, program, &o.1).filter(|t| t.local != mine.local) else { continue };
-        // Gone on since by a save state alone: moved on all the same.
-        if here.is_some() && left_at > k["at"].as_i64().unwrap_or(0) {
-            continue;
-        }
-        if k["refused"] == true || (here.is_some() && k["seen"][rom_id.to_string()].as_str() != here.as_deref()) {
-            continue;
-        }
-        // Played on another device only: its save is on RomM.
-        if online && here.is_none() && !theirs.local.exists() {
+        // Played on another device: its save is on RomM.
+        if online {
             let _ = savesync::pull(app, profile, o.0, system, program, &o.1, emulator, &Value::Null);
-        }
-        if !savesync::conflicts(app, profile, Some(o.0)).is_empty() {
-            continue;
         }
         // Cut off as it was written, and not played since.
         crate::savecopies::mend(app, profile, o.0, system, program, &o.1);
-        let now = savesync::hash(&theirs);
-        if now.is_none() || (here.is_some() && k["seen"][o.0.to_string()].as_str() == now.as_deref()) {
-            continue;
-        }
-        let Some(save) = std::fs::read(&theirs.local).ok() else { continue };
-        match fit(app, rom_id, system, rom, &save, &o) {
-            // Over a save, only what goes on from it: a new game begun on the other edition stays there.
-            Some(ready) if current.as_ref().is_some_and(|c| !goes_on(c, &ready)) => {
-                app.db.log("saves", &format!("game {rom_id}: the save of {} is another game: each keeps its own", o.3))
-            }
-            Some(ready) => found.push((savesync::mtime(&theirs.local), o.0, o, ready)),
-            None => app.db.log("saves", &format!("game {rom_id}: the save of {} is not for this edition", o.3)),
+        all.push((o, theirs));
+    }
+    // The saves written since Borne last looked (another device, a copy put back) take their
+    // places after the others, in the order of their dates.
+    let hash = |it: &Item| std::fs::read(&it.local).ok().filter(|b| !savecheck::blank(b)).and_then(|_| savesync::hash(it));
+    let mut news: Vec<(i64, i64, String)> = vec![];
+    for (o, it) in &all {
+        if let Some(h) = hash(it).filter(|h| known(app, profile, o.0)["hash"] != json!(h)) {
+            news.push((savesync::saved_at(app, profile, o.0, it), o.0, h));
         }
     }
-    let Some((_, id, from, ready)) = found.into_iter().max_by_key(|f| (f.0, f.1)) else { return false };
-    let Some(theirs) = save_of(app, profile, system, program, &from.1) else { return false };
-    // This edition's own save, kept to be put back if it does not read the other.
-    let mut undo = Value::Null;
-    if here.is_some() {
+    news.sort();
+    let mut n = last_place(app, profile, rom_id);
+    for (_, id, h) in news {
+        n += 1;
+        written(app, profile, id, &h, n);
+    }
+    // The last one this version can be given, if it is not its own.
+    let place = |id: i64| known(app, profile, id)["n"].as_i64().unwrap_or(0);
+    let here = if hash(&mine).is_some() { place(rom_id) } else { 0 };
+    all.retain(|(o, it)| o.0 != rom_id && hash(it).is_some() && place(o.0) > here);
+    all.sort_by_key(|(o, _)| std::cmp::Reverse(place(o.0)));
+    let found = all.into_iter().find_map(|(o, it)| {
+        let ready = std::fs::read(&it.local).ok().and_then(|save| fit(system, rom, &save, &o));
+        if ready.is_none() {
+            app.db.log("saves", &format!("game {rom_id}: the save of {} cannot be made to fit", o.2));
+        }
+        ready.map(|r| (o, r))
+    });
+    let Some((from, ready)) = found else { return false };
+    let mut v = known(app, profile, rom_id);
+    if savesync::hash(&mine).is_some() {
         match crate::savecopies::hold(app, profile, rom_id, system, program, rom, emulator) {
-            Ok(t) => undo = json!(t),
+            Ok(t) if v["own"].is_null() => v["own"] = json!(t),
+            Ok(_) => {}
             Err(e) => {
                 app.db.log("saves", &format!("game {rom_id}: its save stays, no copy of it could be kept ({e})"));
                 return false;
             }
         }
     }
+    // Its state left on closing would bring the old save back: not resumed, and kept.
+    if program == "retroarch" {
+        for local in
+            savesync::retroarch_states(app, profile, system, rom).into_iter().filter(|p| p.extension().is_some_and(|e| e == "auto"))
+        {
+            let remote_name = local.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            if let Err(e) = savesync::archive(app, profile, &Item { kind: "states", local, remote_name, folder: false }) {
+                app.db.log("saves", &format!("game {rom_id}: its save stays ({e})"));
+                return false;
+            }
+        }
+    }
     let lock = savesync::alone(rom_id);
     let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
-    let given = given_file(app, profile, rom_id);
     let write = || -> Result<(), String> {
-        for p in [&given, &mine.local] {
+        for p in [&given_file(app, profile, rom_id), &mine.local] {
             std::fs::create_dir_all(p.parent().ok_or("no folder")?).map_err(|e| e.to_string())?;
             crate::paths::write_atomic(p, &ready).map_err(|e| e.to_string())?;
         }
         Ok(())
     };
     if let Err(e) = write() {
-        app.db.log("saves", &format!("game {rom_id}: the save of {} could not be written ({e})", from.3));
+        app.db.log("saves", &format!("game {rom_id}: the save of {} could not be written ({e})", from.2));
         return false;
     }
-    let k = key(profile, program, rom_id, id);
-    let read = known(app, &k)["read"].as_array().cloned().unwrap_or_default();
-    let seen = json!({ rom_id.to_string(): savesync::hash(&mine), id.to_string(): savesync::hash(&theirs) });
-    let v = json!({ "to": rom_id, "trying": !read.contains(&json!(rom_id)), "read": read, "seen": seen, "undo": undo, "short": 0, "at": savesync::now() });
-    app.db.set_setting(&k, &v.to_string());
+    let h = savesync::hash(&mine);
+    v["n"] = json!(place(from.0));
+    v["hash"] = json!(h);
+    v["from"] = json!(from.2);
+    let mut given = v["given"].as_array().cloned().unwrap_or_default();
+    given.retain(|g| g["hash"] != json!(h));
+    given.insert(0, json!({ "hash": h, "from": from.0, "of": known(app, profile, from.0)["hash"] }));
+    given.truncate(200);
+    v["given"] = json!(given);
+    v["still"] = json!(true);
+    note(app, profile, rom_id, &v);
     savesync::given(app, profile, rom_id, &mine);
-    app.db.log("saves", &format!("game {rom_id}: given the save of {}", from.3));
+    app.db.log("saves", &format!("game {rom_id}: goes on from the save of {}", from.2));
     true
 }
 
-/// After a game that was given another edition's save: whether it went on with it. What to tell
-/// the player: { read, from }, or null.
-#[allow(clippy::too_many_arguments)]
-pub fn after(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, played: u64, well: bool) -> Value {
-    let tried = others(app, rom_id).into_iter().find_map(|o| {
-        let k = key(profile, program, rom_id, o.0);
-        let v = known(app, &k);
-        (v["to"] == json!(rom_id) && v["trying"] == true).then_some((o, k, v))
-    });
-    let Some((from, k, mut v)) = tried else { return Value::Null };
+/// A version's save as the game has just written it, at this place among the game's.
+fn written(app: &Shared, profile: &str, rom_id: i64, hash: &str, n: i64) {
+    let mut v = known(app, profile, rom_id);
+    v["hash"] = json!(hash);
+    v["n"] = json!(n);
+    v["own"] = Value::Null;
+    v["still"] = json!(false);
+    note(app, profile, rom_id, &v);
+}
+
+/// After a game: its save, if it wrote one, is the game's. What to tell the player when it went on
+/// from another version's: { from, erased }, or null.
+pub fn after(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path) -> Value {
+    if !shares(program) || others(app, rom_id).is_empty() {
+        return Value::Null;
+    }
     let Some(mine) = save_of(app, profile, system, program, rom) else { return Value::Null };
-    let given = given_file(app, profile, rom_id);
-    let Ok(before) = std::fs::read(&given) else { return Value::Null };
-    let now = std::fs::read(&mine.local).ok();
-    let mut said = verdict(&before, now.as_deref());
-    // Closed at once, twice, nothing saved: the game does not get past this save.
-    let stuck = said == Verdict::Unknown && well && played < SHORT;
-    if stuck && v["short"].as_i64().unwrap_or(0) > 0 {
-        said = Verdict::Refused;
-    }
-    match said {
-        Verdict::Unknown => {
-            v["short"] = json!(if stuck { 1 } else { 0 });
-            app.db.set_setting(&k, &v.to_string());
-            return Value::Null;
-        }
-        Verdict::Read => {
-            v["trying"] = json!(false);
-            if let Some(r) = v["read"].as_array_mut() {
-                r.push(json!(rom_id));
-            }
-        }
-        Verdict::Refused | Verdict::Apart => {
-            v["refused"] = json!(true);
-            v["trying"] = json!(false);
-            // Its own save again, unless it has begun another; without one, what the game made, or nothing at all.
-            if let Some(t) = v["undo"].as_i64().filter(|_| said == Verdict::Refused) {
-                if let Err(e) = crate::savecopies::put_back(app, profile, rom_id, t) {
-                    app.db.log("saves", &format!("game {rom_id}: its own save could not be put back ({e})"));
-                }
-            } else if now.as_deref() == Some(before.as_slice()) {
-                let _ = std::fs::remove_file(&mine.local);
-            }
-        }
-    }
+    let mut v = known(app, profile, rom_id);
+    let (from, given) = (v["from"].take(), given_file(app, profile, rom_id));
+    let before = std::fs::read(&given).ok();
     let _ = std::fs::remove_file(&given);
-    app.db.set_setting(&k, &v.to_string());
-    let read = said == Verdict::Read;
-    app.db.log("saves", &format!("game {rom_id}: {} the save of {}", if read { "goes on with" } else { "does not read" }, from.3));
-    json!({ "read": read, "from": label(&from.3) })
+    note(app, profile, rom_id, &v);
+    let now = std::fs::read(&mine.local).unwrap_or_default();
+    let erased = from.is_string() && before.is_some_and(|b| erased(&b, &now));
+    if erased {
+        v["apart"] = json!(true);
+        note(app, profile, rom_id, &v);
+        app.db.log("saves", &format!("game {rom_id}: erased the save it was given: kept apart"));
+    }
+    if let Some(h) = savesync::hash(&mine).filter(|h| v["hash"] != json!(h) && !savecheck::blank(&now)) {
+        written(app, profile, rom_id, &h, last_place(app, profile, rom_id) + 1);
+    }
+    match from.as_str() {
+        Some(f) => json!({ "from": label(f), "erased": erased }),
+        None => Value::Null,
+    }
+}
+
+/// Whether a game erased the save it was given: one of a card's saves is gone or empty, or a
+/// cartridge's memory holds less than half of what it did.
+fn erased(given: &[u8], now: &[u8]) -> bool {
+    if let Some(before) = card_files(given) {
+        let after = card_files(now).unwrap_or_default();
+        return before.iter().any(|(n, d)| !d.is_empty() && after.get(n).is_none_or(|d| d.is_empty()));
+    }
+    let said = |b: &[u8]| b.iter().filter(|b| **b != 0 && **b != 0xff).count();
+    said(now) * 2 < said(given)
+}
+
+/// Keeps a version apart, with a save of its own, or not any more. The save it was given and has
+/// not written in goes: the one it had before is back, or it starts without one.
+pub fn set_apart(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, on: bool) -> Result<(), String> {
+    let mut v = known(app, profile, rom_id);
+    let mine = save_of(app, profile, system, program, rom);
+    let given = |h: &str| v["still"] == true && v["hash"] == json!(h);
+    if on && v["apart"] != true {
+        if let Some(it) = mine.filter(|it| savesync::hash(it).is_some_and(|h| given(&h))) {
+            match v["own"].as_i64() {
+                Some(t) => crate::savecopies::put_back(app, profile, rom_id, t).map(|_| ())?,
+                None => {
+                    let lock = savesync::alone(rom_id);
+                    let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
+                    std::fs::remove_file(&it.local).map_err(|e| e.to_string())?
+                }
+            }
+            v["hash"] = json!(savesync::hash(&it));
+        }
+        v["own"] = Value::Null;
+        v["still"] = json!(false);
+        v["n"] = json!(0);
+    }
+    v["apart"] = json!(on);
+    note(app, profile, rom_id, &v);
+    app.db.log("saves", &format!("game {rom_id}: {}", if on { "keeps a save of its own" } else { "shares the game's save again" }));
+    Ok(())
+}
+
+/// The game's saves kept on this computer, the newest first, whichever version wrote them:
+/// { copies: [{ time, rom_id, edition, broken }], versions, apart }.
+pub fn history(app: &Shared, profile: &str, rom_id: i64) -> Value {
+    let with = sharing(app, profile, rom_id);
+    let several = !others(app, rom_id).is_empty();
+    let name = app.db.game(rom_id).map(|g| g.fs_name).unwrap_or_default();
+    let mut all = vec![];
+    for (id, name) in with.iter().map(|o| (o.0, o.2.clone())).chain([(rom_id, name)]) {
+        // One cut off is only for the version it is from.
+        let of = |c: &Value| id == rom_id || (c["broken"] != true && shares(c["program"].as_str().unwrap_or("")));
+        all.extend(crate::savecopies::list(app, profile, id).into_iter().filter(of).map(|c| (id, name.clone(), c)));
+    }
+    all.sort_by_key(|(_, _, c)| c["time"].as_i64());
+    // One save, given to other versions: listed once, where it was first seen.
+    let mut seen = std::collections::HashSet::new();
+    let mut copies = vec![];
+    for (id, name, c) in all {
+        let at = |id: &Value, hash: &Value| format!("{id} {hash}");
+        let given = known(app, profile, id)["given"].as_array().and_then(|g| g.iter().find(|g| g["hash"] == c["hash"]).cloned());
+        let twice = given.is_some_and(|g| seen.contains(&at(&g["from"], &g["of"])));
+        seen.insert(at(&json!(id), &c["hash"]));
+        if !twice {
+            copies.push(json!({ "time": c["time"], "broken": c["broken"], "rom_id": id, "edition": if several { label(&name) } else { String::new() } }));
+        }
+    }
+    copies.reverse();
+    let apart = known(app, profile, rom_id)["apart"] == true;
+    json!({ "copies": copies, "versions": with.len() + 1, "apart": apart, "can_part": apart || !with.is_empty() })
+}
+
+/// Goes back to one of them, for this version and those it shares with. The save in place is kept.
+pub fn go_back(app: &Shared, profile: &str, rom_id: i64, from: i64, time: i64, here: (&str, &str, &Path, &str)) -> Result<(), String> {
+    let (system, program, rom, emulator) = here;
+    if from == rom_id {
+        crate::savecopies::go_back(app, profile, rom_id, time)?;
+        if let Some(h) = save_of(app, profile, system, program, rom).and_then(|it| savesync::hash(&it)) {
+            written(app, profile, rom_id, &h, last_place(app, profile, rom_id) + 1);
+        }
+        return Ok(());
+    }
+    let o = sharing(app, profile, rom_id).into_iter().find(|o| o.0 == from).ok_or("this copy of the save is gone")?;
+    let save = crate::savecopies::read(app, profile, from, time).ok_or("this copy of the save is gone")?;
+    let ready =
+        fit(system, rom, &save, &o).ok_or("Borne cannot make this save fit this version: go back to it from the version that wrote it")?;
+    let mine = save_of(app, profile, system, program, rom).ok_or("this save has no place on this computer any more")?;
+    if savesync::hash(&mine).is_some() {
+        crate::savecopies::hold(app, profile, rom_id, system, program, rom, emulator)?;
+    }
+    {
+        let lock = savesync::alone(rom_id);
+        let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
+        std::fs::create_dir_all(mine.local.parent().ok_or("no folder")?).map_err(|e| e.to_string())?;
+        crate::paths::write_atomic(&mine.local, &ready).map_err(|e| e.to_string())?;
+    }
+    if let Some(h) = savesync::hash(&mine) {
+        written(app, profile, rom_id, &h, last_place(app, profile, rom_id) + 1);
+    }
+    app.db.log("saves", &format!("game {rom_id}: back to the save of {} kept at {time}", o.2));
+    // RomM out of reach: noted, sent later.
+    if let Err(e) = savesync::push(app, profile, rom_id, system, program, rom, emulator) {
+        app.db.log("saves", &format!("game {rom_id}: {e}"));
+    }
+    Ok(())
 }
 
 /// What tells an edition apart, from its file name: "Europe, En,Fr,De".
@@ -408,24 +480,6 @@ mod tests {
         );
         assert_eq!(label("Game (Europe) (En,Fr,De).zip"), "Europe, En,Fr,De");
         assert_eq!(label("Game.zip"), "Game");
-    }
-
-    #[test]
-    fn what_a_game_made_of_a_save() {
-        let (given, emptied) = (card(1500), card(0));
-        let mut on = given.clone();
-        on[8 * 1024 + 5] = 9;
-        assert_eq!(verdict(&given, Some(&given)), Verdict::Unknown);
-        assert_eq!(verdict(&given, Some(&on)), Verdict::Read);
-        assert_eq!(verdict(&given, Some(&emptied)), Verdict::Refused);
-        assert_eq!(verdict(&given, Some(&vec![0xff; given.len()])), Verdict::Refused);
-        assert_eq!(verdict(&given, None), Verdict::Refused);
-        // A cartridge: a few bytes on, or wiped and begun again.
-        let srm: Vec<u8> = (0..200u8).collect();
-        let mut on = srm.clone();
-        on[10..20].fill(1);
-        assert_eq!(verdict(&srm, Some(&on)), Verdict::Read);
-        assert_eq!(verdict(&srm, Some(&[0u8; 200])), Verdict::Refused);
     }
 
     /// A PlayStation card with one save of one block.
@@ -459,32 +513,27 @@ mod tests {
     struct Desk {
         _d: tempfile::TempDir,
         app: Shared,
-        names: Vec<&'static str>,
-        system: &'static str,
-        program: &'static str,
+        names: Vec<String>,
     }
 
     impl Desk {
-        fn new(system: &'static str, program: &'static str, names: &[&'static str], regions: &[&str]) -> Self {
+        /// Versions of one GBA game: (region, languages).
+        fn new(versions: &[(&str, &[&str])]) -> Self {
             let d = tempfile::tempdir().unwrap();
             let app = crate::state::test_app(d.path(), Default::default());
-            let roms: Vec<_> = names
-                .iter()
-                .zip(regions)
-                .zip(1..)
-                .map(
-                    |((n, r), id)| json!({ "id": id, "platform_slug": system, "fs_name": n, "name": "Game", "igdb_id": 3, "regions": [r] }),
-                )
-                .filter_map(|v| crate::catalog::map_rom(&v))
-                .collect();
-            app.db.upsert_games(&roms, 1);
-            Desk { _d: d, app, names: names.to_vec(), system, program }
+            let names: Vec<String> = versions.iter().map(|(r, l)| format!("Game ({r}) ({}).gba", l.join(","))).collect();
+            let rom = |(n, id): (usize, i64)| {
+                let v = json!({ "id": id, "platform_slug": "gba", "fs_name": names[n], "name": "Game", "igdb_id": 3, "regions": [versions[n].0], "languages": versions[n].1 });
+                crate::catalog::map_rom(&v)
+            };
+            app.db.upsert_games(&(0..names.len()).zip(1..).filter_map(rom).collect::<Vec<_>>(), 1);
+            Desk { _d: d, app, names }
         }
         fn rom(&self, id: i64) -> PathBuf {
-            PathBuf::from(self.names[id as usize - 1])
+            PathBuf::from(&self.names[id as usize - 1])
         }
         fn save(&self, id: i64) -> PathBuf {
-            save_of(&self.app, "p", self.system, self.program, &self.rom(id)).unwrap().local
+            save_of(&self.app, "p", "gba", "retroarch", &self.rom(id)).unwrap().local
         }
         fn write(&self, id: i64, b: &[u8]) {
             std::fs::create_dir_all(self.save(id).parent().unwrap()).unwrap();
@@ -493,184 +542,174 @@ mod tests {
         fn read(&self, id: i64) -> Option<Vec<u8>> {
             std::fs::read(self.save(id)).ok()
         }
-        fn start(&self, id: i64) {
-            before(&self.app, "p", id, self.system, self.program, &self.rom(id), "core", false);
+        /// As a game starts: what it is given, then a copy.
+        fn start(&self, id: i64) -> Option<Vec<u8>> {
+            crate::savecopies::mend(&self.app, "p", id, "gba", "retroarch", &self.rom(id));
+            before(&self.app, "p", id, "gba", "retroarch", &self.rom(id), "core", false);
+            self.keep(id);
+            self.read(id)
         }
-        fn end(&self, id: i64, played: u64) -> Value {
-            after(&self.app, "p", id, self.system, self.program, &self.rom(id), played, true)
+        fn end(&self, id: i64) -> Value {
+            crate::savecopies::mend(&self.app, "p", id, "gba", "retroarch", &self.rom(id));
+            let said = after(&self.app, "p", id, "gba", "retroarch", &self.rom(id));
+            self.keep(id);
+            said
+        }
+        fn play(&self, id: i64, b: &[u8]) {
+            self.start(id);
+            self.write(id, b);
+            self.end(id);
+        }
+        fn keep(&self, id: i64) {
+            crate::savecopies::keep(&self.app, "p", id, "gba", "retroarch", &self.rom(id), "core").unwrap();
+        }
+        fn part(&self, id: i64, on: bool) {
+            set_apart(&self.app, "p", id, "gba", "retroarch", &self.rom(id), on).unwrap();
+        }
+        /// The game's page: each save listed, as it would be put back.
+        fn listed(&self, id: i64) -> Vec<(i64, i64, Vec<u8>)> {
+            let h = history(&self.app, "p", id);
+            let l = h["copies"].as_array().unwrap().iter();
+            l.map(|c| (c["rom_id"].as_i64().unwrap(), c["time"].as_i64().unwrap()))
+                .map(|(r, t)| (r, t, crate::savecopies::read(&self.app, "p", r, t).unwrap()))
+                .collect()
+        }
+        fn back(&self, id: i64, (from, time): (i64, i64)) {
+            go_back(&self.app, "p", id, from, time, ("gba", "retroarch", &self.rom(id), "core")).unwrap();
         }
     }
 
     fn sram(n: u8) -> Vec<u8> {
-        let mut b: Vec<u8> = (0..250u8).collect();
-        b[0] = n;
-        b
+        (0..250u8).map(|i| i ^ n).collect()
     }
 
+    const EN: &[&str] = &["English"];
+    const FR: &[&str] = &["French"];
+    const EN_FR: &[&str] = &["English", "French"];
+
     #[test]
-    fn two_editions_become_one_game() {
-        let d = Desk::new("gba", "retroarch", &["Game (USA).gba", "Game (France).gba", "Game (Japan).gba"], &["USA", "France", "Japan"]);
-        d.write(1, &sram(1));
-        // Japan's writes other letters: from nothing.
-        d.start(3);
-        assert_eq!(d.read(3), None);
-        d.start(2);
-        assert_eq!(d.read(2), Some(sram(1)));
-        assert_eq!(d.end(2, 600), Value::Null, "nothing saved yet: not known");
-        d.start(2);
+    fn one_save_for_the_versions_with_a_language_in_common() {
+        let d = Desk::new(&[("Europe", EN_FR), ("USA", EN), ("France", FR), ("Japan", &["Japanese"])]);
+        d.play(1, &sram(1));
+        assert_eq!(d.start(4), None, "no language in common");
+        assert_eq!(d.start(2), Some(sram(1)));
         d.write(2, &sram(2));
-        assert_eq!(d.end(2, 600), json!({ "read": true, "from": "USA" }));
-        assert_eq!(d.read(1), Some(sram(1)), "the first keeps its own until it is played");
-        // Back to the first: it goes on from the second's, and the other way round.
-        d.start(1);
-        assert_eq!(d.read(1), Some(sram(2)));
+        assert_eq!(d.end(2), json!({ "from": "Europe, English,French", "erased": false }));
+        // French and English cartridges have nothing in common, but the European one has with both.
+        assert_eq!(d.start(3), Some(sram(1)));
+        d.end(3);
+        assert_eq!(d.start(1), Some(sram(2)), "the last written");
         d.write(1, &sram(3));
-        assert_eq!(d.end(1, 600)["read"], true);
-        d.start(2);
-        assert_eq!(d.read(2), Some(sram(3)));
-        // Both moved on: each keeps its own.
-        d.write(1, &sram(4));
-        d.write(2, &sram(5));
-        d.start(1);
-        d.start(2);
-        assert_eq!((d.read(1), d.read(2)), (Some(sram(4)), Some(sram(5))));
+        d.end(1);
+        assert_eq!((d.start(2), d.start(3)), (Some(sram(3)), Some(sram(3))));
+        // A new game over it is the game's save; the one before is one press away, from any version.
+        d.play(2, &[9; 250]);
+        assert_eq!(d.start(1), Some(vec![9; 250]));
+        d.end(1);
+        let (from, time, _) = d.listed(2).into_iter().find(|c| c.2 == sram(3)).unwrap();
+        d.back(2, (from, time));
+        assert_eq!((d.start(2), d.start(1)), (Some(sram(3)), Some(sram(3))));
     }
 
     #[test]
-    fn an_edition_that_does_not_read_it_goes_its_own_way() {
-        let names = ["Game (USA).gba", "Game (France).gba"];
-        // Wiped by the game, which begins its own.
-        let d = Desk::new("gba", "retroarch", &names, &["USA", "France"]);
-        d.write(1, &sram(1));
+    fn languages_said_or_not() {
+        let d = Desk::new(&[("Europe", &[]), ("USA", &[]), ("France", &[]), ("", &[]), ("", &[]), ("Germany", &[])]);
+        let with = |id| sharing(&d.app, "p", id).iter().map(|o| o.0).collect::<Vec<_>>();
+        assert_eq!((with(1), with(3), with(6)), (vec![2], vec![], vec![]));
+        assert_eq!(with(4), [5], "nothing said of either: two dumps of one version");
+    }
+
+    #[test]
+    fn a_version_kept_apart() {
+        let d = Desk::new(&[("Europe", EN_FR), ("USA", EN)]);
+        d.play(1, &sram(1));
+        // The game says the save is broken: this version starts without it.
+        d.start(2);
+        d.end(2);
+        d.part(2, true);
+        assert_eq!(d.start(2), None);
+        d.write(2, &sram(7));
+        d.end(2);
+        assert_eq!(d.start(1), Some(sram(1)));
+        assert!(d.listed(1).iter().all(|c| c.0 == 1));
+        // The game's again: the last one written, its own kept.
+        d.play(1, &sram(2));
+        d.part(2, false);
+        assert_eq!(d.start(2), Some(sram(2)));
+        assert!(d.listed(1).iter().any(|c| c.2 == sram(7)));
+        // Apart once more: the one it had before.
+        d.end(2);
+        d.part(2, true);
+        assert_eq!(d.start(2), Some(sram(7)));
+    }
+
+    #[test]
+    fn a_version_that_erases_the_save_is_kept_apart_by_itself() {
+        let d = Desk::new(&[("Europe", EN_FR), ("USA", EN)]);
+        d.play(1, &sram(1));
         d.start(2);
         let own = [vec![0xff; 249], vec![1]].concat();
         d.write(2, &own);
-        assert_eq!(d.end(2, 600), json!({ "read": false, "from": "USA" }));
-        d.write(1, &sram(2));
-        d.start(2);
-        assert_eq!((d.read(1), d.read(2)), (Some(sram(2)), Some(own)));
-        // Never past its first screen: the third time it starts without a save.
-        let d = Desk::new("gba", "retroarch", &names, &["USA", "France"]);
-        d.write(1, &sram(1));
-        for said in [Value::Null, json!({ "read": false, "from": "USA" })] {
-            d.start(2);
-            assert_eq!(d.read(2), Some(sram(1)));
-            assert_eq!(d.end(2, 40), said);
-        }
-        d.start(2);
-        assert_eq!((d.read(1), d.read(2)), (Some(sram(1)), None));
+        assert_eq!(d.end(2)["erased"], true);
+        assert_eq!((d.start(1), d.start(2)), (Some(sram(1)), Some(own)));
+        assert!(erased(&card(1500), &card(0)) && erased(&card(1500), &[0xff; 50]) && !erased(&card(1500), &card(1500)));
     }
 
+    /// Played on another device, and brought here by RomM: the last written wins, whichever it is.
     #[test]
-    fn the_first_edition_has_its_own_save_again_if_it_does_not_read_the_others() {
-        let d = Desk::new("gba", "retroarch", &["Game (USA).gba", "Game (France).gba"], &["USA", "France"]);
+    fn a_save_from_another_device_takes_its_place_by_its_date() {
+        let d = Desk::new(&[("Europe", EN_FR), ("USA", EN)]);
+        let at = |id: i64, secs: i64| {
+            let t = std::time::SystemTime::now();
+            let t =
+                if secs < 0 { t - std::time::Duration::from_secs(-secs as u64) } else { t + std::time::Duration::from_secs(secs as u64) };
+            std::fs::File::options().write(true).open(d.save(id)).unwrap().set_modified(t).unwrap();
+        };
+        // Both already there when Borne first looks.
         d.write(1, &sram(1));
-        d.start(2);
         d.write(2, &sram(2));
-        d.end(2, 600);
-        d.start(1);
-        assert_eq!(d.read(1), Some(sram(2)));
-        d.write(1, &[0xff; 250]);
-        assert_eq!(d.end(1, 600)["read"], false);
-        assert_eq!((d.read(1), d.read(2)), (Some(sram(1)), Some(sram(2))));
-        d.start(1);
-        assert_eq!(d.read(1), Some(sram(1)));
+        at(1, -100);
+        at(2, -200);
+        assert_eq!(d.start(2), Some(sram(1)));
+        assert!(d.listed(2).iter().any(|c| c.2 == sram(2)));
+        d.write(2, &sram(3));
+        d.end(2);
+        // The first has gone on elsewhere since.
+        d.write(1, &sram(4));
+        at(1, 5);
+        assert_eq!(d.start(2), Some(sram(4)));
+        d.end(2);
+        // Both have, elsewhere: the later one.
+        d.write(1, &sram(5));
+        d.write(2, &sram(6));
+        at(1, 20);
+        at(2, 10);
+        assert_eq!((d.start(1), d.start(2)), (Some(sram(5)), Some(sram(5))));
     }
 
-    /// A new game begun over a save the edition could not read, in the same file: nothing says it
-    /// was refused, and it must never take the place of the other edition's.
+    /// Resumed, a state from before would write the old save over.
     #[test]
-    fn a_new_game_never_replaces_a_save() {
-        let d = Desk::new("gba", "retroarch", &["Game (USA).gba", "Game (France).gba"], &["USA", "France"]);
-        d.write(1, &sram(1));
-        d.start(2);
-        let new_game: Vec<u8> = (0..250u32).map(|x| (x * 37 % 251) as u8).collect();
-        d.write(2, &new_game);
-        assert_eq!(d.end(2, 600)["read"], false);
-        d.start(1);
-        assert_eq!((d.read(1), d.read(2)), (Some(sram(1)), Some(new_game.clone())));
-        // Begun later on, once the two were one game.
-        let d = Desk::new("gba", "retroarch", &["Game (USA).gba", "Game (France).gba"], &["USA", "France"]);
-        d.write(1, &sram(1));
-        d.start(2);
-        d.write(2, &sram(2));
-        assert_eq!(d.end(2, 600)["read"], true);
-        d.write(2, &new_game);
-        d.start(1);
-        assert_eq!(d.read(1), Some(sram(1)));
-    }
-
-    #[test]
-    fn a_save_state_is_a_game_of_its_own() {
-        let d = Desk::new("gba", "retroarch", &["Game (USA).gba", "Game (France).gba"], &["USA", "France"]);
+    fn a_state_left_on_closing_is_kept() {
+        let d = Desk::new(&[("Europe", EN_FR), ("USA", EN)]);
+        d.play(2, &sram(9));
+        d.play(1, &sram(1));
         let states = d.app.paths.profiles().join("p/states/gba");
         std::fs::create_dir_all(&states).unwrap();
-        d.write(1, &sram(1));
-        // Played without ever saving in the game: its state would write its own save over.
-        std::fs::write(states.join("Game (France).state.auto"), b"state").unwrap();
-        d.start(2);
-        assert_eq!(d.read(2), None);
-        std::fs::remove_file(states.join("Game (France).state.auto")).unwrap();
-        d.start(2);
-        d.write(2, &sram(2));
-        d.end(2, 600);
-        // The first went on by a state since.
-        let state = states.join("Game (USA).state.auto");
-        std::fs::write(&state, b"state").unwrap();
-        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(60);
-        std::fs::File::options().write(true).open(&state).unwrap().set_modified(later).unwrap();
-        d.start(1);
-        assert_eq!(d.read(1), Some(sram(1)));
+        std::fs::write(states.join(format!("{}.state.auto", savesync::stem(&d.rom(2)))), b"state").unwrap();
+        assert!(before(&d.app, "p", 2, "gba", "retroarch", &d.rom(2), "core", false), "so that nothing is resumed");
+        assert_eq!(std::fs::read_dir(d.app.paths.profiles().join("p/archive/states")).unwrap().count(), 1);
     }
 
     #[test]
-    fn a_long_evening_never_pushes_out_the_save_replaced() {
-        let d = Desk::new("gba", "retroarch", &["Game (USA).gba", "Game (France).gba"], &["USA", "France"]);
-        d.write(1, &sram(1));
-        d.start(2);
-        d.write(2, &sram(2));
-        d.end(2, 600);
-        d.start(1);
-        for n in 3..40 {
-            d.write(1, &sram(n));
-            assert!(d.keep(1));
-        }
-        assert!(d.kept(1).contains(&sram(1)), "the one it had before it was given the other's");
-    }
-
-    /// Two discs of a game, an edition with one code for all, a card emptied by a cut.
-    #[test]
-    fn what_is_left_alone() {
-        let d = Desk::new("gba", "retroarch", &["Game (France) (Disc 1).gba", "Game (France) (Disc 2).gba"], &["France", "France"]);
-        d.write(1, &sram(1));
-        d.start(2);
-        assert_eq!(d.read(2), None);
+    fn what_cannot_be_made_to_fit() {
         let one = ps1_card("BESLES-01234SAVE", 7);
         assert_eq!(converted(&one, Some("SLES-05555"), "SLES-06666", None, true).unwrap(), one);
         assert_eq!(converted(&card(0), None, "SLES-06666", None, false), None);
     }
 
-    impl Desk {
-        fn keep(&self, id: i64) -> bool {
-            crate::savecopies::keep(&self.app, "p", id, self.system, self.program, &self.rom(id), "core").unwrap()
-        }
-        /// Every save held in the copies of an edition, as it would be put back.
-        fn kept(&self, id: i64) -> Vec<Vec<u8>> {
-            let dir = self.app.paths.profiles().join("p/archive/before").join(id.to_string());
-            let mut out = vec![];
-            for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-                let Ok(f) = std::fs::File::open(e.path().join("0.zip")) else { continue };
-                let mut b = vec![];
-                zip::ZipArchive::new(f).unwrap().by_name("save").unwrap().read_to_end(&mut b).unwrap();
-                out.push(b);
-            }
-            out
-        }
-    }
-
-    /// Thousands of games on three editions, in any order, that go on, begin again, wipe the save,
-    /// crash as they write it or are closed at once: whatever Borne puts in place of a save, the
-    /// one that was there can be put back, and a save never comes from another game.
+    /// Thousands of games on four versions, in any order: played on, begun again, cut off as they
+    /// save, erased, put back, kept apart. The version started always has the last save of those
+    /// it shares with, and every save ever taken the place of is in the list.
     #[test]
     fn whatever_happens_no_save_is_lost() {
         let mut seed = 0x2545_f491_4f6c_dd1du64;
@@ -680,81 +719,67 @@ mod tests {
             seed ^= seed << 17;
             seed % n
         };
-        let (mut shared, mut wiped) = (0, 0);
+        let (mut given, mut back) = (0, 0);
         for _ in 0..60 {
-            let names = ["Game (USA).gba", "Game (France).gba", "Game (Spain).gba"];
-            let d = Desk::new("gba", "retroarch", &names, &["USA", "France", "Spain"]);
-            // What each edition holds: the game begun (its first bytes) and how far it is.
-            let mut games = 0u64;
-            let begin = |games: &mut u64| {
-                *games += 1;
-                let mut b: Vec<u8> = (0..400).map(|i| ((*games * 7919 + i * (*games * 2 + 1) * 31) % 253 + 1) as u8).collect();
-                b[..8].copy_from_slice(&games.to_le_bytes());
-                b
-            };
-            let far = |b: &[u8]| u64::from_le_bytes(b[8..16].try_into().unwrap());
-            let set = |b: &mut Vec<u8>, n: u64| b[8..16].copy_from_slice(&n.to_le_bytes());
-            let mut first = begin(&mut games);
-            set(&mut first, 1);
-            d.write(1, &first);
+            let d = Desk::new(&[("Europe", EN_FR), ("USA", EN), ("France", FR), ("Japan", &["Japanese"])]);
+            let speaks: [&[usize]; 5] = [&[], &[1, 2, 3], &[1, 2], &[1, 3], &[4]];
+            // What each version should start with: when it was written, and what it is.
+            let mut now: Vec<Option<(u64, Vec<u8>)>> = vec![None; 5];
+            let (mut clock, mut apart) = (0u64, [false; 5]);
+            let mut wrote: Vec<Vec<u8>> = vec![];
             for _ in 0..50 {
-                let id = roll(3) as i64 + 1;
-                let was: Vec<_> = (1..=3).map(|i| d.read(i)).collect();
-                d.start(id);
-                for i in 1..=3 {
-                    let (old, now) = (&was[i as usize - 1], d.read(i));
-                    if *old == now {
-                        continue;
-                    }
-                    assert_eq!(i, id, "only the edition started is given a save");
-                    let now = now.expect("never taken away before a game");
-                    shared += 1;
-                    if let Some(old) = old {
-                        assert_eq!(old[..8], now[..8], "another game took its place");
-                        assert!(far(&now) > far(old), "an older save took its place");
-                        assert!(d.kept(id).contains(old), "the save replaced cannot be put back");
-                    }
+                let id = roll(4) as usize + 1;
+                if !apart[id] {
+                    let last = speaks[id].iter().filter(|o| !apart[**o]).filter_map(|o| now[*o].clone()).max_by_key(|s| s.0);
+                    given += (last != now[id]) as i32;
+                    now[id] = last;
                 }
-                d.keepable(id);
-                let mut mid = d.read(id);
+                let has = d.start(id as i64);
+                assert_eq!(has, now[id].clone().map(|s| s.1), "version {id} starts with the last save");
+                clock += 1;
+                let new: Vec<u8> = (0..300u64).map(|i| ((clock * 7919 + i * (clock * 2 + 1)) % 253 + 1) as u8).collect();
                 match roll(10) {
-                    0..=4 => {
-                        let mut b = mid.clone().unwrap_or_else(|| begin(&mut games));
-                        let n = if mid.is_some() { far(&b) + 1 } else { 1 };
-                        set(&mut b, n);
-                        d.write(id, &b);
-                        mid = Some(b);
+                    0..=5 => {
+                        d.write(id as i64, &new);
+                        d.end(id as i64);
+                        wrote.push(new.clone());
+                        now[id] = Some((clock, new));
                     }
-                    5 => {
-                        let mut b = begin(&mut games);
-                        set(&mut b, 1);
-                        d.write(id, &b);
-                        mid = Some(b);
+                    6 => {
+                        d.write(id as i64, &[0xff; 300]);
+                        d.end(id as i64);
+                        if has.is_none() {
+                            std::fs::remove_file(d.save(id as i64)).unwrap();
+                        }
                     }
-                    6 if mid.is_some() => {
-                        d.write(id, &[0xff; 400]);
-                        wiped += 1;
-                        crate::savecopies::mend(&d.app, "p", id, d.system, d.program, &d.rom(id));
-                        assert_eq!(d.read(id), mid, "cut off: the last whole one is back");
+                    7 => {
+                        d.end(id as i64);
+                        let l: Vec<_> = d.listed(id as i64).into_iter().filter(|c| !savecheck::blank(&c.2)).collect();
+                        if !l.is_empty() {
+                            let (from, time, save) = l[roll(l.len() as u64) as usize].clone();
+                            d.back(id as i64, (from, time));
+                            assert_eq!(d.read(id as i64), Some(save.clone()));
+                            back += 1;
+                            now[id] = Some((clock, save));
+                        }
                     }
-                    _ => {}
-                }
-                d.end(id, if roll(3) == 0 { 30 } else { 600 });
-                d.keepable(id);
-                let after = d.read(id);
-                if after != mid {
-                    // Taken back: the copy given (another edition still has it), or its own save again.
-                    let mid = mid.unwrap();
-                    assert!(d.kept(id).contains(&mid) || (1..=3).any(|i| d.read(i).as_ref() == Some(&mid)));
+                    8 if !apart[id] && id != 4 => {
+                        d.end(id as i64);
+                        d.part(id as i64, true);
+                        apart[id] = true;
+                        now[id] = d.read(id as i64).map(|b| (0, b));
+                    }
+                    _ => {
+                        d.end(id as i64);
+                    }
                 }
             }
+            // Each as it was written. (Copies are thinned out past the last ones of each version.)
+            let kept: Vec<Vec<u8>> = (1..=4).flat_map(|id| d.listed(id)).map(|c| c.2).collect();
+            for w in wrote.iter().rev().take(8) {
+                assert!(kept.contains(w), "a save is no longer in the list");
+            }
         }
-        assert!(shared > 100 && wiped > 100, "{shared} given, {wiped} cut off");
-    }
-
-    impl Desk {
-        fn keepable(&self, id: i64) {
-            let _ = crate::savecopies::keep(&self.app, "p", id, self.system, self.program, &self.rom(id), "core").unwrap();
-        }
+        assert!(given > 300 && back > 100, "{given} given, {back} put back");
     }
 }

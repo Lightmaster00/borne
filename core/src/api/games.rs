@@ -209,24 +209,36 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             Some(p) => ok(req, json!(crate::savesync::conflicts(app, &p.id, None))),
             None => ok(req, json!([])),
         },
-        // The copies of the save kept before each game; {time}: back to that one.
+        // The game's saves kept while it was played, whichever version wrote them; {time, rom_id}:
+        // back to that one; {apart}: whether this version has a save of its own.
         (Method::Get, ["api", "v1", "games", id, "savecopies"]) => match (id.parse::<i64>(), app.active_profile()) {
-            (Ok(rom_id), Some(p)) => ok(req, crate::savecopies::list(app, &p.id, rom_id)),
+            (Ok(rom_id), Some(p)) => ok(req, crate::editions::history(app, &p.id, rom_id)),
             _ => ok(req, json!({ "copies": [] })),
         },
-        (Method::Post, ["api", "v1", "games", id, "savecopies"]) => match (id.parse::<i64>(), app.active_profile()) {
-            (Ok(rom_id), Some(p)) => {
-                let time = body_json(&mut req)["time"].as_i64().unwrap_or(0);
-                if crate::emulators::starting_or_playing() {
-                    return err(req, 409, "a game is running: quit it first");
-                }
-                match crate::savecopies::go_back(app, &p.id, rom_id, time) {
-                    Ok(()) => ok(req, crate::savecopies::list(app, &p.id, rom_id)),
-                    Err(e) => err(req, 400, &e),
-                }
+        (Method::Post, ["api", "v1", "games", id, "savecopies"]) => {
+            let game = id.parse::<i64>().ok().and_then(|i| app.db.game(i));
+            let (Some(g), Some(p)) = (game, app.active_profile()) else { return err(req, 400, "no profile") };
+            let Some(e) = crate::emulators::chosen_for_game(app, &g.platform_slug, &g.group_key) else {
+                return err(req, 400, "no emulator for this console");
+            };
+            let b = body_json(&mut req);
+            if crate::emulators::starting_or_playing() {
+                return err(req, 409, "a game is running: quit it first");
             }
-            _ => err(req, 400, "no profile"),
-        },
+            let rom = std::path::PathBuf::from(g.local_main.as_deref().unwrap_or(&g.fs_name));
+            let done = match b["apart"].as_bool() {
+                Some(on) => crate::editions::set_apart(app, &p.id, g.rom_id, &g.platform_slug, &e.program, &rom, on),
+                None => {
+                    let here = (g.platform_slug.as_str(), e.program.as_str(), rom.as_path(), e.core.as_deref().unwrap_or(&e.program));
+                    let from = b["rom_id"].as_i64().unwrap_or(g.rom_id);
+                    crate::editions::go_back(app, &p.id, g.rom_id, from, b["time"].as_i64().unwrap_or(0), here)
+                }
+            };
+            match done {
+                Ok(()) => ok(req, crate::editions::history(app, &p.id, g.rom_id)),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         // The player's choice after a game: {choices: {name: "here" or "there"}}.
         (Method::Post, ["api", "v1", "games", id, "saves"]) => match (id.parse::<i64>(), app.active_profile()) {
             (Ok(rom_id), Some(p)) => {

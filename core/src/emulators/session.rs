@@ -468,12 +468,11 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                 }
                 app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": error, "saving": sync.is_some() } }));
                 let (mut mended, mut edition) = (None, Value::Null);
-                let well = error.is_none();
                 let saved = sync.map(|(profile, system, program, rom, emu)| {
                     // Cut off by a crash: the last whole one is back before anything goes to RomM.
                     mended = crate::savecopies::mend(&app, &profile, rom_id, &system, &program, &rom);
                     // Another edition's save: the game went on with it, or would not have it.
-                    edition = crate::editions::after(&app, &profile, rom_id, &system, &program, &rom, played, well);
+                    edition = crate::editions::after(&app, &profile, rom_id, &system, &program, &rom);
                     // As the game leaves it: some emulators write the end of a save as they close.
                     if let Err(e) = crate::savecopies::keep(&app, &profile, rom_id, &system, &program, &rom, &emu) {
                         app.db.log("saves", &format!("game {rom_id}: no copy kept after playing ({e})"));

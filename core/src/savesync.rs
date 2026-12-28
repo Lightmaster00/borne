@@ -569,6 +569,13 @@ pub fn given(app: &Shared, profile: &str, rom_id: i64, item: &Item) {
     app.db.set_setting(&key, &v.to_string());
 }
 
+/// When a save was written: RomM's date for one taken from there, else the file's own.
+pub fn saved_at(app: &Shared, profile: &str, rom_id: i64, item: &Item) -> i64 {
+    let v = last(app, &state_key(profile, rom_id, item));
+    let from_romm = v["remote"].as_i64().filter(|t| *t > 0 && v["hash"] == json!(hash(item)));
+    from_romm.unwrap_or_else(|| mtime(&item.local))
+}
+
 fn walk(dir: &Path) -> Vec<PathBuf> {
     let mut out = vec![];
     let mut stack = vec![dir.to_path_buf()];
@@ -660,7 +667,7 @@ pub fn parse_time(s: &str) -> i64 {
 
 /// Copies a local file or folder to the profile's archive before it is replaced. An error (a full
 /// disk): it is not to be replaced.
-fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
+pub fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
     if hash(item).is_none() {
         return Ok(()); // nothing there
     }
@@ -1472,8 +1479,10 @@ mod tests {
         const NEW: &[u8] = b"Pallet Town, Viridian City, Pewter City, Cerulean City: 5 badges";
         let (app, _root, sent) = with_romm(&[(1, "Game (USA).srm", OLD)]);
         let names = ["Game (USA).gba", "Game (France).gba"];
-        let roms =
-            names.iter().zip(1..).map(|(n, id)| json!({ "id": id, "platform_slug": "gba", "fs_name": n, "name": "Game", "igdb_id": 3 }));
+        let roms = names
+            .iter()
+            .zip(1..)
+            .map(|(n, id)| json!({ "id": id, "platform_slug": "gba", "fs_name": n, "name": "Game", "igdb_id": 3, "regions": ["Europe"] }));
         app.db.upsert_games(&roms.filter_map(|v| crate::catalog::map_rom(&v)).collect::<Vec<_>>(), 1);
         let (system, program, rom) = ("gba", "retroarch", Path::new(names[1]));
         let start = || {
@@ -1484,11 +1493,11 @@ mod tests {
         assert!(start());
         assert_eq!(std::fs::read(&save).unwrap(), OLD);
         // Closed without saving: nothing of its own to send.
-        assert!(crate::editions::after(&app, "p", 2, system, program, rom, 600, true).is_null());
+        assert!(crate::editions::after(&app, "p", 2, system, program, rom)["erased"] == false);
         assert_eq!(push(&app, "p", 2, system, program, rom, "core"), Ok(0));
         assert!(!start(), "given once");
         std::fs::write(&save, NEW).unwrap();
-        assert_eq!(crate::editions::after(&app, "p", 2, system, program, rom, 600, true)["read"], true);
+        crate::editions::after(&app, "p", 2, system, program, rom);
         assert_eq!(push(&app, "p", 2, system, program, rom, "core"), Ok(1));
         let sent = sent.lock().unwrap();
         assert!(sent.len() == 1 && sent[0].0.contains("rom_id=2"), "{:?}", sent.iter().map(|s| &s.0).collect::<Vec<_>>());

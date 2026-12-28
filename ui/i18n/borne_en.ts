@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Save used</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5167,11 +5191,11 @@
         <translation type="unfinished" />
     </message>
     <message>
-        <source>Your save from the other edition goes on here (%1).</source>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <source>This edition cannot read the save of the other one (%1): it keeps its own.</source>
+        <source>You went on from your save of the other version (%1).</source>
         <translation type="unfinished" />
     </message>
 </context>

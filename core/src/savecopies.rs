@@ -14,10 +14,10 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-/// The copies kept for one game: the last ones, and the last of each day before (a long evening
-/// with a game that saves by itself does not push yesterday's out).
-const KEPT: usize = 10;
-const DAYS: usize = 7;
+/// The copies kept for one game: the last ones, the last of each of the days before (a long evening
+/// with a game that saves by itself does not push yesterday's out), then the last of each month.
+const KEPT: usize = 30;
+const DAYS: usize = 30;
 /// A save is whole once nothing has been written to it for this long.
 const QUIET: u64 = 6;
 
@@ -132,13 +132,14 @@ pub fn hold(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
 }
 
 fn prune(dir: &Path) {
-    let (mut days, all) = (std::collections::HashSet::new(), times(dir));
+    let (mut days, mut months, all) = (std::collections::HashSet::new(), std::collections::HashSet::new(), times(dir));
     // The last whole one is what a broken save is put back from: it stays.
     let whole = all.iter().find(|t| what(dir, **t)["broken"] != true).copied();
     let held: Vec<i64> = all.iter().copied().filter(|t| dir.join(t.to_string()).join("held").exists()).take(HELD).collect();
     for (n, t) in all.iter().enumerate() {
         let of_its_day = days.insert(t / 86400) && days.len() <= DAYS;
-        if n >= KEPT && !of_its_day && Some(*t) != whole && !held.contains(t) {
+        let of_its_month = months.insert(t / (30 * 86400));
+        if n >= KEPT && !of_its_day && !of_its_month && Some(*t) != whole && !held.contains(t) {
             let _ = std::fs::remove_dir_all(dir.join(t.to_string()));
         }
     }
@@ -221,17 +222,22 @@ pub fn settled(app: &Shared, profile: &str, system: &str, program: &str, rom: &P
     }
 }
 
-/// A game's copies, the newest first: [{ time, program }].
-pub fn list(app: &Shared, profile: &str, rom_id: i64) -> Value {
+/// A game's copies, the newest first: [{ time, program, hash, broken }].
+pub fn list(app: &Shared, profile: &str, rom_id: i64) -> Vec<Value> {
     let dir = dir_of(app, profile, rom_id);
-    let l: Vec<Value> = times(&dir)
+    times(&dir)
         .iter()
         .map(|t| {
             let v = what(&dir, *t);
-            json!({ "time": t, "program": v["program"], "broken": v["broken"] == true })
+            json!({ "time": t, "program": v["program"], "hash": v["files"][0]["hash"], "broken": v["broken"] == true })
         })
-        .collect();
-    json!({ "copies": l })
+        .collect()
+}
+
+/// What one of a game's copies holds, for a save that is one file.
+pub fn read(app: &Shared, profile: &str, rom_id: i64, time: i64) -> Option<Vec<u8>> {
+    let dir = dir_of(app, profile, rom_id);
+    copied(&dir, time, what(&dir, time)["files"][0]["name"].as_str()?)
 }
 
 /// A working name beside a save, its whole name kept: a PS3 game's folders differ by their ends.
@@ -336,12 +342,12 @@ mod tests {
         assert_eq!(std::fs::read(&card).unwrap(), b"broken");
         assert!(go_back(&app, "p", 7, 1).is_err());
         // The oldest goes, even as it is the one gone back to.
-        for n in 0..20 {
+        for n in 0..KEPT + 10 {
             std::fs::write(&card, format!("save {n}")).unwrap();
             assert!(keep());
         }
         let t = times(&dir_of(&app, "p", 7));
-        // Ten, and the last of today, which is one of them.
+        // The last ones, and the last of today, which is one of them.
         assert_eq!(t.len(), KEPT);
         std::fs::write(&card, b"last").unwrap();
         go_back(&app, "p", 7, t[KEPT - 1]).unwrap();
@@ -369,7 +375,7 @@ mod tests {
         std::fs::write(&file, card(0)).unwrap();
         // Kept as broken while the game ran: not what it is put back from.
         assert!(keep(&app, "p", 7, "ps2", "pcsx2", rom, "pcsx2").unwrap());
-        assert_eq!(list(&app, "p", 7)["copies"][0]["broken"], true);
+        assert_eq!(list(&app, "p", 7)[0]["broken"], true);
         assert!(mend().is_some());
         assert_eq!(std::fs::read(&file).unwrap(), card(1500));
         assert_eq!(mend(), None);
@@ -384,17 +390,19 @@ mod tests {
             std::fs::write(p.join("what.json"), json!({ "broken": broken }).to_string()).unwrap();
         };
         let day = 86400;
-        (0..12).for_each(|n| add(n * day + 100, false));
-        (0..30).for_each(|n| add(20 * day + n, true));
+        // A copy a day for a hundred days, then a long evening.
+        (0..100).for_each(|n| add(n * day + 100, false));
+        (0..50).for_each(|n| add(100 * day + n, true));
         prune(d.path());
         let t = times(d.path());
-        // The ten last, and the last of each of the six days before today's.
-        assert_eq!(t.len(), KEPT + DAYS - 1);
-        assert_eq!(t[KEPT], 11 * day + 100);
-        // A whole one always stays.
-        (0..12).for_each(|n| add((30 + n) * day, true));
+        assert!(t[..KEPT].iter().all(|t| *t >= 100 * day), "the last ones");
+        let days = |a: i64, b: i64| (a..b).filter(|n| t.contains(&(n * day + 100))).count();
+        assert_eq!(days(71, 100), 29, "each of the days before");
+        assert_eq!(days(0, 71), 2, "then one a month");
+        // The last whole one always stays.
+        (0..60).for_each(|n| add((101 + n) * day, true));
         prune(d.path());
-        assert!(times(d.path()).contains(&(11 * day + 100)));
+        assert!(times(d.path()).contains(&(99 * day + 100)));
     }
 
     #[test]

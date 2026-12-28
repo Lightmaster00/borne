@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation>niente da velocizzare nelle impostazioni di questo emulatore</translation>
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation>Borne non può adattare questo salvataggio a questa versione: ripristinalo dalla versione che l'ha scritto</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation>Per un gioco che rallenta: risoluzione più bassa e impostazioni veloci dell'emulatore, solo per questo gioco. Disattivandolo tornano le tue</translation>
     </message>
+    <message>
+        <source>Save used</source>
+        <translation>Salvataggio usato</translation>
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation>Questa versione ha un salvataggio proprio</translation>
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation>Lo stesso per ogni versione, se hanno una lingua in comune. Se il gioco dice che il salvataggio è danneggiato, dai a questa versione il suo</translation>
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation>Quello del gioco</translation>
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation>Proprio di questa versione</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5167,12 +5191,12 @@
         <translation>Il gioco si è interrotto durante il salvataggio. È tornato il salvataggio precedente: %1.</translation>
     </message>
     <message>
-        <source>Your save from the other edition goes on here (%1).</source>
-        <translation>Il tuo salvataggio dell'altra edizione continua qui (%1).</translation>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
+        <translation>Questa versione non ha potuto leggere il salvataggio dell'altra (%1): ora ha il proprio.</translation>
     </message>
     <message>
-        <source>This edition cannot read the save of the other one (%1): it keeps its own.</source>
-        <translation>Questa edizione non legge il salvataggio dell'altra (%1): mantiene il proprio.</translation>
+        <source>You went on from your save of the other version (%1).</source>
+        <translation>Hai continuato dal salvataggio dell'altra versione (%1).</translation>
     </message>
 </context>
 <context>
