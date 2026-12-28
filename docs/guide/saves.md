@@ -41,12 +41,15 @@ itself. It asks nothing:
 
 - **Before the game**, it checks that the save is whole and can be made to fit this edition. If not, the game starts
   without a save.
-- **After the game**, it looks at what became of it. If the game saved and your save is still there, the two editions share your
-  progress from then on: the one you start takes the save of the one played last. If the game wiped it, or was closed at
-  once twice without saving, each edition keeps its own for good.
+- **After the game**, it looks at what became of it. If the game went on from your save, the two editions share your
+  progress from then on: the one you start takes the save of the one played last. If the game wiped it, began a new
+  game in its place, or was closed at once twice without saving, each edition keeps its own for good.
 
-The edition the save comes from is not touched while the other one is tried. If you played both before Borne could join
-them, each keeps its own save.
+Borne never replaces a save when it is not sure. If you played both editions apart, began a new game on one, or went on
+with a save state only, each keeps its own. A save that is replaced is kept first, and stays in **Y**, **Saves**.
+
+Borne cannot see the game's screen: if a game says the save is broken, quit without saving. The edition it comes from
+still has it.
 
 This works for cartridge consoles, PlayStation and PlayStation 2. A PlayStation game in `.chd`, `.pbp` or another
 compressed format does not say which edition it is, so it starts without the other's save. Japanese editions only share with

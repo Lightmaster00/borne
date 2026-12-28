@@ -955,11 +955,12 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     // before this game: what to go back to if the game breaks it.
     crate::savecopies::mend(app, &profile, rom_id, &system, &p.id, &rom);
     // Another edition's save, whichever was played last (RomM out of reach: from this computer).
-    crate::editions::before(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), online);
+    let given = crate::editions::before(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), online);
     if let Err(err) = crate::savecopies::keep(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id)) {
         app.db.log("saves", &format!("{}: no copy kept before playing ({err})", g.name));
     }
-    let resume = p.id == "retroarch" && resume_from(app, &profile, &system, &rom, state)?;
+    // (A state from before that save would bring the old one back with it.)
+    let resume = p.id == "retroarch" && !given && resume_from(app, &profile, &system, &rom, state)?;
     let mut cmd = command(resume, app, &p, &e, &found, &system, &rom, &lang, rom_id)?;
     // Azahar on macOS warns with a window to close by hand (a mouse, no pad) when its parent is
     // not launchd: started through `open -W`, which waits for it to end. Its own processes are

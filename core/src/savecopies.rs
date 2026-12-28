@@ -86,10 +86,10 @@ pub fn keep(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
     let write = || -> Result<(), String> {
         std::fs::create_dir_all(&new).map_err(|e| e.to_string())?;
         for (n, (it, _)) in items.iter().enumerate() {
-            std::fs::write(new.join(format!("{n}.zip")), zipped(it)?).map_err(|e| e.to_string())?;
+            synced(&new.join(format!("{n}.zip")), &zipped(it)?)?;
         }
         let v = json!({ "files": list, "system": system, "program": program, "rom": rom, "emulator": emulator, "broken": broken });
-        std::fs::write(new.join("what.json"), v.to_string()).map_err(|e| e.to_string())?;
+        synced(&new.join("what.json"), v.to_string().as_bytes())?;
         std::fs::rename(&new, dir.join(time.to_string())).map_err(|e| e.to_string())
     };
     if let Err(e) = write() {
@@ -100,21 +100,48 @@ pub fn keep(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
     Ok(true)
 }
 
+/// Written, and on the disk before anything counts on it: the power may go.
+fn synced(path: &Path, data: &[u8]) -> Result<(), String> {
+    let write = || -> std::io::Result<()> {
+        let mut f = std::fs::File::create(path)?;
+        f.write_all(data)?;
+        f.sync_all()
+    };
+    write().map_err(|e| e.to_string())
+}
+
+/// The copies held whatever comes after: the last save an edition had before it was given
+/// another's (`editions.rs`).
+const HELD: usize = 5;
+
+/// Keeps the save as it is now, and holds that copy. Its time.
+pub fn hold(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &str, rom: &Path, emulator: &str) -> Result<i64, String> {
+    keep(app, profile, rom_id, system, program, rom, emulator)?;
+    let dir = dir_of(app, profile, rom_id);
+    let time = *times(&dir).first().ok_or("no save to keep")?;
+    // What was kept is what is there, read back.
+    let same = savesync::items(app, profile, system, program, rom)
+        .iter()
+        .filter(|i| i.kind == "saves" && !i.folder && i.local.exists())
+        .all(|i| std::fs::read(&i.local).ok().is_some_and(|now| copied(&dir, time, &i.remote_name).as_ref() == Some(&now)));
+    if !same {
+        return Err("the copy is not the save".into());
+    }
+    synced(&dir.join(time.to_string()).join("held"), b"")?;
+    Ok(time)
+}
+
 fn prune(dir: &Path) {
     let (mut days, all) = (std::collections::HashSet::new(), times(dir));
     // The last whole one is what a broken save is put back from: it stays.
     let whole = all.iter().find(|t| what(dir, **t)["broken"] != true).copied();
+    let held: Vec<i64> = all.iter().copied().filter(|t| dir.join(t.to_string()).join("held").exists()).take(HELD).collect();
     for (n, t) in all.iter().enumerate() {
         let of_its_day = days.insert(t / 86400) && days.len() <= DAYS;
-        if n >= KEPT && !of_its_day && Some(*t) != whole {
+        if n >= KEPT && !of_its_day && Some(*t) != whole && !held.contains(t) {
             let _ = std::fs::remove_dir_all(dir.join(t.to_string()));
         }
     }
-}
-
-/// The last copy kept of a game's save.
-pub fn last(app: &Shared, profile: &str, rom_id: i64) -> Option<i64> {
-    times(&dir_of(app, profile, rom_id)).first().copied()
 }
 
 /// One of a copy's files, out of its zip (a save that is a file, not a folder).
@@ -129,7 +156,9 @@ fn copied(dir: &Path, time: i64, name: &str) -> Option<Vec<u8>> {
 /// The save in place was cut off while it was written: the time of the last whole copy.
 /// (A save made of a folder is not judged: its emulator writes it beside, then swaps it.)
 fn is_cut(dir: &Path, items: &[&Item]) -> Option<i64> {
-    let whole = times(dir).into_iter().find(|t| what(dir, *t)["broken"] != true)?;
+    // One that cannot be read any more (the power cut as it was written) is no copy.
+    let reads = |t: i64| items.iter().filter(|i| !i.folder && i.kind == "saves").all(|i| copied(dir, t, &i.remote_name).is_some());
+    let whole = times(dir).into_iter().find(|t| what(dir, *t)["broken"] != true && reads(*t))?;
     let cut = items.iter().filter(|i| !i.folder && i.kind == "saves").any(|i| {
         let Some(before) = copied(dir, whole, &i.remote_name) else { return false };
         std::fs::read(&i.local).is_ok_and(|now| crate::savecheck::cut_off(&i.remote_name, &before, &now))
@@ -388,5 +417,27 @@ mod tests {
         go_back(&app, "p", 7, times(&dir_of(&app, "p", 7))[0]).unwrap();
         assert_eq!(std::fs::read(dir.join("a.bin")).unwrap(), b"good");
         assert!(!dir.join("b.bin").exists());
+    }
+
+    /// The power cut as the last copy was written: the one before it is put back.
+    #[test]
+    fn a_copy_that_cannot_be_read_is_no_copy() {
+        if !cfg!(target_os = "linux") {
+            return;
+        }
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        let rom = Path::new("Game (Europe).gba");
+        let save = savesync::items(&app, "p", "gba", "retroarch", rom)[0].local.clone();
+        std::fs::create_dir_all(save.parent().unwrap()).unwrap();
+        for b in [b"one", b"two"] {
+            std::fs::write(&save, b).unwrap();
+            keep(&app, "p", 7, "gba", "retroarch", rom, "core").unwrap();
+        }
+        let dir = dir_of(&app, "p", 7);
+        std::fs::write(dir.join(times(&dir)[0].to_string()).join("0.zip"), b"").unwrap();
+        std::fs::write(&save, b"").unwrap();
+        assert!(mend(&app, "p", 7, "gba", "retroarch", rom).is_some());
+        assert_eq!(std::fs::read(&save).unwrap(), b"one");
     }
 }
