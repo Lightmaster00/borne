@@ -478,7 +478,7 @@ try:
     check(here(usa) == b"three badges", "played on another device meanwhile: its save goes on here, in the other version")
     elsewhere(europe, b"four badges")
     r = played(usa, b"another way")
-    check(r["sent"] == 0 and r["error"], "both devices went on apart: nothing is sent over the other's")
+    check(not r["sent"] and r["error"] and len(there(usa)) == 1, f"both devices went on apart: nothing is sent over the other's ({r['error']})")
     r = step("start", usa)
     check(len(r["conflicts"]) == 1 and here(usa) == b"another way", "asked before the next game, nothing replaced")
     r = step("start", usa, {r["conflicts"][0]["name"]: "there"})
