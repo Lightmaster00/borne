@@ -668,7 +668,11 @@ fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
         let dir = app.paths.profiles().join(profile).join("archive").join(item.kind);
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         // Two within a second: both kept.
-        let dest = (now()..).map(|t| dir.join(format!("{}.{t}", item.remote_name))).find(|p| !p.exists()).ok_or("no name left")?;
+        let (mut time, at) = (now(), |t: i64| dir.join(format!("{}.{t}", item.remote_name)));
+        while at(time).exists() {
+            time += 1;
+        }
+        let dest = at(time);
         if item.folder {
             crate::paths::write_atomic(dest, zip_dir(&item.local)?).map_err(|e| e.to_string())
         } else {

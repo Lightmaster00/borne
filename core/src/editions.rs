@@ -172,7 +172,7 @@ fn goes_on(old: &[u8], new: &[u8]) -> bool {
         const N: usize = 8;
         let there: std::collections::HashSet<&[u8]> = new.windows(N).collect();
         // Filling says nothing.
-        let said: Vec<&[u8]> = old.chunks_exact(N).filter(|c| c.iter().any(|b| *b != c[0])).collect();
+        let said: Vec<&[u8]> = old.as_chunks::<N>().0.iter().filter(|c| c.iter().any(|b| *b != c[0])).map(|c| &c[..]).collect();
         (said.iter().filter(|c| there.contains(*c)).count(), said.len())
     };
     let (same, all) = match (card_files(old), card_files(new)) {
