@@ -5166,6 +5166,14 @@
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>游戏在存档时中断。已恢复之前的存档：%1。</translation>
     </message>
+    <message>
+        <source>Your save from the other edition goes on here (%1).</source>
+        <translation>已在此版本中继续使用另一版本（%1）的存档。</translation>
+    </message>
+    <message>
+        <source>This edition cannot read the save of the other one (%1): it keeps its own.</source>
+        <translation>此版本无法读取另一版本（%1）的存档，将使用自己的存档。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

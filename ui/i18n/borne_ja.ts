@@ -5166,6 +5166,14 @@
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>セーブ中にゲームが中断されました。以前のセーブに戻しました：%1。</translation>
     </message>
+    <message>
+        <source>Your save from the other edition goes on here (%1).</source>
+        <translation>別の版（%1）のセーブの続きから遊べます。</translation>
+    </message>
+    <message>
+        <source>This edition cannot read the save of the other one (%1): it keeps its own.</source>
+        <translation>この版は別の版（%1）のセーブを読み込めないため、自分のセーブを使います。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

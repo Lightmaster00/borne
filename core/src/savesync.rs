@@ -557,6 +557,18 @@ fn last(app: &Shared, key: &str) -> Value {
     app.db.setting(key).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null)
 }
 
+/// A save Borne put there itself (another edition's): nothing to send to RomM until the game has
+/// written in it.
+pub fn given(app: &Shared, profile: &str, rom_id: i64, item: &Item) {
+    let key = state_key(profile, rom_id, item);
+    let mut v = last(app, &key);
+    if !v.is_object() {
+        v = json!({});
+    }
+    v["hash"] = json!(hash(item));
+    app.db.set_setting(&key, &v.to_string());
+}
+
 fn walk(dir: &Path) -> Vec<PathBuf> {
     let mut out = vec![];
     let mut stack = vec![dir.to_path_buf()];

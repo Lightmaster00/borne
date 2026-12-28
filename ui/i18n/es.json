@@ -948,6 +948,8 @@
  "System files": "Archivos del sistema",
  "The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment": "La primera vez que aparece un efecto: el juego lo espera, se dibuja un sustituto más lento o falta un momento",
  "The game was cut off while saving. Your save from before is back: %1.": "El juego se cortó mientras guardaba. Tu partida anterior ha vuelto: %1.",
+ "Your save from the other edition goes on here (%1).": "Tu partida de la otra edición continúa aquí (%1).",
+ "This edition cannot read the save of the other one (%1): it keeps its own.": "Esta edición no puede leer la partida de la otra (%1): conserva la suya.",
  "The other stick is the Nunchuk's": "El otro stick es el del Nunchuk",
  "this copy of the save is gone": "esta copia de la partida ya no existe",
  "this emulator takes no line of your own": "este emulador no admite líneas propias",

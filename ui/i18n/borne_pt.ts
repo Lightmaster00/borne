@@ -5166,6 +5166,14 @@
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>O jogo foi interrompido ao guardar. O teu save anterior está de volta: %1.</translation>
     </message>
+    <message>
+        <source>Your save from the other edition goes on here (%1).</source>
+        <translation>O teu save da outra edição continua aqui (%1).</translation>
+    </message>
+    <message>
+        <source>This edition cannot read the save of the other one (%1): it keeps its own.</source>
+        <translation>Esta edição não consegue ler o save da outra (%1): mantém o seu.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

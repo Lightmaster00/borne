@@ -112,6 +112,11 @@ fn prune(dir: &Path) {
     }
 }
 
+/// The last copy kept of a game's save.
+pub fn last(app: &Shared, profile: &str, rom_id: i64) -> Option<i64> {
+    times(&dir_of(app, profile, rom_id)).first().copied()
+}
+
 /// One of a copy's files, out of its zip (a save that is a file, not a folder).
 fn copied(dir: &Path, time: i64, name: &str) -> Option<Vec<u8>> {
     let n = what(dir, time)["files"].as_array()?.iter().position(|f| f["name"] == name)?;
@@ -220,7 +225,7 @@ pub fn go_back(app: &Shared, profile: &str, rom_id: i64, time: i64) -> Result<()
 }
 
 /// The copy in place of the save, on this computer only. What the copy says of itself.
-fn put_back(app: &Shared, profile: &str, rom_id: i64, time: i64) -> Result<Value, String> {
+pub fn put_back(app: &Shared, profile: &str, rom_id: i64, time: i64) -> Result<Value, String> {
     let dir = dir_of(app, profile, rom_id);
     let v = what(&dir, time);
     let (Some(system), Some(program), Some(rom), Some(emulator), Some(files)) =

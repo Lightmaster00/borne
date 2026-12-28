@@ -34,6 +34,24 @@ saved once on the new device first; Borne then asks which save to keep.
 A **Wii U** game in a `.wud` or `.wux` file does not say which game it is: its saves stay on the computer that
 made them. A `.wua` file or a game in a folder does.
 
+## The same game in another edition
+
+When you start another edition of a game (another region, other languages), Borne gives it a copy of your save, by
+itself. It asks nothing:
+
+- **Before the game**, it checks that the save is whole and can be made to fit this edition. If not, the game starts
+  without a save.
+- **After the game**, it looks at what became of it. If the game saved and your save is still there, the two editions share your
+  progress from then on: the one you start takes the save of the one played last. If the game wiped it, or was closed at
+  once twice without saving, each edition keeps its own for good.
+
+The edition the save comes from is not touched while the other one is tried. If you played both before Borne could join
+them, each keeps its own save.
+
+This works for cartridge consoles, PlayStation and PlayStation 2. A PlayStation game in `.chd`, `.pbp` or another
+compressed format does not say which edition it is, so it starts without the other's save. Japanese editions only share with
+Japanese ones, and [ROM hacks](library.md) stay apart.
+
 ## A broken save
 
 A crash while the game saves can break its save. Borne keeps a copy each time the game has saved: when it sees a save

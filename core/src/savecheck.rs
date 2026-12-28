@@ -3,7 +3,7 @@
 //! before they write the new one: a crash in between leaves a card that looks whole, with a save
 //! of 0 bytes in it.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// `now` is what is left of `before` after a write cut short (a file's bytes, by its name).
 pub fn cut_off(name: &str, before: &[u8], now: &[u8]) -> bool {
@@ -24,7 +24,7 @@ pub fn cut_off(name: &str, before: &[u8], now: &[u8]) -> bool {
 }
 
 /// Nothing in it: empty, or only the filling of a new file.
-fn blank(b: &[u8]) -> bool {
+pub fn blank(b: &[u8]) -> bool {
     b.iter().all(|x| *x == 0) || b.iter().all(|x| *x == 0xff)
 }
 
@@ -97,6 +97,22 @@ impl<'a> Card<'a> {
         Some(out)
     }
 
+    /// Where each page of a chain is in the card's file.
+    fn pages_of(&self, start: u32, count: usize) -> Option<Vec<usize>> {
+        let (mut at, mut out) = (start as usize, vec![]);
+        while out.len() < count {
+            let next = *self.fat.get(at)?;
+            if next & 0x8000_0000 == 0 {
+                return None;
+            }
+            let first = self.first.checked_add(at)?.checked_mul(self.pages)?;
+            out.extend((0..self.pages).map(|p| (first + p) * self.step));
+            at = (next & 0x7FFF_FFFF) as usize;
+        }
+        out.truncate(count);
+        Some(out)
+    }
+
     /// A folder's entries: (name, is a folder, length, first cluster), those deleted left out.
     fn folder(&self, start: u32, count: usize) -> Option<Vec<(String, bool, usize, u32)>> {
         let data = self.chain(start, count.min(4096) * 512)?;
@@ -140,6 +156,110 @@ fn ps2_files(raw: &[u8]) -> Option<HashMap<String, bool>> {
         }
     }
     Some(out)
+}
+
+/// The files of a card's saves and what they hold, by "folder/file" (PlayStation 2: every file in
+/// use; PlayStation: the save's own name). None: not a card, or one that cannot be read whole.
+pub fn card_files(raw: &[u8]) -> Option<BTreeMap<String, Vec<u8>>> {
+    let mut out = BTreeMap::new();
+    if ps1(raw) {
+        for (n, e) in ps1_entries(raw) {
+            // The blocks the save is in, each saying the next.
+            let (mut block, mut data) = (n, vec![]);
+            for _ in 0..15 {
+                data.extend_from_slice(raw.get(block * 8192..(block + 1) * 8192)?);
+                let f = &raw[block * 128..block * 128 + 128];
+                block = match u16::from_le_bytes([f[8], f[9]]) {
+                    0xffff => break,
+                    next if next < 15 => next as usize + 1,
+                    _ => return None,
+                };
+            }
+            out.insert(e, data);
+        }
+        return Some(out);
+    }
+    let c = Card::read(raw)?;
+    let root = u32_at(raw, 0x3C)?;
+    let count = u32_at(&c.chain(root, 512)?, 4)? as usize;
+    for (save, _, count, first) in c.folder(root, count)?.into_iter().filter(|e| e.1) {
+        for (f, _, len, first) in c.folder(first, count)?.into_iter().filter(|e| !e.1) {
+            out.insert(format!("{save}/{f}"), if len == 0 { vec![] } else { c.chain(first, len)? });
+        }
+    }
+    Some(out)
+}
+
+/// The same card, each save and file whose name starts with `old` starting with `new` (of the same
+/// length: a product code for another).
+pub fn card_renamed(raw: &[u8], old: &str, new: &str) -> Option<Vec<u8>> {
+    if old.len() != new.len() || old.is_empty() {
+        return None;
+    }
+    let mut out = raw.to_vec();
+    if ps1(raw) {
+        for (n, _) in ps1_entries(raw).into_iter().filter(|(_, e)| e.starts_with(old)) {
+            let f = &mut out[n * 128..n * 128 + 128];
+            f[10..10 + new.len()].copy_from_slice(new.as_bytes());
+            f[127] = f[..127].iter().fold(0, |a, b| a ^ b);
+        }
+        return Some(out);
+    }
+    let c = Card::read(raw)?;
+    // A block the console was replacing when it was cut off: it puts its own copy back at the next
+    // start, the old names with it.
+    let block = u16::from_le_bytes([*raw.get(0x2C)?, *raw.get(0x2D)?]) as usize;
+    if u32_at(raw, 0x44)? != u32::MAX
+        && u32_at(raw, (u32_at(raw, 0x44)? as usize).checked_mul(block * c.step)?).is_some_and(|w| w != u32::MAX)
+    {
+        return None;
+    }
+    let root = u32_at(raw, 0x3C)?;
+    let count = u32_at(&c.chain(root, 512)?, 4)? as usize;
+    let mut folders = vec![(root, count)];
+    folders.extend(c.folder(root, count)?.into_iter().filter(|e| e.1).map(|e| (e.3, e.2)));
+    for at in folders.into_iter().map(|(first, count)| c.pages_of(first, count.min(4096))).collect::<Option<Vec<_>>>()?.concat() {
+        let page = out.get_mut(at..at + c.page)?;
+        if page[64..].starts_with(old.as_bytes()) {
+            page[64..64 + new.len()].copy_from_slice(new.as_bytes());
+            let codes: Vec<u8> = page.as_chunks::<128>().0.iter().flat_map(correcting).collect();
+            if c.step > c.page {
+                out.get_mut(at + c.page..at + c.page + codes.len())?.copy_from_slice(&codes);
+            }
+        }
+    }
+    Some(out)
+}
+
+/// The three error-correcting bytes the console keeps for 128 bytes of a card.
+fn correcting(chunk: &[u8; 128]) -> [u8; 3] {
+    let odd = |x: u8| (x.count_ones() & 1) as u8;
+    let (mut col, mut a, mut b) = (0x77u8, 0x7fu8, 0x7fu8);
+    for (i, x) in chunk.iter().enumerate() {
+        for (bit, mask) in [(0, 0x55u8), (1, 0x33), (2, 0x0f), (4, 0xaa), (5, 0xcc), (6, 0xf0)] {
+            col ^= odd(x & mask) << bit;
+        }
+        if odd(*x) == 1 {
+            a ^= !(i as u8) & 0x7f;
+            b ^= i as u8;
+        }
+    }
+    [col, a, b]
+}
+
+/// A PlayStation memory card as emulators keep it.
+fn ps1(raw: &[u8]) -> bool {
+    raw.len() == 128 * 1024 && raw.starts_with(b"MC")
+}
+
+/// The first block of each save in use, and its name.
+fn ps1_entries(raw: &[u8]) -> Vec<(usize, String)> {
+    let entry = |n: usize| {
+        let f = &raw[n * 128..n * 128 + 128];
+        let name: Vec<u8> = f[10..31].iter().copied().take_while(|c| *c != 0).collect();
+        (f[0] == 0x51).then(|| (n, String::from_utf8_lossy(&name).into_owned()))
+    };
+    (1..=15).filter_map(entry).collect()
 }
 
 #[cfg(test)]

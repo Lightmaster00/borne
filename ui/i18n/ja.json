@@ -919,6 +919,8 @@
  "System files": "システムファイル",
  "The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment": "エフェクトを初めて描くとき：ゲームが待つ、低速の代用で描く、または一瞬省略します",
  "The game was cut off while saving. Your save from before is back: %1.": "セーブ中にゲームが中断されました。以前のセーブに戻しました：%1。",
+ "Your save from the other edition goes on here (%1).": "別の版（%1）のセーブの続きから遊べます。",
+ "This edition cannot read the save of the other one (%1): it keeps its own.": "この版は別の版（%1）のセーブを読み込めないため、自分のセーブを使います。",
  "The other stick is the Nunchuk's": "もう一方のスティックはヌンチャク用です",
  "this copy of the save is gone": "このセーブのコピーはもうありません",
  "this emulator takes no line of your own": "このエミュレーターには行を追加できません",

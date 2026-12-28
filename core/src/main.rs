@@ -36,6 +36,7 @@ mod diag;
 mod discover;
 mod discs;
 mod downloads;
+mod editions;
 mod elsewhere;
 mod emuinstall;
 mod emulators;

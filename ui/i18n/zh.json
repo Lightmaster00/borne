@@ -919,6 +919,8 @@
  "System files": "系统文件",
  "The first time an effect is drawn: the game waits for it, a slower stand-in is drawn, or it is left out for a moment": "首次绘制特效时：游戏等待、用较慢的替代效果绘制，或暂时不显示",
  "The game was cut off while saving. Your save from before is back: %1.": "游戏在存档时中断。已恢复之前的存档：%1。",
+ "Your save from the other edition goes on here (%1).": "已在此版本中继续使用另一版本（%1）的存档。",
+ "This edition cannot read the save of the other one (%1): it keeps its own.": "此版本无法读取另一版本（%1）的存档，将使用自己的存档。",
  "The other stick is the Nunchuk's": "另一个摇杆用于双节棍",
  "this copy of the save is gone": "此存档副本已不存在",
  "this emulator takes no line of your own": "此模拟器不支持自定义行",

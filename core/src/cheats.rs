@@ -632,6 +632,16 @@ pub fn ps2_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path, group_ke
 
 /// PCSX2's CRC of a PS2 disc image: the XOR of the 32-bit words of the program SYSTEM.CNF boots.
 pub fn ps2_crc(iso: &Path) -> Option<u32> {
+    let (_, elf) = ps2_program(iso)?;
+    Some(elf.chunks(4).fold(0u32, |acc, w| {
+        let mut b = [0u8; 4];
+        b[..w.len()].copy_from_slice(w);
+        acc ^ u32::from_le_bytes(b)
+    }))
+}
+
+/// The program a PS2 disc image starts: its name ("SLES_535.59") and its bytes.
+pub fn ps2_program(iso: &Path) -> Option<(String, Vec<u8>)> {
     use std::io::{Seek, SeekFrom};
     let mut f = std::fs::File::open(iso).ok()?;
     let mut read = |lba: u64, len: usize| -> Option<Vec<u8>> {
@@ -670,11 +680,7 @@ pub fn ps2_crc(iso: &Path) -> Option<u32> {
     let elf_name = boot.rsplit(['\\', ':']).next()?.split(';').next()?.to_uppercase();
     let (elf_lba, elf_len) = find(&root, &elf_name)?;
     let elf = read(elf_lba, elf_len.min(64 << 20))?;
-    Some(elf.chunks(4).fold(0u32, |acc, w| {
-        let mut b = [0u8; 4];
-        b[..w.len()].copy_from_slice(w);
-        acc ^ u32::from_le_bytes(b)
-    }))
+    Some((elf_name, elf))
 }
 
 // ---------- Switch ----------
