@@ -100,6 +100,19 @@ jobs:
             sleep 3
           done
           [ "${n:-0}" -ge 36 ] || { echo "::error::RomM scanned $n ROMs, 36 expected"; docker logs romm | tail -80; exit 1; }
+          # A game is listed before its files are: each has one or more once the scan is over.
+          for i in $(seq 1 60); do
+            left=$(python3 - <<'PY'
+          import base64, json, urllib.request
+          def get(p):
+              r = urllib.request.Request("http://127.0.0.1:8080" + p, headers={"Authorization": "Basic " + base64.b64encode(b"light:borne-dev").decode()})
+              return json.load(urllib.request.urlopen(r, timeout=30))
+          print(sum(not get(f"/api/roms/{x['id']}").get("files") for x in get("/api/roms?limit=200")["items"]))
+          PY
+            )
+            [ "$left" = 0 ] && { echo "every game has its files"; break; }
+            echo "$left game(s) without files yet"; sleep 2
+          done
       - name: Covers (plain pictures, the test library has no metadata provider)
         run: python3 scripts/romm-dev/add_covers.py http://127.0.0.1:8080 light borne-dev
       - name: Borne against RomM
