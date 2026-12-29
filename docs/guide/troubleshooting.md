@@ -46,6 +46,7 @@ Start with **Settings → Overview**: it lists what Borne knows is missing.
 
 | What you see | What to do |
 |---|---|
+| RomM lists no game file for this title | RomM 5.4 can leave a game without its files when it finds only a cover for it (`Error scanning ROM … 'name'` in its log): update RomM to 5.5 or later, then scan the console again |
 | Not enough disk space | **Settings → Games and saves → Storage** |
 | Corrupted file, twice | The file on RomM is damaged: replace it there, scan, then **retry from scratch** |
 | RomM cannot find the file on its disk | Scan the library in RomM |
