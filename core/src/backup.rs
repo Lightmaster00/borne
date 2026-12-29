@@ -28,10 +28,33 @@ fn secret_key(key: &str) -> bool {
     ["token", "password", "secret", "parent_code"].iter().any(|w| k.contains(w))
 }
 
-/// A setting that belongs to this machine alone (when its weekly copy was made, its screen's
-/// shape): another machine's value would be wrong here.
+/// What belongs to this machine alone, or to this moment: when its weekly copy was made, its screen's
+/// shape, the emulators installed, and above all where each save stands with RomM. Those of an
+/// older day, or of another machine, would be a lie: a save thought already here, or already sent.
+const OF_THIS_MACHINE: &[&str] = &[
+    "backup_at",
+    "hygiene_at",
+    "screen.",
+    "savesync.",
+    "saveowner.",
+    "edition.",
+    "elsewhere.",
+    "playing.",
+    "playq.",
+    "sync.",
+    "netcache.",
+    "redownloaded.",
+    "emu_install.",
+    "emu_failed.",
+    "romm_collections.",
+    "favourites_joined.",
+    "favourites_denied.",
+    "steam_shortcut",
+    "migrated.",
+];
+
 fn machine_key(key: &str) -> bool {
-    key == "backup_at" || key.starts_with("screen.")
+    OF_THIS_MACHINE.iter().any(|k| key.starts_with(k))
 }
 
 /// A setting a backup may only make stricter: a child's limits come back where the profile has
@@ -42,7 +65,8 @@ fn import_allowed(db: &Db, key: &str) -> bool {
     if secret_key(key) || machine_key(key) || key.starts_with("netplay.") {
         return false;
     }
-    if key.starts_with("kid.") {
+    // Whose Borne it is now stays: a child's profile is left with the code only.
+    if key.starts_with("kid.") || key == "active_profile" {
         return db.setting(key).is_none();
     }
     true
@@ -54,8 +78,12 @@ const MAX_ENTRY: u64 = 8 << 20;
 
 /// The archive's files, in order: the manifest, then one JSON per domain.
 fn domains(db: &Db) -> Vec<(String, Vec<u8>)> {
-    let settings: Map<String, Value> =
-        db.settings_with_prefix("").into_iter().filter(|(k, _)| !secret_key(k)).map(|(k, v)| (k, Value::String(v))).collect();
+    let settings: Map<String, Value> = db
+        .settings_with_prefix("")
+        .into_iter()
+        .filter(|(k, _)| !secret_key(k) && !machine_key(k))
+        .map(|(k, v)| (k, Value::String(v)))
+        .collect();
     let profiles: Vec<Value> = db
         .profiles()
         .iter()
@@ -153,6 +181,11 @@ pub fn import_bytes(db: &Db, data: &[u8]) -> Result<(), String> {
         for (k, v) in settings {
             if import_allowed(db, k) {
                 if let Some(s) = v.as_str() {
+                    // A profile's token belongs to its server: another one asks to pair again, those
+                    // the backup does not know too.
+                    if k == "romm_url" && db.setting(k).is_some_and(|now| now != s) {
+                        db.profiles().iter().for_each(|p| db.set_unpaired(&p.id));
+                    }
                     db.set_setting(k, s);
                 }
             }
@@ -309,6 +342,41 @@ mod tests {
         assert_eq!(dst.setting("netplay.p1"), None);
         assert_eq!(dst.setting("screen.w").as_deref(), Some("1920"));
         assert_eq!(dst.setting("ui_lang").as_deref(), Some("fr"));
+    }
+
+    /// Last month's backup restored today, or here one of another machine: where each save stands with
+    /// RomM is not in it, nor taken from one made by an earlier Borne; nobody's token goes to
+    /// another server; and a child stays in its profile.
+    #[test]
+    fn a_backup_says_nothing_of_where_the_saves_stand() {
+        let state = ["savesync.p1.4.saves.G.srm", "edition.p1.4", "playing.p1", "saveowner.pcsx2", "emu_install.pcsx2", "playq.p1"];
+        let db = Db::memory();
+        state.iter().for_each(|k| db.set_setting(k, "then"));
+        db.set_setting("romm_url", "https://other.example");
+        db.set_setting("active_profile", "parent");
+        let settings: Map<String, Value> = db.settings_with_prefix("").into_iter().map(|(k, v)| (k, Value::String(v))).collect();
+        let kept: Value = serde_json::from_slice(&domains(&db)[1].1).unwrap();
+        assert!(state.iter().all(|k| kept[*k].is_null()), "{kept}");
+
+        // One an earlier Borne made, with everything in it.
+        let mut buf = Vec::new();
+        let mut w = zip::ZipWriter::new(std::io::Cursor::new(&mut buf));
+        for (name, v) in [("manifest.json", json!({ "format": 1 })), ("settings.json", Value::Object(settings))] {
+            w.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+            w.write_all(v.to_string().as_bytes()).unwrap();
+        }
+        w.finish().unwrap();
+        let here = Db::memory();
+        state.iter().for_each(|k| here.set_setting(k, "now"));
+        here.set_setting("romm_url", "https://romm.example");
+        here.set_setting("active_profile", "child");
+        here.add_profile("child", "Zoé").unwrap();
+        here.set_paired("child", "zoe", 2, "d");
+        import_bytes(&here, &buf).unwrap();
+        assert!(state.iter().all(|k| here.setting(k).as_deref() == Some("now")));
+        assert_eq!(here.setting("active_profile").as_deref(), Some("child"));
+        assert_eq!(here.setting("romm_url").as_deref(), Some("https://other.example"));
+        assert!(!here.profile("child").unwrap().paired);
     }
 
     /// An entry far larger than any backup's is refused, not read into memory.

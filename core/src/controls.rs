@@ -102,12 +102,26 @@ pub fn choose_players(group: &str, places: Option<Vec<usize>>) {
     *CHOSEN.lock().unwrap_or_else(|e| e.into_inner()) = places.map(|p| (group.to_string(), p));
 }
 
+/// The number SDL gives each pad ("SDL-1" in PCSX2 and DuckStation), from the pads' system names:
+/// in their order, but Steam's virtual pads carry their own ("Microsoft X-Box 360 pad 1"), which is
+/// not 0 when Steam holds, or held, another.
+fn sdl_numbers(names: &[&str]) -> Vec<usize> {
+    let mut taken: Vec<usize> = vec![];
+    for name in names {
+        let steams = name.strip_prefix("Microsoft X-Box 360 pad ").and_then(|n| n.trim().parse::<usize>().ok());
+        let free = || (0..).find(|n| !taken.contains(n)).unwrap_or(0);
+        let number = steams.filter(|n| !taken.contains(n)).unwrap_or_else(free);
+        taken.push(number);
+    }
+    taken
+}
+
 /// The players, each with its pad's place among every pad connected (Steam's hidden ones too):
 /// RetroArch reads the pads itself and numbers them all.
 pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::PadRef, usize)> {
-    let (all, all_guids, ids, last, mirrors) = {
+    let (all, all_guids, ids, names, last, mirrors) = {
         let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
-        (s.pads.clone(), s.guids.clone(), s.ids.clone(), s.last, s.mirrors.clone())
+        (s.pads.clone(), s.guids.clone(), s.ids.clone(), s.os_names.clone(), s.last, s.mirrors.clone())
     };
     // Started from Steam, the emulators do not see the pads Steam hides (they play through its
     // virtual pad): those are left out, and the numbering is that of the pads they see.
@@ -118,6 +132,7 @@ pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::Pa
     if pads.is_empty() {
         return vec![];
     }
+    let numbers = sdl_numbers(&visible.iter().map(|i| names.get(*i).map(String::as_str).unwrap_or("")).collect::<Vec<_>>());
     // The pad in the player's hands (among those seen); when Steam hides it, Steam's virtual pad
     // (vendor 0x28de) stands for it.
     let last = last
@@ -148,7 +163,7 @@ pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::Pa
         .map(|i| {
             (
                 crate::gamesettings::PadRef {
-                    index: i,
+                    index: numbers[i],
                     name: pads[i].clone(),
                     guid: guids.get(i).cloned(),
                     rank: pads[..=i].iter().filter(|n| **n == pads[i]).count(),
@@ -505,7 +520,24 @@ fn name_ok(b: &str) -> Option<&'static str> {
 
 /// The button the player wants for the PlayStation's cross, on a Nintendo pad behind Steam: "a" or
 /// "b" (bottom or right, as the emulators hear it), "later" when the question was left.
-const CROSS: &str = "controls.cross";
+const CROSS: &str = "controls.cross.raw";
+
+/// The answers and swaps of before: they were made while some emulators' SDL swapped the buttons a
+/// second time (`neutral_note`), and would now be wrong. Dropped once.
+const CROSS_BEFORE: &str = "controls.cross";
+
+pub fn forget_old_cross(app: &Shared) {
+    if app.db.setting(CROSS_BEFORE).is_none_or(|v| v.is_empty()) || !nintendo_behind_steam(app) {
+        return;
+    }
+    for c in ["psx", "ps", "ps2", "ps3", "psp"] {
+        if own(app, &console_group(c), "face").as_deref() == Some("swap") {
+            app.db.set_setting(&key(&console_group(c), "face"), "");
+        }
+    }
+    app.db.set_setting(CROSS_BEFORE, "");
+    app.db.log("controls", "PlayStation buttons: the old answer is dropped, they are put in their places");
+}
 
 fn is_playstation(app: &Shared, group: &str) -> bool {
     let c = if let Some(c) = group.strip_prefix("@console:") { Some(c.to_string()) } else { console_of(app, group) };
@@ -520,9 +552,13 @@ fn nintendo_behind_steam(app: &Shared) -> bool {
     s.ids.iter().any(|x| x.0 == 0x28de) && (crate::pad::steam_hidden().iter().any(|x| x.0 == 0x057e) || s.ids.iter().any(|x| x.0 == 0x057e))
 }
 
-/// Whether to ask, before this game, which button is the cross.
+/// Whether to ask, before this game, which button is the cross: only when no press was heard on
+/// both the pad and Steam's own, which says how Steam lays it out.
 pub fn asks_cross(app: &Shared, group: &str) -> bool {
-    app.db.setting(CROSS).is_none_or(|c| c.is_empty()) && is_playstation(app, group) && nintendo_behind_steam(app)
+    !crate::pad::steam_layout_seen()
+        && app.db.setting(CROSS).is_none_or(|c| c.is_empty())
+        && is_playstation(app, group)
+        && nintendo_behind_steam(app)
 }
 
 /// The player's answer: the button pressed, or "later" (not asked again; Settings has it).
@@ -764,6 +800,58 @@ mod tests {
         assert!(values("map.a").contains(&"select".to_string()));
         assert_eq!(keys().len(), 16);
         assert!(values("nope").is_empty());
+    }
+
+    /// Seen on a console: Steam's only pad was its number 1, the emulator listened to number 0, and no
+    /// button did anything.
+    #[test]
+    fn steams_pads_carry_their_own_number() {
+        assert_eq!(sdl_numbers(&["Pro Controller", "DualSense"]), [0, 1]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 0"]), [0]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 1"]), [1]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 1", "Microsoft X-Box 360 pad 0"]), [1, 0]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 1", "DualSense"]), [1, 0]);
+        assert_eq!(sdl_numbers(&["DualSense", "Microsoft X-Box 360 pad 0"]), [0, 1], "taken already");
+        // A real pad of that name has no number.
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad"]), [0]);
+
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        {
+            let mut p = app.pads.lock().unwrap();
+            p.pads = vec!["Steam Virtual Gamepad".into()];
+            p.ids = vec![(0x28de, 0x11ff)];
+            p.guids = vec!["03000000de280000ff11000001000000".into()];
+            p.os_names = vec!["Microsoft X-Box 360 pad 1".into()];
+        }
+        let players = players(&app, "g");
+        assert_eq!((players.len(), players[0].index), (1, 1));
+        let (data, src) = (d.path().join("pcsx2"), |b: &str| BUTTONS.iter().find(|x| x.0 == b).map(|x| x.0));
+        std::fs::create_dir_all(data.join("PCSX2/inis")).unwrap();
+        crate::gamesettings::controllers_as("pcsx2", &data, d.path(), &players, &src, "", false).unwrap();
+        let ini = std::fs::read_to_string(data.join("PCSX2/inis/PCSX2.ini")).unwrap();
+        assert!(ini.contains("Cross = SDL-1/FaceSouth") && !ini.contains("SDL-0"), "{ini}");
+    }
+
+    /// Answered while an emulator's SDL swapped the buttons once more: the answer, and the swap made
+    /// by hand to get round it, are dropped once, and only behind Steam.
+    #[test]
+    fn the_old_answer_is_dropped_once() {
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        let ps2 = console_group("ps2");
+        app.db.set_setting(CROSS_BEFORE, "a");
+        app.db.set_setting(&key(&ps2, "face"), "swap");
+        forget_old_cross(&app);
+        assert_eq!(own(&app, &ps2, "face").as_deref(), Some("swap"), "an ordinary pad: a choice of the player's");
+        app.pads.lock().unwrap().ids = vec![(0x057e, 0x2009), (0x28de, 0x11ff)];
+        forget_old_cross(&app);
+        assert_ne!(own(&app, &ps2, "face").as_deref(), Some("swap"));
+        // Steam lays it out by the letters: the bottom button (its B) is the cross.
+        assert!(sources(&app, &ps2).contains(&("a", Some("b"))));
+        app.db.set_setting(&key(&ps2, "face"), "swap");
+        forget_old_cross(&app);
+        assert_eq!(own(&app, &ps2, "face").as_deref(), Some("swap"), "made since: kept");
     }
 
     /// A Switch Pro Controller behind Steam: whatever Steam does with its buttons, the one the

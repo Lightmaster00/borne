@@ -207,7 +207,12 @@ pub fn start_sync(app: &Shared) {
     std::thread::Builder::new()
         .name("borne-sync".into())
         .spawn(move || {
-            let result = sync(&app);
+            // The profile it is for: another may be chosen before it ends.
+            let who = app.active_profile().map(|p| p.id);
+            // A panic (a picture no reader expects…) must not leave it "running": there would be no
+            // other sync until Borne is started again.
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| sync(&app)))
+                .unwrap_or_else(|_| Err(RommError::Parse("the sync stopped on an internal error".into())));
             let mut s = app.sync.lock().unwrap_or_else(|e| e.into_inner());
             s.running = false;
             match result {
@@ -222,8 +227,8 @@ pub fn start_sync(app: &Shared) {
                         app.set_online(false);
                     }
                     if matches!(e, RommError::Unauthorized) {
-                        if let Some(p) = app.active_profile() {
-                            app.db.set_unpaired(&p.id);
+                        if let Some(p) = &who {
+                            app.db.set_unpaired(p);
                             app.emit(serde_json::json!({ "type": "profiles", "profiles": app.db.profiles() }));
                         }
                     }
@@ -232,6 +237,11 @@ pub fn start_sync(app: &Shared) {
                 }
             }
             app.emit(serde_json::json!({ "type": "sync", "sync": s.clone() }));
+            drop(s);
+            // Another profile opened meanwhile, whose own sync was refused: now.
+            if who.is_some() && app.active_profile().is_some_and(|p| p.paired && Some(p.id) != who) {
+                start_sync(&app);
+            }
         })
         .expect("sync thread");
 }

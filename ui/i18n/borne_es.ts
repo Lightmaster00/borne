@@ -1860,6 +1860,14 @@
         <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
         <translation>Borne no puede adaptar esta partida a esta versión: recupérala desde la versión que la escribió</translation>
     </message>
+    <message>
+        <source>this file is not a certificate (.crt, .pem or .cer)</source>
+        <translation>este archivo no es un certificado (.crt, .pem o .cer)</translation>
+    </message>
+    <message>
+        <source>this certificate is not the one of the server's authority</source>
+        <translation>este certificado no es el de la autoridad del servidor</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -5198,6 +5206,10 @@
         <source>You went on from your save of the other version (%1).</source>
         <translation>Has continuado tu partida de la otra versión (%1).</translation>
     </message>
+    <message>
+        <source>Deleting this profile asks the parent code.</source>
+        <translation>Eliminar este perfil pide el código parental.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -8039,6 +8051,26 @@
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Type the file's path</source>
+        <translation>Escribir la ruta del archivo</translation>
+    </message>
+    <message>
+        <source>Choose the server's certificate</source>
+        <translation>Elige el certificado del servidor</translation>
+    </message>
+    <message>
+        <source>Copy the file of the authority that signed it to this computer's Downloads folder (with Caddy: root.crt), then choose it here. Only choose a file from your own server.</source>
+        <translation>Copia el archivo de la autoridad que lo firmó en la carpeta Descargas de este ordenador (con Caddy: root.crt) y elígelo aquí. Elige solo un archivo de tu propio servidor.</translation>
+    </message>
+    <message>
+        <source>Path of the certificate</source>
+        <translation>Ruta del certificado</translation>
+    </message>
+    <message>
+        <source>This computer does not know who signed the certificate of %1.</source>
+        <translation>Este ordenador no sabe quién firmó el certificado de %1.</translation>
     </message>
 </context>
 <context>

@@ -35,6 +35,15 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             }
         }
         (Method::Delete, ["api", "v1", "profiles", id]) => {
+            // From a child's profile, or a child's own: the parent code (`?code=`, Qt sends no body
+            // with a DELETE), or deleting it
+            // would be the way out of it.
+            let child = |p: &str| crate::kids::limits(app, p).is_some();
+            if (child(id) || app.active_profile().is_some_and(|a| child(&a.id)))
+                && !crate::kids::unlocked(app, super::query(q, "code").as_deref())
+            {
+                return err(req, 403, "parent code needed");
+            }
             // The profile's saves (profiles/<id> directory) are kept on disk; its token and its
             // netplay key go with it.
             secrets::delete(&app.paths, id);
@@ -43,6 +52,7 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                 if app.db.setting("active_profile").as_deref() == Some(*id) {
                     app.db.delete_setting("active_profile");
                 }
+                crate::kids::set(app, id, None);
                 app.emit(json!({ "type": "profiles", "profiles": app.db.profiles() }));
                 ok(req, json!({ "deleted": id }))
             } else {

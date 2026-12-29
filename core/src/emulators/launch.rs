@@ -370,14 +370,13 @@ pub(super) fn command(
     // real ones hidden by Steam). The virtual pad is shown whatever.
     if std::env::var_os("SteamVirtualGamepadInfo").is_some() || std::env::var_os("SDL_GAMECONTROLLER_IGNORE_DEVICES").is_some() {
         cmd.env("SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD", "1");
-        if let Found::Flatpak(_) = found {
-            // The note itself, where the sandbox can read it (its /tmp is its own).
-            if let Some(info) = std::env::var_os("SteamVirtualGamepadInfo") {
-                let from = PathBuf::from(&info);
-                let to = app.paths.profiles().join("steam-virtual-gamepads.txt");
-                if std::fs::copy(&from, &to).is_ok() {
-                    cmd.env("SteamVirtualGamepadInfo", &to);
-                }
+        // The note itself, where a sandbox can read it too (its /tmp is its own), and neutral.
+        cmd.env_remove("SteamVirtualGamepadInfo");
+        let note = std::env::var_os("SteamVirtualGamepadInfo").and_then(|f| std::fs::read_to_string(f).ok());
+        if let Some(note) = note {
+            let to = app.paths.profiles().join("steam-virtual-gamepads.txt");
+            if crate::paths::write_atomic(&to, neutral_note(&note)).is_ok() {
+                cmd.env("SteamVirtualGamepadInfo", &to);
             }
         }
     }
@@ -1231,5 +1230,27 @@ mod sandbox_tests {
         let link = root.join("links/Game.cci");
         std::os::unix::fs::symlink(&discs[0], &link).unwrap();
         assert_eq!(super::game_dirs(&link), vec![root.join("links"), root.join("one")]);
+    }
+}
+/// Steam's note about its virtual pads, a Switch controller said to be an ordinary one. Told it is
+/// Nintendo's, SDL (3.2.10 and later) swaps A and B, X and Y back to their places by itself, and
+/// SDL before that does not: which buttons an emulator heard depended on the SDL it was built with,
+/// and Borne, which puts them in their places, put them wrong again. As it is, no SDL swaps.
+fn neutral_note(note: &str) -> String {
+    let line = |l: &str| match l.trim_end().split_once('=') {
+        Some(("type", t)) if t.starts_with("switch") || t.starts_with("joycon") => "type=xbox360".to_string(),
+        _ => l.to_string(),
+    };
+    note.lines().map(line).collect::<Vec<_>>().join("\n") + "\n"
+}
+
+#[cfg(test)]
+mod tests {
+    /// SDL, told of a Switch controller behind Steam, would swap its buttons once more.
+    #[test]
+    fn steams_note_names_no_switch_controller() {
+        let note = "[slot 0]\nname=Nintendo Switch Pro Controller\nVID=0x057e\nPID=0x2009\ntype=switchpro\nhandle=1\n[slot 1]\nname=DualSense\ntype=ps5\n[slot 2]\ntype=joyconpair\n";
+        let to = super::neutral_note(note);
+        assert_eq!(to, note.replace("switchpro", "xbox360").replace("joyconpair", "xbox360"));
     }
 }

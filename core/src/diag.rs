@@ -263,7 +263,12 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
         }
         let _ = writeln!(r, "steam hides: {:?}", crate::pad::steam_hidden());
         let _ = writeln!(r, "the same controller twice (places left out): {:?}", p.mirrors);
-        let _ = writeln!(r, "steam lays a Nintendo pad out by: {}", if crate::pad::steam_by_letters() { "letters" } else { "place" });
+        let _ = writeln!(
+            r,
+            "steam lays a Nintendo pad out by: {}",
+            if crate::pad::steam_by_letters() { "letters" } else { "place" }.to_string()
+                + if crate::pad::steam_layout_seen() { " (seen)" } else { " (supposed)" }
+        );
     }
     // The buttons the PlayStation 2's emulator was given last, as it reads them.
     let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());

@@ -48,13 +48,35 @@ Item {
         theme: start.win.theme
         brandShown: !start.win.onboarding
         canCancel: !!(start.win.status && start.win.status.server_url)
-        function connect(url) {
+        function connect(url, certificate) {
             busy = true
-            start.win.api("POST", "/api/v1/server", { url: url }, function (r, err) {
+            start.win.api("POST", "/api/v1/server", certificate ? { url: url, certificate: certificate } : { url: url }, function (r, err, xhr) {
                 start.setup.busy = false
-                if (err) { start.setup.error = err; return }
+                if (err) {
+                    start.setup.error = err
+                    if (start.win.coreError(xhr).indexOf("certificate") >= 0) start.setup.askCertificate(url, certificate ? err : "")
+                    return
+                }
                 start.toasts.show(qsTr("Connected to RomM (%1).").arg(r.url), "ok")
                 start.win.showProfiles()
+            })
+        }
+        // A server with a certificate made at home (Caddy, one's own authority): the file of that
+        // authority chosen among those found on this computer, or typed.
+        function askCertificate(url, why) {
+            busy = true
+            start.win.api("GET", "/api/v1/server/certificates", null, function (r) {
+                start.setup.busy = false
+                if (start.win.view !== "server") return
+                const items = (r && r.certificates ? r.certificates : []).map(c => ({ id: "file:" + c.path, label: c.name, detail: c.folder }))
+                items.push({ id: "type", label: qsTr("Type the file's path") })
+                items.push({ id: "no", label: qsTr("Cancel") })
+                start.menu.open(qsTr("Choose the server's certificate"),
+                                (why || qsTr("This computer does not know who signed the certificate of %1.").arg(url)) + "\n" + qsTr("Copy the file of the authority that signed it to this computer's Downloads folder (with Caddy: root.crt), then choose it here. Only choose a file from your own server."),
+                                items, function (c) {
+                    if (c === "type") start.win.askText(qsTr("Path of the certificate"), "", function (p) { start.setup.connect(url, p) }, "/home/…/root.crt")
+                    else if (c && c.indexOf("file:") === 0) start.setup.connect(url, c.slice(5))
+                })
             })
         }
         onSubmit: (url) => {

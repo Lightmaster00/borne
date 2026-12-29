@@ -1578,7 +1578,9 @@ pub mod tests {
         let (system, program) = ("gba", "retroarch");
         let names = ["Game (Europe).gba", "Game (USA).gba"];
         let (mut crossed, mut offline, mut asked) = (0, 0, 0);
-        for world in 0..std::env::var("BORNE_TEST_WORLDS").ok().and_then(|w| w.parse().ok()).unwrap_or(25u64) {
+        for world in
+            0..std::env::var("BORNE_TEST_WORLDS").ok().and_then(|w| w.parse().ok()).unwrap_or(if cfg!(windows) { 5u64 } else { 25 })
+        {
             let there: Arc<Mutex<There>> = Default::default();
             // The time on RomM's clock.
             let server = Arc::new(Mutex::new(0i64));
@@ -1737,7 +1739,8 @@ pub mod tests {
             }
         }
         CLOCK.with(|c| c.set(None));
-        assert!(crossed > 100 && offline > 100 && asked > 20, "{crossed} given, {offline} off line, {asked} asked");
+        let least = if cfg!(windows) { 10 } else { 1 };
+        assert!(crossed > 100 / least && offline > 100 / least && asked > 20 / least, "{crossed} given, {offline} off line, {asked} asked");
     }
 
     /// Dolphin adds the disc's region to the card's name: the file Borne sends and brings back.

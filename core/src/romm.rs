@@ -149,13 +149,14 @@ fn status_error(code: u16, body: &str) -> RommError {
     RommError::Http(code, detail)
 }
 
+/// How the refusal of a certificate begins.
+const NOT_TRUSTED: &str = "the server's HTTPS certificate is not trusted by this system";
+
 fn map_transport(e: ureq::Error) -> RommError {
     let text = e.to_string();
     let lower = text.to_ascii_lowercase();
     if lower.contains("certificate") || lower.contains("unknownissuer") || lower.contains("invalidcertificate") {
-        return RommError::Offline(format!(
-            "the server's HTTPS certificate is not trusted by this system; install its certificate authority or use http ({text})"
-        ));
+        return RommError::Offline(format!("{NOT_TRUSTED}; install its certificate authority or use http ({text})"));
     }
     if matches!(e, ureq::Error::Timeout(_)) {
         return RommError::Offline(format!("the server took too long to answer ({text})"));
@@ -190,41 +191,241 @@ pub fn tls() -> ureq::tls::TlsConfig {
 
 /// The three kinds of connection to RomM, made once and shared by every client: their pools keep
 /// connections (and TLS sessions) open, instead of a handshake per request.
-fn agents() -> &'static (ureq::Agent, ureq::Agent, ureq::Agent) {
-    static AGENTS: std::sync::OnceLock<(ureq::Agent, ureq::Agent, ureq::Agent)> = std::sync::OnceLock::new();
-    AGENTS.get_or_init(|| {
-        let api = ureq::Agent::config_builder()
-            .http_status_as_error(false)
-            .timeout_connect(Some(Duration::from_secs(5)))
-            .timeout_global(Some(Duration::from_secs(30)))
-            .user_agent(concat!("Borne/", env!("CARGO_PKG_VERSION")))
-            .tls_config(tls())
-            .build()
-            .into();
-        let list = ureq::Agent::config_builder()
-            .http_status_as_error(false)
-            .timeout_connect(Some(Duration::from_secs(10)))
-            .timeout_global(Some(Duration::from_secs(180)))
-            .user_agent(concat!("Borne/", env!("CARGO_PKG_VERSION")))
-            .tls_config(tls())
-            .build()
-            .into();
-        // Long downloads: no global timeout, but bounded connection and first response.
-        let dl = ureq::Agent::config_builder()
-            .http_status_as_error(false)
-            .timeout_connect(Some(Duration::from_secs(10)))
-            .timeout_recv_response(Some(Duration::from_secs(30)))
-            .user_agent(concat!("Borne/", env!("CARGO_PKG_VERSION")))
-            .tls_config(tls())
-            .build()
-            .into();
-        (api, list, dl)
-    })
+#[derive(Clone)]
+struct Agents {
+    api: ureq::Agent,
+    /// Catalog pages: RomM can take a long time to serialize a page of a large library.
+    list: ureq::Agent,
+    dl: ureq::Agent,
+}
+
+impl Agents {
+    fn new(tls: ureq::tls::TlsConfig) -> Self {
+        let base = |connect| {
+            ureq::Agent::config_builder()
+                .http_status_as_error(false)
+                .timeout_connect(Some(Duration::from_secs(connect)))
+                .user_agent(concat!("Borne/", env!("CARGO_PKG_VERSION")))
+                .tls_config(tls.clone())
+        };
+        Self {
+            api: base(5).timeout_global(Some(Duration::from_secs(30))).build().into(),
+            list: base(10).timeout_global(Some(Duration::from_secs(180))).build().into(),
+            // Long downloads: no global timeout, but bounded connection and first response.
+            dl: base(10).timeout_recv_response(Some(Duration::from_secs(30))).build().into(),
+        }
+    }
+
+    /// Trusting what this computer trusts.
+    fn system() -> &'static Self {
+        static SYSTEM: std::sync::OnceLock<Agents> = std::sync::OnceLock::new();
+        SYSTEM.get_or_init(|| Self::new(tls()))
+    }
+
+    fn home() -> Option<Self> {
+        HOME.read().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+}
+
+/// The connections to a RomM whose certificate's authority was chosen in Borne: that authority
+/// alone is trusted, and for that server alone.
+static HOME: std::sync::RwLock<Option<Agents>> = std::sync::RwLock::new(None);
+
+fn set_home(agents: Option<Agents>) {
+    *HOME.write().unwrap_or_else(|e| e.into_inner()) = agents;
+}
+
+const MAX_CERTIFICATE: u64 = 1 << 20;
+
+/// The connections trusting the certificates of this file (PEM, one or several, or DER).
+fn trusting(data: &[u8]) -> std::result::Result<Agents, String> {
+    use ureq::tls::{parse_pem, Certificate, PemItem, RootCerts, TlsConfig};
+    let mut certs: Vec<Certificate<'static>> = parse_pem(data)
+        .filter_map(|item| match item {
+            Ok(PemItem::Certificate(c)) => Some(c),
+            _ => None,
+        })
+        .collect();
+    // DER: one ASN.1 sequence, its length on two bytes, holding another.
+    if certs.is_empty() && data.len() > 128 && data[..2] == [0x30, 0x82] && data[4] == 0x30 {
+        certs.push(Certificate::from_der(data).to_owned());
+    }
+    if certs.is_empty() {
+        return Err("this file is not a certificate (.crt, .pem or .cer)".into());
+    }
+    Ok(Agents::new(TlsConfig::builder().root_certs(RootCerts::from(certs)).build()))
+}
+
+fn read_certificate(path: &std::path::Path) -> std::result::Result<Vec<u8>, String> {
+    let mut data = vec![];
+    std::fs::File::open(path)
+        .and_then(|f| f.take(MAX_CERTIFICATE).read_to_end(&mut data))
+        .map_err(|_| "this file cannot be found".to_string())?;
+    Ok(data)
+}
+
+/// At start: the certificate chosen before, if any.
+pub fn load_certificate(paths: &crate::paths::Paths) {
+    if let Ok(agents) = read_certificate(&paths.certificate()).and_then(|d| trusting(&d)) {
+        set_home(Some(agents));
+    }
+}
+
+/// The certificate files a player may have put on this computer: in the home folder and the folders
+/// just under it (Downloads, Desktop, whatever their names here), the last ones first.
+pub fn certificate_files(home: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let entries =
+        |d: &std::path::Path| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()).take(5000).collect::<Vec<_>>();
+    let here = entries(home);
+    let hidden = |p: &std::path::Path| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.'));
+    let folders: Vec<_> = here.iter().filter(|p| p.is_dir() && !p.is_symlink() && !hidden(p)).cloned().collect();
+    let mut found: Vec<_> = here
+        .into_iter()
+        .chain(folders.iter().flat_map(|d| entries(d)))
+        .filter(|p| p.extension().is_some_and(|e| ["crt", "pem", "cer", "der"].iter().any(|x| e.eq_ignore_ascii_case(x))))
+        .filter(|p| p.is_file() && read_certificate(p).is_ok_and(|d| trusting(&d).is_ok()))
+        .map(|p| (std::fs::metadata(&p).and_then(|m| m.modified()).ok(), p))
+        .collect();
+    found.sort_by(|a, b| b.cmp(a));
+    found.into_iter().map(|f| f.1).take(20).collect()
+}
+
+/// The server at the address typed (`find`), trusted as this computer does, else with the
+/// certificate given, or the one chosen before. The one that worked is kept in Borne's folder.
+pub fn connect(
+    paths: &crate::paths::Paths,
+    typed: &str,
+    certificate: Option<&std::path::Path>,
+) -> std::result::Result<(String, String), String> {
+    let refused = |r: &Result<(String, String)>| matches!(r, Err(RommError::Offline(e)) if e.contains(NOT_TRUSTED));
+    let first = find(typed, Agents::system());
+    if !refused(&first) {
+        if first.is_ok() {
+            set_home(None);
+            let _ = std::fs::remove_file(paths.certificate());
+        }
+        return first.map_err(|e| e.to_string());
+    }
+    let Some(file) = certificate else {
+        return match Agents::home().map(|a| find(typed, &a)) {
+            Some(Ok(found)) => Ok(found),
+            _ => first.map_err(|e| e.to_string()),
+        };
+    };
+    let data = read_certificate(file)?;
+    let agents = trusting(&data)?;
+    let found = find(typed, &agents);
+    if refused(&found) {
+        return Err("this certificate is not the one of the server's authority".into());
+    }
+    let found = found.map_err(|e| e.to_string())?;
+    crate::paths::write_atomic(paths.certificate(), &data).map_err(|e| e.to_string())?;
+    set_home(Some(agents));
+    Ok(found)
+}
+
+/// The RomM server at the address typed: the address to keep, and its version. A server behind a proxy
+/// (Caddy, Nginx…) often sends http to https: only questions follow such an answer, neither the
+/// pairing nor the profile's token do, so the address kept is the one it leads to. Typed without
+/// http:// or https://, both are tried.
+fn find(typed: &str, agents: &Agents) -> Result<(String, String)> {
+    let url = normalize_url(typed).map_err(RommError::Parse)?;
+    let first = Client::with(&url, None, agents.clone()).heartbeat_at();
+    if typed.contains("://") || first.is_ok() {
+        return first;
+    }
+    let secure = Client::with(&url.replacen("http://", "https://", 1), None, agents.clone()).heartbeat_at();
+    match secure {
+        // Its certificate is what is wrong: worth more than http's "connection refused".
+        Err(RommError::Offline(e)) if e.contains(NOT_TRUSTED) => Err(RommError::Offline(e)),
+        Err(_) => first,
+        found => found,
+    }
+}
+
+/// A transfer read with patience, not without end: a connection gone without a word (the Wi-Fi
+/// lost, the computer or the server asleep) would leave its reader waiting for days. Nothing
+/// received for `QUIET`: an error.
+pub struct Steady {
+    parts: std::sync::mpsc::Receiver<std::io::Result<Vec<u8>>>,
+    part: Vec<u8>,
+    at: usize,
+    over: Option<std::io::Result<()>>,
+    waited: Duration,
+}
+
+const QUIET: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 30 });
+
+impl Steady {
+    fn new(mut from: impl Read + Send + 'static) -> Self {
+        // A few parts ahead, no more: a reader that slows down slows the server.
+        let (send, parts) = std::sync::mpsc::sync_channel(4);
+        std::thread::spawn(move || loop {
+            let mut part = vec![0; 256 * 1024];
+            let read = match from.read(&mut part) {
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                r => r.map(|n| {
+                    part.truncate(n);
+                    part
+                }),
+            };
+            let last = read.as_ref().map_or(true, |p| p.is_empty());
+            if send.send(read).is_err() || last {
+                return;
+            }
+        });
+        Self { parts, part: vec![], at: 0, over: None, waited: Duration::ZERO }
+    }
+
+    /// Waits for something to read (data, the end or an error), at most this long.
+    pub fn ready(&mut self, wait: Duration) -> bool {
+        use std::sync::mpsc::RecvTimeoutError;
+        if self.at < self.part.len() || self.over.is_some() {
+            return true;
+        }
+        match self.parts.recv_timeout(wait) {
+            Ok(Ok(p)) if p.is_empty() => self.over = Some(Ok(())),
+            Ok(Ok(p)) => (self.part, self.at, self.waited) = (p, 0, Duration::ZERO),
+            Ok(Err(e)) => self.over = Some(Err(e)),
+            Err(RecvTimeoutError::Disconnected) => self.over = Some(Err(std::io::Error::other("the transfer stopped"))),
+            // Only time spent waiting here counts: what the reader does between two parts is not the
+            // server's silence.
+            Err(RecvTimeoutError::Timeout) => {
+                self.waited += wait;
+                if self.waited < QUIET {
+                    return false;
+                }
+                let e = format!("nothing received for {} seconds", QUIET.as_secs());
+                self.over = Some(Err(std::io::Error::new(std::io::ErrorKind::TimedOut, e)));
+            }
+        }
+        true
+    }
+}
+
+impl Read for Steady {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        while !self.ready(Duration::from_millis(250)) {}
+        if self.at < self.part.len() {
+            let n = (self.part.len() - self.at).min(out.len());
+            out[..n].copy_from_slice(&self.part[self.at..self.at + n]);
+            self.at += n;
+            return Ok(n);
+        }
+        match &self.over {
+            Some(Err(e)) => Err(std::io::Error::new(e.kind(), e.to_string())),
+            _ => Ok(0),
+        }
+    }
 }
 
 impl Client {
     pub fn new(base: &str, token: Option<String>) -> Self {
-        let (api, list, dl) = agents().clone();
+        Self::with(base, token, Agents::home().unwrap_or_else(|| Agents::system().clone()))
+    }
+
+    fn with(base: &str, token: Option<String>, agents: Agents) -> Self {
+        let Agents { api, list, dl } = agents;
         Self { base: base.trim_end_matches('/').to_string(), token, api, list, dl }
     }
 
@@ -280,11 +481,31 @@ impl Client {
 
     /// Checks that a RomM server answers and returns its version.
     pub fn heartbeat(&self) -> Result<String> {
-        let v = self.get_json("/api/heartbeat")?;
-        v.pointer("/SYSTEM/VERSION")
+        self.heartbeat_at().map(|(_, version)| version)
+    }
+
+    /// The same, with the address that answered: this one, or the one it leads to.
+    fn heartbeat_at(&self) -> Result<(String, String)> {
+        use ureq::ResponseExt;
+        const PATH: &str = "/api/heartbeat";
+        let mut resp = self.api.get(format!("{}{PATH}", self.base)).call().map_err(map_transport)?;
+        let code = resp.status().as_u16();
+        let at = resp.get_uri().to_string();
+        let body = resp.body_mut().with_config().limit(1 << 20).read_to_string().map_err(|e| RommError::Parse(e.to_string()))?;
+        if !(200..300).contains(&code) {
+            return Err(status_error(code, &body));
+        }
+        let v: Value = serde_json::from_str(&body).map_err(|e| RommError::Parse(e.to_string()))?;
+        let version = v
+            .pointer("/SYSTEM/VERSION")
             .and_then(|x| x.as_str())
-            .map(String::from)
-            .ok_or_else(|| RommError::Parse("this server does not look like RomM".into()))
+            .ok_or_else(|| RommError::Parse("this server does not look like RomM".into()))?;
+        // Never from https to http.
+        let base = at
+            .strip_suffix(PATH)
+            .filter(|b| b.starts_with("https://") || !self.base.starts_with("https://"))
+            .map_or_else(|| self.base.clone(), String::from);
+        Ok((base, version.to_string()))
     }
 
     // ---------- pairing ----------
@@ -635,7 +856,7 @@ impl Client {
     /// Downloads a server-relative resource (cover…).
     pub fn fetch_bytes(&self, path: &str, limit: u64) -> Result<Vec<u8>> {
         let (url, own) = self.resolve(path)?;
-        let mut req = self.api.get(encode_url(&url));
+        let mut req = if own { &self.api } else { &Agents::system().api }.get(encode_url(&url));
         if let Some(a) = self.auth().filter(|_| own) {
             req = req.header("Authorization", a);
         }
@@ -650,26 +871,29 @@ impl Client {
     /// Downloads a server asset (a trailer…) to `dest`, at most `limit` bytes.
     pub fn fetch_to_file(&self, path: &str, dest: &std::path::Path, limit: u64) -> Result<u64> {
         let (url, own) = self.resolve(path)?;
-        let mut req = self.dl.get(encode_url(&url));
+        let mut req = if own { &self.dl } else { &Agents::system().dl }.get(encode_url(&url));
         if let Some(a) = self.auth().filter(|_| own) {
             req = req.header("Authorization", a);
         }
-        let mut resp = req.call().map_err(map_transport)?;
+        let resp = req.call().map_err(map_transport)?;
         let code = resp.status().as_u16();
         if !(200..300).contains(&code) {
             return Err(status_error(code, ""));
         }
-        let mut reader = resp.body_mut().with_config().limit(limit).reader();
+        let mut reader = Steady::new(resp.into_body().into_with_config().limit(limit).reader());
         let mut out = std::fs::File::create(dest).map_err(|e| RommError::Parse(e.to_string()))?;
-        std::io::copy(&mut reader, &mut out).map_err(|e| RommError::Parse(e.to_string()))
+        std::io::copy(&mut reader, &mut out).map_err(|e| match e.kind() {
+            std::io::ErrorKind::TimedOut => RommError::Offline(e.to_string()),
+            _ => RommError::Parse(e.to_string()),
+        })
     }
 
     /// Opens a game file stream starting at byte `from` (resume).
     /// Returns (reader, total file size, resume accepted by the server).
-    pub fn open_file(&self, file: &RomFile, from: u64) -> Result<(Box<dyn Read + Send>, u64, bool)> {
+    pub fn open_file(&self, file: &RomFile, from: u64) -> Result<(Steady, u64, bool)> {
         let url = format!("{}/api/roms/{}/files/content/{}", self.base, file.id, percent_encode(&file.file_name));
-        // A transfer that stalls ends with an error (then resumes on retry) instead of hanging:
-        // the whole body is allowed what 64 KB/s would take, ten minutes at least.
+        // A transfer that stalls ends with an error (`Steady`), then resumes. The connection left
+        // behind ends too: the whole body is allowed what 64 KB/s would take, ten minutes at least.
         let left = (file.file_size_bytes.max(0) as u64).saturating_sub(from);
         let body_limit = Duration::from_secs((left / (64 * 1024)).max(600));
         let mut req = self.dl.get(url).config().timeout_recv_body(Some(body_limit)).build();
@@ -683,7 +907,7 @@ impl Client {
         let code = resp.status().as_u16();
         if code == 416 {
             // File already complete locally.
-            return Ok((Box::new(std::io::empty()), from, true));
+            return Ok((Steady::new(std::io::empty()), from, true));
         }
         if !(200..300).contains(&code) {
             let body = resp.body_mut().with_config().limit(4096).read_to_string().unwrap_or_default();
@@ -710,7 +934,7 @@ impl Client {
                 .unwrap_or(file.file_size_bytes as u64)
         };
         let reader = resp.into_body().into_reader();
-        Ok((Box::new(reader), total, resumed))
+        Ok((Steady::new(reader), total, resumed))
     }
 }
 
@@ -830,6 +1054,118 @@ pub fn fake(mut answer: impl FnMut(&str, &str, &[u8]) -> (u16, Vec<u8>) + Send +
 mod tests {
     use super::*;
     use std::io::Write;
+
+    /// A server that says `len` bytes, sends `sent`, then says nothing (`hang`) or leaves.
+    fn stopping(len: usize, sent: &'static [u8], hang: bool) -> String {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                std::thread::spawn(move || {
+                    let _ = c.read(&mut [0u8; 4096]);
+                    let _ = write!(c, "HTTP/1.1 200 OK\r\nContent-Length: {len}\r\n\r\n");
+                    let _ = c.write_all(sent);
+                    if hang {
+                        std::thread::sleep(Duration::from_secs(60));
+                    }
+                });
+            }
+        });
+        base
+    }
+
+    /// The network gone in the middle of a save: an error, never half a save taken for a whole one,
+    /// nor a wait without end.
+    #[test]
+    fn a_file_cut_short_is_an_error() {
+        let d = tempfile::tempdir().unwrap();
+        for hang in [false, true] {
+            let c = Client::new(&stopping(100, b"half", hang), Some("t".into()));
+            let start = std::time::Instant::now();
+            assert!(c.fetch_to_file("/x", &d.path().join("f"), 1000).is_err(), "hang: {hang}");
+            assert!(hang || c.fetch_bytes("/x", 1000).is_err());
+            assert!(start.elapsed() < Duration::from_secs(20), "hang: {hang}");
+        }
+    }
+
+    /// A real server with a certificate made at home (the Windows check does it with Caddy): refused,
+    /// then trusted with its authority's file (BORNE_TEST_HOME_CERTIFICATE), or, once that file is
+    /// added to this computer, by itself. Whatever is typed: its name alone, http or https.
+    #[test]
+    #[ignore = "needs a server: BORNE_TEST_HOME_SERVER"]
+    fn a_home_certificate_is_trusted() {
+        let host = std::env::var("BORNE_TEST_HOME_SERVER").unwrap();
+        let file = std::env::var_os("BORNE_TEST_HOME_CERTIFICATE").map(std::path::PathBuf::from);
+        let good = Ok((format!("https://{host}"), "5.5.2".to_string()));
+        for typed in [format!("https://{host}"), format!("http://{host}"), host.clone()] {
+            let d = tempfile::tempdir().unwrap();
+            let paths = crate::paths::Paths { root: d.path().to_path_buf() };
+            if let Some(file) = &file {
+                assert!(connect(&paths, &typed, None).unwrap_err().contains(NOT_TRUSTED), "{typed}");
+                assert_eq!(connect(&paths, &typed, Some(file)), good, "{typed}");
+                assert!(Client::new(&good.as_ref().unwrap().0, None).heartbeat().is_ok(), "used from now on");
+                // Kept: read again at the next start, and used when the address is given again.
+                set_home(None);
+                load_certificate(&paths);
+                assert_eq!(connect(&paths, &typed, None), good, "{typed}");
+                set_home(None);
+            } else {
+                assert_eq!(connect(&paths, &typed, None), good, "{typed}");
+            }
+        }
+    }
+
+    #[test]
+    fn only_certificates_are_offered() {
+        let d = tempfile::tempdir().unwrap();
+        let home = d.path();
+        let put = |name: &str, data: &[u8]| {
+            let p = home.join(name);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, data).unwrap();
+            p
+        };
+        let pem = b"-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n";
+        let good = put("T\u{e9}l\u{e9}chargements/root.crt", pem);
+        put("Downloads/key.pem", b"-----BEGIN PRIVATE KEY-----\nMIIB\n-----END PRIVATE KEY-----\n");
+        put("Downloads/notes.crt", b"nothing");
+        put("Downloads/root.txt", pem);
+        put(".config/hidden.crt", pem);
+        put("a/b/deep.crt", pem);
+        assert_eq!(certificate_files(home), [good]);
+        assert!(trusting(b"0").is_err() && trusting(b"").is_err());
+    }
+
+    /// A server that sends http to https (Caddy, Nginx…): the address it leads to is the one kept.
+    #[test]
+    fn the_address_kept_is_the_one_a_redirect_leads_to() {
+        let real = fake(|m, p, b| {
+            let ok = m == "POST" && p == "/romm/api/auth/device/init" && !b.is_empty();
+            match p {
+                "/romm/api/heartbeat" => (200, br#"{"SYSTEM":{"VERSION":"5.5.2"}}"#.to_vec()),
+                _ if ok => (
+                    201,
+                    br#"{"device_code":"d","user_code":"U","verification_path_complete":"/p","expires_in":600,"interval":5}"#.to_vec(),
+                ),
+                _ => (404, vec![]),
+            }
+        });
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let first = format!("http://{}", l.local_addr().unwrap());
+        let to = real.clone();
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let mut b = [0u8; 4096];
+                let n = c.read(&mut b).unwrap_or(0);
+                let path = String::from_utf8_lossy(&b[..n]).split(' ').nth(1).unwrap_or("/").to_string();
+                let _ = write!(c, "HTTP/1.1 308 X\r\nLocation: {to}/romm{path}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            }
+        });
+        let (base, version) = find(&first, Agents::system()).unwrap();
+        assert_eq!((base.as_str(), version.as_str()), (format!("{real}/romm").as_str(), "5.5.2"));
+        assert!(Client::new(&base, None).device_init("i", "n").is_ok());
+        assert!(Client::new(&first, None).device_init("i", "n").is_err(), "what happened before");
+    }
 
     /// A server that answers each request with the next of `answers` (status line, body).
     fn answering(answers: Vec<(&'static str, &'static str)>) -> String {

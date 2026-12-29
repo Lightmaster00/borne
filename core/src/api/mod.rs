@@ -8,7 +8,8 @@
 //!   GET    /api/v1/hello                         versions (negotiation)
 //!   GET    /api/v1/status                        server, active profile, pairing, sync, disk space
 //!   GET    /api/v1/diagnostics                   session, GPU, VRAM, VA-API, memory
-//!   POST   /api/v1/server        {url}           sets the RomM server (checked before saving)
+//!   POST   /api/v1/server        {url, certificate?}  sets the RomM server (checked before saving), trusted with
+//!                                                 this certificate's file when the computer does not trust it
 //! Profiles
 //!   GET    /api/v1/profiles
 //!   POST   /api/v1/profiles      {name}
@@ -30,6 +31,7 @@
 //!   POST   /api/v1/controls/capture {on}     next pad button pressed sent as a "capture" event
 //!   GET    /api/v1/consoles  ·  POST /consoles/chosen {shown?}  ·  POST /consoles/<slug>/shown {shown}
 //!   GET    /api/v1/server/discover                       RomM servers on the local network
+//!   GET    /api/v1/server/certificates                   the certificate files found in the home folder
 //!   GET    /api/v1/steam  ·  POST (adds Borne to Steam)  ·  DELETE (ChimeraOS: removes it)
 //!   POST   /api/v1/games/<id>/emuoptions                  { key, value | "default" }
 //!   GET    /api/v1/screenscraper/search?q=&platform=   ScreenScraper games by name, to correct a match

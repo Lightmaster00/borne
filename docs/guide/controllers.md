@@ -29,9 +29,9 @@ mouse is not used.
 Borne sets every emulator so that each button is where the console had it.
 
 - **A and B, or X and Y, are swapped in every game**: **Settings → Controllers → Layout**.
-- **PlayStation games with a Switch controller**: through Steam, Borne cannot tell which order Steam gives
-  the buttons in. It asks once, at the first game: press the button you want for ✕ and the three others
-  follow. To choose again: **Settings → Controllers → PlayStation buttons**.
+- **PlayStation games with a Switch controller**: ✕ is the bottom button, ○ the right one, □ the left one and △ the top
+  one, as on a PlayStation's controller. Through Steam, Borne finds the order of the buttons by itself; when it cannot, it
+  asks once: press the button you want for ✕. **Settings → Controllers → PlayStation buttons** changes it.
 - **One button, or one game**: the game's page, **Y**, then **Controller**.
 
 ## The controller the console sees

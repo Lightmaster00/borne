@@ -1860,6 +1860,14 @@
         <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
         <translation>Borne 无法让此存档适用于此版本：请从写入它的版本中恢复</translation>
     </message>
+    <message>
+        <source>this file is not a certificate (.crt, .pem or .cer)</source>
+        <translation>此文件不是证书（.crt、.pem 或 .cer）</translation>
+    </message>
+    <message>
+        <source>this certificate is not the one of the server's authority</source>
+        <translation>此证书不是服务器的证书颁发机构的证书</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -5198,6 +5206,10 @@
         <source>You went on from your save of the other version (%1).</source>
         <translation>你已从另一版本（%1）的存档继续游戏。</translation>
     </message>
+    <message>
+        <source>Deleting this profile asks the parent code.</source>
+        <translation>删除此档案需要家长密码。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>
@@ -8039,6 +8051,26 @@
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+    <message>
+        <source>Type the file's path</source>
+        <translation>输入文件路径</translation>
+    </message>
+    <message>
+        <source>Choose the server's certificate</source>
+        <translation>选择服务器的证书</translation>
+    </message>
+    <message>
+        <source>Copy the file of the authority that signed it to this computer's Downloads folder (with Caddy: root.crt), then choose it here. Only choose a file from your own server.</source>
+        <translation>将为其签名的证书颁发机构文件（Caddy 为 root.crt）复制到此电脑的“下载”文件夹，然后在此选择。请只选择来自你自己服务器的文件。</translation>
+    </message>
+    <message>
+        <source>Path of the certificate</source>
+        <translation>证书的路径</translation>
+    </message>
+    <message>
+        <source>This computer does not know who signed the certificate of %1.</source>
+        <translation>此电脑不知道是谁签署了 %1 的证书。</translation>
     </message>
 </context>
 <context>

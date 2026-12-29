@@ -81,6 +81,10 @@ impl Paths {
     pub fn console_models(&self) -> PathBuf {
         self.root.join("consoles")
     }
+    /// The certificate chosen for a RomM server this computer does not trust by itself (`romm.rs`).
+    pub fn certificate(&self) -> PathBuf {
+        self.root.join("romm-certificate.crt")
+    }
     /// The weekly configuration backups (the four last ones, `backup.rs`).
     pub fn backups(&self) -> PathBuf {
         self.root.join("backups")

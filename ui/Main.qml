@@ -1399,6 +1399,7 @@ Window {
         startScreens.setup.reset(status && status.server_url ? status.server_url : "http://")
         view = "server"
     }
+    function askText(title, text, cb, placeholder) { nameEntry.open(title, text, cb, placeholder) }
     function showProfiles() {
         refreshStatus(function (s) {
             if (!s) return
@@ -1444,6 +1445,16 @@ Window {
             else { pairing = p; qrRevision++ }
         })
     }
+    function deleteProfile(p, code) {
+        api("DELETE", "/api/v1/profiles/" + p.id + (code ? "?code=" + encodeURIComponent(code) : ""), null, function (r, err, xhr) {
+            if (err && coreError(xhr) === "parent code needed") {
+                askParentCode(qsTr("Deleting this profile asks the parent code."), function (c) { if (c) win.deleteProfile(p, c) })
+                return
+            }
+            if (err) toasts.show(err, "error")
+            showProfiles()
+        })
+    }
     function profileOptions(p) {
         menu.open(p.name, p.paired ? qsTr("RomM account: %1").arg(p.romm_user) : qsTr("Profile not paired"),
                   [{ id: "login", label: qsTr("Sign in with the password"), detail: p.romm_user ? p.romm_user : "" },
@@ -1461,7 +1472,7 @@ Window {
             })
             else if (c === "delete") menu.open(qsTr("Delete profile “%1”?").arg(p.name), qsTr("Its RomM pairing will be forgotten on this device."),
                                                [{ id: "no", label: qsTr("Cancel") }, { id: "yes", label: qsTr("Delete") }], function (c2) {
-                if (c2 === "yes") api("DELETE", "/api/v1/profiles/" + p.id, null, function () { showProfiles() })
+                if (c2 === "yes") deleteProfile(p)
             })
         })
     }

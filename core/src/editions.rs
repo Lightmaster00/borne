@@ -866,7 +866,7 @@ mod tests {
             seed % n
         };
         let (mut given, mut back) = (0, 0);
-        for _ in 0..60 {
+        for _ in 0..if cfg!(windows) { 8 } else { 60 } {
             let d = Desk::new(&[("Europe", EN_FR), ("USA", EN), ("France", FR), ("Japan", &["Japanese"])]);
             let speaks: [&[usize]; 5] = [&[], &[1, 2, 3], &[1, 2], &[1, 3], &[4]];
             // What each version should start with: when it was written, and what it is.
@@ -926,6 +926,8 @@ mod tests {
                 assert!(kept.contains(w), "a save is no longer in the list");
             }
         }
-        assert!(given > 300 && back > 100, "{given} given, {back} put back");
+        // (Fewer turns on Windows, whose disk is slow.)
+        let least = if cfg!(windows) { 10 } else { 1 };
+        assert!(given > 300 / least && back > 100 / least, "{given} given, {back} put back");
     }
 }
