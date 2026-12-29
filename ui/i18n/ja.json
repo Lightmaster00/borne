@@ -1515,6 +1515,7 @@
  "Code": "コード",
  "Four buttons, asked to leave a child profile, open its settings or change its limits.": "4 つのボタン。子どもプロフィールからの切り替え、その設定、制限の変更で求められます。",
  "Games without an age rating": "年齢区分のないゲーム",
+ "Deleting this profile asks the parent code.": "このプロフィールの削除にはペアレンタルコードが必要です。",
  "Leaving a child profile asks the parent code.": "子どもプロフィールからの切り替えにはペアレンタルコードが必要です。",
  "Many older games have none: shown, or hidden with the games rated too old.": "古いゲームの多くは区分がありません。表示するか、対象年齢が高いゲームと一緒に隠します。",
  "Not chosen yet: Borne asks for one when a profile is first set for a child.": "未設定：プロフィールを初めて子ども用にするときに Borne が尋ねます。",

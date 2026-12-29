@@ -103,3 +103,33 @@ jobs:
         run: cargo clippy --release --all-targets --manifest-path core/Cargo.toml -- -D warnings
       - name: Unit tests
         run: cargo test --release --manifest-path core/Cargo.toml
+      # A RomM behind Caddy with a certificate made at home, its authority added to Windows: Borne
+      # has to trust it as the browser does, and to keep the https address http leads to (#57).
+      - name: RomM with a home certificate
+        shell: pwsh
+        run: |
+          go install github.com/caddyserver/caddy/v2/cmd/caddy@v2.10.2
+          $dir = Join-Path $env:RUNNER_TEMP home-server
+          New-Item -ItemType Directory $dir | Out-Null
+          @'
+          {
+            skip_install_trust
+          }
+          romm.home {
+            tls internal
+            respond /api/heartbeat `{"SYSTEM":{"VERSION":"5.5.2"}}`
+          }
+          '@ | Set-Content (Join-Path $dir Caddyfile)
+          Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`n127.0.0.1 romm.home"
+          $caddy = Join-Path (go env GOPATH) "bin\caddy.exe"
+          $p = Start-Process $caddy -ArgumentList run -WorkingDirectory $dir -PassThru -RedirectStandardError "$dir\log.txt"
+          $root = Join-Path $env:APPDATA "Caddy\pki\authorities\local\root.crt"
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $root); $i++) { Start-Sleep 1 }
+          Import-Certificate -FilePath $root -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          Start-Sleep 3
+          $env:BORNE_TEST_HOME_SERVER = "romm.home"
+          cargo test --release --manifest-path core/Cargo.toml -- --ignored --nocapture a_home_certificate_is_trusted
+          $code = $LASTEXITCODE
+          if ($code -ne 0) { Get-Content "$dir\log.txt" }
+          Stop-Process $p
+          exit $code

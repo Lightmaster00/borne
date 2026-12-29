@@ -5198,6 +5198,10 @@
         <source>You went on from your save of the other version (%1).</source>
         <translation>別のバージョン（%1）のセーブの続きから遊びました。</translation>
     </message>
+    <message>
+        <source>Deleting this profile asks the parent code.</source>
+        <translation>このプロフィールの削除にはペアレンタルコードが必要です。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

@@ -22,8 +22,12 @@ fn local_ipv4() -> Option<Ipv4Addr> {
 
 /// RomM's version when `url` is a RomM server.
 fn heartbeat(url: &str) -> Option<String> {
-    let agent: ureq::Agent =
-        ureq::Agent::config_builder().timeout_global(Some(Duration::from_millis(1500))).http_status_as_error(false).build().into();
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .tls_config(crate::romm::tls())
+        .timeout_global(Some(Duration::from_millis(1500)))
+        .http_status_as_error(false)
+        .build()
+        .into();
     let mut r = agent.get(&format!("{url}/api/heartbeat")).call().ok()?;
     if r.status() != 200 {
         return None;

@@ -5198,6 +5198,10 @@
         <source>You went on from your save of the other version (%1).</source>
         <translation>你已从另一版本（%1）的存档继续游戏。</translation>
     </message>
+    <message>
+        <source>Deleting this profile asks the parent code.</source>
+        <translation>删除此档案需要家长密码。</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

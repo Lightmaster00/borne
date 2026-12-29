@@ -222,6 +222,101 @@ fn agents() -> &'static (ureq::Agent, ureq::Agent, ureq::Agent) {
     })
 }
 
+/// The RomM server at the address typed: the address to keep, and its version. A server behind a proxy
+/// (Caddy, Nginx…) often sends http to https: only questions follow such an answer, neither the
+/// pairing nor the profile's token do, so the address kept is the one it leads to. Typed without
+/// http:// or https://, both are tried.
+pub fn find(typed: &str) -> std::result::Result<(String, String), RommError> {
+    let url = normalize_url(typed).map_err(RommError::Parse)?;
+    let first = Client::new(&url, None).heartbeat_at();
+    if typed.contains("://") || first.is_ok() {
+        return first;
+    }
+    let secure = Client::new(&url.replacen("http://", "https://", 1), None).heartbeat_at();
+    match secure {
+        // Its certificate is what is wrong: worth more than http's "connection refused".
+        Err(RommError::Offline(e)) if e.contains("HTTPS certificate") => Err(RommError::Offline(e)),
+        Err(_) => first,
+        found => found,
+    }
+}
+
+/// A transfer read with patience, not without end: a connection gone without a word (the Wi-Fi
+/// lost, the computer or the server asleep) would leave its reader waiting for days. Nothing
+/// received for `QUIET`: an error.
+pub struct Steady {
+    parts: std::sync::mpsc::Receiver<std::io::Result<Vec<u8>>>,
+    part: Vec<u8>,
+    at: usize,
+    over: Option<std::io::Result<()>>,
+    waited: Duration,
+}
+
+const QUIET: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 30 });
+
+impl Steady {
+    fn new(mut from: impl Read + Send + 'static) -> Self {
+        // A few parts ahead, no more: a reader that slows down slows the server.
+        let (send, parts) = std::sync::mpsc::sync_channel(4);
+        std::thread::spawn(move || loop {
+            let mut part = vec![0; 256 * 1024];
+            let read = match from.read(&mut part) {
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                r => r.map(|n| {
+                    part.truncate(n);
+                    part
+                }),
+            };
+            let last = read.as_ref().map_or(true, |p| p.is_empty());
+            if send.send(read).is_err() || last {
+                return;
+            }
+        });
+        Self { parts, part: vec![], at: 0, over: None, waited: Duration::ZERO }
+    }
+
+    /// Waits for something to read (data, the end or an error), at most this long.
+    pub fn ready(&mut self, wait: Duration) -> bool {
+        use std::sync::mpsc::RecvTimeoutError;
+        if self.at < self.part.len() || self.over.is_some() {
+            return true;
+        }
+        match self.parts.recv_timeout(wait) {
+            Ok(Ok(p)) if p.is_empty() => self.over = Some(Ok(())),
+            Ok(Ok(p)) => (self.part, self.at, self.waited) = (p, 0, Duration::ZERO),
+            Ok(Err(e)) => self.over = Some(Err(e)),
+            Err(RecvTimeoutError::Disconnected) => self.over = Some(Err(std::io::Error::other("the transfer stopped"))),
+            // Only time spent waiting here counts: what the reader does between two parts is not the
+            // server's silence.
+            Err(RecvTimeoutError::Timeout) => {
+                self.waited += wait;
+                if self.waited < QUIET {
+                    return false;
+                }
+                let e = format!("nothing received for {} seconds", QUIET.as_secs());
+                self.over = Some(Err(std::io::Error::new(std::io::ErrorKind::TimedOut, e)));
+            }
+        }
+        true
+    }
+}
+
+impl Read for Steady {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        while !self.ready(Duration::from_millis(250)) {}
+        if self.at < self.part.len() {
+            let n = (self.part.len() - self.at).min(out.len());
+            out[..n].copy_from_slice(&self.part[self.at..self.at + n]);
+            self.at += n;
+            return Ok(n);
+        }
+        match &self.over {
+            Some(Err(e)) => Err(std::io::Error::new(e.kind(), e.to_string())),
+            _ => Ok(0),
+        }
+    }
+}
+
 impl Client {
     pub fn new(base: &str, token: Option<String>) -> Self {
         let (api, list, dl) = agents().clone();
@@ -280,11 +375,31 @@ impl Client {
 
     /// Checks that a RomM server answers and returns its version.
     pub fn heartbeat(&self) -> Result<String> {
-        let v = self.get_json("/api/heartbeat")?;
-        v.pointer("/SYSTEM/VERSION")
+        self.heartbeat_at().map(|(_, version)| version)
+    }
+
+    /// The same, with the address that answered: this one, or the one it leads to.
+    fn heartbeat_at(&self) -> Result<(String, String)> {
+        use ureq::ResponseExt;
+        const PATH: &str = "/api/heartbeat";
+        let mut resp = self.api.get(format!("{}{PATH}", self.base)).call().map_err(map_transport)?;
+        let code = resp.status().as_u16();
+        let at = resp.get_uri().to_string();
+        let body = resp.body_mut().with_config().limit(1 << 20).read_to_string().map_err(|e| RommError::Parse(e.to_string()))?;
+        if !(200..300).contains(&code) {
+            return Err(status_error(code, &body));
+        }
+        let v: Value = serde_json::from_str(&body).map_err(|e| RommError::Parse(e.to_string()))?;
+        let version = v
+            .pointer("/SYSTEM/VERSION")
             .and_then(|x| x.as_str())
-            .map(String::from)
-            .ok_or_else(|| RommError::Parse("this server does not look like RomM".into()))
+            .ok_or_else(|| RommError::Parse("this server does not look like RomM".into()))?;
+        // Never from https to http.
+        let base = at
+            .strip_suffix(PATH)
+            .filter(|b| b.starts_with("https://") || !self.base.starts_with("https://"))
+            .map_or_else(|| self.base.clone(), String::from);
+        Ok((base, version.to_string()))
     }
 
     // ---------- pairing ----------
@@ -654,22 +769,25 @@ impl Client {
         if let Some(a) = self.auth().filter(|_| own) {
             req = req.header("Authorization", a);
         }
-        let mut resp = req.call().map_err(map_transport)?;
+        let resp = req.call().map_err(map_transport)?;
         let code = resp.status().as_u16();
         if !(200..300).contains(&code) {
             return Err(status_error(code, ""));
         }
-        let mut reader = resp.body_mut().with_config().limit(limit).reader();
+        let mut reader = Steady::new(resp.into_body().into_with_config().limit(limit).reader());
         let mut out = std::fs::File::create(dest).map_err(|e| RommError::Parse(e.to_string()))?;
-        std::io::copy(&mut reader, &mut out).map_err(|e| RommError::Parse(e.to_string()))
+        std::io::copy(&mut reader, &mut out).map_err(|e| match e.kind() {
+            std::io::ErrorKind::TimedOut => RommError::Offline(e.to_string()),
+            _ => RommError::Parse(e.to_string()),
+        })
     }
 
     /// Opens a game file stream starting at byte `from` (resume).
     /// Returns (reader, total file size, resume accepted by the server).
-    pub fn open_file(&self, file: &RomFile, from: u64) -> Result<(Box<dyn Read + Send>, u64, bool)> {
+    pub fn open_file(&self, file: &RomFile, from: u64) -> Result<(Steady, u64, bool)> {
         let url = format!("{}/api/roms/{}/files/content/{}", self.base, file.id, percent_encode(&file.file_name));
-        // A transfer that stalls ends with an error (then resumes on retry) instead of hanging:
-        // the whole body is allowed what 64 KB/s would take, ten minutes at least.
+        // A transfer that stalls ends with an error (`Steady`), then resumes. The connection left
+        // behind ends too: the whole body is allowed what 64 KB/s would take, ten minutes at least.
         let left = (file.file_size_bytes.max(0) as u64).saturating_sub(from);
         let body_limit = Duration::from_secs((left / (64 * 1024)).max(600));
         let mut req = self.dl.get(url).config().timeout_recv_body(Some(body_limit)).build();
@@ -683,7 +801,7 @@ impl Client {
         let code = resp.status().as_u16();
         if code == 416 {
             // File already complete locally.
-            return Ok((Box::new(std::io::empty()), from, true));
+            return Ok((Steady::new(std::io::empty()), from, true));
         }
         if !(200..300).contains(&code) {
             let body = resp.body_mut().with_config().limit(4096).read_to_string().unwrap_or_default();
@@ -710,7 +828,7 @@ impl Client {
                 .unwrap_or(file.file_size_bytes as u64)
         };
         let reader = resp.into_body().into_reader();
-        Ok((Box::new(reader), total, resumed))
+        Ok((Steady::new(reader), total, resumed))
     }
 }
 
@@ -830,6 +948,82 @@ pub fn fake(mut answer: impl FnMut(&str, &str, &[u8]) -> (u16, Vec<u8>) + Send +
 mod tests {
     use super::*;
     use std::io::Write;
+
+    /// A server that says `len` bytes, sends `sent`, then says nothing (`hang`) or leaves.
+    fn stopping(len: usize, sent: &'static [u8], hang: bool) -> String {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                std::thread::spawn(move || {
+                    let _ = c.read(&mut [0u8; 4096]);
+                    let _ = write!(c, "HTTP/1.1 200 OK\r\nContent-Length: {len}\r\n\r\n");
+                    let _ = c.write_all(sent);
+                    if hang {
+                        std::thread::sleep(Duration::from_secs(60));
+                    }
+                });
+            }
+        });
+        base
+    }
+
+    /// The network gone in the middle of a save: an error, never half a save taken for a whole one,
+    /// nor a wait without end.
+    #[test]
+    fn a_file_cut_short_is_an_error() {
+        let d = tempfile::tempdir().unwrap();
+        for hang in [false, true] {
+            let c = Client::new(&stopping(100, b"half", hang), Some("t".into()));
+            let start = std::time::Instant::now();
+            assert!(c.fetch_to_file("/x", &d.path().join("f"), 1000).is_err(), "hang: {hang}");
+            assert!(hang || c.fetch_bytes("/x", 1000).is_err());
+            assert!(start.elapsed() < Duration::from_secs(20), "hang: {hang}");
+        }
+    }
+
+    /// A real server with a certificate made at home, its authority added to this computer (the
+    /// Windows check does it with Caddy): trusted as the browser does, its name typed alone.
+    #[test]
+    #[ignore = "needs a server: BORNE_TEST_HOME_SERVER"]
+    fn a_home_certificate_is_trusted() {
+        let host = std::env::var("BORNE_TEST_HOME_SERVER").unwrap();
+        for typed in [format!("https://{host}"), format!("http://{host}"), host.clone()] {
+            let (base, version) = find(&typed).unwrap_or_else(|e| panic!("{typed}: {e}"));
+            assert_eq!((base, version.as_str()), (format!("https://{host}"), "5.5.2"));
+        }
+    }
+
+    /// A server that sends http to https (Caddy, Nginx…): the address it leads to is the one kept.
+    #[test]
+    fn the_address_kept_is_the_one_a_redirect_leads_to() {
+        let real = fake(|m, p, b| {
+            let ok = m == "POST" && p == "/romm/api/auth/device/init" && !b.is_empty();
+            match p {
+                "/romm/api/heartbeat" => (200, br#"{"SYSTEM":{"VERSION":"5.5.2"}}"#.to_vec()),
+                _ if ok => (
+                    201,
+                    br#"{"device_code":"d","user_code":"U","verification_path_complete":"/p","expires_in":600,"interval":5}"#.to_vec(),
+                ),
+                _ => (404, vec![]),
+            }
+        });
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let first = format!("http://{}", l.local_addr().unwrap());
+        let to = real.clone();
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let mut b = [0u8; 4096];
+                let n = c.read(&mut b).unwrap_or(0);
+                let path = String::from_utf8_lossy(&b[..n]).split(' ').nth(1).unwrap_or("/").to_string();
+                let _ = write!(c, "HTTP/1.1 308 X\r\nLocation: {to}/romm{path}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            }
+        });
+        let (base, version) = find(&first).unwrap();
+        assert_eq!((base.as_str(), version.as_str()), (format!("{real}/romm").as_str(), "5.5.2"));
+        assert!(Client::new(&base, None).device_init("i", "n").is_ok());
+        assert!(Client::new(&first, None).device_init("i", "n").is_err(), "what happened before");
+    }
 
     /// A server that answers each request with the next of `answers` (status line, body).
     fn answering(answers: Vec<(&'static str, &'static str)>) -> String {

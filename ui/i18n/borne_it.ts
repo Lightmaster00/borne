@@ -5198,6 +5198,10 @@
         <source>You went on from your save of the other version (%1).</source>
         <translation>Hai continuato dal salvataggio dell'altra versione (%1).</translation>
     </message>
+    <message>
+        <source>Deleting this profile asks the parent code.</source>
+        <translation>Eliminare questo profilo chiede il codice genitori.</translation>
+    </message>
 </context>
 <context>
     <name>ManualViewer</name>

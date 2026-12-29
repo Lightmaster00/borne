@@ -14,12 +14,12 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         (Method::Post, ["api", "v1", "server"]) => {
             let body = body_json(&mut req);
-            let url = match romm::normalize_url(body["url"].as_str().unwrap_or("")) {
-                Ok(u) => u,
-                Err(e) => return err(req, 400, &e),
-            };
-            match romm::Client::new(&url, None).heartbeat() {
-                Ok(version) => {
+            let typed = body["url"].as_str().unwrap_or("");
+            if let Err(e) = romm::normalize_url(typed) {
+                return err(req, 400, &e);
+            }
+            match romm::find(typed) {
+                Ok((url, version)) => {
                     if app.server_url().as_deref() != Some(url.as_str()) {
                         // Tokens belong to one server: switching servers requires pairing again.
                         for p in app.db.profiles() {

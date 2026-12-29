@@ -503,6 +503,19 @@ impl Beside {
     }
 }
 
+/// How many times in a row a transfer that is cut is asked again by itself.
+const CUTS: u32 = 5;
+
+/// Before asking again: a little longer each time. True when the download was cancelled or paused
+/// meanwhile.
+fn wait_a_moment(flag: &AtomicBool, cuts: u32) -> bool {
+    let until = Instant::now() + Duration::from_millis(if cfg!(test) { 20 } else { 2000 }) * cuts;
+    while !flag.load(Ordering::SeqCst) && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    flag.load(Ordering::SeqCst)
+}
+
 /// Waits for the end of the game being played, unless downloads are left at full speed. True when
 /// the download was cancelled or paused meanwhile.
 fn wait_for_the_game(app: &Shared, flag: &AtomicBool) -> bool {
@@ -562,16 +575,30 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
             continue;
         }
         let mut previous_mismatch: Option<String> = None;
+        // Cuts in a row that brought nothing more, and the last one's error.
+        let (mut cuts, mut cut): (u32, Option<String>) = (0, None);
         let len = loop {
             let mut retry = false;
             let mut from = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
             if f.file_size_bytes > 0 && from > f.file_size_bytes as u64 {
                 from = 0;
             }
-            let (mut reader, _total_file, resumed) = client.open_file(f, from).map_err(|e| {
-                app.db.log("download", &format!("{}: {e}", if f.full_path.is_empty() { &f.file_name } else { &f.full_path }));
-                e.to_string()
-            })?;
+            let (mut reader, _total_file, resumed) = match client.open_file(f, from) {
+                Ok(o) => o,
+                // Cut a moment ago, and not back yet.
+                Err(crate::romm::RommError::Offline(e)) if cut.is_some() && cuts < CUTS => {
+                    cuts += 1;
+                    cut = Some(e);
+                    if wait_a_moment(flag, cuts) {
+                        return Ok(Outcome::Cancelled);
+                    }
+                    continue;
+                }
+                Err(e) => {
+                    app.db.log("download", &format!("{}: {e}", if f.full_path.is_empty() { &f.file_name } else { &f.full_path }));
+                    return Err(e.to_string());
+                }
+            };
             let file = if resumed && from > 0 {
                 std::fs::OpenOptions::new().append(true).open(&part)
             } else {
@@ -583,6 +610,7 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
             let mut buf = vec![0u8; 256 * 1024];
             let mut got = from as i64;
             let mut held = false;
+            let mut broken: Option<String> = None;
             loop {
                 if flag.load(Ordering::SeqCst) {
                     return Ok(Outcome::Cancelled);
@@ -600,7 +628,17 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
                     held = true;
                     break;
                 }
-                let n = reader.read(&mut buf).map_err(|e| format!("transfer interrupted: {e}"))?;
+                // Never waiting on the server for long: a cancel or a pause is heard meanwhile.
+                if !reader.ready(Duration::from_millis(250)) {
+                    continue;
+                }
+                let n = match reader.read(&mut buf) {
+                    Ok(n) => n,
+                    Err(e) => {
+                        broken = Some(e.to_string());
+                        break;
+                    }
+                };
                 if n == 0 {
                     break;
                 }
@@ -637,6 +675,23 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
                     return Ok(Outcome::Cancelled);
                 }
                 looked = Instant::now() - Duration::from_secs(1);
+                continue;
+            }
+            // Ended before its time, with no word of it: cut too.
+            if broken.is_none() && got > from as i64 && got < f.file_size_bytes {
+                broken = Some("the server closed the connection".into());
+            }
+            // The Wi-Fi gone for a moment, a server that restarts: asked again from where it stopped.
+            if let Some(e) = broken {
+                cuts = if got > from as i64 { 1 } else { cuts + 1 };
+                if cuts > CUTS {
+                    return Err(format!("transfer interrupted: {e}"));
+                }
+                app.db.log("download", &format!("{}: transfer interrupted ({e}), going on from {got}", f.file_name));
+                cut = Some(e);
+                if wait_a_moment(flag, cuts) {
+                    return Ok(Outcome::Cancelled);
+                }
                 continue;
             }
             // Reading it all again, then unpacking it, weighs on the disk and the processor.
@@ -1211,6 +1266,77 @@ mod tests {
         let whole = matches!(done, Ok(Outcome::Done)) && std::fs::read(app.paths.library().join("ps2/1/Game.iso")).unwrap() == *body;
         let starts = starts.lock().unwrap().clone();
         (took, starts, whole)
+    }
+
+    /// The connection cut (closed, or silent) three times: the download goes on by itself, from where
+    /// it stopped, and a cancel is heard while the server says nothing.
+    #[test]
+    fn a_cut_download_goes_on_by_itself() {
+        for silent in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let app = crate::state::test_app(root.path(), Default::default());
+            app.paths.ensure().unwrap();
+            let body: Vec<u8> = (0..400_000).map(|i| (i / 1000) as u8).collect();
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            app.db.set_setting("romm_url", &format!("http://{}", l.local_addr().unwrap()));
+            let (starts, sent) = (Arc::new(std::sync::Mutex::new(vec![])), body.clone());
+            let seen = starts.clone();
+            std::thread::spawn(move || {
+                for mut c in l.incoming().flatten() {
+                    let mut b = [0u8; 4096];
+                    let n = c.read(&mut b).unwrap_or(0);
+                    let head = String::from_utf8_lossy(&b[..n]).to_ascii_lowercase();
+                    if !head.contains("/files/content/") {
+                        let v = format!(
+                            r#"{{"id":1,"fs_name":"Game.iso","fs_path":"roms/ps2","files":[{{"id":1,"file_name":"Game.iso","file_size_bytes":{}}}]}}"#,
+                            sent.len()
+                        );
+                        let _ = write!(c, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{v}", v.len());
+                        continue;
+                    }
+                    let from = head.split("bytes=").nth(1).and_then(|r| r.split('-').next()).and_then(|n| n.parse().ok()).unwrap_or(0);
+                    let turn = seen.lock().unwrap().len();
+                    seen.lock().unwrap().push(from);
+                    let rest = sent[from..].to_vec();
+                    std::thread::spawn(move || {
+                        let _ = write!(c, "HTTP/1.1 206 X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", rest.len());
+                        let _ = c.write_all(if turn < 3 { &rest[..100_000] } else { &rest });
+                        if silent && turn < 3 {
+                            std::thread::sleep(Duration::from_secs(20));
+                        }
+                    });
+                }
+            });
+            app.db.add_profile("p1", "Light").unwrap();
+            app.db.set_paired("p1", "light", 1, "d");
+            app.db.set_setting("active_profile", "p1");
+            crate::secrets::store(&app.paths, "p1", "rmm_test").unwrap();
+            let game = crate::db::GameUpsert {
+                rom_id: 1,
+                platform_slug: "ps2".into(),
+                name: "Game".into(),
+                fs_name: "Game.iso".into(),
+                ..Default::default()
+            };
+            app.db.upsert_games(&[game], 1);
+            let id = app.db.enqueue_download(1).unwrap();
+            if silent {
+                let flag = Arc::new(AtomicBool::new(false));
+                let f = flag.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(700));
+                    f.store(true, Ordering::SeqCst);
+                });
+                let t = Instant::now();
+                assert!(matches!(download(&app, id, 1, &flag), Ok(Outcome::Cancelled)));
+                assert!(t.elapsed() < Duration::from_millis(1800), "heard at once: {:?}", t.elapsed());
+                starts.lock().unwrap().clear();
+                let _ = std::fs::remove_dir_all(app.paths.library().join(".staging"));
+            }
+            assert!(matches!(download(&app, id, 1, &AtomicBool::new(false)), Ok(Outcome::Done)), "silent: {silent}");
+            assert_eq!(std::fs::read(app.paths.library().join("ps2/1/Game.iso")).unwrap(), body);
+            assert_eq!(*starts.lock().unwrap(), [0, 100_000, 200_000, 300_000]);
+        }
     }
 
     #[test]

@@ -1545,6 +1545,7 @@
  "Code": "Code",
  "Four buttons, asked to leave a child profile, open its settings or change its limits.": "Vier Tasten, gefragt beim Verlassen eines Kinderprofils, beim Öffnen seiner Einstellungen und beim Ändern seiner Grenzen.",
  "Games without an age rating": "Spiele ohne Altersfreigabe",
+ "Deleting this profile asks the parent code.": "Dieses Profil zu löschen fragt nach dem Elterncode.",
  "Leaving a child profile asks the parent code.": "Ein Kinderprofil zu verlassen fragt nach dem Elterncode.",
  "Many older games have none: shown, or hidden with the games rated too old.": "Viele ältere Spiele haben keine: angezeigt oder zusammen mit den zu alt eingestuften ausgeblendet.",
  "Not chosen yet: Borne asks for one when a profile is first set for a child.": "Noch nicht gewählt: Borne fragt danach, sobald ein Profil zum ersten Mal für ein Kind eingestellt wird.",

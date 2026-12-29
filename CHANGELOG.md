@@ -6,6 +6,11 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- RomM behind a proxy that sends http to https (Caddy, Nginx…): Borne keeps the https address, where the pairing failed before. An address typed without http:// or https:// tries both (#57)
+- A download cut (the Wi-Fi lost, the computer asleep, RomM restarted) goes on by itself from where it stopped; one whose server went silent could wait for days, deaf to Pause and Cancel, and so could a save fetched before a game
+- A restored backup no longer brings back where each save stood with RomM, nor the emulators another computer had
+- A child's profile can only be deleted with the parent code; restoring a backup no longer leaves it
+- A profile opened during a sync gets its own when that one ends
 - A Switch controller through Steam: ✕, ○, □ and △ are in their places in PlayStation games. Recent emulators swapped the buttons a second time after Borne; none does any more. The answer given before to “Press the button you want for ✕” is dropped, and Borne finds the order by itself
 - One save for a game, whichever of its versions is played, when they have a language in common (cartridge consoles, PlayStation, PlayStation 2): the last one written goes on in the next version started, and every save it replaces stays in **Y**, **Saves**. A version can be kept apart
 - More saves are kept while you play: the last thirty, then one a day for a month, then one a month

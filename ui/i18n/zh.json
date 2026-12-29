@@ -1515,6 +1515,7 @@
  "Code": "密码",
  "Four buttons, asked to leave a child profile, open its settings or change its limits.": "四个按键，离开儿童档案、打开其设置或更改其限制时需要。",
  "Games without an age rating": "无年龄分级的游戏",
+ "Deleting this profile asks the parent code.": "删除此档案需要家长密码。",
  "Leaving a child profile asks the parent code.": "离开儿童档案需要家长密码。",
  "Many older games have none: shown, or hidden with the games rated too old.": "许多老游戏没有分级：显示，或与分级过高的游戏一起隐藏。",
  "Not chosen yet: Borne asks for one when a profile is first set for a child.": "尚未设置：第一次将档案设为儿童档案时，Borne 会要求设置。",
