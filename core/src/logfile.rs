@@ -55,12 +55,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         super::init(dir.path().to_path_buf());
         super::write("test", "first\nline");
-        let t = super::tail(10_000);
+        // (The other tests write here too, at the same time.)
+        let t = super::tail(1 << 20);
         assert!(t.contains("test: first line"), "{t}");
         let big = "x".repeat(super::MAX_BYTES as usize + 10);
         super::write("test", &big);
         super::write("test", "after");
         assert!(dir.path().join("borne.log.1").exists());
-        assert!(super::tail(100).contains("after"));
+        assert!(super::tail(1 << 20).contains("test: after"));
     }
 }

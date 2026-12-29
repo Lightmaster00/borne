@@ -557,6 +557,42 @@ fn last(app: &Shared, key: &str) -> Value {
     app.db.setting(key).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null)
 }
 
+/// A save Borne put there itself (another edition's): nothing to send to RomM until the game has
+/// written in it.
+pub fn given(app: &Shared, profile: &str, rom_id: i64, item: &Item) {
+    let key = state_key(profile, rom_id, item);
+    let mut v = last(app, &key);
+    if !v.is_object() {
+        v = json!({});
+    }
+    v["hash"] = json!(hash(item));
+    v["pending"] = json!(false);
+    v["force"] = json!(false);
+    // Asked about while it was the last one: it is not any more.
+    v["conflict"] = Value::Null;
+    app.db.set_setting(&key, &v.to_string());
+}
+
+/// Whether this device's save is not on RomM yet.
+pub fn unsent(app: &Shared, profile: &str, rom_id: i64, item: &Item) -> bool {
+    let v = last(app, &state_key(profile, rom_id, item));
+    hash(item).is_some_and(|h| v["pending"] == true || v["hash"].as_str() != Some(h.as_str()))
+}
+
+/// Whether RomM holds a later version of this save than the one this device last saw.
+pub fn news(app: &Shared, client: &crate::romm::Client, profile: &str, rom_id: i64, item: &Item) -> Result<bool, String> {
+    let list = client.assets_for("saves", rom_id, device(app, profile).as_deref()).map_err(|e| e.to_string())?;
+    let there = newest_remote(&list, &item.remote_name).map_or(0, |r| parse_time(r["updated_at"].as_str().unwrap_or("")));
+    Ok(there > last(app, &state_key(profile, rom_id, item))["remote"].as_i64().unwrap_or(0))
+}
+
+/// When a save was written: RomM's date for one taken from there, else the file's own.
+pub fn saved_at(app: &Shared, profile: &str, rom_id: i64, item: &Item) -> i64 {
+    let v = last(app, &state_key(profile, rom_id, item));
+    let from_romm = v["remote"].as_i64().filter(|t| *t > 0 && v["hash"] == json!(hash(item)));
+    from_romm.unwrap_or_else(|| mtime(&item.local))
+}
+
 fn walk(dir: &Path) -> Vec<PathBuf> {
     let mut out = vec![];
     let mut stack = vec![dir.to_path_buf()];
@@ -604,6 +640,10 @@ pub fn mtime(p: &Path) -> i64 {
 }
 
 pub fn now() -> i64 {
+    #[cfg(test)]
+    if let Some(t) = tests::CLOCK.with(|c| c.get()) {
+        return t;
+    }
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
@@ -648,18 +688,24 @@ pub fn parse_time(s: &str) -> i64 {
 
 /// Copies a local file or folder to the profile's archive before it is replaced. An error (a full
 /// disk): it is not to be replaced.
-fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
+pub fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
     if hash(item).is_none() {
         return Ok(()); // nothing there
     }
     let kept = || -> Result<(), String> {
         let dir = app.paths.profiles().join(profile).join("archive").join(item.kind);
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        let dest = dir.join(format!("{}.{}", item.remote_name, now()));
+        // Two within a second: both kept.
+        let (mut time, at) = (now(), |t: i64| dir.join(format!("{}.{t}", item.remote_name)));
+        while at(time).exists() {
+            time += 1;
+        }
+        let dest = at(time);
         if item.folder {
             crate::paths::write_atomic(dest, zip_dir(&item.local)?).map_err(|e| e.to_string())
         } else {
-            std::fs::copy(&item.local, dest).map(|_| ()).map_err(|e| e.to_string())
+            let data = std::fs::read(&item.local).map_err(|e| e.to_string())?;
+            crate::paths::write_atomic(dest, data).map_err(|e| e.to_string())
         }
     };
     kept().map_err(|e| format!("{}: this device's copy could not be kept in the archive ({e}): not replaced", item.remote_name))
@@ -753,11 +799,25 @@ fn take(app: &Shared, client: &crate::romm::Client, profile: &str, it: &Item, re
         let staging = it.local.with_extension("borne-new");
         let _ = std::fs::remove_dir_all(&staging);
         crate::downloads::extract_zip(&tmp, &staging, &std::sync::atomic::AtomicBool::new(false))?;
-        let _ = std::fs::remove_dir_all(&it.local);
-        std::fs::rename(&staging, &it.local).map_err(|e| e.to_string())?;
+        // Set aside until the new one is in its place, and back if it cannot be.
+        let old = it.local.with_extension("borne-old");
+        let _ = std::fs::remove_dir_all(&old);
+        let had = it.local.exists();
+        if had {
+            std::fs::rename(&it.local, &old).map_err(|e| e.to_string())?;
+        }
+        if let Err(e) = std::fs::rename(&staging, &it.local) {
+            if had {
+                let _ = std::fs::rename(&old, &it.local);
+            }
+            return Err(e.to_string());
+        }
+        let _ = std::fs::remove_dir_all(&old);
         let _ = std::fs::remove_file(&tmp);
     } else {
         std::fs::create_dir_all(it.local.parent().unwrap()).map_err(|e| e.to_string())?;
+        // On the disk before it takes the place of the other.
+        std::fs::File::options().write(true).open(&tmp).and_then(|f| f.sync_all()).map_err(|e| e.to_string())?;
         std::fs::rename(&tmp, &it.local).map_err(|e| e.to_string())?;
     }
     Ok(())
@@ -1047,6 +1107,22 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
                 }
             }
         }
+        // Another version of the game played elsewhere meanwhile: asked about before the next game.
+        if it.kind == "saves" {
+            match crate::editions::unseen(app, &client, profile, rom_id, system, program) {
+                Ok(false) => {}
+                Ok(true) => {
+                    keep(json!({}));
+                    waiting = Some("a save changed on another device: Borne asks which to keep".into());
+                    continue;
+                }
+                Err(e) => {
+                    keep(json!({}));
+                    waiting = Some(e);
+                    continue;
+                }
+            }
+        }
         let data = if it.folder { zip_dir(&it.local)? } else { std::fs::read(&it.local).map_err(|e| e.to_string())? };
         let state = it.kind == "states";
         let as_device = dev.as_deref().filter(|_| !state);
@@ -1184,6 +1260,9 @@ fn send_interrupted(app: &Shared, profile: &str) {
     if let (Some(rom_id), Some(system), Some(program), Some(rom), Some(emu)) =
         (v["rom_id"].as_i64(), v["system"].as_str(), v["program"].as_str(), v["rom"].as_str(), v["emulator"].as_str())
     {
+        // The power cut while the game saved: the last whole save first, never the broken one.
+        crate::savecopies::mend(app, profile, rom_id, system, program, Path::new(rom));
+        crate::editions::after(app, profile, rom_id, system, program, Path::new(rom));
         match push(app, profile, rom_id, system, program, Path::new(rom), emu) {
             Ok(n) => app.db.log("saves", &format!("game {rom_id}: closed with Borne, {n} file(s) sent since")),
             Err(e) => app.db.log("saves", &format!("game {rom_id}: closed with Borne, its save not sent yet ({e})")),
@@ -1233,6 +1312,7 @@ pub fn retry_pending(app: &Shared) {
         else {
             continue;
         };
+        crate::savecopies::mend(app, &p.id, rom_id, system, program, Path::new(rom));
         match push(app, &p.id, rom_id, system, program, Path::new(rom), emu) {
             Ok(n) if n > 0 => app.db.log("saves", &format!("game {rom_id}: {n} waiting file(s) sent")),
             Err(e) => app.db.log("saves", &format!("game {rom_id}: {e}")),
@@ -1242,8 +1322,13 @@ pub fn retry_pending(app: &Shared) {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
+
+    thread_local! {
+        /// The time a test sets, for what it does on its own thread.
+        pub static CLOCK: std::cell::Cell<Option<i64>> = const { std::cell::Cell::new(None) };
+    }
 
     #[test]
     fn a_new_consoles_user_has_a_save_folder() {
@@ -1369,6 +1454,290 @@ mod tests {
         assert!(resolve(&app, "p", 1, &json!({ "01006A800016E000.zip": "there" })).unwrap().is_empty());
         assert_eq!(std::fs::read(dir.join("system_data.bin")).unwrap(), b"all the fighters");
         assert_eq!(std::fs::read_dir(app.paths.profiles().join("p/archive/saves")).unwrap().count(), 1);
+    }
+
+    /// A profile of a RomM that holds these saves (its game, their name, what they hold), and what
+    /// it was sent.
+    #[allow(clippy::type_complexity)]
+    fn with_romm(
+        there: &'static [(i64, &str, &[u8])],
+    ) -> (Shared, tempfile::TempDir, std::sync::Arc<std::sync::Mutex<Vec<(String, Vec<u8>)>>>) {
+        let sent = std::sync::Arc::new(std::sync::Mutex::new(vec![]));
+        let s = sent.clone();
+        let base = crate::romm::fake(move |m, path, body| {
+            let file = path.strip_prefix("/api/saves/").and_then(|r| r.split('/').next()).and_then(|i| i.parse::<usize>().ok());
+            match (m, file) {
+                ("GET", Some(i)) if path.contains("/content") => (200, there[i - 1].2.to_vec()),
+                ("GET", None) if path.starts_with("/api/saves?") => {
+                    let of = |g: i64| path.contains(&format!("rom_id={g}&")) || path.ends_with(&format!("rom_id={g}"));
+                    let list: Vec<Value> = there
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, f)| of(f.0))
+                        .map(|(i, f)| json!({ "id": i + 1, "file_name": f.1, "updated_at": "2026-12-01T10:00:00Z" }))
+                        .collect();
+                    (200, json!(list).to_string().into_bytes())
+                }
+                ("POST", None) if path.starts_with("/api/saves") => {
+                    s.lock().unwrap().push((path.to_string(), body.to_vec()));
+                    (200, json!({ "id": 9, "updated_at": "2026-12-02T10:00:00Z" }).to_string().into_bytes())
+                }
+                _ => (404, vec![]),
+            }
+        });
+        let root = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(root.path(), Default::default());
+        app.paths.ensure().unwrap();
+        app.db.set_setting("romm_url", &base);
+        app.db.add_profile("p", "Light").unwrap();
+        app.db.set_paired("p", "light", 1, "");
+        app.db.set_setting("active_profile", "p");
+        crate::secrets::store(&app.paths, "p", "t").unwrap();
+        (app, root, sent)
+    }
+
+    /// The power cut as the game saved, Borne gone with it: the broken save never goes to RomM.
+    #[test]
+    fn a_save_broken_by_a_power_cut_never_reaches_romm() {
+        let (app, _root, sent) = with_romm(&[]);
+        let rom = Path::new("Game (Europe).gba");
+        let save = items(&app, "p", "gba", "retroarch", rom)[0].local.clone();
+        std::fs::create_dir_all(save.parent().unwrap()).unwrap();
+        std::fs::write(&save, b"forty hours").unwrap();
+        crate::savecopies::keep(&app, "p", 1, "gba", "retroarch", rom, "core").unwrap();
+        playing(&app, "p", 1, "gba", "retroarch", rom, "core", 0);
+        std::fs::write(&save, [0u8; 11]).unwrap();
+        retry_pending(&app);
+        assert_eq!(std::fs::read(&save).unwrap(), b"forty hours");
+        let sent = sent.lock().unwrap();
+        assert_eq!(sent.len(), 1);
+        assert!(sent[0].1.windows(11).any(|w| w == b"forty hours"));
+    }
+
+    /// Another edition's save that is only on RomM: fetched, given, and sent for this edition once
+    /// the game has written in it.
+    #[test]
+    fn another_editions_save_comes_from_romm() {
+        const OLD: &[u8] = b"Pallet Town, Viridian City, Pewter City, Cerulean City: 4 badges";
+        const NEW: &[u8] = b"Pallet Town, Viridian City, Pewter City, Cerulean City: 5 badges";
+        let (app, _root, sent) = with_romm(&[(1, "Game (USA).srm", OLD)]);
+        let names = ["Game (USA).gba", "Game (France).gba"];
+        let roms = names
+            .iter()
+            .zip(1..)
+            .map(|(n, id)| json!({ "id": id, "platform_slug": "gba", "fs_name": n, "name": "Game", "igdb_id": 3, "regions": ["Europe"] }));
+        app.db.upsert_games(&roms.filter_map(|v| crate::catalog::map_rom(&v)).collect::<Vec<_>>(), 1);
+        let (system, program, rom) = ("gba", "retroarch", Path::new(names[1]));
+        let start = || {
+            pull(&app, "p", 2, system, program, rom, "core", &Value::Null).unwrap();
+            crate::editions::before(&app, "p", 2, system, program, rom, "core", None, true, &Value::Null).unwrap()
+        };
+        let save = items(&app, "p", system, program, rom)[0].local.clone();
+        assert!(start());
+        assert_eq!(std::fs::read(&save).unwrap(), OLD);
+        // Closed without saving: nothing of its own to send.
+        assert!(crate::editions::after(&app, "p", 2, system, program, rom)["erased"] == false);
+        assert_eq!(push(&app, "p", 2, system, program, rom, "core"), Ok(0));
+        assert!(!start(), "given once");
+        std::fs::write(&save, NEW).unwrap();
+        crate::editions::after(&app, "p", 2, system, program, rom);
+        assert_eq!(push(&app, "p", 2, system, program, rom, "core"), Ok(1));
+        let sent = sent.lock().unwrap();
+        assert!(sent.len() == 1 && sent[0].0.contains("rom_id=2"), "{:?}", sent.iter().map(|s| &s.0).collect::<Vec<_>>());
+    }
+
+    /// What RomM holds: a game and a file name, then what it is, when it came, and who had it last.
+    type There = std::collections::BTreeMap<(i64, String), (Vec<u8>, i64)>;
+
+    /// Two devices, one RomM, two versions of a game, played in any order, on line or not, their
+    /// clocks and RomM's a little apart, Borne sometimes gone before the end, saves sometimes cut
+    /// off: the version started always has the last save this device can know of, and none written
+    /// is ever out of reach.
+    #[test]
+    fn two_devices_and_one_romm_never_go_back_in_time() {
+        use std::collections::HashMap;
+        use std::sync::{Arc, Mutex};
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut roll = move |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        let iso = |t: i64| {
+            let (days, s) = (t.div_euclid(86400), t.rem_euclid(86400));
+            let z = days + 719_468;
+            let (era, doe) = (z.div_euclid(146_097), z.rem_euclid(146_097));
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+            let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153;
+            let (d, m) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
+            format!("{:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", yoe + era * 400 + (m <= 2) as i64, s / 3600, s / 60 % 60, s % 60)
+        };
+        assert_eq!(parse_time(&iso(1_798_500_000)), 1_798_500_000);
+        let (system, program) = ("gba", "retroarch");
+        let names = ["Game (Europe).gba", "Game (USA).gba"];
+        let (mut crossed, mut offline, mut asked) = (0, 0, 0);
+        for world in 0..std::env::var("BORNE_TEST_WORLDS").ok().and_then(|w| w.parse().ok()).unwrap_or(25u64) {
+            let there: Arc<Mutex<There>> = Default::default();
+            // The time on RomM's clock.
+            let server = Arc::new(Mutex::new(0i64));
+            let (t, clock) = (there.clone(), server.clone());
+            let base = crate::romm::fake(move |m, path, body| {
+                let mut t = t.lock().unwrap();
+                let rom = path.split("rom_id=").nth(1).and_then(|r| r.split('&').next()).and_then(|r| r.parse::<i64>().ok());
+                let of = |i: usize, k: &(i64, String), v: &(Vec<u8>, i64)| json!({ "id": i + 1, "file_name": k.1, "updated_at": iso(v.1) });
+                if m == "GET" && path.contains("/content") {
+                    let id: usize = path.split('/').nth(3).unwrap().parse().unwrap();
+                    return (200, t.values().nth(id - 1).unwrap().0.clone());
+                }
+                if m == "GET" && path.starts_with("/api/saves?") {
+                    let l: Vec<Value> =
+                        t.iter().enumerate().filter(|(_, (k, _))| Some(k.0) == rom).map(|(i, (k, v))| of(i, k, v)).collect();
+                    return (200, json!(l).to_string().into_bytes());
+                }
+                if m == "POST" && path.starts_with("/api/saves") {
+                    let find = |b: &[u8], w: &[u8]| b.windows(w.len()).position(|x| x == w);
+                    let name = find(body, b"filename=\"").unwrap() + 10;
+                    let end = name + find(&body[name..], b"\"").unwrap();
+                    let data = end + find(&body[end..], b"\r\n\r\n").unwrap() + 4;
+                    let last = data + find(&body[data..], b"\r\n--").unwrap();
+                    let k = (rom.unwrap(), String::from_utf8_lossy(&body[name..end]).into_owned());
+                    t.insert(k.clone(), (body[data..last].to_vec(), *clock.lock().unwrap()));
+                    let i = t.keys().position(|x| *x == k).unwrap();
+                    return (200, of(i, &k, &t[&k]).to_string().into_bytes());
+                }
+                (404, vec![])
+            });
+            let device = |_: usize| {
+                let root = tempfile::tempdir().unwrap();
+                let app = crate::state::test_app(root.path(), Default::default());
+                app.paths.ensure().unwrap();
+                app.db.set_setting("romm_url", &base);
+                app.db.add_profile("p", "Light").unwrap();
+                app.db.set_paired("p", "light", 1, "");
+                app.db.set_setting("active_profile", "p");
+                crate::secrets::store(&app.paths, "p", "t").unwrap();
+                let rom = |(n, id): (&str, i64)| {
+                    let l = if id == 1 { vec!["English", "French"] } else { vec!["English"] };
+                    crate::catalog::map_rom(
+                        &json!({ "id": id, "platform_slug": "gba", "fs_name": n, "name": "Game", "igdb_id": 3, "languages": l }),
+                    )
+                };
+                app.db.upsert_games(&names.into_iter().zip(1..).filter_map(rom).collect::<Vec<_>>(), 1);
+                (app, root)
+            };
+            let devices = [device(0), device(1)];
+            // Each clock's lead on the others, in seconds.
+            let lead: Vec<i64> = (0..3).map(|_| roll(240) as i64 - 120).collect();
+            let mut time = 1_798_500_000i64;
+            // Each save written: its turn.
+            let mut turn: HashMap<Vec<u8>, u64> = HashMap::new();
+            for step in 1..=40u64 {
+                time += 900 + roll(4000) as i64;
+                let (who, id) = (roll(2) as usize, roll(2) as usize + 1);
+                let (app, on) = (&devices[who].0, roll(4) != 0);
+                offline += !on as i32;
+                CLOCK.with(|c| c.set(Some(time + lead[who])));
+                *server.lock().unwrap() = time + lead[2];
+                app.db.set_setting("romm_url", if on { &base } else { "http://127.0.0.1:9" });
+                let rom = Path::new(names[id - 1]);
+                let file = |i: usize| {
+                    items(app, "p", system, program, Path::new(names[i - 1])).into_iter().find(|i| i.kind == "saves").unwrap().local
+                };
+                let read = |i: usize| std::fs::read(file(i)).ok();
+                let turn_of = |b: &Option<Vec<u8>>| b.as_ref().and_then(|b| turn.get(b)).copied().unwrap_or(0);
+                // A game starts, as `play_from` does it; a save changed on both devices is the
+                // player's to choose: the last played.
+                retry_pending(app);
+                let mut out = pull(app, "p", id as i64, system, program, rom, "core", &Value::Null);
+                if let Ok(Pulled { conflicts, .. }) = &out {
+                    if let Some(c) = conflicts.first() {
+                        let n = c["name"].as_str().unwrap().to_string();
+                        let romms = there.lock().unwrap().get(&(id as i64, n.clone())).map(|v| v.0.clone());
+                        let choice = if turn_of(&romms) > turn_of(&read(id)) { "there" } else { "here" };
+                        asked += 1;
+                        out = pull(app, "p", id as i64, system, program, rom, "core", &json!({ n: choice }));
+                        assert!(out.as_ref().is_ok_and(|p| p.conflicts.is_empty()));
+                    }
+                }
+                crate::savecopies::mend(app, "p", id as i64, system, program, rom);
+                let own = turn_of(&read(id));
+                let mut choices = Value::Null;
+                while let Err(c) = crate::editions::before(app, "p", id as i64, system, program, rom, "core", None, out.is_ok(), &choices) {
+                    // The other version's, played on both devices; or one here and the other there.
+                    let (n, other) = (c[0]["name"].as_str().unwrap().to_string(), 3 - id);
+                    let last = |a: &[Option<Vec<u8>>]| a.iter().map(turn_of).max().unwrap();
+                    let romms = there.lock().unwrap().get(&(other as i64, names[other - 1].replace(".gba", ".srm"))).map(|v| v.0.clone());
+                    let sure = |i: usize| {
+                        unsent(
+                            app,
+                            "p",
+                            i as i64,
+                            &items(app, "p", system, program, Path::new(names[i - 1])).into_iter().find(|i| i.kind == "saves").unwrap(),
+                        )
+                    };
+                    let (here, theirs) = if n.starts_with("last:") {
+                        let (a, b): (Vec<usize>, Vec<usize>) = (1..=2).partition(|i| sure(*i));
+                        (last(&a.iter().map(|i| read(*i)).collect::<Vec<_>>()), last(&b.iter().map(|i| read(*i)).collect::<Vec<_>>()))
+                    } else {
+                        (turn_of(&read(other)), turn_of(&romms))
+                    };
+                    asked += 1;
+                    choices = json!({ n: if theirs > here { "there" } else { "here" } });
+                }
+                crate::savecopies::keep(app, "p", id as i64, system, program, rom, "core").unwrap();
+                let has = turn_of(&read(id));
+                crossed += (has > own) as i32;
+                let mut best = turn_of(&read(1)).max(turn_of(&read(2)));
+                if on {
+                    best = there.lock().unwrap().values().map(|v| turn_of(&Some(v.0.clone()))).fold(best, u64::max);
+                }
+                assert_eq!(has, best, "world {world}, step {step}: device {who} starts version {id} from an older save");
+                playing(app, "p", id as i64, system, program, rom, "core", 0);
+                // It is played: saved, or not, or cut off as it saves.
+                *server.lock().unwrap() += 300;
+                // The network goes or comes back meanwhile, one time in five.
+                let on = on != (roll(5) == 0);
+                app.db.set_setting("romm_url", if on { &base } else { "http://127.0.0.1:9" });
+                let end = roll(10);
+                if end < 7 {
+                    let new: Vec<u8> = (0..300u64).map(|i| ((step * 7919 + world * 131 + i * (step * 2 + 1)) % 253 + 1) as u8).collect();
+                    std::fs::create_dir_all(file(id).parent().unwrap()).unwrap();
+                    std::fs::write(file(id), &new).unwrap();
+                    let when = UNIX_EPOCH + std::time::Duration::from_secs((time + lead[who]) as u64);
+                    std::fs::File::options().write(true).open(file(id)).unwrap().set_modified(when).unwrap();
+                    turn.insert(new, step);
+                    crate::savecopies::keep(app, "p", id as i64, system, program, rom, "core").unwrap();
+                } else if end == 7 && has > 0 {
+                    std::fs::write(file(id), [0u8; 300]).unwrap();
+                }
+                // Borne gone before the end, one time in five.
+                if roll(5) != 0 {
+                    crate::savecopies::mend(app, "p", id as i64, system, program, rom);
+                    crate::editions::after(app, "p", id as i64, system, program, rom);
+                    crate::savecopies::keep(app, "p", id as i64, system, program, rom, "core").unwrap();
+                    let _ = push(app, "p", id as i64, system, program, rom, "core");
+                    played(app, "p");
+                }
+                assert!(there.lock().unwrap().values().all(|v| !crate::savecheck::blank(&v.0)), "a broken save on RomM");
+            }
+            // The last of those written can all be gone back to, on one device or the other.
+            let mut listed = vec![];
+            for (app, _) in &devices {
+                let h = crate::editions::history(app, "p", 1);
+                for c in h["copies"].as_array().unwrap() {
+                    listed.extend(crate::savecopies::read(app, "p", c["rom_id"].as_i64().unwrap(), c["time"].as_i64().unwrap()));
+                }
+            }
+            let mut last: Vec<_> = turn.iter().collect();
+            last.sort_by_key(|x| std::cmp::Reverse(x.1));
+            for (b, n) in last.into_iter().take(12) {
+                assert!(listed.contains(b), "world {world}: the save of step {n} is out of reach");
+            }
+        }
+        CLOCK.with(|c| c.set(None));
+        assert!(crossed > 100 && offline > 100 && asked > 20, "{crossed} given, {offline} off line, {asked} asked");
     }
 
     /// Dolphin adds the disc's region to the card's name: the file Borne sends and brings back.

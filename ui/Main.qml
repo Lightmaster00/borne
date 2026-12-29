@@ -1174,6 +1174,9 @@ Window {
         const note = m.note
         // Cut off by a crash while the game wrote it: Borne put the last whole one back.
         if (m.mended) toasts.show(qsTr("The game was cut off while saving. Your save from before is back: %1.").arg(When.when(m.mended)), "info")
+        // The game's save was last written by another of its versions.
+        if (m.edition) toasts.show((m.edition.erased ? qsTr("This version could not read the save of the other one (%1): it now has its own.")
+                                                     : qsTr("You went on from your save of the other version (%1).")).arg(m.edition.from), "info")
         // A save changed on another device meanwhile: asked once back in Borne (or, for a game
         // that was waiting for its download, before it starts).
         if (m.conflicts && m.conflicts.length) {

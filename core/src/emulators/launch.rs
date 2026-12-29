@@ -933,7 +933,9 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
         let app = app.clone();
         std::thread::spawn(move || crate::playlog::flush(&app));
     }
-    match crate::savesync::pull(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), saves) {
+    let pulled = crate::savesync::pull(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), saves);
+    let online = pulled.is_ok();
+    match pulled {
         Ok(pulled) => {
             for n in pulled.notes {
                 app.db.log("saves", &format!("{}: {n}", g.name));
@@ -952,10 +954,21 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     // A save cut off the last time (Borne was gone, the power cut) first, then the save as it is
     // before this game: what to go back to if the game breaks it.
     crate::savecopies::mend(app, &profile, rom_id, &system, &p.id, &rom);
+    // The game's last save, whichever version wrote it (RomM out of reach: from this computer).
+    let given =
+        crate::editions::before(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id), state, online, saves);
+    let given = match given {
+        Ok(given) => given,
+        Err(conflicts) => {
+            app.db.log("saves", &format!("{}: another version's save changed here and on RomM: asking which to keep", g.name));
+            return Ok(json!({ "running": false, "rom_id": rom_id, "game": g.name, "conflicts": conflicts }));
+        }
+    };
     if let Err(err) = crate::savecopies::keep(app, &profile, rom_id, &system, &p.id, &rom, e.core.as_deref().unwrap_or(&p.id)) {
         app.db.log("saves", &format!("{}: no copy kept before playing ({err})", g.name));
     }
-    let resume = p.id == "retroarch" && resume_from(app, &profile, &system, &rom, state)?;
+    // (A state from before that save would bring the old one back with it.)
+    let resume = p.id == "retroarch" && !given && resume_from(app, &profile, &system, &rom, state)?;
     let mut cmd = command(resume, app, &p, &e, &found, &system, &rom, &lang, rom_id)?;
     // Azahar on macOS warns with a window to close by hand (a mouse, no pad) when its parent is
     // not launchd: started through `open -W`, which waits for it to end. Its own processes are

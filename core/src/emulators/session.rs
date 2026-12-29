@@ -467,10 +467,12 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                     crate::playlog::record(&app, &p.id, rom_id, &program_id, played);
                 }
                 app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": error, "saving": sync.is_some() } }));
-                let mut mended = None;
+                let (mut mended, mut edition) = (None, Value::Null);
                 let saved = sync.map(|(profile, system, program, rom, emu)| {
                     // Cut off by a crash: the last whole one is back before anything goes to RomM.
                     mended = crate::savecopies::mend(&app, &profile, rom_id, &system, &program, &rom);
+                    // Another edition's save: the game went on with it, or would not have it.
+                    edition = crate::editions::after(&app, &profile, rom_id, &system, &program, &rom);
                     // As the game leaves it: some emulators write the end of a save as they close.
                     if let Err(e) = crate::savecopies::keep(&app, &profile, rom_id, &system, &program, &rom, &emu) {
                         app.db.log("saves", &format!("game {rom_id}: no copy kept after playing ({e})"));
@@ -490,7 +492,7 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                 }
                 // A save RomM refused (changed on another device meanwhile): the player chooses.
                 let conflicts = app.active_profile().map(|p| crate::savesync::conflicts(&app, &p.id, Some(rom_id))).unwrap_or_default();
-                app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note, "conflicts": conflicts, "mended": mended }));
+                app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note, "conflicts": conflicts, "mended": mended, "edition": edition }));
                 return;
             }
             Err(e) => {

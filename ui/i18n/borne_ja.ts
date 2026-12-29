@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation>このエミュレーターの設定に高速化できる項目はありません</translation>
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation>このセーブはこのバージョンに合わせて変換できません。セーブを書き込んだバージョンから戻してください</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation>動作が遅いゲーム用：このゲームだけ解像度を下げ、エミュレーターの高速設定を使います。オフにすると元の設定に戻ります</translation>
     </message>
+    <message>
+        <source>Save used</source>
+        <translation>使用するセーブ</translation>
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation>このバージョンには専用のセーブがあります</translation>
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation>共通の言語があれば、どのバージョンでも同じセーブを使います。ゲームにセーブが壊れていると表示されたら、このバージョン専用にしてください</translation>
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation>ゲーム共通</translation>
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation>このバージョン専用</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5165,6 +5189,14 @@
     <message>
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>セーブ中にゲームが中断されました。以前のセーブに戻しました：%1。</translation>
+    </message>
+    <message>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
+        <translation>このバージョンは別のバージョン（%1）のセーブを読み込めなかったため、専用のセーブを使います。</translation>
+    </message>
+    <message>
+        <source>You went on from your save of the other version (%1).</source>
+        <translation>別のバージョン（%1）のセーブの続きから遊びました。</translation>
     </message>
 </context>
 <context>

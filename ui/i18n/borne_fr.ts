@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation>rien à accélérer dans les réglages de cet émulateur</translation>
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation>Borne ne peut pas adapter cette sauvegarde à cette version : remets-la depuis la version qui l'a écrite</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation>Pour un jeu qui ralentit : une résolution plus basse et les réglages rapides de l'émulateur, pour ce jeu seulement. Désactivé, les tiens reviennent</translation>
     </message>
+    <message>
+        <source>Save used</source>
+        <translation>Sauvegarde utilisée</translation>
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation>Cette version a sa propre sauvegarde</translation>
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation>La même quelle que soit la version, si elles ont une langue en commun. Si le jeu dit que la sauvegarde est corrompue, donne la sienne à cette version</translation>
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation>Celle du jeu</translation>
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation>À cette version</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5165,6 +5189,14 @@
     <message>
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>Le jeu a été coupé pendant l'enregistrement. Ta sauvegarde d'avant est de retour : %1.</translation>
+    </message>
+    <message>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
+        <translation>Cette version n'a pas su lire la sauvegarde de l'autre (%1) : elle a maintenant la sienne.</translation>
+    </message>
+    <message>
+        <source>You went on from your save of the other version (%1).</source>
+        <translation>Tu as repris ta sauvegarde de l'autre version (%1).</translation>
     </message>
 </context>
 <context>

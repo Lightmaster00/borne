@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation>no hay nada que acelerar en los ajustes de este emulador</translation>
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation>Borne no puede adaptar esta partida a esta versión: recupérala desde la versión que la escribió</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation>Para un juego que va lento: menor resolución y los ajustes rápidos del emulador, solo para este juego. Al desactivarlo, vuelven los tuyos</translation>
     </message>
+    <message>
+        <source>Save used</source>
+        <translation>Partida utilizada</translation>
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation>Esta versión tiene su propia partida</translation>
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation>La misma en cualquier versión, si tienen un idioma en común. Si el juego dice que la partida está dañada, dale la suya a esta versión</translation>
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation>La del juego</translation>
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation>Propia de esta versión</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5165,6 +5189,14 @@
     <message>
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>El juego se cortó mientras guardaba. Tu partida anterior ha vuelto: %1.</translation>
+    </message>
+    <message>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
+        <translation>Esta versión no pudo leer la partida de la otra (%1): ahora tiene la suya.</translation>
+    </message>
+    <message>
+        <source>You went on from your save of the other version (%1).</source>
+        <translation>Has continuado tu partida de la otra versión (%1).</translation>
     </message>
 </context>
 <context>

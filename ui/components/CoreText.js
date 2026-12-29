@@ -286,6 +286,7 @@ function entries() {
         ["this setting stays Borne's: saves, folders and accounts depend on it", qsTr("this setting stays Borne's: saves, folders and accounts depend on it")],
         ["too many lines of your own: remove some first", qsTr("too many lines of your own: remove some first")],
         ["this copy of the save is gone", qsTr("this copy of the save is gone")],
+        ["Borne cannot make this save fit this version: go back to it from the version that wrote it", qsTr("Borne cannot make this save fit this version: go back to it from the version that wrote it")],
         ["this save has no place on this computer any more", qsTr("this save has no place on this computer any more")],
         ["{} is not installed", qsTr("%1 is not installed")],
         ["{}: unreadable zstd data: {}", qsTr("%1: unreadable zstd data: %2")],

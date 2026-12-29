@@ -122,10 +122,14 @@ QtObject {
         }
         else if (id === "ss-search") actions.nameEntry.open(qsTr("Search ScreenScraper"), g.name, function (name) { actions.settingsActions.searchScreenScraper(g, name) }, qsTr("Game name"))
         else if (id === "sound") actions.gamePage.sound = payload
-        else if (id === "save-back") actions.win.api("POST", base + "savecopies", { time: payload }, function (r, err) {
+        else if (id === "save-back") actions.win.api("POST", base + "savecopies", payload, function (r, err) {
             if (failed(err)) return
             actions.gameSettingsPage.saveCopies = r
             actions.toasts.show(qsTr("Save put back. The one it replaces is kept in the list."), "info")
+        })
+        else if (id === "save-apart") actions.win.api("POST", base + "savecopies", { apart: payload === "own" }, function (r, err) {
+            if (failed(err)) return
+            actions.gameSettingsPage.saveCopies = r
         })
         else if (id === "delete") actions.win.deleteLocal(g)
         else if (id === "unlink") actions.win.unlink(g)

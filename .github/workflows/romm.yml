@@ -63,7 +63,11 @@ jobs:
       - name: RomM
         run: |
           mkdir -p "$RUNNER_TEMP/romm/resources" "$RUNNER_TEMP/romm/assets" "$RUNNER_TEMP/romm/config"
+          # Libretro's site is out of reach on purpose: RomM asks it for covers, and what it answers
+          # changes from day to day. (RomM before 5.5 also gives up on a game it finds a cover for
+          # there and no name, and lists it without its files.)
           docker run -d --name romm --network host \
+            --add-host thumbnails.libretro.com:127.0.0.1 \
             -e DB_HOST=127.0.0.1 -e DB_PORT=3306 -e DB_NAME=romm -e DB_USER=romm -e DB_PASSWD=rommdev \
             -e ROMM_AUTH_SECRET_KEY="$(openssl rand -hex 32)" \
             -e DISABLE_CSRF_PROTECTION=true \
@@ -100,6 +104,20 @@ jobs:
             sleep 3
           done
           [ "${n:-0}" -ge 36 ] || { echo "::error::RomM scanned $n ROMs, 36 expected"; docker logs romm | tail -80; exit 1; }
+          # A game is listed before its files are: all have theirs once the scan is over.
+          for i in $(seq 1 15); do
+            left=$(python3 - <<'PY'
+          import base64, json, urllib.request
+          def get(p):
+              r = urllib.request.Request("http://127.0.0.1:8080" + p, headers={"Authorization": "Basic " + base64.b64encode(b"light:borne-dev").decode()})
+              return json.load(urllib.request.urlopen(r, timeout=30))
+          print(sum(not get(f"/api/roms/{x['id']}").get("files") for x in get("/api/roms?limit=200")["items"]))
+          PY
+            )
+            [ "$left" = 0 ] && { echo "every game has its files"; break; }
+            sleep 2
+          done
+          [ "$left" = 0 ] || { echo "::error::RomM lists $left game(s) without files"; docker logs romm 2>&1 | grep -a "\[scan\]" | tail -80; exit 1; }
       - name: Covers (plain pictures, the test library has no metadata provider)
         run: python3 scripts/romm-dev/add_covers.py http://127.0.0.1:8080 light borne-dev
       - name: Borne against RomM

@@ -429,6 +429,64 @@ try:
     check(any(".romm." in a for a in archived), "RomM's copy archived here first")
     check(me["paired"], "the profile's device known to RomM")
 
+    print("One save for the versions of a game, on two devices")
+    v_ids = {x["fs_name"]: x["id"] for x in romm("GET", "/api/roms?limit=200")["items"]}
+    v_europe, v_usa, v_japan = "Crystal Knights (Europe) (En,Fr,De)", "Crystal Knights (USA)", "Crystal Knights (Japan) (Rev 1)"
+    def v_sync(n):
+        return {"rom_id": v_ids[n + ".nes"], "system": "nes", "program": "retroarch", "emulator": "fceumm", "rom": n + ".nes"}
+    def v_step(action, n, choices=None):
+        s, r = call(api, "POST", f"/api/v1/debug/savesync?action={action}", {**v_sync(n), "choices": choices})
+        assert s == 200, (action, n, s, r)
+        return r
+    def v_file(n):
+        return os.path.join(data_dir, "profiles", p1["id"], "saves", "nes", n + ".srm")
+    def v_here(n):
+        try:
+            with open(v_file(n), "rb") as f:
+                return f.read()
+        except FileNotFoundError:
+            return None
+    def v_played(n, content):
+        with open(v_file(n), "wb") as f:
+            f.write(content)
+        time.sleep(1.1)
+        return v_step("end", n)
+    def v_there(n):
+        return [x for x in romm("GET", f"/api/saves?rom_id={v_ids[n + '.nes']}") if x["file_name"] == n + ".srm"]
+    def v_elsewhere(n, content):
+        time.sleep(1.1)
+        s, _ = romm_upload(f"/api/saves?rom_id={v_ids[n + '.nes']}&emulator=fceumm&device_id={other}&overwrite=true", n + ".srm", content)
+        assert s in (200, 201), s
+        time.sleep(1.1)
+    v_step("start", v_europe)
+    r = v_played(v_europe, b"one badge")
+    check(r["sent"] == 1, "a first version played: its save goes to RomM")
+    r = v_step("start", v_usa)
+    check(r["given"] and v_here(v_usa) == b"one badge", "another version with a language in common goes on from it")
+    r = v_step("end", v_usa)
+    check(r["sent"] == 0 and v_there(v_usa) == [], "not played on: nothing sent for it")
+    v_step("start", v_japan)
+    check(v_here(v_japan) is None, "a version with no language in common starts without it")
+    v_step("start", v_usa)
+    r = v_played(v_usa, b"two badges")
+    check(r["sent"] == 1 and len(v_there(v_usa)) == 1, "played on: sent as that version's")
+    v_step("start", v_europe)
+    check(v_here(v_europe) == b"two badges", "the first version goes on from the second's")
+    v_step("end", v_europe)
+    v_elsewhere(v_europe, b"three badges")
+    v_step("start", v_usa)
+    check(v_here(v_usa) == b"three badges", "played on another device meanwhile: its save goes on here, in the other version")
+    v_elsewhere(v_europe, b"four badges")
+    r = v_played(v_usa, b"another way")
+    check(not r["sent"] and r["error"] and len(v_there(v_usa)) == 1, f"both devices went on apart: nothing is sent over the other's ({r['error']})")
+    r = v_step("start", v_usa)
+    check(len(r["conflicts"]) == 1 and v_here(v_usa) == b"another way", "asked before the next game, nothing replaced")
+    r = v_step("start", v_usa, {r["conflicts"][0]["name"]: "there"})
+    check(r["conflicts"] == [] and v_here(v_usa) == b"four badges", "the other device's chosen: it goes on from there")
+    s, h = call(api, "GET", f"/api/v1/games/{v_ids[v_usa + '.nes']}/savecopies")
+    check(s == 200 and h["versions"] == 2 and len(h["copies"]) >= 5, "every save is in the game's list")
+    v_step("end", v_usa)
+
     print("Play time and screenshots on RomM")
     shots = os.path.join(data_dir, "profiles", p1["id"], "screenshots", "retroarch")
     os.makedirs(shots, exist_ok=True)

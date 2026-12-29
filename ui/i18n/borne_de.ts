@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation>in den Einstellungen dieses Emulators gibt es nichts zu beschleunigen</translation>
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation>Borne kann diesen Spielstand nicht an diese Version anpassen: Stelle ihn in der Version wieder her, die ihn geschrieben hat</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation>Für ein Spiel, das ruckelt: niedrigere Auflösung und die schnelleren Einstellungen des Emulators, nur für dieses Spiel. Ausgeschaltet kommen deine zurück</translation>
     </message>
+    <message>
+        <source>Save used</source>
+        <translation>Verwendeter Spielstand</translation>
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation>Diese Version hat ihren eigenen Spielstand</translation>
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation>Derselbe für jede Version mit einer gemeinsamen Sprache. Meldet das Spiel einen beschädigten Spielstand, gib dieser Version ihren eigenen</translation>
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation>Der des Spiels</translation>
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation>Eigener dieser Version</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5165,6 +5189,14 @@
     <message>
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>Das Spiel wurde beim Speichern unterbrochen. Dein vorheriger Spielstand ist wieder da: %1.</translation>
+    </message>
+    <message>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
+        <translation>Diese Version konnte den Spielstand der anderen (%1) nicht lesen: Sie hat jetzt ihren eigenen.</translation>
+    </message>
+    <message>
+        <source>You went on from your save of the other version (%1).</source>
+        <translation>Du hast mit deinem Spielstand der anderen Version weitergespielt (%1).</translation>
     </message>
 </context>
 <context>

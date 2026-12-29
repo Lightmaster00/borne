@@ -222,9 +222,18 @@ Item {
         // The save as it was before each game (savecopies.rs).
         if (id === "saves") {
             const copies = saveCopies && saveCopies.copies ? saveCopies.copies : []
-            if (!copies.length) return [note("saves-none", qsTr("Borne keeps a copy of the save each time you play: they will be listed here."))]
-            const r = [group(qsTr("Kept while you play"))]
-            for (const c of copies) r.push({ id: "save:" + c.time, kind: "buttons", title: When.when(c.time), desc: c.broken ? qsTr("Incomplete: the game was cut off while saving") : "", items: [{ id: "save-back", label: qsTr("Put back") }] })
+            const r = []
+            // Versions with a language in common go on from the same save.
+            if (saveCopies && saveCopies.can_part)
+                r.push({ id: "save-apart", kind: "chips", title: qsTr("Save used"),
+                         desc: saveCopies.apart ? qsTr("This version has a save of its own")
+                                                : qsTr("The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own"),
+                         selected: saveCopies.apart ? "own" : "game", items: [{ id: "game", label: qsTr("The game's") }, { id: "own", label: qsTr("This version's own") }] })
+            if (!copies.length) return r.concat([note("saves-none", qsTr("Borne keeps a copy of the save each time you play: they will be listed here."))])
+            r.push(group(qsTr("Kept while you play")))
+            for (const c of copies) r.push({ id: "save:" + c.time + ":" + c.rom_id, kind: "buttons", title: When.when(c.time),
+                                             desc: [c.edition, c.broken ? qsTr("Incomplete: the game was cut off while saving") : ""].filter(x => x).join(" · "),
+                                             items: [{ id: "save-back", label: qsTr("Put back") }] })
             return r
         }
         if (id === "cover") {
@@ -294,7 +303,7 @@ Item {
         else if (r.id === "version") page.action("version", item.id)
         else if (r.id === "hack") page.action("hack", item.id === "on")
         else if (r.id === "region") page.action("region", item.id)
-        else if (r.id.startsWith("save:")) page.action("save-back", Number(r.id.substring(5)))
+        else if (r.id.startsWith("save:")) page.action("save-back", { time: Number(r.id.split(":")[1]), rom_id: Number(r.id.split(":")[2]) })
         else if (r.id === "sound") page.action("sound", item.id === "on")
         else page.action(item.id, null)
     }

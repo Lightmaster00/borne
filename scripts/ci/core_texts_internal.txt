@@ -53,3 +53,6 @@ downloads_playing: slow, pause or full
 status: todo, playing, finished, dropped or empty
 no folder
 yt-dlp: {}
+no save to keep
+the copy is not the save
+action: pull, push, start or end

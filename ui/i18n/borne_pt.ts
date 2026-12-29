@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation>nada para acelerar nas definições deste emulador</translation>
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation>O Borne não consegue adaptar este save a esta versão: repõe-no a partir da versão que o escreveu</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation>Para um jogo que fica lento: resolução mais baixa e definições rápidas do emulador, só para este jogo. Ao desativar, voltam as tuas</translation>
     </message>
+    <message>
+        <source>Save used</source>
+        <translation>Save utilizado</translation>
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation>Esta versão tem o seu próprio save</translation>
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation>O mesmo em qualquer versão, se tiverem um idioma em comum. Se o jogo disser que o save está corrompido, dá a esta versão o seu</translation>
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation>O do jogo</translation>
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation>Próprio desta versão</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5165,6 +5189,14 @@
     <message>
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>O jogo foi interrompido ao guardar. O teu save anterior está de volta: %1.</translation>
+    </message>
+    <message>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
+        <translation>Esta versão não conseguiu ler o save da outra (%1): agora tem o seu.</translation>
+    </message>
+    <message>
+        <source>You went on from your save of the other version (%1).</source>
+        <translation>Continuaste a partir do save da outra versão (%1).</translation>
     </message>
 </context>
 <context>

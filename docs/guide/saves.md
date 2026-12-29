@@ -34,13 +34,35 @@ saved once on the new device first; Borne then asks which save to keep.
 A **Wii U** game in a `.wud` or `.wux` file does not say which game it is: its saves stay on the computer that
 made them. A `.wua` file or a game in a folder does.
 
+## One save for a game, whichever version you play
+
+When a game is on RomM in several versions (another region, other languages, a revision), those that have **a language
+in common** go on from the same save: the last one written, in any of them. Borne makes it fit the version you start. Two
+European discs that both hold French share one; a French and an English cartridge each have their own.
+
+A new game begun over it becomes the game's save too, as on a single memory card. **Nothing is lost**: every save it takes
+the place of is kept first. **Y**, **Saves** lists them all, whichever version wrote them, with **Put back**.
+
+If you played one version here and another on a second device before they could catch up (off line, say), Borne asks which
+save goes on. It never chooses for you.
+
+If a game says the save is broken, quit without saving, then choose **This version's own** at the top of the same page: this
+version is kept apart, with the save it had before, or none. A version that erases the save it was given is kept apart
+by itself.
+
+This works for cartridge consoles, PlayStation and PlayStation 2. These have their own save:
+
+- games of the other consoles;
+- PlayStation games in `.chd`, `.pbp` or another compressed format, which do not say which version they are;
+- [ROM hacks](library.md).
+
 ## A broken save
 
 A crash while the game saves can break its save. Borne keeps a copy each time the game has saved: when it sees a save
 cut off, it puts the last whole one back by itself, before anything goes to RomM, and says so.
 
-To go back yourself: the game's page, **Y**, **Saves**, then **Put back**. The last ten copies are there, and one a
-day for a week. The save in place is kept too, so you can change your mind.
+To go back yourself: the game's page, **Y**, **Saves**, then **Put back**. The last thirty copies are there, one a
+day for a month, then one a month. The save in place is kept too, so you can change your mind.
 
 ## Where the files are
 

@@ -6,6 +6,9 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- One save for a game, whichever of its versions is played, when they have a language in common (cartridge consoles, PlayStation, PlayStation 2): the last one written goes on in the next version started, and every save it replaces stays in **Y**, **Saves**. A version can be kept apart
+- More saves are kept while you play: the last thirty, then one a day for a month, then one a month
+- A save broken by a power cut while the game saved is put right before anything goes to RomM (it could be sent as it was), and the copies kept while you play are safely on the disk: one that cannot be read is passed over for the one before
 - PlayStation 1 and 2: the buttons chosen in Borne are the only ones the emulator hears. A binding left from before in PCSX2 or DuckStation, or a controller profile set for the game in PCSX2, went on in their place
 - Need for Speed: Most Wanted (PlayStation 2, SLES-53559) is back to English for French, German and Dutch: with the change that let them through, it could crash, even while saving
 - Wii U and PS Vita: the buttons chosen in Borne reach the emulator, which kept its own (PS Vita: L and R included, from the emulator's second start)

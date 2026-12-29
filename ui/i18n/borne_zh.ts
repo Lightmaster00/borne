@@ -1856,6 +1856,10 @@
         <source>nothing to make faster in this emulator's settings</source>
         <translation>此模拟器的设置中没有可加速的项目</translation>
     </message>
+    <message>
+        <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
+        <translation>Borne 无法让此存档适用于此版本：请从写入它的版本中恢复</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -4152,6 +4156,26 @@
         <source>For a game that slows down: a lower resolution and the emulator's faster settings, for this game only. Off, your own come back</source>
         <translation>用于运行缓慢的游戏：仅对此游戏降低分辨率并使用模拟器的快速设置。关闭后恢复你的设置</translation>
     </message>
+    <message>
+        <source>Save used</source>
+        <translation>使用的存档</translation>
+    </message>
+    <message>
+        <source>This version has a save of its own</source>
+        <translation>此版本有自己的存档</translation>
+    </message>
+    <message>
+        <source>The same whichever version you play, when they have a language in common. If the game says this save is broken, give this version its own</source>
+        <translation>只要有共同语言，任何版本都使用同一存档。如果游戏提示存档损坏，请为此版本使用单独的存档</translation>
+    </message>
+    <message>
+        <source>The game's</source>
+        <translation>游戏共用</translation>
+    </message>
+    <message>
+        <source>This version's own</source>
+        <translation>此版本专用</translation>
+    </message>
 </context>
 <context>
     <name>GuideMenu</name>
@@ -5165,6 +5189,14 @@
     <message>
         <source>The game was cut off while saving. Your save from before is back: %1.</source>
         <translation>游戏在存档时中断。已恢复之前的存档：%1。</translation>
+    </message>
+    <message>
+        <source>This version could not read the save of the other one (%1): it now has its own.</source>
+        <translation>此版本无法读取另一版本（%1）的存档，现在使用自己的存档。</translation>
+    </message>
+    <message>
+        <source>You went on from your save of the other version (%1).</source>
+        <translation>你已从另一版本（%1）的存档继续游戏。</translation>
     </message>
 </context>
 <context>
