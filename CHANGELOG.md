@@ -7,6 +7,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 ## Next (in `dev`)
 
 - RomM behind a proxy that sends http to https (Caddy, Nginx…): Borne keeps the https address, where the pairing failed before. An address typed without http:// or https:// tries both (#57)
+- RomM with a certificate made at home (Caddy, one's own authority): when this computer does not know it, Borne offers to choose the authority's file (`root.crt`), found in Downloads (#57)
 - A download cut (the Wi-Fi lost, the computer asleep, RomM restarted) goes on by itself from where it stopped; one whose server went silent could wait for days, deaf to Pause and Cancel, and so could a save fetched before a game
 - A restored backup no longer brings back where each save stood with RomM, nor the emulators another computer had
 - A child's profile can only be deleted with the parent code; restoring a backup no longer leaves it

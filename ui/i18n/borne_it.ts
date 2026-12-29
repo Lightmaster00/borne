@@ -1860,6 +1860,14 @@
         <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
         <translation>Borne non può adattare questo salvataggio a questa versione: ripristinalo dalla versione che l'ha scritto</translation>
     </message>
+    <message>
+        <source>this file is not a certificate (.crt, .pem or .cer)</source>
+        <translation>questo file non è un certificato (.crt, .pem o .cer)</translation>
+    </message>
+    <message>
+        <source>this certificate is not the one of the server's authority</source>
+        <translation>questo certificato non è quello dell’autorità del server</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -8043,6 +8051,26 @@
     <message>
         <source>Cancel</source>
         <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Type the file's path</source>
+        <translation>Digitare il percorso del file</translation>
+    </message>
+    <message>
+        <source>Choose the server's certificate</source>
+        <translation>Scegli il certificato del server</translation>
+    </message>
+    <message>
+        <source>Copy the file of the authority that signed it to this computer's Downloads folder (with Caddy: root.crt), then choose it here. Only choose a file from your own server.</source>
+        <translation>Copia il file dell’autorità che l’ha firmato nella cartella Download di questo computer (con Caddy: root.crt), poi sceglilo qui. Scegli solo un file del tuo server.</translation>
+    </message>
+    <message>
+        <source>Path of the certificate</source>
+        <translation>Percorso del certificato</translation>
+    </message>
+    <message>
+        <source>This computer does not know who signed the certificate of %1.</source>
+        <translation>Questo computer non sa chi ha firmato il certificato di %1.</translation>
     </message>
 </context>
 <context>

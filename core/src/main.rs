@@ -184,6 +184,7 @@ fn main() {
         background::take_over(&paths)
     };
     logfile::init(paths.root.join("logs"));
+    romm::load_certificate(&paths);
     // A panic anywhere (an API request, a background task) goes to the log file too, so that a
     // diagnostic report says what failed instead of only "core unreachable".
     let default_hook = std::panic::take_hook();

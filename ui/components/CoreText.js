@@ -196,6 +196,8 @@ function entries() {
         ["RomM unreachable", qsTr("RomM unreachable")],
         ["this server does not look like RomM", qsTr("this server does not look like RomM")],
         ["the server took too long to answer ({})", qsTr("the server took too long to answer (%1)")],
+        ["this file is not a certificate (.crt, .pem or .cer)", qsTr("this file is not a certificate (.crt, .pem or .cer)")],
+        ["this certificate is not the one of the server's authority", qsTr("this certificate is not the one of the server's authority")],
         ["the server's HTTPS certificate is not trusted by this system; install its certificate authority or use http ({})", qsTr("the server's HTTPS certificate is not trusted by this system; install its certificate authority or use http (%1)")],
         ["invalid address", qsTr("invalid address")],
         ["empty address", qsTr("empty address")],

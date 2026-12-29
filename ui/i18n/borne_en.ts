@@ -1860,6 +1860,14 @@
         <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>this file is not a certificate (.crt, .pem or .cer)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>this certificate is not the one of the server's authority</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -8042,6 +8050,26 @@
     </message>
     <message>
         <source>Cancel</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Type the file's path</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Choose the server's certificate</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Copy the file of the authority that signed it to this computer's Downloads folder (with Caddy: root.crt), then choose it here. Only choose a file from your own server.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Path of the certificate</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>This computer does not know who signed the certificate of %1.</source>
         <translation type="unfinished" />
     </message>
 </context>

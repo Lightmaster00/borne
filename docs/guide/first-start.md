@@ -12,6 +12,10 @@ Japanese and Simplified Chinese.
 Borne looks for RomM on your network and fills in the address it finds. Otherwise type it with the
 on-screen keyboard, as you would in a browser: `http://192.168.1.20:8080` or `https://romm.example.com`.
 
+If your server signs its own certificate (Caddy's `tls internal`, an authority of your own) and this computer
+does not know it, Borne asks for the authority's file: copy it to the Downloads folder (with Caddy, `root.crt`)
+and choose it in the list.
+
 If Borne cannot reach it, open that same address in a browser **on this computer**. If the browser cannot
 either, the trouble is between the two machines, not in Borne.
 

@@ -70,6 +70,8 @@ jobs:
           python3 tests/perf_library.py core/target/release/borne 400
       - name: Downloads with Borne closed
         run: python3 tests/background_test.py core/target/release/borne
+      - name: RomM with a certificate chosen in Borne
+        run: python3 tests/home_certificate_test.py core/target/release/borne
       - name: Every message of the core translated
         run: python3 scripts/ci/core_texts.py
       - name: Website and guide
@@ -127,11 +129,17 @@ jobs:
           $p = Start-Process $caddy -ArgumentList run -WorkingDirectory $dir -PassThru -RedirectStandardError "$dir\log.txt"
           $root = Join-Path $env:APPDATA "Caddy\pki\authorities\local\root.crt"
           for ($i = 0; $i -lt 60 -and -not (Test-Path $root); $i++) { Start-Sleep 1 }
-          Import-Certificate -FilePath $root -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
           Start-Sleep 3
+          # Unknown to Windows: refused, then trusted with the file chosen in Borne.
           $env:BORNE_TEST_HOME_SERVER = "romm.home"
+          $env:BORNE_TEST_HOME_CERTIFICATE = $root
           cargo test --release --manifest-path core/Cargo.toml -- --ignored --nocapture a_home_certificate_is_trusted
           $code = $LASTEXITCODE
+          # Added to Windows: trusted with nothing to choose.
+          Import-Certificate -FilePath $root -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          Remove-Item Env:BORNE_TEST_HOME_CERTIFICATE
+          cargo test --release --manifest-path core/Cargo.toml -- --ignored --nocapture a_home_certificate_is_trusted
+          if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE }
           if ($code -ne 0) { Get-Content "$dir\log.txt" }
           Stop-Process $p
           exit $code

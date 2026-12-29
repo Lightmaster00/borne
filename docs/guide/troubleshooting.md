@@ -7,7 +7,7 @@ Start with **Settings → Overview**: it lists what Borne knows is missing.
 | What you see | What to do |
 |---|---|
 | RomM server unreachable | Open the same address in a browser on this computer. Check that both are on the same network, and `http` or `https` |
-| The server's HTTPS certificate is not trusted | Install its certificate authority on this computer, or use `http` at home |
+| The server's HTTPS certificate is not trusted | Copy your authority's file (with Caddy: `root.crt`) to this computer's Downloads folder and choose it when Borne asks, or add it to the computer |
 | This server does not look like RomM | Give the address you type in a browser to see RomM, port included |
 | This RomM version does not support device pairing | Update RomM, or sign in with the password |
 | Access denied by RomM: pair again | **Settings → RomM & images → Pair again** |

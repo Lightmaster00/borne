@@ -1399,6 +1399,7 @@ Window {
         startScreens.setup.reset(status && status.server_url ? status.server_url : "http://")
         view = "server"
     }
+    function askText(title, text, cb, placeholder) { nameEntry.open(title, text, cb, placeholder) }
     function showProfiles() {
         refreshStatus(function (s) {
             if (!s) return

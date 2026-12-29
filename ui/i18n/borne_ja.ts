@@ -1860,6 +1860,14 @@
         <source>Borne cannot make this save fit this version: go back to it from the version that wrote it</source>
         <translation>このセーブはこのバージョンに合わせて変換できません。セーブを書き込んだバージョンから戻してください</translation>
     </message>
+    <message>
+        <source>this file is not a certificate (.crt, .pem or .cer)</source>
+        <translation>このファイルは証明書ではありません（.crt、.pem、.cer）</translation>
+    </message>
+    <message>
+        <source>this certificate is not the one of the server's authority</source>
+        <translation>この証明書はサーバーの認証局のものではありません</translation>
+    </message>
 </context>
 <context>
     <name>Criteria</name>
@@ -8043,6 +8051,26 @@
     <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Type the file's path</source>
+        <translation>ファイルのパスを入力</translation>
+    </message>
+    <message>
+        <source>Choose the server's certificate</source>
+        <translation>サーバーの証明書を選択</translation>
+    </message>
+    <message>
+        <source>Copy the file of the authority that signed it to this computer's Downloads folder (with Caddy: root.crt), then choose it here. Only choose a file from your own server.</source>
+        <translation>署名した認証局のファイル（Caddy の場合は root.crt）をこのコンピューターのダウンロードフォルダーにコピーし、ここで選択してください。自分のサーバーのファイルだけを選んでください。</translation>
+    </message>
+    <message>
+        <source>Path of the certificate</source>
+        <translation>証明書のパス</translation>
+    </message>
+    <message>
+        <source>This computer does not know who signed the certificate of %1.</source>
+        <translation>このコンピューターは、%1 の証明書に誰が署名したかを確認できません。</translation>
     </message>
 </context>
 <context>

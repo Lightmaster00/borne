@@ -18,7 +18,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             if let Err(e) = romm::normalize_url(typed) {
                 return err(req, 400, &e);
             }
-            match romm::find(typed) {
+            // {url, certificate?: the file of the authority that signed the server's}.
+            let certificate = body["certificate"].as_str().map(str::trim).filter(|c| !c.is_empty()).map(std::path::Path::new);
+            match romm::connect(&app.paths, typed, certificate) {
                 Ok((url, version)) => {
                     if app.server_url().as_deref() != Some(url.as_str()) {
                         // Tokens belong to one server: switching servers requires pairing again.
@@ -32,7 +34,7 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                     app.set_online(true);
                     ok(req, json!({ "url": url, "version": version }))
                 }
-                Err(e) => err(req, 502, &e.to_string()),
+                Err(e) => err(req, 502, &e),
             }
         }
 
@@ -48,6 +50,18 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         // RomM servers on the local network (first start: no address to type).
         (Method::Get, ["api", "v1", "server", "discover"]) => ok(req, crate::discover::scan()),
+        // The certificate files found on this computer, for a server it does not trust.
+        (Method::Get, ["api", "v1", "server", "certificates"]) => {
+            let home = crate::sys::home();
+            let list: Vec<Value> = romm::certificate_files(&home)
+                .iter()
+                .map(|p| {
+                    let name = p.file_name().map(|n| n.to_string_lossy().into_owned());
+                    json!({ "path": p, "name": name, "folder": p.parent() })
+                })
+                .collect();
+            ok(req, json!({ "certificates": list }))
+        }
         // The server asked again from where a download failed: does it answer now?
         (Method::Post, ["api", "v1", "romm", "test"]) => match app.client() {
             None => err(req, 400, "no paired profile"),
