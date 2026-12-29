@@ -121,6 +121,8 @@ jobs:
           }
           '@ | Set-Content (Join-Path $dir Caddyfile)
           Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`n127.0.0.1 romm.home"
+          # Windows' own web server holds port 80 on these machines.
+          Get-Service W3SVC, WAS, HTTP -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue
           $caddy = Join-Path (go env GOPATH) "bin\caddy.exe"
           $p = Start-Process $caddy -ArgumentList run -WorkingDirectory $dir -PassThru -RedirectStandardError "$dir\log.txt"
           $root = Join-Path $env:APPDATA "Caddy\pki\authorities\local\root.crt"

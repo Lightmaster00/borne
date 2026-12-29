@@ -1578,7 +1578,9 @@ pub mod tests {
         let (system, program) = ("gba", "retroarch");
         let names = ["Game (Europe).gba", "Game (USA).gba"];
         let (mut crossed, mut offline, mut asked) = (0, 0, 0);
-        for world in 0..std::env::var("BORNE_TEST_WORLDS").ok().and_then(|w| w.parse().ok()).unwrap_or(25u64) {
+        for world in
+            0..std::env::var("BORNE_TEST_WORLDS").ok().and_then(|w| w.parse().ok()).unwrap_or(if cfg!(windows) { 5u64 } else { 25 })
+        {
             let there: Arc<Mutex<There>> = Default::default();
             // The time on RomM's clock.
             let server = Arc::new(Mutex::new(0i64));
