@@ -6,6 +6,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- PlayStation and PlayStation 2 through Steam: the controller could do nothing at all in a game, when Steam gave its virtual pad another number than 0
 - A Switch controller through Steam: ✕, ○, □ and △ are in their places in PlayStation games. Recent emulators swapped the buttons a second time after Borne; none does any more. The answer given before to “Press the button you want for ✕” is dropped, and Borne finds the order by itself
 - One save for a game, whichever of its versions is played, when they have a language in common (cartridge consoles, PlayStation, PlayStation 2): the last one written goes on in the next version started, and every save it replaces stays in **Y**, **Saves**. A version can be kept apart
 - More saves are kept while you play: the last thirty, then one a day for a month, then one a month

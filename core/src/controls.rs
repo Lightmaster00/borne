@@ -102,12 +102,26 @@ pub fn choose_players(group: &str, places: Option<Vec<usize>>) {
     *CHOSEN.lock().unwrap_or_else(|e| e.into_inner()) = places.map(|p| (group.to_string(), p));
 }
 
+/// The number SDL gives each pad ("SDL-1" in PCSX2 and DuckStation), from the pads' system names:
+/// in their order, but Steam's virtual pads carry their own ("Microsoft X-Box 360 pad 1"), which is
+/// not 0 when Steam holds, or held, another.
+fn sdl_numbers(names: &[&str]) -> Vec<usize> {
+    let mut taken: Vec<usize> = vec![];
+    for name in names {
+        let steams = name.strip_prefix("Microsoft X-Box 360 pad ").and_then(|n| n.trim().parse::<usize>().ok());
+        let free = || (0..).find(|n| !taken.contains(n)).unwrap_or(0);
+        let number = steams.filter(|n| !taken.contains(n)).unwrap_or_else(free);
+        taken.push(number);
+    }
+    taken
+}
+
 /// The players, each with its pad's place among every pad connected (Steam's hidden ones too):
 /// RetroArch reads the pads itself and numbers them all.
 pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::PadRef, usize)> {
-    let (all, all_guids, ids, last, mirrors) = {
+    let (all, all_guids, ids, names, last, mirrors) = {
         let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
-        (s.pads.clone(), s.guids.clone(), s.ids.clone(), s.last, s.mirrors.clone())
+        (s.pads.clone(), s.guids.clone(), s.ids.clone(), s.os_names.clone(), s.last, s.mirrors.clone())
     };
     // Started from Steam, the emulators do not see the pads Steam hides (they play through its
     // virtual pad): those are left out, and the numbering is that of the pads they see.
@@ -118,6 +132,7 @@ pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::Pa
     if pads.is_empty() {
         return vec![];
     }
+    let numbers = sdl_numbers(&visible.iter().map(|i| names.get(*i).map(String::as_str).unwrap_or("")).collect::<Vec<_>>());
     // The pad in the player's hands (among those seen); when Steam hides it, Steam's virtual pad
     // (vendor 0x28de) stands for it.
     let last = last
@@ -148,7 +163,7 @@ pub fn players_placed(app: &Shared, group: &str) -> Vec<(crate::gamesettings::Pa
         .map(|i| {
             (
                 crate::gamesettings::PadRef {
-                    index: i,
+                    index: numbers[i],
                     name: pads[i].clone(),
                     guid: guids.get(i).cloned(),
                     rank: pads[..=i].iter().filter(|n| **n == pads[i]).count(),
@@ -785,6 +800,37 @@ mod tests {
         assert!(values("map.a").contains(&"select".to_string()));
         assert_eq!(keys().len(), 16);
         assert!(values("nope").is_empty());
+    }
+
+    /// Seen on a console: Steam's only pad was its number 1, the emulator listened to number 0, and no
+    /// button did anything.
+    #[test]
+    fn steams_pads_carry_their_own_number() {
+        assert_eq!(sdl_numbers(&["Pro Controller", "DualSense"]), [0, 1]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 0"]), [0]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 1"]), [1]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 1", "Microsoft X-Box 360 pad 0"]), [1, 0]);
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad 1", "DualSense"]), [1, 0]);
+        assert_eq!(sdl_numbers(&["DualSense", "Microsoft X-Box 360 pad 0"]), [0, 1], "taken already");
+        // A real pad of that name has no number.
+        assert_eq!(sdl_numbers(&["Microsoft X-Box 360 pad"]), [0]);
+
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        {
+            let mut p = app.pads.lock().unwrap();
+            p.pads = vec!["Steam Virtual Gamepad".into()];
+            p.ids = vec![(0x28de, 0x11ff)];
+            p.guids = vec!["03000000de280000ff11000001000000".into()];
+            p.os_names = vec!["Microsoft X-Box 360 pad 1".into()];
+        }
+        let players = players(&app, "g");
+        assert_eq!((players.len(), players[0].index), (1, 1));
+        let (data, src) = (d.path().join("pcsx2"), |b: &str| BUTTONS.iter().find(|x| x.0 == b).map(|x| x.0));
+        std::fs::create_dir_all(data.join("PCSX2/inis")).unwrap();
+        crate::gamesettings::controllers_as("pcsx2", &data, d.path(), &players, &src, "", false).unwrap();
+        let ini = std::fs::read_to_string(data.join("PCSX2/inis/PCSX2.ini")).unwrap();
+        assert!(ini.contains("Cross = SDL-1/FaceSouth") && !ini.contains("SDL-0"), "{ini}");
     }
 
     /// Answered while an emulator's SDL swapped the buttons once more: the answer, and the swap made
