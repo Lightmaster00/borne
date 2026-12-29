@@ -7,7 +7,7 @@ use super::*;
 /// on the gamepad without being set up: player 1 on the chosen pad (`index`, `pad`, `guid` as SDL
 /// sees it), each console button on the pad button of the same place, as the game's controls say
 /// (`src`: which pad button gives each pad-space button, None when none does; see controls.rs).
-/// A connected pad given to a player: its place among the pads, its name, its SDL GUID, and its
+/// A connected pad given to a player: its number for SDL (controls::sdl_numbers), its name, its SDL GUID, and its
 /// rank among the pads of the same name (1 for the first), as RPCS3 numbers them.
 #[derive(Clone, Debug, Default)]
 pub struct PadRef {

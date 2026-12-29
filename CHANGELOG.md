@@ -6,6 +6,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- PlayStation and PlayStation 2 through Steam: the controller could do nothing at all in a game, when Steam gave its virtual pad another number than 0
 - RomM behind a proxy that sends http to https (Caddy, Nginx…): Borne keeps the https address, where the pairing failed before. An address typed without http:// or https:// tries both (#57)
 - RomM with a certificate made at home (Caddy, one's own authority): when this computer does not know it, Borne offers to choose the authority's file (`root.crt`), found in Downloads (#57)
 - A download cut (the Wi-Fi lost, the computer asleep, RomM restarted) goes on by itself from where it stopped; one whose server went silent could wait for days, deaf to Pause and Cancel, and so could a save fetched before a game
