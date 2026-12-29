@@ -155,7 +155,8 @@ def main():
             # The server goes away: the download fails, and is asked again once it is back.
             until("the background has it again", lambda: bool(workers()) and row()[0] == "downloading")
             away.set()
-            until("the server away, it fails", lambda: row()[0] == "failed")
+            # (Half a minute of trying again by itself first.)
+            until("the server away, it fails", lambda: row()[0] == "failed", 60)
             time.sleep(1)
             away.clear()
             until("it goes on by itself, to the end", lambda: row()[0] == "done", 90)
