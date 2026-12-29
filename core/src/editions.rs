@@ -926,6 +926,8 @@ mod tests {
                 assert!(kept.contains(w), "a save is no longer in the list");
             }
         }
-        assert!(given > 300 && back > 100, "{given} given, {back} put back");
+        // (Fewer turns on Windows, whose disk is slow.)
+        let least = if cfg!(windows) { 10 } else { 1 };
+        assert!(given > 300 / least && back > 100 / least, "{given} given, {back} put back");
     }
 }
