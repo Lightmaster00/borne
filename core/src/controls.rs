@@ -505,7 +505,24 @@ fn name_ok(b: &str) -> Option<&'static str> {
 
 /// The button the player wants for the PlayStation's cross, on a Nintendo pad behind Steam: "a" or
 /// "b" (bottom or right, as the emulators hear it), "later" when the question was left.
-const CROSS: &str = "controls.cross";
+const CROSS: &str = "controls.cross.raw";
+
+/// The answers and swaps of before: they were made while some emulators' SDL swapped the buttons a
+/// second time (`neutral_note`), and would now be wrong. Dropped once.
+const CROSS_BEFORE: &str = "controls.cross";
+
+pub fn forget_old_cross(app: &Shared) {
+    if app.db.setting(CROSS_BEFORE).is_none_or(|v| v.is_empty()) || !nintendo_behind_steam(app) {
+        return;
+    }
+    for c in ["psx", "ps", "ps2", "ps3", "psp"] {
+        if own(app, &console_group(c), "face").as_deref() == Some("swap") {
+            app.db.set_setting(&key(&console_group(c), "face"), "");
+        }
+    }
+    app.db.set_setting(CROSS_BEFORE, "");
+    app.db.log("controls", "PlayStation buttons: the old answer is dropped, they are put in their places");
+}
 
 fn is_playstation(app: &Shared, group: &str) -> bool {
     let c = if let Some(c) = group.strip_prefix("@console:") { Some(c.to_string()) } else { console_of(app, group) };
@@ -520,9 +537,13 @@ fn nintendo_behind_steam(app: &Shared) -> bool {
     s.ids.iter().any(|x| x.0 == 0x28de) && (crate::pad::steam_hidden().iter().any(|x| x.0 == 0x057e) || s.ids.iter().any(|x| x.0 == 0x057e))
 }
 
-/// Whether to ask, before this game, which button is the cross.
+/// Whether to ask, before this game, which button is the cross: only when no press was heard on
+/// both the pad and Steam's own, which says how Steam lays it out.
 pub fn asks_cross(app: &Shared, group: &str) -> bool {
-    app.db.setting(CROSS).is_none_or(|c| c.is_empty()) && is_playstation(app, group) && nintendo_behind_steam(app)
+    !crate::pad::steam_layout_seen()
+        && app.db.setting(CROSS).is_none_or(|c| c.is_empty())
+        && is_playstation(app, group)
+        && nintendo_behind_steam(app)
 }
 
 /// The player's answer: the button pressed, or "later" (not asked again; Settings has it).
@@ -764,6 +785,27 @@ mod tests {
         assert!(values("map.a").contains(&"select".to_string()));
         assert_eq!(keys().len(), 16);
         assert!(values("nope").is_empty());
+    }
+
+    /// Answered while an emulator's SDL swapped the buttons once more: the answer, and the swap made
+    /// by hand to get round it, are dropped once, and only behind Steam.
+    #[test]
+    fn the_old_answer_is_dropped_once() {
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        let ps2 = console_group("ps2");
+        app.db.set_setting(CROSS_BEFORE, "a");
+        app.db.set_setting(&key(&ps2, "face"), "swap");
+        forget_old_cross(&app);
+        assert_eq!(own(&app, &ps2, "face").as_deref(), Some("swap"), "an ordinary pad: a choice of the player's");
+        app.pads.lock().unwrap().ids = vec![(0x057e, 0x2009), (0x28de, 0x11ff)];
+        forget_old_cross(&app);
+        assert_ne!(own(&app, &ps2, "face").as_deref(), Some("swap"));
+        // Steam lays it out by the letters: the bottom button (its B) is the cross.
+        assert!(sources(&app, &ps2).contains(&("a", Some("b"))));
+        app.db.set_setting(&key(&ps2, "face"), "swap");
+        forget_old_cross(&app);
+        assert_eq!(own(&app, &ps2, "face").as_deref(), Some("swap"), "made since: kept");
     }
 
     /// A Switch Pro Controller behind Steam: whatever Steam does with its buttons, the one the

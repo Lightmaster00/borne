@@ -170,6 +170,13 @@ pub fn steam_by_letters() -> bool {
     !STEAM_BY_PLACE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Whether it was seen (a press heard on both pads), not supposed.
+static STEAM_SEEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn steam_layout_seen() -> bool {
+    STEAM_SEEN.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The same press heard on the real pad and on Steam's virtual one, whichever comes first.
 #[derive(Default)]
 struct SteamLayout {
@@ -367,6 +374,7 @@ pub fn spawn(emit_json: impl Fn(String) + Send + 'static, state: SharedPadState,
                         if steam_pad && (real || ids.0 == 0x28de) {
                             if let Some(by_place) = layout.heard(real, b, Instant::now()) {
                                 STEAM_BY_PLACE.store(by_place, std::sync::atomic::Ordering::Relaxed);
+                                STEAM_SEEN.store(true, std::sync::atomic::Ordering::Relaxed);
                             }
                         }
                     }
