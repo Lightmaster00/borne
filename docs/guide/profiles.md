@@ -17,7 +17,7 @@ twice.
 - **Playing online**: off until you allow it.
 - **No game settings**: the child cannot change emulators, cheats or remove games.
 
-The **parent code**, four buttons you choose, is asked to leave the profile or to change any of this.
+The **parent code**, four buttons you choose, is asked to leave the profile, delete it or change any of this.
 
 These limits hold inside Borne. They do not stop someone from closing it or using the computer otherwise.
 

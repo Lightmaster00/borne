@@ -6,47 +6,64 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
-- PlayStation and PlayStation 2 through Steam: the controller could do nothing at all in a game, when Steam gave its virtual pad another number than 0
-- RomM behind a proxy that sends http to https (Caddy, Nginx…): Borne keeps the https address, where the pairing failed before. An address typed without http:// or https:// tries both (#57)
-- RomM with a certificate made at home (Caddy, one's own authority): when this computer does not know it, Borne offers to choose the authority's file (`root.crt`), found in Downloads (#57)
-- A download cut (the Wi-Fi lost, the computer asleep, RomM restarted) goes on by itself from where it stopped; one whose server went silent could wait for days, deaf to Pause and Cancel, and so could a save fetched before a game
+### Saves
+
 - A restored backup no longer brings back where each save stood with RomM, nor the emulators another computer had
-- A child's profile can only be deleted with the parent code; restoring a backup no longer leaves it
-- A profile opened during a sync gets its own when that one ends
-- A Switch controller through Steam: ✕, ○, □ and △ are in their places in PlayStation games. Recent emulators swapped the buttons a second time after Borne; none does any more. The answer given before to “Press the button you want for ✕” is dropped, and Borne finds the order by itself
 - One save for a game, whichever of its versions is played, when they have a language in common (cartridge consoles, PlayStation, PlayStation 2): the last one written goes on in the next version started, and every save it replaces stays in **Y**, **Saves**. A version can be kept apart
 - More saves are kept while you play: the last thirty, then one a day for a month, then one a month
 - A save broken by a power cut while the game saved is put right before anything goes to RomM (it could be sent as it was), and the copies kept while you play are safely on the disk: one that cannot be read is passed over for the one before
+- GameCube: a game's saves go to RomM and come back. Dolphin adds the disc's region to the name of its memory card, and Borne looked for it without
+- Wii, Nintendo 3DS, Wii U and PS Vita: saves go to RomM and come back, as on the other consoles (a Wii U .wud or .wux excepted: it does not say which game it is)
+- A save erased from this device comes back from RomM at the next start of its game, and no save is replaced when its copy cannot be kept in the archive
+- A crash while a game saves no longer costs the save: Borne keeps a copy each time the game has saved, sees a save cut off and puts the last whole one back, before anything goes to RomM. The copies are on the game's page (**Y**, **Saves**)
+- Quitting leaves an emulator the time to write its save state, one installed as a Flatpak included: it was ended at once
+- Quitting while a game saves waits for the end of the save
+
+### Controllers
+
+- PlayStation and PlayStation 2 through Steam: the controller could do nothing at all in a game, when Steam gave its virtual pad another number than 0
+- A Switch controller through Steam: ✕, ○, □ and △ are in their places in PlayStation games. Recent emulators swapped the buttons a second time after Borne; none does any more. The answer given before to “Press the button you want for ✕” is dropped, and Borne finds the order by itself
 - PlayStation 1 and 2: the buttons chosen in Borne are the only ones the emulator hears. A binding left from before in PCSX2 or DuckStation, or a controller profile set for the game in PCSX2, went on in their place
-- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) is back to English for French, German and Dutch: with the change that let them through, it could crash, even while saving
 - Wii U and PS Vita: the buttons chosen in Borne reach the emulator, which kept its own (PS Vita: L and R included, from the emulator's second start)
 - A console whose emulator does not take Borne's buttons (Nintendo DS with melonDS, Xbox 360) says so in Settings → Consoles
-- GameCube: a game's saves go to RomM and come back. Dolphin adds the disc's region to the name of its memory card, and Borne looked for it without
 - GameCube: players 2 to 4 have a controller plugged in
-- Wii, Nintendo 3DS, Wii U and PS Vita: saves go to RomM and come back, as on the other consoles (a Wii U .wud or .wux excepted: it does not say which game it is)
-- Leaving a child profile asks the parent code in every language, not in English only
-- A save erased from this device comes back from RomM at the next start of its game, and no save is replaced when its copy cannot be kept in the archive
-- Games on several discs whose discs are separate on RomM, or played from the network: the discs are within reach of an emulator installed as a Flatpak
+- Wii: the pointer reaches the corners of the screen (it stopped short of them), and stays where the stick leaves it; a press on the stick brings it back to the middle. Which stick points, whether the pointer goes back to the middle by itself and how far it reaches are chosen for the console or for a game
+- Wii: with several players, all hold the controller the game wants (four Wii Remotes held sideways, and not the first alone); a game without a pointer no longer keeps the one of the game before
+
+### RomM and downloads
+
+- RomM behind a proxy that sends http to https (Caddy, Nginx…): Borne keeps the https address, where the pairing failed before. An address typed without http:// or https:// tries both (#57)
+- RomM with a certificate made at home (Caddy, one's own authority): when this computer does not know it, Borne offers to choose the authority's file (`root.crt`), found in Downloads (#57)
+- A download cut (the Wi-Fi lost, the computer asleep, RomM restarted) goes on by itself from where it stopped; one whose server went silent could wait for days, deaf to Pause and Cancel, and so could a save fetched before a game
+- A profile opened during a sync gets its own when that one ends
 - The covers a cut connection or Borne closed too early left out are fetched at the next sync
+- ScreenScraper: pictures cut short by the network or the daily quota are fetched the next time, "Stop" is heard from the start, and a favourite or a play time is kept when two versions of a game are joined
+
+### Games and emulators
+
+- GameCube, Wii and PlayStation 2: several processor cores, for speed. GameCube and Wii: how new effects are drawn, against stutter, and a faster disc
+- Need for Speed: Most Wanted (PlayStation 2, SLES-53559) is back to English for French, German and Dutch: with the change that let them through, it could crash, even while saving
+- Games on several discs whose discs are separate on RomM, or played from the network: the discs are within reach of an emulator installed as a Flatpak
 - An emulator updated while a game is starting no longer loses its files under the game
+- A game's page, Y: each button, the emulator's options and the picture show without developer mode; so do a console's, in Settings → Consoles
+- Developer mode: lines of your own in the settings of RetroArch, Dolphin, PCSX2, DuckStation, Eden, Citron and Azahar, for all their games or for one. Borne does not write over them, and puts back what they replaced as soon as they are removed
+- Speed first, on a game's page (Y, Emulator): for a game that slows down, a lower resolution and the emulator's faster settings in one choice. Off, your own settings come back
+- The resolution of 3D games is chosen for the computer: twice the console's, or the console's own where the graphics card would not follow. A resolution you chose is kept
+
+### Profiles and friends
+
+- A child's profile can only be deleted with the parent code; restoring a backup no longer leaves it
+- Leaving a child profile asks the parent code in every language, not in English only
+- Playing together: an invitation is no longer shown to another profile, nor a game above a child's age; a friend request reaches the friend; the friend's game waits for a host slow to open it
+- Declining a friend's invitation with B tells them; hiding a console whose games are shown goes back to the list; giving up the choice of a system file no longer asks for its path; a controller switched off no longer leaves the game's case turning
+
+### Borne itself
+
 - A full disk no longer makes Borne start again from an empty library
 - A game that crashed after a while counts as played, in the statistics and in a child's daily time; a session ended while others were being sent to RomM is no longer lost
 - "Resume" on the home follows the last game even when it was already the first
 - Borne's own update: a download that stalls ends with an error and can be started again, and one ready to install is no longer downloaded twice
-- ScreenScraper: pictures cut short by the network or the daily quota are fetched the next time, "Stop" is heard from the start, and a favourite or a play time is kept when two versions of a game are joined
-- Playing together: an invitation is no longer shown to another profile, nor a game above a child's age; a friend request reaches the friend; the friend's game waits for a host slow to open it
-- Declining a friend's invitation with B tells them; hiding a console whose games are shown goes back to the list; giving up the choice of a system file no longer asks for its path; a controller switched off no longer leaves the game's case turning
 - The diagnostic report holds the buttons PCSX2 was given
-- Wii: the pointer reaches the corners of the screen (it stopped short of them), and stays where the stick leaves it; a press on the stick brings it back to the middle. Which stick points, whether the pointer goes back to the middle by itself and how far it reaches are chosen for the console or for a game
-- Wii: with several players, all hold the controller the game wants (four Wii Remotes held sideways, and not the first alone); a game without a pointer no longer keeps the one of the game before
-- A game's page, Y: each button, the emulator's options and the picture show without developer mode; so do a console's, in Settings → Consoles
-- GameCube, Wii and PlayStation 2: several processor cores, for speed. GameCube and Wii: how new effects are drawn, against stutter, and a faster disc
-- Developer mode: lines of your own in the settings of RetroArch, Dolphin, PCSX2, DuckStation, Eden, Citron and Azahar, for all their games or for one. Borne does not write over them, and puts back what they replaced as soon as they are removed
-- A crash while a game saves no longer costs the save: Borne keeps a copy each time the game has saved, sees a save cut off and puts the last whole one back, before anything goes to RomM. The copies are on the game's page (Y, Saves): the last ten, and one a day for a week
-- Speed first, on a game's page (Y, Emulator): for a game that slows down, a lower resolution and the emulator's faster settings in one choice. Off, your own settings come back
-- The resolution of 3D games is chosen for the computer: twice the console's, or the console's own where the graphics card would not follow. A resolution you chose is kept
-- Quitting leaves an emulator the time to write its save state, one installed as a Flatpak included: it was ended at once
-- Quitting while a game saves waits for the end of the save
 - The diagnostic report holds what the emulator said of the last three games, not only of the last one
 
 ## 0.4.1 (2026-12-24)
