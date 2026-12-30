@@ -9,8 +9,8 @@ What is left to build or to check. Done work is described in [`SPEC.md`](SPEC.md
   names on a first real install.
 - Saves: a round trip per emulator against RomM; a game that goes on, in another of its versions,
   from the one save they share (PlayStation 2 above all, whose memory card is rewritten).
-- A Switch controller through Steam in PlayStation games: ✕ at the bottom, and Steam's pad found
-  whatever its number.
+- A Switch controller through Steam in PlayStation games: ✕ on A, ○ on B, □ on Y, △ on X, and
+  Steam's pad found whatever its number.
 - A RomM behind a home certificate, on a computer that is not the CI's (#57).
 - The controller the console sees: a Let's Go game on Joy-Con (Eden and Ryubing), a Switch game in
   hand (Eden's handheld slot), a Wii game sideways and one with the Classic Controller (Dolphin), a
