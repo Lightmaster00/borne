@@ -23,4 +23,3 @@ build-flatpak/
 
 # The website, as scripts/website/build.py makes it
 /website/_site/
-__pycache__/

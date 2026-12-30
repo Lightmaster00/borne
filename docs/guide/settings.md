@@ -53,7 +53,7 @@ With developer mode on, **Update channel** offers **Development**: every change 
 
 **Settings → Help → Your settings, in one file** exports everything you set: settings, buttons, profiles, each
 game's choices. It holds no game, save, BIOS or password. After restoring it, each profile is paired with RomM
-again. Borne also keeps a weekly copy, the last four, in its `backups` folder.
+again; the saves on this computer are not touched. Borne also keeps a weekly copy, the last four, in its `backups` folder.
 
 ### Your own emulators
 

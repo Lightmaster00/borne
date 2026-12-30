@@ -94,6 +94,7 @@ cargo test --release --manifest-path core/Cargo.toml
 scripts/check-qml.sh qt-ess/PySide6
 scripts/i18n/update.sh qt-ess/PySide6/lupdate        # fails if a string is untranslated
 scripts/smoke-test.sh out/Borne/bin/borne            # BORNE_LANG=fr for French
+python3 scripts/assets/make_sounds.py ui/sounds         # the interface's sounds, made again
 tests/update_test.sh out/Borne
 ```
 
