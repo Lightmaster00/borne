@@ -225,7 +225,12 @@ mod tests {
         app.db.set_setting("active_profile", "p");
         crate::secrets::store(&app.paths, "p", "t").unwrap();
         app.db.set_setting("playq.p", &json!([first]).to_string());
-        flush(&app);
+        // (One sends at a time, another test's included: asked again until it is this one's turn.)
+        let start = std::time::Instant::now();
+        while app.db.setting("playq.p") == Some(json!([first]).to_string()) && start.elapsed().as_secs() < 30 {
+            flush(&app);
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
         assert_eq!(app.db.setting("playq.p"), Some(json!([later]).to_string()));
     }
 }
