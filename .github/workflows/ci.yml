@@ -1,11 +1,10 @@
 # Checks every change: formatting, lints, unit tests, QML syntax, translations.
-# Runs on pull requests and branches, and is called by the release workflow before building.
+# Runs once per pull request (by hand for a branch without one), and is called by the release workflow before building.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
+  workflow_dispatch:
   workflow_call:
 
 permissions:
