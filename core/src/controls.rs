@@ -527,6 +527,7 @@ const CROSS: &str = "controls.cross.raw";
 const CROSS_BEFORE: &str = "controls.cross";
 
 pub fn forget_old_cross(app: &Shared) {
+    forget_plain_maps(app);
     if app.db.setting(CROSS_BEFORE).is_none_or(|v| v.is_empty()) || !nintendo_behind_steam(app) {
         return;
     }
@@ -537,6 +538,29 @@ pub fn forget_old_cross(app: &Shared) {
     }
     app.db.set_setting(CROSS_BEFORE, "");
     app.db.log("controls", "PlayStation buttons: the old answer is dropped, they are put in their places");
+}
+
+/// The PlayStations' buttons written out one by one, each as itself: left by a button chosen, then
+/// chosen back, while they were exchanged twice. They say nothing, and would keep the buttons from
+/// being put in their places. Dropped once; one that says something stays.
+fn forget_plain_maps(app: &Shared) {
+    const DONE: &str = "controls.plain_maps";
+    if app.db.setting(DONE).is_some() || !nintendo_behind_steam(app) {
+        return;
+    }
+    let mut groups: std::collections::BTreeMap<String, usize> = Default::default();
+    for (k, v) in app.db.settings_with_prefix("controls.game.") {
+        let Some((group, button)) = k.strip_prefix("controls.game.").and_then(|r| r.rsplit_once(".map.")) else { continue };
+        let console = group.strip_prefix("@console:").unwrap_or(group).split(':').next().unwrap_or("");
+        if ["psx", "ps", "ps2", "ps3", "psp"].contains(&console) && v == button {
+            *groups.entry(group.to_string()).or_default() += 1;
+        }
+    }
+    for (group, _) in groups.iter().filter(|(_, n)| **n == BUTTONS.len()) {
+        BUTTONS.iter().for_each(|b| app.db.set_setting(&key(group, &format!("map.{}", b.0)), ""));
+        app.db.log("controls", &format!("{group}: buttons written out as they are by default, dropped"));
+    }
+    app.db.set_setting(DONE, "1");
 }
 
 fn is_playstation(app: &Shared, group: &str) -> bool {
@@ -550,6 +574,12 @@ fn is_playstation(app: &Shared, group: &str) -> bool {
 fn nintendo_behind_steam(app: &Shared) -> bool {
     let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
     s.ids.iter().any(|x| x.0 == 0x28de) && (crate::pad::steam_hidden().iter().any(|x| x.0 == 0x057e) || s.ids.iter().any(|x| x.0 == 0x057e))
+}
+
+/// A Nintendo pad in the player's hands, heard without Steam: its buttons are given by place.
+fn nintendo_direct(app: &Shared) -> bool {
+    let s = app.pads.lock().unwrap_or_else(|e| e.into_inner());
+    !s.ids.iter().any(|x| x.0 == 0x28de) && s.ids.get(s.last.unwrap_or(0)).is_some_and(|x| x.0 == 0x057e)
 }
 
 /// Whether to ask, before this game, which button is the cross: only when no press was heard on
@@ -589,20 +619,25 @@ fn mapping(app: &Shared, group: &str) -> Vec<(&'static str, u8)> {
     // Which one is seen from the presses heard on both pads (pad.rs).
     let behind = nintendo_behind_steam(app);
     let swapped = get(app, group, "face").0 == "swap";
-    // For a PlayStation's games, the player's own answer (`choose_cross`) before any guess.
-    let cross = app.db.setting(CROSS).filter(|c| behind && matches!(c.as_str(), "a" | "b") && is_playstation(app, group));
-    let swap = match cross {
-        Some(c) => (c == "b") != swapped,
-        None => swapped != (behind && crate::pad::steam_by_letters()),
+    // The two pairs exchanged: A and B, X and Y.
+    let (ab, xy) = if is_playstation(app, group) && (behind || nintendo_direct(app)) {
+        // A PlayStation's games: ✕ on A and ○ on B, as a Switch confirms and goes back, unless the
+        // player answered otherwise (`choose_cross`); □ and △ where they are, on Y and X.
+        let letters = behind && crate::pad::steam_by_letters();
+        let answer = app.db.setting(CROSS).filter(|c| behind && matches!(c.as_str(), "a" | "b"));
+        (answer.map_or(!letters, |c| c == "b") != swapped, letters != swapped)
+    } else {
+        let swap = swapped != (behind && crate::pad::steam_by_letters());
+        (swap, swap)
     };
     BUTTONS
         .iter()
         .map(|(name, own)| {
-            let swapped = match (*name, swap) {
-                ("a", true) => id("b").unwrap(),
-                ("b", true) => id("a").unwrap(),
-                ("x", true) => id("y").unwrap(),
-                ("y", true) => id("x").unwrap(),
+            let swapped = match *name {
+                "a" if ab => id("b").unwrap(),
+                "b" if ab => id("a").unwrap(),
+                "x" if xy => id("y").unwrap(),
+                "y" if xy => id("x").unwrap(),
                 _ => *own,
             };
             let chosen = get(app, group, &format!("map.{name}")).0;
@@ -847,11 +882,42 @@ mod tests {
         app.pads.lock().unwrap().ids = vec![(0x057e, 0x2009), (0x28de, 0x11ff)];
         forget_old_cross(&app);
         assert_ne!(own(&app, &ps2, "face").as_deref(), Some("swap"));
-        // Steam lays it out by the letters: the bottom button (its B) is the cross.
-        assert!(sources(&app, &ps2).contains(&("a", Some("b"))));
+        assert!(sources(&app, &ps2).contains(&("a", Some("a"))));
         app.db.set_setting(&key(&ps2, "face"), "swap");
         forget_old_cross(&app);
         assert_eq!(own(&app, &ps2, "face").as_deref(), Some("swap"), "made since: kept");
+    }
+
+    /// On a Switch controller: ✕ is A, ○ is B, □ is Y and △ is X, through Steam (which gives them by
+    /// their letters) or without it (by their places); and the buttons once written out one by one,
+    /// as they were found on a console, do not stand in the way.
+    #[test]
+    fn a_playstation_on_a_switch_controller() {
+        let d = tempfile::tempdir().unwrap();
+        let app = crate::state::test_app(d.path(), Default::default());
+        let (ps2, snes) = (console_group("ps2"), console_group("snes"));
+        // The button heard for ✕, ○, □ and △.
+        let heard = |g: &str| {
+            let s = sources(&app, g);
+            ["a", "b", "x", "y"].map(|b| s.iter().find(|x| x.0 == b).unwrap().1.unwrap())
+        };
+        for g in [&ps2, &"ps2:igdb_id:1".to_string(), &snes] {
+            BUTTONS.iter().for_each(|b| app.db.set_setting(&key(g, &format!("map.{}", b.0)), b.0));
+        }
+        app.db.set_setting(&key(&console_group("psx"), "map.a"), "b");
+        app.pads.lock().unwrap().ids = vec![(0x28de, 0x11ff), (0x057e, 0x2009)];
+        assert_eq!(heard(&ps2), ["a", "b", "x", "y"], "what the player had: square on X, triangle on Y");
+        forget_old_cross(&app);
+        assert_eq!(heard(&ps2), ["a", "b", "y", "x"], "Steam's A, B, Y and X");
+        assert_eq!(own(&app, "ps2:igdb_id:1", "map.a"), None);
+        assert_eq!(own(&app, &snes, "map.a").as_deref(), Some("a"), "another console's stay");
+        assert_eq!(own(&app, &console_group("psx"), "map.a").as_deref(), Some("b"), "and what was chosen");
+        // Without Steam: A is on the right, B at the bottom, Y on the left, X at the top.
+        app.pads.lock().unwrap().ids = vec![(0x057e, 0x2009)];
+        assert_eq!(heard(&ps2), ["b", "a", "x", "y"]);
+        // Another maker's pad: by place.
+        app.pads.lock().unwrap().ids = vec![(0x054c, 0x0ce6)];
+        assert_eq!(heard(&ps2), ["a", "b", "x", "y"]);
     }
 
     /// A Switch Pro Controller behind Steam: whatever Steam does with its buttons, the one the
@@ -870,7 +936,7 @@ mod tests {
         let before = gives(&snes, "a");
         // A layout swapped by hand before is dropped: the answer says it all.
         app.db.set_setting(&key(ALL_GAMES, "face"), "swap");
-        for (pressed, circle, square, triangle) in [("a", "b", "x", "y"), ("b", "a", "y", "x")] {
+        for (pressed, circle, square, triangle) in [("a", "b", "y", "x"), ("b", "a", "y", "x")] {
             choose_cross(&app, pressed).unwrap();
             assert_eq!([gives(&ps2, "a"), gives(&ps2, "b"), gives(&ps2, "x"), gives(&ps2, "y")], [pressed, circle, square, triangle]);
         }
@@ -879,6 +945,7 @@ mod tests {
         // Swapped afterwards for one console, on purpose: it is.
         app.db.set_setting(&key(&ps2, "face"), "swap");
         assert_eq!(gives(&ps2, "a"), "a");
+        app.db.set_setting(&key(&ps2, "face"), "");
         assert!(choose_cross(&app, "start").is_err());
         // Left without an answer: Borne's guess, and not asked again.
         choose_cross(&app, "later").unwrap();

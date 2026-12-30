@@ -22,7 +22,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 ### Controllers
 
 - PlayStation and PlayStation 2 through Steam: the controller could do nothing at all in a game, when Steam gave its virtual pad another number than 0
-- A Switch controller through Steam: ✕, ○, □ and △ are in their places in PlayStation games. Recent emulators swapped the buttons a second time after Borne; none does any more. The answer given before to “Press the button you want for ✕” is dropped, and Borne finds the order by itself
+- PlayStation games on a Switch controller: ✕ is A, ○ is B, □ is Y and △ is X. Recent emulators swapped the buttons a second time after Borne; none does any more. The answer given before to “Press the button you want for ✕” is dropped, and Borne finds the order by itself; Settings → Controllers → PlayStation buttons puts ✕ on B
 - PlayStation 1 and 2: the buttons chosen in Borne are the only ones the emulator hears. A binding left from before in PCSX2 or DuckStation, or a controller profile set for the game in PCSX2, went on in their place
 - Wii U and PS Vita: the buttons chosen in Borne reach the emulator, which kept its own (PS Vita: L and R included, from the emulator's second start)
 - A console whose emulator does not take Borne's buttons (Nintendo DS with melonDS, Xbox 360) says so in Settings → Consoles
