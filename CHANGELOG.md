@@ -4,7 +4,7 @@ Each release's notes are also on the [releases page](https://github.com/Lightmas
 the `dev` pre-release is rebuilt on every change of `main`. What Borne does in detail is in
 [`docs/SPEC.md`](docs/SPEC.md) (its change log lists every step).
 
-## Next (in `dev`)
+## 0.4.3 (2026-12-31)
 
 - Linux: Borne starts on a system without `libxkbcommon-x11` or the other small X11 libraries a minimal install leaves out (it closed at once): the package holds its own, used only when one is missing
 
