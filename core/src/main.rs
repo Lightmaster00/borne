@@ -111,6 +111,53 @@ fn layout() -> Layout {
     Layout { ui_bin: root.join("bin").join(sys::exe_name("borne-ui")), resources: root.join("resources"), ui: root.join("ui") }
 }
 
+/// The package's `lib/spare`: the small X11 libraries Qt needs and a bare system does not have
+/// (without libxkbcommon-x11 the interface does not start). Taken all together, and only when one
+/// is missing here: the system's own, newer, are better where they are. Returns the interface's
+/// LD_LIBRARY_PATH.
+#[cfg(target_os = "linux")]
+fn spare_libraries(ui_bin: &std::path::Path) -> Option<std::ffi::OsString> {
+    let dir = ui_bin.parent()?.parent()?.join("lib/spare");
+    let names: Vec<_> = std::fs::read_dir(&dir).ok()?.flatten().map(|f| f.file_name()).collect();
+    let missing = names.iter().find(|n| !system_library(n))?;
+    logfile::write("main", &format!("{} is not on this system: the package's own is used", missing.to_string_lossy()));
+    let before = std::env::var_os("LD_LIBRARY_PATH").filter(|v| !v.is_empty());
+    std::env::join_paths(std::iter::once(dir).chain(before.iter().flat_map(std::env::split_paths))).ok()
+}
+
+#[cfg(target_os = "linux")]
+fn system_library(name: &std::ffi::OsStr) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let Ok(name) = std::ffi::CString::new(name.as_bytes()) else { return false };
+    // SAFETY: a valid C string; these libraries do nothing when loaded, and are closed at once.
+    unsafe {
+        let library = libc::dlopen(name.as_ptr(), libc::RTLD_LAZY | libc::RTLD_LOCAL);
+        !library.is_null() && {
+            libc::dlclose(library);
+            true
+        }
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod spare_tests {
+    use super::*;
+
+    #[test]
+    fn spare_libraries_only_when_one_is_missing() {
+        let root = std::env::temp_dir().join(format!("borne-spare-{}", std::process::id()));
+        let (ui, spare) = (root.join("bin/borne-ui"), root.join("lib/spare"));
+        assert!(spare_libraries(&ui).is_none(), "a package without any");
+        std::fs::create_dir_all(&spare).unwrap();
+        std::fs::write(spare.join("libc.so.6"), "").unwrap();
+        assert!(spare_libraries(&ui).is_none(), "the system has it");
+        std::fs::write(spare.join("libborne-nowhere.so.1"), "").unwrap();
+        let path = spare_libraries(&ui).unwrap();
+        assert_eq!(std::env::split_paths(&path).next().unwrap(), spare);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}
+
 fn random_token() -> String {
     use rand::RngExt;
     let mut rng = rand::rng();
@@ -347,13 +394,20 @@ fn main() {
     // A handheld (Steam Deck, ROG Ally…): the interface fills its screen even outside Game Mode
     // (the Deck's desktop), as gamescope makes it there.
     let handheld = matches!(hardware::detect(&[], &[]).machine.as_str(), "steamdeck" | "handheld");
+    #[cfg(target_os = "linux")]
+    let spare = spare_libraries(&ui_bin);
     let mut crashes: Vec<Instant> = vec![];
     loop {
         let safe_mode = crashes.iter().filter(|t| t.elapsed() < Duration::from_secs(60)).count() >= 2;
         if safe_mode {
             logfile::write("main", "safe mode: default theme");
         }
-        let status = Command::new(&ui_bin)
+        let mut ui = Command::new(&ui_bin);
+        #[cfg(target_os = "linux")]
+        if let Some(path) = &spare {
+            ui.env("LD_LIBRARY_PATH", path);
+        }
+        let status = ui
             .env("BORNE_API", &api_url)
             .env("BORNE_WS", &ws_url)
             .env("BORNE_SAFE_MODE", if safe_mode { "1" } else { "0" })
