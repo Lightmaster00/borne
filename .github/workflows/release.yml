@@ -57,14 +57,23 @@ jobs:
         run: scripts/ci/linux-deps.sh cmake g++ qt6-base-dev qt6-declarative-dev qt6-l10n-tools libudev-dev libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-util1 libatomic1 libgl-dev libpulse0 xvfb libgl1-mesa-dri libegl1
       - uses: ./.github/actions/qt-linux
       # Ubuntu 24.04's libxcb-cursor asks for glibc 2.38: Borne on X11 did not start on an older
-      # system for this one file. Ubuntu 22.04's is the same library.
-      - name: libxcb-cursor for older systems
+      # system for this one file. Ubuntu 22.04's are the same libraries. The three others are for
+      # the systems without them (lib/spare, scripts/package.sh).
+      - name: Small libraries of an older system
         run: |
-          deb=libxcb-cursor0_0.1.1-4ubuntu1_amd64.deb
-          curl -sfL --retry 5 --retry-all-errors --connect-timeout 15 -o "$RUNNER_TEMP/$deb" "https://archive.ubuntu.com/ubuntu/pool/universe/x/xcb-util-cursor/$deb"
-          echo "c9b5d1ad4af57397b1bd77e0a92750e34419def134c0282a0836ae9efc07cf64  $RUNNER_TEMP/$deb" | sha256sum -c
-          dpkg-deb -x "$RUNNER_TEMP/$deb" "$RUNNER_TEMP/xcb-cursor"
-          echo "XCB_CURSOR=$RUNNER_TEMP/xcb-cursor/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/older" && cd "$RUNNER_TEMP/older"
+          while read -r sum path; do
+            deb=$(basename "$path")
+            curl -sfL --retry 5 --retry-all-errors --connect-timeout 15 -o "$deb" "https://archive.ubuntu.com/ubuntu/pool/$path"
+            echo "$sum  $deb" | sha256sum -c
+            dpkg-deb -x "$deb" .
+          done <<'DEBS'
+          c9b5d1ad4af57397b1bd77e0a92750e34419def134c0282a0836ae9efc07cf64 universe/x/xcb-util-cursor/libxcb-cursor0_0.1.1-4ubuntu1_amd64.deb
+          a0470edb237d52b71ad41f755c043164abed01423585ed5ea19525b3baaf84f7 main/libx/libxkbcommon/libxkbcommon0_1.4.0-1_amd64.deb
+          e29c40fab6e0f055218aee4c7e60cd61ea82283229d7ac7ac02e226e92a5b0d5 main/libx/libxkbcommon/libxkbcommon-x11-0_1.4.0-1_amd64.deb
+          4cf69af3ff6a60b63f9f6ea6e7d27471114c6bcbcf3f981f7b88f361029e5eb8 main/libx/libxcb/libxcb-xkb1_1.14-3ubuntu3_amd64.deb
+          DEBS
+          echo "OLDER_LIBS=$PWD/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
       - name: Package
         run: |
           LRELEASE=/usr/lib/qt6/bin/lrelease scripts/package.sh "$PWD/qt" "$PWD/out/Borne"
@@ -132,6 +141,26 @@ jobs:
         with:
           name: borne-linux-x86_64
           path: dist/
+
+  # The AppImage on the oldest Ubuntu GitHub offers, with a screen and nothing else added: the
+  # machine that builds Borne has every library, and hides one missing from the package.
+  older:
+    name: Linux, older system
+    needs: linux
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: borne-linux-x86_64
+          path: dist
+      - name: Startup test
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libegl1 libpulse0 >/dev/null
+          ldconfig -p | grep -q libxkbcommon-x11 && echo "::warning::This image has libxkbcommon-x11 now: the test no longer shows whether Borne does without it"
+          chmod +x dist/Borne-linux-x86_64.AppImage && dist/Borne-linux-x86_64.AppImage --appimage-extract >/dev/null
+          xvfb-run -a -s "-screen 0 1280x800x24" scripts/smoke-test.sh squashfs-root/bin/borne
 
   # Borne as a Flatpak bundle, built in Flathub's KDE image (packaging/flatpak).
   flatpak:
@@ -364,7 +393,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: [linux, flatpak, macos, windows]
+    needs: [linux, older, flatpak, macos, windows]
     # A stable version waits for every system. A development build goes out without the Mac when
     # GitHub finds none, or when its build fails (the run stays red): the Macs keep the build they
     # have. `always()`: with a job never given a machine, `!cancelled()` is false and this one was

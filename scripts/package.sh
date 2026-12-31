@@ -41,15 +41,25 @@ rm -rf "$OUT"/qml/QtQuick/{Controls,Dialogs,Templates,VirtualKeyboard,Scene2D,Sc
        "$OUT"/qml/QtQuick/Timeline* "$OUT/qml/QtQml/StateMachine"
 
 # Small libraries Qt needs and some distributions do not install: without libatomic (the PDF
-# viewer) or libxcb-cursor (X11, Qt ≥ 6.5) the interface does not start. $XCB_CURSOR: where to take
-# the second from, when this system's asks for a newer glibc than Borne (release.yml).
+# viewer) or libxcb-cursor (X11, Qt ≥ 6.5) the interface does not start. $OLDER_LIBS: where to take
+# those of an older system from, when this one's ask for a newer glibc than Borne (release.yml).
 for l in libatomic.so.1 libxcb-icccm.so.4 libxcb-image.so.0 libxcb-keysyms.so.1 libxcb-render-util.so.0 libxcb-util.so.1; do
   for f in /usr/lib/x86_64-linux-gnu/$l /usr/lib64/$l /usr/lib/$l; do
     if [ -e "$f" ]; then cp -L "$f" "$OUT/lib/$l"; break; fi
   done
 done
-for f in "${XCB_CURSOR:-/usr/lib/x86_64-linux-gnu}"/libxcb-cursor.so.0* /usr/lib/libxcb-cursor.so.0*; do
+for f in "${OLDER_LIBS:-/usr/lib/x86_64-linux-gnu}"/libxcb-cursor.so.0* /usr/lib/libxcb-cursor.so.0*; do
   if [ -e "$f" ] && [ ! -e "$OUT/lib/$(basename "$f")" ]; then cp -a "$f" "$OUT/lib/"; fi
+done
+# Those most systems have, but not all (Ubuntu's server image, a minimal install): kept apart, the
+# core gives them to the interface only when one is missing (`spare_libraries` in main.rs).
+# libxkbcommon and its X11 half share their insides: both, of the same version.
+mkdir -p "$OUT/lib/spare"
+for l in libxkbcommon.so.0 libxkbcommon-x11.so.0 libxcb-xkb.so.1 libxcb-shape.so.0 libxcb-sync.so.1 \
+         libxcb-randr.so.0 libxcb-render.so.0 libxcb-shm.so.0 libxcb-xfixes.so.0; do
+  for f in ${OLDER_LIBS:+"$OLDER_LIBS/$l"} /usr/lib/x86_64-linux-gnu/$l /usr/lib64/$l /usr/lib/$l; do
+    if [ -e "$f" ]; then cp -L "$f" "$OUT/lib/spare/$l"; break; fi
+  done
 done
 
 cp "$HERE/core/target/release/borne" "$HERE/build/borne-ui" "$OUT/bin/"
