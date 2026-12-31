@@ -18,7 +18,7 @@ diagnostic report (Settings › Help › Diagnostic report).
 | Fedora, Arch, Debian 12+ | Archive, Flatpak or AppImage | To confirm |
 | ARM64 (aarch64) | — | Not built |
 
-What Borne needs from a Linux system: glibc 2.39 or later (it is built on Ubuntu 24.04; the archive
+What Borne needs from a Linux system: glibc 2.35 or later (it is built on Ubuntu 24.04; the archive
 and the AppImage bring their own Qt), OpenGL or Vulkan drivers, PulseAudio or PipeWire, and access to the controllers (`/dev/input`,
 `/dev/hidraw*` for the pads' motion and lights). Playing from the network (without downloading)
 needs FUSE 3; it is not available in the Flatpak.
