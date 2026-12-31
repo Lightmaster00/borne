@@ -4,7 +4,7 @@ Each release's notes are also on the [releases page](https://github.com/Lightmas
 the `dev` pre-release is rebuilt on every change of `main`. What Borne does in detail is in
 [`docs/SPEC.md`](docs/SPEC.md) (its change log lists every step).
 
-## Next (in `dev`)
+## 0.4.2 (2026-12-31)
 
 ### Saves
 
@@ -61,6 +61,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 - Linux: Borne starts on Ubuntu 22.04 and other systems of its age, and on those without `libatomic` or the small X11 libraries Qt needs. The AppImage passes the check of AppImage's catalog
 - A full disk no longer makes Borne start again from an empty library
+- The library that answers Borne's interface (`tiny_http`) is brought to 0.12.2, which closes two known flaws and several ways to stop it
 - A game that crashed after a while counts as played, in the statistics and in a child's daily time; a session ended while others were being sent to RomM is no longer lost
 - "Resume" on the home follows the last game even when it was already the first
 - Borne's own update: a download that stalls ends with an error and can be started again, and one ready to install is no longer downloaded twice
