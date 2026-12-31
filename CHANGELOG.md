@@ -59,6 +59,7 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ### Borne itself
 
+- Linux: Borne starts on Ubuntu 22.04 and other systems of its age, and on those without `libatomic` or the small X11 libraries Qt needs. The AppImage passes the check of AppImage's catalog
 - A full disk no longer makes Borne start again from an empty library
 - A game that crashed after a while counts as played, in the statistics and in a child's daily time; a session ended while others were being sent to RomM is no longer lost
 - "Resume" on the home follows the last game even when it was already the first

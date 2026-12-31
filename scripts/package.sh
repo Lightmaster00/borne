@@ -40,8 +40,17 @@ rm -rf "$OUT"/qml/QtQuick3D/{Xr,Physics,Particles3D,ParticleEffects,SpatialAudio
 rm -rf "$OUT"/qml/QtQuick/{Controls,Dialogs,Templates,VirtualKeyboard,Scene2D,Scene3D,NativeStyle} \
        "$OUT"/qml/QtQuick/Timeline* "$OUT/qml/QtQml/StateMachine"
 
-# Qt ≥ 6.5 needs libxcb-cursor for X11, missing on some distributions
-for f in /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0* /usr/lib/libxcb-cursor.so.0*; do [ -e "$f" ] && cp -a "$f" "$OUT/lib/"; done
+# Small libraries Qt needs and some distributions do not install: without libatomic (the PDF
+# viewer) or libxcb-cursor (X11, Qt ≥ 6.5) the interface does not start. $XCB_CURSOR: where to take
+# the second from, when this system's asks for a newer glibc than Borne (release.yml).
+for l in libatomic.so.1 libxcb-icccm.so.4 libxcb-image.so.0 libxcb-keysyms.so.1 libxcb-render-util.so.0 libxcb-util.so.1; do
+  for f in /usr/lib/x86_64-linux-gnu/$l /usr/lib64/$l /usr/lib/$l; do
+    if [ -e "$f" ]; then cp -L "$f" "$OUT/lib/$l"; break; fi
+  done
+done
+for f in "${XCB_CURSOR:-/usr/lib/x86_64-linux-gnu}"/libxcb-cursor.so.0* /usr/lib/libxcb-cursor.so.0*; do
+  if [ -e "$f" ] && [ ! -e "$OUT/lib/$(basename "$f")" ]; then cp -a "$f" "$OUT/lib/"; fi
+done
 
 cp "$HERE/core/target/release/borne" "$HERE/build/borne-ui" "$OUT/bin/"
 printf '[Paths]\nPrefix=..\nLibraries=lib\nPlugins=plugins\nQmlImports=qml\n' > "$OUT/bin/qt.conf"

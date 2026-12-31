@@ -5,7 +5,7 @@ has really been tried on each system is said in [Where Borne runs](../COMPATIBIL
 
 | | You need |
 |---|---|
-| Linux | x86_64, glibc 2.39 or later (Bazzite, Fedora 40, Ubuntu 24.04 or later), OpenGL or Vulkan drivers |
+| Linux | x86_64, glibc 2.35 or later (Bazzite, Fedora 36, Ubuntu 22.04 or later), OpenGL or Vulkan drivers |
 | macOS | A Mac with Apple Silicon. Intel Macs are not supported |
 | Windows | Windows 10 or 11, 64-bit |
 | RomM | A server you can reach from this computer. Borne is tested against RomM 5.4 and 5.5 |

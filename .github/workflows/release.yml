@@ -54,10 +54,21 @@ jobs:
           restore-keys: apt-${{ runner.os }}-
       - name: System packages
         timeout-minutes: 20
-        run: scripts/ci/linux-deps.sh cmake g++ qt6-base-dev qt6-declarative-dev qt6-l10n-tools libudev-dev libxcb-cursor0 libgl-dev libpulse0 xvfb libgl1-mesa-dri libegl1
+        run: scripts/ci/linux-deps.sh cmake g++ qt6-base-dev qt6-declarative-dev qt6-l10n-tools libudev-dev libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-util1 libatomic1 libgl-dev libpulse0 xvfb libgl1-mesa-dri libegl1
       - uses: ./.github/actions/qt-linux
+      # Ubuntu 24.04's libxcb-cursor asks for glibc 2.38: Borne on X11 did not start on an older
+      # system for this one file. Ubuntu 22.04's is the same library.
+      - name: libxcb-cursor for older systems
+        run: |
+          deb=libxcb-cursor0_0.1.1-4ubuntu1_amd64.deb
+          curl -sfL --retry 5 --retry-all-errors --connect-timeout 15 -o "$RUNNER_TEMP/$deb" "https://archive.ubuntu.com/ubuntu/pool/universe/x/xcb-util-cursor/$deb"
+          echo "c9b5d1ad4af57397b1bd77e0a92750e34419def134c0282a0836ae9efc07cf64  $RUNNER_TEMP/$deb" | sha256sum -c
+          dpkg-deb -x "$RUNNER_TEMP/$deb" "$RUNNER_TEMP/xcb-cursor"
+          echo "XCB_CURSOR=$RUNNER_TEMP/xcb-cursor/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
       - name: Package
-        run: LRELEASE=/usr/lib/qt6/bin/lrelease scripts/package.sh "$PWD/qt" "$PWD/out/Borne"
+        run: |
+          LRELEASE=/usr/lib/qt6/bin/lrelease scripts/package.sh "$PWD/qt" "$PWD/out/Borne"
+          python3 scripts/ci/oldest_glibc.py out/Borne 2.35
       # Under a virtual display drawn with OpenGL (Mesa), as on a desktop: timed, and a picture
       # of the first screen checked and kept with the run.
       - name: Startup test
@@ -105,6 +116,14 @@ jobs:
           cp packaging/flatpak/io.github.lightmaster00.Borne.metainfo.xml AppDir/
           mkdir -p AppDir/usr/share/metainfo && mv AppDir/io.github.lightmaster00.Borne.metainfo.xml AppDir/usr/share/metainfo/
           sed -i 's/io.github.lightmaster00.Borne.desktop/borne.desktop/' AppDir/usr/share/metainfo/io.github.lightmaster00.Borne.metainfo.xml
+          # The launcher the metainfo names is looked for here, not only at the root. AppImage's
+          # catalog refuses an AppImage whose description does not pass this check.
+          mkdir -p AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/1024x1024/apps
+          cp AppDir/borne.desktop AppDir/usr/share/applications/
+          cp AppDir/borne.png AppDir/usr/share/icons/hicolor/1024x1024/apps/
+          sudo apt-get install -y -q appstream desktop-file-utils
+          desktop-file-validate AppDir/borne.desktop
+          appstreamcli validate-tree --no-net AppDir
           APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 ./appimagetool --no-appstream AppDir dist/Borne-linux-x86_64.AppImage
           # What it holds runs: the core reads its own package from inside.
           (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/dist/Borne-linux-x86_64.AppImage" --appimage-extract >/dev/null)
