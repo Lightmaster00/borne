@@ -3050,6 +3050,53 @@
     </message>
 </context>
 <context>
+    <name>FilterPanel</name>
+    <message>
+        <source>Players</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Ways to play</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Genres and moods</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>See the games</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n game(s)</source>
+        <translation><numerusform>%n game</numerusform><numerusform>%n games</numerusform></translation>
+    </message>
+</context>
+<context>
     <name>FriendsPanel</name>
     <message>
         <source>Add a friend</source>
@@ -4403,6 +4450,10 @@
         <source>All your hack-ROMs</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Every console together</source>
+        <translation type="unfinished" />
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -5208,6 +5259,18 @@
     </message>
     <message>
         <source>Deleting this profile asks the parent code.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No game has all of this. %1 changes the filters.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Filter: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Filter</source>
         <translation type="unfinished" />
     </message>
 </context>
@@ -8023,6 +8086,14 @@
     </message>
     <message>
         <source>To pick up here</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All hack-ROMs</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All games</source>
         <translation type="unfinished" />
     </message>
 </context>

@@ -10,7 +10,7 @@ one in your system's Bluetooth settings: Borne leaves that to it.
 | D-pad or left stick | Arrows | Move |
 | A | Enter | Open, choose |
 | B | Escape | Back |
-| X | X | A game's video; the hack-ROMs' side on the home and the Store |
+| X | X | A game's video; the hack-ROMs' side on the home and the Store; the filters in the Store's games; a game at random in a collection |
 | Y | T or Y | Order; on a game's page, its settings |
 | LB / RB | Q / E, Page Up / Page Down | Home or Store |
 | LT / RT | R / C, Home / End | Previous or next group; in the Store, move a console |

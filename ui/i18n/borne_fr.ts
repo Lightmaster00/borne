@@ -3050,6 +3050,53 @@
     </message>
 </context>
 <context>
+    <name>FilterPanel</name>
+    <message>
+        <source>Players</source>
+        <translation>Joueurs</translation>
+    </message>
+    <message>
+        <source>Ways to play</source>
+        <translation>Façons de jouer</translation>
+    </message>
+    <message>
+        <source>Genres and moods</source>
+        <translation>Genres et ambiances</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>Consoles</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>Choisir</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Tout effacer</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>Surprends-moi</translation>
+    </message>
+    <message>
+        <source>See the games</source>
+        <translation>Voir les jeux</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtrer</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s)</source>
+        <translation><numerusform>%n jeu</numerusform><numerusform>%n jeux</numerusform></translation>
+    </message>
+</context>
+<context>
     <name>FriendsPanel</name>
     <message>
         <source>Add a friend</source>
@@ -4403,6 +4450,10 @@
         <source>All your hack-ROMs</source>
         <translation>Toutes tes hack-roms</translation>
     </message>
+    <message>
+        <source>Every console together</source>
+        <translation>Toutes les consoles ensemble</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -5209,6 +5260,18 @@
     <message>
         <source>Deleting this profile asks the parent code.</source>
         <translation>Supprimer ce profil demande le code parent.</translation>
+    </message>
+    <message>
+        <source>No game has all of this. %1 changes the filters.</source>
+        <translation>Aucun jeu ne réunit tout cela. %1 change les filtres.</translation>
+    </message>
+    <message>
+        <source>Filter: %1</source>
+        <translation>Filtre : %1</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtrer</translation>
     </message>
 </context>
 <context>
@@ -8024,6 +8087,14 @@
     <message>
         <source>To pick up here</source>
         <translation>À reprendre ici</translation>
+    </message>
+    <message>
+        <source>All hack-ROMs</source>
+        <translation>Toutes les hack-ROMs</translation>
+    </message>
+    <message>
+        <source>All games</source>
+        <translation>Tous les jeux</translation>
     </message>
 </context>
 <context>

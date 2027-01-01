@@ -1,9 +1,9 @@
-// The search's criteria: what a game is like beyond its name (core/src/criteria.rs gives each
+// The criteria of the search and of the Store's filters: what a game is like beyond its name (core/src/criteria.rs gives each
 // library row players_max, criteria ",coop,lan," and themes), and the genres and themes RomM
 // names in English, in the player's words.
 .pragma library
 
-// Criteria the search always offers: [id, label, test on a library row].
+// Criteria always offered: [id, label, test on a library row].
 function fixed() {
     const has = (g, c) => (g.criteria || "").indexOf("," + c + ",") >= 0
     return [
@@ -46,4 +46,67 @@ function words(g) {
     for (const w of (g.genres || "").split(", ").concat((g.themes || "").split(", "))) if (w) list.push(w, word(w))
     for (const c of fixed()) if (c.group !== "players" && c.test(g)) list.push(c.label)
     return list.join(" | ")
+}
+
+// What a list of games can be narrowed by: the fixed criteria, its genres (at most `genres`, the
+// most common first) and its consoles by name. [{ id, group, label, count, test }]
+function offered(rows, genres) {
+    const out = fixed().map(c => Object.assign({}, c, { count: rows.filter(c.test).length }))
+    const byGenre = {}, byConsole = {}
+    for (const g of rows) {
+        for (const w of (g.genres || "").split(", ")) if (w) byGenre[w] = (byGenre[w] || 0) + 1
+        if (!g.platform_slug) continue
+        const c = byConsole[g.platform_slug] = byConsole[g.platform_slug] || { n: 0, label: g.platform_short || g.platform_name }
+        c.n++
+    }
+    Object.keys(byGenre).sort((a, b) => byGenre[b] - byGenre[a]).slice(0, genres).forEach(w =>
+        out.push({ id: "g:" + w, group: "genre", label: word(w), count: byGenre[w], test: g => (", " + g.genres + ", ").indexOf(", " + w + ", ") >= 0 }))
+    Object.keys(byConsole).sort((a, b) => byConsole[a].label.localeCompare(byConsole[b].label)).forEach(slug =>
+        out.push({ id: "c:" + slug, group: "console", label: byConsole[slug].label, count: byConsole[slug].n, test: g => g.platform_slug === slug }))
+    return out
+}
+
+// The criteria picked ({ id: true }) once `c` is pressed: one player count at a time.
+function toggled(chips, active, c) {
+    const a = Object.assign({}, active)
+    if (a[c.id]) { delete a[c.id]; return a }
+    if (c.group === "players") for (const o of chips) if (o.group === "players") delete a[o.id]
+    a[c.id] = true
+    return a
+}
+
+// Whether a game has what is picked (`picked`: chips): several genres or consoles are any of them,
+// the rest all together.
+function passes(picked, g) {
+    for (const grp of ["genre", "console"]) {
+        const any = picked.filter(c => c.group === grp)
+        if (any.length && !any.some(c => c.test(g))) return false
+    }
+    return picked.every(c => c.group === "genre" || c.group === "console" || c.test(g))
+}
+
+// The games of each chip among those the other criteria picked leave: { id: count }, and "" for
+// the games left now. hits: chip id → one test result per game (`tests`).
+function tests(chips, rows) {
+    const out = {}
+    for (const c of chips) out[c.id] = rows.map(g => !!c.test(g))
+    return out
+}
+function counts(chips, active, hits, total) {
+    const any = { genre: [], console: [], players: [] }, all = []
+    for (const c of chips) if (active[c.id]) (any[c.group] || all).push(hits[c.id])
+    const out = { "": 0 }
+    for (const c of chips) out[c.id] = 0
+    for (let i = 0; i < total; i++) {
+        if (!all.every(h => h[i])) continue
+        // Without the group a chip belongs to: another genre or player count takes the place of,
+        // or comes beside, the ones picked there.
+        const ok = {}
+        let missing = 0
+        for (const grp in any) { ok[grp] = !any[grp].length || any[grp].some(h => h[i]); if (!ok[grp]) missing++ }
+        if (!missing) out[""]++
+        for (const c of chips)
+            if (hits[c.id][i] && (missing === 0 || (missing === 1 && ok[c.group] === false))) out[c.id]++
+    }
+    return out
 }

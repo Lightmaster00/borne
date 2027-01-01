@@ -1890,5 +1890,15 @@
  "the cross is on the bottom button or the right one": "✕は下か右のボタンに割り当てます",
  "%1 reads your controller by itself: these buttons change nothing there.": "%1 はコントローラーを直接読み取ります。ここのボタン設定は反映されません。",
  "%1: this device's copy could not be kept in the archive (%2): not replaced": "%1：この端末のコピーをアーカイブに保存できませんでした（%2）。置き換えていません",
- "%1: RomM's copy could not be kept in the archive (%2): not replaced": "%1：RomMのコピーをアーカイブに保存できませんでした（%2）。置き換えていません"
+ "%1: RomM's copy could not be kept in the archive (%2): not replaced": "%1：RomMのコピーをアーカイブに保存できませんでした（%2）。置き換えていません",
+ "All games": "すべてのゲーム",
+ "All hack-ROMs": "すべてのハックROM",
+ "Clear": "クリア",
+ "Every console together": "すべてのゲーム機をまとめて",
+ "Filter": "絞り込み",
+ "Filter: %1": "絞り込み：%1",
+ "Genres and moods": "ジャンルと雰囲気",
+ "No game has all of this. %1 changes the filters.": "すべてに当てはまるゲームはありません。%1 で条件を変えられます。",
+ "See the games": "ゲームを見る",
+ "Ways to play": "遊び方"
 }

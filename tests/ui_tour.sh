@@ -16,7 +16,9 @@ pad right right left down right left up          # home: the recent games, the c
 pad left up up down down down down up up right   # the rail
 pad down a sleep:1 right down left lt rt b sleep:1 up   # a collection's folder
 for _ in $(seq 1 14); do pad right; done; pad a sleep:1 down y sleep:1 down a sleep:1 b sleep:1  # See all, its order
-pad rb sleep:1 right left rt lt a sleep:1 right a sleep:2 b sleep:1 b sleep:1  # the Store: a console, a game
+pad rb sleep:1 right left rt lt a sleep:1 right a sleep:2 b sleep:1 b sleep:1  # the Store: every game, one of them
+pad right a sleep:1 x sleep:0.5 down up right a a y x sleep:2 b sleep:1 b sleep:1  # a console, its filters, one at random
+pad left a sleep:1 x sleep:0.5 a down a b sleep:1 down x sleep:0.5 y b sleep:1 b sleep:1  # every game, filtered and not
 pad y sleep:1 up a sleep:1 lb sleep:1               # the consoles' order
 pad a sleep:2 right right right a sleep:1 a left left left sleep:1  # game page, its fact sheet
 pad down right left a sleep:1 right b up x sleep:1     # its screenshots, its video

@@ -12,6 +12,7 @@ import Borne.Theme
 import "components"
 import "components/Cases.js" as Cases
 import "components/Shelf.js" as Shelf
+import "components/Criteria.js" as Criteria
 import "components/ConsoleNeeds.js" as ConsoleNeeds
 import "components/CoreText.js" as CoreText
 import "components/PadBattery.js" as PadBattery
@@ -174,8 +175,14 @@ Window {
     property int rowIndex: 0
     property int shelfIndex: 0
     // A folder open over the home: a collection, every game, or a console of the Store.
-    // { kind: "all" | "fav" | "multi" | "console" | "store", slug, name } or null.
+    // { kind: "all" | "fav" | "multi" | "console" | "store", slug (the Store: "" for every game), name } or null.
     property var folder: null
+    // The Store's filters (X in its folders): the criteria picked (Criteria.offered's), for as long
+    // as the folder is open.
+    property var filters: []
+    onFolderChanged: filters = []
+    readonly property bool canFilter: !!folder && folder.kind === "store"
+    readonly property var shelfOptions: ({ tab: libTab, hacks: hackSide, console: consoleFilter, quick: quick, collection: folderCollection, genre: "", now: hourClock })
     readonly property string consoleFilter: folder && folder.slug ? folder.slug : ""
     readonly property var quick: ({})
     // The collection a folder shows (a home collection: Favourites, Two players, a RomM one…).
@@ -191,9 +198,11 @@ Window {
     property var layout: ({ tiles: [], groups: [], total: 0, count: 0 })
     readonly property double hourClock: Math.floor(clock / 3600000) * 3600000
     function relayout() {
-        const l = folder ? Shelf.build(rows, { tab: libTab, hacks: hackSide, console: consoleFilter, quick: quick, collection: folderCollection, genre: "", sort: sortId,
-                                               layout: "grid", consoles: orderedConsoles, now: hourClock, fmtSize: fmtSize,
-                                               width: home.folderWidth, height: home.folderHeight, tileH: home.folderTileH, justify: true })
+        const l = folder ? Shelf.build(rows, Object.assign({}, shelfOptions, {
+                                               sort: sortId, mixed: canFilter && !consoleFilter,
+                                               passes: filters.length ? g => Criteria.passes(filters, g) : null,
+                                               layout: "grid", consoles: orderedConsoles, fmtSize: fmtSize,
+                                               width: home.folderWidth, height: home.folderHeight, tileH: home.folderTileH, justify: true }))
                          : { tiles: [], groups: [], total: 0, totalH: 0, vertical: true, count: 0 }
         if (JSON.stringify(l) !== JSON.stringify(layout)) layout = l
         refreshHome()
@@ -1282,7 +1291,7 @@ Window {
         const p = list.indexOf(c.slug)
         // Its neighbour among the cards (consoles without games to discover are skipped).
         const other = wall[wallIndex + d]
-        if (p < 0 || !other) return
+        if (p < 0 || !other || other.all) return
         const q = list.indexOf(other.slug)
         list[p] = other.slug; list[q] = c.slug
         const rest = customOrder.filter(x => list.indexOf(x) < 0)
@@ -1296,6 +1305,18 @@ Window {
         if (!folder) return [{ title: qsTr("Order of the consoles"), kind: "consoles",
                                items: Shelf.consoleOrders().map(o => ({ id: o.id, label: o.label, hint: o.hint, on: o.id === prefs.consoleOrder })) }]
         return [{ title: qsTr("Sort by"), kind: "sort", items: Shelf.sortsFor(libTab).map(x => ({ id: x.id, label: x.label, hint: x.hint, on: x.id === sortId })) }]
+    }
+    // X in the Store's folders: what to narrow their games by.
+    function openFilters() {
+        sfx.play("accept")
+        filterPanel.open(Shelf.pick(rows, shelfOptions).map(i => rows[i]), filters, !consoleFilter)
+    }
+    function applyFilters(chips) {
+        if (chips.map(c => c.id).join() === filters.map(c => c.id).join()) return
+        picking = false
+        focusRom = -1
+        filters = chips
+        relayout()
     }
     function openSort() {
         sortMenu.sections = sortSections()
@@ -1609,6 +1630,7 @@ Window {
             return
         }
         if (sortMenu.visible) return handleSort(a)
+        if (filterPanel.shown) { const r = filterPanel.handle(a); if (r) sfx.play(r); return }
         if (overlay === "diag") return diag.handle(a)
         if (overlay === "friends") return friendsPanel.handle(a)
         if (overlay === "launch") { if (a === "b") { overlay = ""; gameMode = false } return }
@@ -1663,7 +1685,8 @@ Window {
         else if (a === "lt") { if (folder) jumpGroup(-1); else if (wallMode && homeZone === "wall") moveConsole(-1) }
         else if (a === "rt") { if (folder) jumpGroup(1); else if (wallMode && homeZone === "wall") moveConsole(1) }
         else if (a === "x" && !folder && hasHacks) { if (!inputRepeat) switchSide() }
-        else if (a === "l3" && !folder && libTab === "store" && homeZone === "wall" && wall.length) nextConsolePicture(wall[wallIndex])
+        else if (a === "l3" && !folder && libTab === "store" && homeZone === "wall" && wall[wallIndex] && !wall[wallIndex].all) nextConsolePicture(wall[wallIndex])
+        else if (a === "x" && canFilter) openFilters()
         else if (a === "x" && folder && layout.tiles.length > 1) surpriseInFolder()
         else move(a)
     }
@@ -1672,8 +1695,9 @@ Window {
     // selected and opened — never the one already selected.
     function surpriseInFolder() {
         const n = layout.tiles.length
-        let j = Math.floor(Math.random() * (n - 1))
-        if (j >= focusIndex) j++
+        if (!n) return
+        let j = n > 1 ? Math.floor(Math.random() * (n - 1)) : 0
+        if (n > 1 && j >= focusIndex) j++
         sfx.play("accept")
         focusTile(j)
         openGame(rows[layout.tiles[j].idx].rom_id)
@@ -1741,6 +1765,7 @@ Window {
         const st = win.status ? win.status.sync : null
         if (st && st.running) return qsTr("Syncing the library…")
         if (st && st.error && rows.length === 0) return qsTr("The library could not be synced: %1").arg(CoreText.tr(st.error))
+        if (filters.length) return qsTr("No game has all of this. %1 changes the filters.").arg(graphite.key("x"))
         if (folder && folder.kind === "multi") return qsTr("No game for two players here yet.")
         if (hackSide) return libTab === "home" ? qsTr("No hack-ROM installed yet. Open the Store with %1 to download one.").arg(graphite.key("rb"))
                                                : qsTr("Every hack-ROM of your server is installed here.")
@@ -2042,7 +2067,7 @@ Window {
             wallIndex: win.wallIndex
             storeLine: {
                 const order = (Shelf.consoleOrders().find(x => x.id === prefs.consoleOrder) || { label: "" }).label
-                return qsTr("%n game(s) of your server to discover", "", win.wall.reduce((a, c) => a + c.count, 0)) + " · " + qsTr("Consoles: %1").arg(order.toLowerCase())
+                return qsTr("%n game(s) of your server to discover", "", win.wall.reduce((a, c) => a + (c.all ? 0 : c.count), 0)) + " · " + qsTr("Consoles: %1").arg(order.toLowerCase())
             }
             folder: win.folder
             layout: win.layout
@@ -2052,6 +2077,8 @@ Window {
             picked: win.picked
             folderFoot: win.picking ? (win.pickedGames.length ? qsTr("Download %n game(s)", "", win.pickedGames.length) + " · " + win.sizeOf(win.pickedGames) : qsTr("Mark the games to download"))
                                     : qsTr("Sort: %1").arg(((Shelf.sortsFor(win.libTab).find(x => x.id === win.sortId) || { label: "" }).label).toLowerCase())
+            folderFilter: !win.canFilter || win.picking ? ""
+                        : win.filters.length ? qsTr("Filter: %1").arg(win.filters.map(c => c.label).join(", ")) : qsTr("Filter")
             emptyText: win.emptyLibraryText
             keyLabel: function (a) { return graphite.key(a) }
             shortName: function (slug) { return win.shortNames[Shelf.tabOf(slug)] || slug }
@@ -2133,6 +2160,7 @@ Window {
                 if (gameSettingsPage.visible) return gameSettingsPage.hints
                 if (win.overlay === "game" && win.pageRail) return [["A", qsTr("Choose"), "a"], ["B", qsTr("Back"), "b"]]
                 if (win.overlay === "game") return gamePage.hints
+                if (filterPanel.shown) return filterPanel.hints
                 if (sortMenu.visible) return [["▲ ▼", qsTr("Choose"), "down"], ["A", qsTr("Apply"), "a"], ["B", qsTr("Close"), "b"]]
                 if (win.folder) {
                     const h = []
@@ -2148,7 +2176,8 @@ Window {
                     if (win.canPick) h.push(["L3", qsTr("Select several"), "l3"])
                     else if (win.folderRest.length) h.push(["L3", qsTr("Download the rest"), "l3"])
                     h.push(["Y", qsTr("Sort"), "y"])
-                    if (win.layout.tiles.length > 1) h.push(["X", qsTr("Surprise me"), "x"])
+                    if (win.canFilter) h.push(["X", qsTr("Filter"), "x"])
+                    else if (win.layout.tiles.length > 1) h.push(["X", qsTr("Surprise me"), "x"])
                     if (win.layout.groups.length > 1) h.push(["LT RT", qsTr("Groups"), "rt"])
                     h.push(["B", qsTr("Back"), "b"])
                     return h
@@ -2159,8 +2188,9 @@ Window {
                     if (!win.wall.length) return side.concat([["LB RB", qsTr("Home / Store"), "lb"]])
                     const h = [["A", qsTr("See its games"), "a"], ["Y", qsTr("Order"), "y"]]
                     h.splice(1, 0, ...side)
-                    h.push(["L3", qsTr("Picture"), "l3"])
-                    if (win.wall.length > 1) h.push(["LT RT", qsTr("Move"), "lt"])
+                    const one = win.wall[win.wallIndex] && !win.wall[win.wallIndex].all
+                    if (one) h.push(["L3", qsTr("Picture"), "l3"])
+                    if (one && win.wall.length > 1) h.push(["LT RT", qsTr("Move"), "lt"])
                     h.push(["LB RB", qsTr("Home / Store"), "lb"])
                     return h
                 }
@@ -2176,6 +2206,25 @@ Window {
             z: 40
             anchors { right: parent.right; rightMargin: 120; top: parent.top; topMargin: 186 }
             theme: win.theme
+        }
+
+        // What is behind the filters steps back, not the buttons at the foot.
+        Rectangle {
+            anchors { fill: parent; bottomMargin: 84 }
+            z: 39
+            color: Qt.rgba(0.02, 0.02, 0.035, 0.6)
+            opacity: filterPanel.shown ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: 250 * graphite.motion } }
+        }
+        FilterPanel {
+            id: filterPanel
+            z: 40
+            anchors.centerIn: parent
+            maxHeight: parent.height - 220
+            theme: win.theme
+            onApplied: chips => win.applyFilters(chips)
+            onSurprise: chips => { win.applyFilters(chips); win.surpriseInFolder() }
         }
 
         ConsoleShow {

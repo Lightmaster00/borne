@@ -62,40 +62,9 @@ Item {
             h.push(" " + fold(Criteria.words(g)).replace(/[^a-z0-9\u3040-\u9fff]+/g, " "))
         }
         hay = h
-        const out = Criteria.fixed().map(c => Object.assign({}, c, { count: rows.filter(c.test).length }))
-        const genres = {}
-        const consoles = {}
-        for (const g of rows) {
-            for (const w of (g.genres || "").split(", ")) if (w) genres[w] = (genres[w] || 0) + 1
-            if (g.platform_slug) consoles[g.platform_slug] = consoles[g.platform_slug] || { n: 0, label: g.platform_short || g.platform_name }
-            if (g.platform_slug) consoles[g.platform_slug].n++
-        }
-        Object.keys(genres).sort((a, b) => genres[b] - genres[a]).slice(0, 8).forEach(w =>
-            out.push({ id: "g:" + w, group: "genre", label: Criteria.word(w), count: genres[w], test: g => (", " + g.genres + ", ").indexOf(", " + w + ", ") >= 0 }))
-        Object.keys(consoles).sort((a, b) => consoles[a].label.localeCompare(consoles[b].label)).forEach(slug =>
-            out.push({ id: "c:" + slug, group: "console", label: consoles[slug].label, count: consoles[slug].n, test: g => g.platform_slug === slug }))
-        chips = out
+        chips = Criteria.offered(rows, 8)
     }
-    // Picked: one player count at a time; several genres or consoles are any of them; the rest
-    // all together.
-    function toggle(c) {
-        const a = Object.assign({}, active)
-        if (a[c.id]) delete a[c.id]
-        else {
-            if (c.group === "players") for (const o of chips) if (o.group === "players") delete a[o.id]
-            a[c.id] = true
-        }
-        active = a
-        refresh()
-    }
-    function passes(g) {
-        const picked = chips.filter(c => active[c.id])
-        for (const grp of ["genre", "console"]) {
-            const any = picked.filter(c => c.group === grp)
-            if (any.length && !any.some(c => c.test(g))) return false
-        }
-        return picked.filter(c => c.group !== "genre" && c.group !== "console").every(c => c.test(g))
-    }
+    function toggle(c) { active = Criteria.toggled(chips, active, c); refresh() }
     function close() { visible = false; closed() }
     function refresh() {
         const q = fold(kb.text).trim()
@@ -104,11 +73,12 @@ Item {
         const tokens = q.split(/\s+/).filter(t => t && playerWords.indexOf(t) < 0)
         const want = tokens.filter(t => /^\d{1,2}$/.test(t)).map(Number).reduce((a, b) => Math.max(a, b), 0)
         const words = tokens.filter(t => !/^\d{1,2}$/.test(t))
+        const picks = chips.filter(c => active[c.id])
         const out = []
         if ((q.length || filtering) && model) {
             for (let i = 0; i < model.count; i++) {
                 const g = model.get(i)
-                if (filtering && !passes(g)) continue
+                if (filtering && !Criteria.passes(picks, g)) continue
                 const n = fold(g.name)
                 const at = q.length ? n.indexOf(q) : -1
                 let score

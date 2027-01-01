@@ -3050,6 +3050,53 @@
     </message>
 </context>
 <context>
+    <name>FilterPanel</name>
+    <message>
+        <source>Players</source>
+        <translation>プレイ人数</translation>
+    </message>
+    <message>
+        <source>Ways to play</source>
+        <translation>遊び方</translation>
+    </message>
+    <message>
+        <source>Genres and moods</source>
+        <translation>ジャンルと雰囲気</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>ゲーム機</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>選ぶ</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>おまかせ</translation>
+    </message>
+    <message>
+        <source>See the games</source>
+        <translation>ゲームを見る</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>絞り込み</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s)</source>
+        <translation><numerusform>%n 本のゲーム</numerusform></translation>
+    </message>
+</context>
+<context>
     <name>FriendsPanel</name>
     <message>
         <source>Add a friend</source>
@@ -4403,6 +4450,10 @@
         <source>All your hack-ROMs</source>
         <translation>あなたの改造ROMすべて</translation>
     </message>
+    <message>
+        <source>Every console together</source>
+        <translation>すべてのゲーム機をまとめて</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -5209,6 +5260,18 @@
     <message>
         <source>Deleting this profile asks the parent code.</source>
         <translation>このプロフィールの削除にはペアレンタルコードが必要です。</translation>
+    </message>
+    <message>
+        <source>No game has all of this. %1 changes the filters.</source>
+        <translation>すべてに当てはまるゲームはありません。%1 で条件を変えられます。</translation>
+    </message>
+    <message>
+        <source>Filter: %1</source>
+        <translation>絞り込み：%1</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>絞り込み</translation>
     </message>
 </context>
 <context>
@@ -8024,6 +8087,14 @@
     <message>
         <source>To pick up here</source>
         <translation>ここで続きから</translation>
+    </message>
+    <message>
+        <source>All hack-ROMs</source>
+        <translation>すべてのハックROM</translation>
+    </message>
+    <message>
+        <source>All games</source>
+        <translation>すべてのゲーム</translation>
     </message>
 </context>
 <context>

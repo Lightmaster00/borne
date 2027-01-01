@@ -1937,5 +1937,15 @@
  "the cross is on the bottom button or the right one": "✕ fica no botão de baixo ou no da direita",
  "%1 reads your controller by itself: these buttons change nothing there.": "%1 lê o teu comando sozinho: estes botões não mudam nada aí.",
  "%1: this device's copy could not be kept in the archive (%2): not replaced": "%1: não foi possível guardar no arquivo a cópia deste dispositivo (%2): não substituída",
- "%1: RomM's copy could not be kept in the archive (%2): not replaced": "%1: não foi possível guardar no arquivo a cópia do RomM (%2): não substituída"
+ "%1: RomM's copy could not be kept in the archive (%2): not replaced": "%1: não foi possível guardar no arquivo a cópia do RomM (%2): não substituída",
+ "All games": "Todos os jogos",
+ "All hack-ROMs": "Todas as hack-ROMs",
+ "Clear": "Limpar",
+ "Every console together": "Todas as consolas juntas",
+ "Filter": "Filtrar",
+ "Filter: %1": "Filtro: %1",
+ "Genres and moods": "Géneros e ambientes",
+ "No game has all of this. %1 changes the filters.": "Nenhum jogo reúne tudo isto. %1 muda os filtros.",
+ "See the games": "Ver os jogos",
+ "Ways to play": "Formas de jogar"
 }

@@ -1890,5 +1890,15 @@
  "the cross is on the bottom button or the right one": "✕ 只能设在下方或右侧的按键上",
  "%1 reads your controller by itself: these buttons change nothing there.": "%1 会自行读取手柄：此处的按键设置对它无效。",
  "%1: this device's copy could not be kept in the archive (%2): not replaced": "%1：无法将此设备的副本存入存档（%2）：未替换",
- "%1: RomM's copy could not be kept in the archive (%2): not replaced": "%1：无法将 RomM 的副本存入存档（%2）：未替换"
+ "%1: RomM's copy could not be kept in the archive (%2): not replaced": "%1：无法将 RomM 的副本存入存档（%2）：未替换",
+ "All games": "所有游戏",
+ "All hack-ROMs": "所有改版 ROM",
+ "Clear": "清除",
+ "Every console together": "所有主机的游戏",
+ "Filter": "筛选",
+ "Filter: %1": "筛选：%1",
+ "Genres and moods": "类型与氛围",
+ "No game has all of this. %1 changes the filters.": "没有同时符合这些条件的游戏。按 %1 更改筛选。",
+ "See the games": "查看游戏",
+ "Ways to play": "游玩方式"
 }
