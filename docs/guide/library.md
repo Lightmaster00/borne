@@ -18,8 +18,13 @@ A game left on another device shows here too, with where you stopped, so that yo
 ![The Store](../../website/assets/shots/store.webp)
 
 The Store is **your own server**: the games of your RomM library that are not on this computer yet.
-**LB** and **RB** go from the home to the Store and back. Open a console to see its games.
+**LB** and **RB** go from the home to the Store and back. Open a console to see its games, or the
+first card, **All games**, to see those of every console together.
 
+- **X**, in there, filters the games: number of players, co-op, split screen, online, genres, moods, and
+  consoles among all the games. Several criteria add up; several genres, or several consoles, show the games
+  of any of them. The number beside each one says how many games it would show. **Y** clears everything, **X** opens one of the
+  games at random.
 - **L3** marks several games, then **Y** downloads them all.
 - **Y** on the consoles changes their order. **LT** and **RT** move the one selected, for an order of your own.
 - A dimmed game is one whose file RomM no longer finds: scan your library in RomM.

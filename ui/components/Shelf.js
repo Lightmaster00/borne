@@ -47,7 +47,12 @@ function maxPlayers(g) {
     return m ? Math.max.apply(null, m.map(Number)) : 1
 }
 
+const KEYS = {}
 function sortKey(name) {
+    // Kept: a sort asks for each name many times.
+    return KEYS[name] === undefined ? KEYS[name] = keyOf(name) : KEYS[name]
+}
+function keyOf(name) {
     return String(name || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
         .replace(/^(the|a|an|le|la|les|l'|l’|der|die|das|el|los|las|il|lo|gli)\s+/i, "").toLowerCase()
 }
@@ -138,9 +143,11 @@ function waitsHere(g, now) {
     return !ready(g) && !gone(g) && !!g.last_played && (now || Date.now()) / 1000 - g.last_played <= RESUME_AFTER
 }
 
-// The line under a cover, after the order shown.
-function subOf(sort, g, tab, filtered, now, fmtSize) {
+// The line under a cover, after the order shown. mixed: the Store's every game, whose console is
+// not said elsewhere.
+function subOf(sort, g, tab, filtered, now, fmtSize, mixed) {
     if (gone(g)) return qsTr("Not on the server any more")
+    if (mixed) return [g.platform_short || g.platform_name, sort === "year" ? g.year || "" : fmtSize(g.fs_size)].filter(x => x).join(" · ")
     if (tab === "store" && sort !== "year") return fmtSize(g.fs_size)
     switch (sort) {
     case "played": return g.last_played ? ago(g.last_played, now) : qsTr("Never played")
@@ -160,16 +167,9 @@ function quickFilters(tab) {
     return all.filter(q => tab === "store" ? q.store : q.home)
 }
 
-// The shelf. rows: the library (every game); opt: { tab: "home" | "store", console: tab slug or
-// "", hacks (the hack-ROMs' side: only them, else none of them), quick: { id: true }, collection (a home collection's { kind, groups }), genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
-// name }] in their order, now, fmtSize, tileH (the covers' height, else from the shelf's size),
-// justify (grid: each line fills the width) }.
-// Returns { tiles: [{ idx, x, cx, y, w, h, row, sub, group, caption }], groups: [{ x, y, w, label,
-// count, slug }], total (width), totalH (height), vertical, count }. idx points into rows; row
-// counts the lines of covers from the top (grid) or 0 / 1 (two rows).
-function build(rows, opt) {
-    const tab = opt.tab, sort = opt.sort, now = opt.now
-    const layout = layoutOf(opt.layout)
+// The games a shelf holds before its filters (opt: as `build`): their places in `rows`.
+function pick(rows, opt) {
+    const tab = opt.tab, now = opt.now
     const quick = quickFilters(tab).filter(q => opt.quick && opt.quick[q.id])
     const picked = []
     for (let i = 0; i < rows.length; i++) {
@@ -184,13 +184,28 @@ function build(rows, opt) {
         if (opt.genre && String(g.genres || "").split(", ").indexOf(opt.genre) < 0) continue
         picked.push(i)
     }
+    return picked
+}
+
+// The shelf. rows: the library (every game); opt: { tab: "home" | "store", console: tab slug or
+// "", hacks (the hack-ROMs' side: only them, else none of them), quick: { id: true }, collection (a home collection's { kind, groups }), genre, sort, layout, width, height (of the shelf), consoles: [{ slug,
+// name }] in their order, now, fmtSize, tileH (the covers' height, else from the shelf's size),
+// justify (grid: each line fills the width), mixed (the Store's every game: in groups the order
+// explains, not by console), passes (g → bool: the filters picked) }.
+// Returns { tiles: [{ idx, x, cx, y, w, h, row, sub, group, caption }], groups: [{ x, y, w, label,
+// count, slug }], total (width), totalH (height), vertical, count }. idx points into rows; row
+// counts the lines of covers from the top (grid) or 0 / 1 (two rows).
+function build(rows, opt) {
+    const tab = opt.tab, sort = opt.sort, now = opt.now
+    const layout = layoutOf(opt.layout)
+    const picked = pick(rows, opt).filter(i => !opt.passes || opt.passes(rows[i]))
     const cmp = compare(sort)
     picked.sort((a, b) => cmp(rows[a], rows[b]))
 
     // The groups, in order of appearance (the Store without a console: by console, in the
     // consoles' order).
     let list = []
-    const byConsole = tab === "store" && !opt.console
+    const byConsole = tab === "store" && !opt.console && !opt.mixed
     if (byConsole) {
         for (const c of opt.consoles || []) {
             const items = picked.filter(i => tabOf(rows[i].platform_slug) === c.slug)
@@ -222,7 +237,7 @@ function build(rows, opt) {
 
     const z = sizes(layout, opt.width, opt.height)
     const H = opt.tileH || z.tileH
-    const sub = i => subOf(sort, rows[i], tab, !!opt.console, now, opt.fmtSize)
+    const sub = i => subOf(sort, rows[i], tab, !!opt.console, now, opt.fmtSize, opt.mixed)
     const widthOf = i => Math.round(H * ratioOf(rows[i]))
     const tiles = [], groups = []
     if (layout === "grid") {
@@ -329,6 +344,26 @@ function move(tiles, f, dir, vertical) {
         if (first < 0) first = j
     }
     return first
+}
+
+// The grid's tiles are drawn by a few delegates that change game as it scrolls: a folder may hold
+// thousands. How many are needed to fill any stretch `span` high, and the first tile that shows
+// below `top` (the tiles come line by line, from the top).
+function poolSize(tiles, span) {
+    let most = 0
+    for (let a = 0, b = 0; b < tiles.length; b++) {
+        while (tiles[b].y - (tiles[a].y + tiles[a].h + CAPTION) > span) a++
+        most = Math.max(most, b - a + 1)
+    }
+    return most
+}
+function firstShown(tiles, top, pool) {
+    let lo = 0, hi = tiles.length
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1
+        if (tiles[mid].y + tiles[mid].h + CAPTION < top) lo = mid + 1; else hi = mid
+    }
+    return Math.max(0, Math.min(lo, tiles.length - pool))
 }
 
 // The tile of the next / previous group (LT / RT): its first one.
@@ -480,7 +515,8 @@ function surprise(rows) {
     return pool.length ? pool[Math.floor(Math.random() * pool.length)].rom_id : -1
 }
 
-// The Store's consoles, as cards: those with games to discover, in `consoles`' order.
+// The Store's consoles, as cards: those with games to discover, in `consoles`' order; before them,
+// when there are several, every game together (all: true, slug "").
 // [{ slug, name, logo, count (to discover), installed, covers: [up to 3, the newest first], first (its
 // newest game's rom id), made ("Nintendo, 2017") }]
 function storeCards(rows, consoles) {
@@ -491,11 +527,17 @@ function storeCards(rows, consoles) {
         else (store[c] = store[c] || []).push(g)
     }
     const newest = compare("added")
-    return (consoles || []).filter(c => store[c.slug] && store[c.slug].length).map(c => {
+    const cards = (consoles || []).filter(c => store[c.slug] && store[c.slug].length).map(c => {
         const list = store[c.slug].sort(newest)
         return { slug: c.slug, name: c.name, logo: c.logo || "", photo: c.photo || "", count: list.length, installed: installed[c.slug] || 0,
                  covers: list.filter(g => g.cover).slice(0, 3).map(g => g.cover), first: list[0].rom_id,
                  made: madeBy(c.slug) ? madeBy(c.slug) + (madeIn(c.slug) ? ", " + madeIn(c.slug) : "") : "",
                  year: madeIn(c.slug) || 0 }
     })
+    if (cards.length < 2) return cards
+    const every = cards.reduce((l, c) => l.concat(store[c.slug]), []).sort(newest)
+    const hacks = every.every(g => g.hack)
+    return [{ all: true, slug: "", name: hacks ? qsTr("All hack-ROMs") : qsTr("All games"), logo: "", photo: "", count: every.length,
+              installed: cards.reduce((n, c) => n + c.installed, 0), covers: every.filter(g => g.cover).slice(0, 3).map(g => g.cover),
+              first: every[0].rom_id, made: "", year: 0 }].concat(cards)
 }

@@ -17,7 +17,7 @@ const ctx = {
 vm.createContext(ctx)
 vm.runInContext("String.prototype.arg = function (a) { return this.replace(/%\\d/, a) }", ctx)
 vm.runInContext("var Cases = (function () {" + load("Cases.js") + "; return { of, tint, ratio, setRatios, fair } })()", ctx)
-vm.runInContext(load("Shelf.js") + "; this.Shelf = { build, move, jumpGroup, sortsFor, quickFilters, tabOf, ready, orderConsoles, consoleOrders, layouts, recents, collections, storeCards, sideOf, resumeOffer }", ctx)
+vm.runInContext(load("Shelf.js") + "; this.Shelf = { build, move, jumpGroup, sortsFor, quickFilters, tabOf, ready, orderConsoles, consoleOrders, layouts, recents, collections, storeCards, sideOf, resumeOffer, pick, poolSize, firstShown }", ctx)
 const S = ctx.Shelf
 // The cases' heights: a DVD case's and a narrower one's whole; a square or wide box shorter, so
 // that it takes no more surface than they do.
@@ -235,4 +235,62 @@ assert.strictEqual(S.layouts().length, 3)
     assert.strictEqual(S.resumeOffer(rows[2], [{ name: "a", slot: "auto", modified: now - 60, device: "steamdeck" }], now).device, "steamdeck")
 }
 
+// The Store's every game: a first card for them all, then one list in the order chosen, each game
+// saying its console; not by console.
+{
+    const cards = S.storeCards(rows, consoles)
+    assert.ok(cards[0].all && cards[0].slug === "" && !cards.slice(1).some(c => c.all))
+    assert.strictEqual(cards[0].count, cards.slice(1).reduce((n, c) => n + c.count, 0))
+    assert.strictEqual(cards[0].first, Math.max(...cards.map(c => c.first)))
+    assert.ok(!S.storeCards(rows, consoles.slice(0, 1)).some(c => c.all), "one console: its own card is enough")
+    const all = S.build(rows, opt({ tab: "store", sort: "name", layout: "grid", mixed: true }))
+    assert.strictEqual(all.count, 20)
+    assert.ok(all.groups.every(g => g.slug === ""))
+    assert.ok(all.tiles.every(t => t.sub.startsWith(rows[t.idx].platform_name + " · ")))
+    const some = S.build(rows, opt({ tab: "store", sort: "name", layout: "grid", mixed: true, passes: g => g.players === "1-2" }))
+    assert.ok(some.count > 0 && some.count < 20 && some.tiles.every(t => rows[t.idx].players === "1-2"))
+    assert.strictEqual(S.pick(rows, opt({ tab: "store" })).length, 20)
+}
+// A few delegates draw a long grid: wherever it is scrolled, every tile on screen has one.
+{
+    const many = Array.from({ length: 5000 }, (_, i) => Object.assign({}, rows[0], { rom_id: i + 1, name: "Game " + i, local_state: "remote", cover_ar: [0.5, 0.72, 1, 1.4, 2][i % 5] }))
+    const t0 = Date.now()
+    const g = S.build(many, opt({ tab: "store", sort: "name", layout: "grid", mixed: true }))
+    assert.ok(Date.now() - t0 < 1500, "5 000 games laid out in " + (Date.now() - t0) + " ms")
+    const screen = 700, pool = S.poolSize(g.tiles, screen)
+    assert.ok(pool < 60, String(pool))
+    for (let top = 0; top < g.totalH; top += 997) {
+        const first = S.firstShown(g.tiles, top, pool)
+        g.tiles.forEach((t, i) => { if (t.y + t.h + 52 >= top && t.y <= top + screen) assert.ok(i >= first && i < first + pool, i + " at " + top) })
+    }
+    assert.strictEqual(S.poolSize([], 700), 0)
+    assert.strictEqual(S.firstShown([], 0, 0), 0)
+}
+// The filters: any of the genres, any of the consoles, all the rest; each with what it would show.
+{
+    vm.runInContext("var C = (function () {" + load("Criteria.js") + "; return { offered, toggled, passes, tests, counts } })()", ctx)
+    const C = ctx.C
+    const list = [
+        { players_max: 2, criteria: ",coop,", genres: "Action", platform_slug: "ps2", platform_short: "PS2" },
+        { players_max: 4, criteria: ",", genres: "Racing, Action", platform_slug: "ps2", platform_short: "PS2" },
+        { players_max: 1, criteria: ",", genres: "Racing", platform_slug: "gba", platform_short: "GBA" },
+        { players_max: 1, criteria: ",", genres: "", platform_slug: "gba", platform_short: "GBA" }
+    ]
+    const chips = C.offered(list, 24), hits = C.tests(chips, list)
+    const chip = id => chips.find(c => c.id === id)
+    const press = (a, ...ids) => ids.reduce((x, id) => C.toggled(chips, x, chip(id)), a)
+    const shown = a => list.filter(g => C.passes(chips.filter(c => a[c.id]), g)).length
+    for (const ids of [[], ["p2"], ["g:Action"], ["g:Action", "g:Racing"], ["p2", "g:Racing"], ["c:gba", "coop"], ["p2", "p4"], ["c:gba", "c:ps2", "g:Racing"]]) {
+        const a = press({}, ...ids)
+        assert.strictEqual(C.counts(chips, a, hits, list.length)[""], shown(a), ids.join())
+    }
+    assert.strictEqual(shown(press({}, "g:Action", "g:Racing")), 3)
+    same(Object.keys(press({}, "p2", "p4")), ["p4"])
+    same(press({}, "p2", "p2"), {})
+    // Beside "Action": the racing games are still counted whole, the co-op ones among the action's.
+    const n = C.counts(chips, press({}, "g:Action"), hits, list.length)
+    same([n["g:Racing"], n.coop, n["c:gba"], n.p2], [2, 1, 0, 2])
+    // Another number of players takes the place of the one picked.
+    assert.strictEqual(C.counts(chips, press({}, "p4"), hits, list.length).p2, 2)
+}
 console.log("shelf: ok")

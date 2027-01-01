@@ -6,6 +6,9 @@ the `dev` pre-release is rebuilt on every change of `main`. What Borne does in d
 
 ## Next (in `dev`)
 
+- The Store opens on **All games**: every console's games together, in the order you choose
+- The Store's games can be filtered (X): number of players, co-op, split screen, online, genres, moods, consoles; Surprise me is in there
+- A list of thousands of games opens and scrolls faster
 - The AppImage can be updated by AppImageUpdate, which downloads only what changed
 - Linux older than glibc 2.39: no more warning about it at each start
 

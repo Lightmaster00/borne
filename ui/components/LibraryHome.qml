@@ -69,6 +69,7 @@ Item {
     property int current: 0
     property string folderLine: ""
     property string folderFoot: ""
+    property string folderFilter: ""   // the Store: what X filters by ("" elsewhere)
     // Several games marked at once, in the Store (Main.picking): { rom id: true }.
     property bool picking: false
     property var picked: ({})
@@ -397,7 +398,7 @@ Item {
                     const w = parent.w
                     if (!w) return ""
                     const bits = [qsTr("%n game(s) to discover", "", w.count),
-                                  w.installed > 0 ? qsTr("%n already in your library", "", w.installed) : qsTr("None in your library yet")]
+                                  w.all ? qsTr("Every console together") : w.installed > 0 ? qsTr("%n already in your library", "", w.installed) : qsTr("None in your library yet")]
                     if (w.made) bits.push(w.made)
                     return bits.join(" · ")
                 }
@@ -483,27 +484,40 @@ Item {
             layer.textureSize: root.theme ? root.theme.tex(width, height) : Qt.size(0, 0)
             layer.effect: MultiEffect { maskEnabled: true; maskSource: gridFade; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
             property real targetY: 0
+            // Far down a long list: straight there, and only the last screen glides.
+            property bool glide: true
+            function go(y) {
+                if (Math.abs(y + track.rest - track.y) > 3 * height) {
+                    glide = false
+                    targetY = y + (y + track.rest < track.y ? 1 : -1) * height
+                    glide = true
+                }
+                targetY = y
+            }
             function follow() {
                 const t = root.curTile
-                if (!t) { targetY = 0; return }
+                if (!t) { go(0); return }
                 const gr = root.layout.groups[t.group]
                 const first = root.layout.tiles.find(x => x.group === t.group)
                 const y = first && first.row === t.row && gr ? gr.y : t.y - 28
                 // The line selected near the top, unless what is below already fits.
                 const top = Math.max(0, y - 40)
-                targetY = -Math.max(0, Math.min(top, root.layout.totalH + 72 - root.folderHeight))
+                go(-Math.max(0, Math.min(top, root.layout.totalH + 72 - root.folderHeight)))
             }
             Connections {
                 target: root
                 function onCurTileChanged() { viewport.follow() }
-                function onLayoutChanged() { viewport.targetY = 0; viewport.follow() }
+                function onLayoutChanged() { viewport.follow() }
             }
             Item {
                 id: track
                 readonly property real rest: root.gridPad + viewport.above
                 x: root.gridPad + viewport.side
                 y: viewport.targetY + rest
-                Behavior on y { NumberAnimation { duration: 480 * root.motion; easing.type: Easing.OutCubic } }
+                // The delegates, and the first tile they draw.
+                readonly property int pool: Shelf.poolSize(root.layout.tiles, viewport.height + 700)
+                readonly property int first: Shelf.firstShown(root.layout.tiles, -y - 300, pool)
+                Behavior on y { enabled: viewport.glide; NumberAnimation { duration: 480 * root.motion; easing.type: Easing.OutCubic } }
                 Repeater {
                     model: root.layout.groups.length > 1 ? root.layout.groups : []
                     Item {
@@ -530,15 +544,17 @@ Item {
                     }
                 }
                 Repeater {
-                    model: root.layout.tiles
+                    model: track.pool
                     Tile {
-                        required property var modelData
+                        id: poolTile
                         required property int index
-                        t: modelData
+                        // Each delegate keeps its tile as long as it is among those drawn.
+                        readonly property int place: track.first + ((index - track.first) % track.pool + track.pool) % track.pool
+                        t: root.layout.tiles[place] || { idx: -1, x: 0, y: 0, w: 0, h: 0, sub: "", caption: false }
                         // Without group titles the grid starts at the top.
                         shift: root.layout.groups.length > 1 ? 0 : -66
-                        g: root.rows[modelData.idx] || null
-                        cur: index === root.current && root.folderOpen
+                        g: root.rows[t.idx] || null
+                        cur: place === root.current && root.folderOpen
                     }
                 }
             }
@@ -565,6 +581,18 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.folderFoot
+                    color: Qt.rgba(1, 1, 1, 0.8)
+                    font { family: root.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
+                }
+                Item { visible: filterText.visible; width: 14; height: 1 }
+                KeyCap { visible: filterText.visible; anchors.verticalCenter: parent.verticalCenter; theme: root.theme; size: 28; text: root.keyLabel("x") }
+                Text {
+                    id: filterText
+                    visible: root.folderFilter !== ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, panel.width - 96 - 420)
+                    elide: Text.ElideRight
+                    text: root.folderFilter
                     color: Qt.rgba(1, 1, 1, 0.8)
                     font { family: root.theme.fontFamily; pixelSize: 16; weight: Font.Bold }
                 }
@@ -1182,9 +1210,6 @@ Item {
         width: t.w; height: t.h + (t.caption ? 52 : 0)
         z: cur ? 10 : 1
         readonly property bool inView: y + height + track.y > -300 && y + track.y < viewport.height + 300
-        property bool seen: false
-        onInViewChanged: if (inView) seen = true
-        Component.onCompleted: if (inView) seen = true
         visible: inView
         transform: Scale {
             origin.x: tile.width / 2; origin.y: tile.t.h / 2
@@ -1209,7 +1234,7 @@ Item {
             Image {
                 id: tileImg
                 anchors.fill: parent
-                source: tile.seen && tile.g ? tile.g.cover : ""
+                source: tile.g ? tile.g.cover : ""
                 sourceSize.height: root.theme ? root.theme.px(tile.t.h, 1600) : Math.min(900, Math.round(tile.t.h * 1.6))
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true

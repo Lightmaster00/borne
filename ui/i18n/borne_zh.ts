@@ -3050,6 +3050,53 @@
     </message>
 </context>
 <context>
+    <name>FilterPanel</name>
+    <message>
+        <source>Players</source>
+        <translation>玩家</translation>
+    </message>
+    <message>
+        <source>Ways to play</source>
+        <translation>游玩方式</translation>
+    </message>
+    <message>
+        <source>Genres and moods</source>
+        <translation>类型与氛围</translation>
+    </message>
+    <message>
+        <source>Consoles</source>
+        <translation>主机</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>选择</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>随便玩一个</translation>
+    </message>
+    <message>
+        <source>See the games</source>
+        <translation>查看游戏</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>筛选</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n game(s)</source>
+        <translation><numerusform>%n 款游戏</numerusform></translation>
+    </message>
+</context>
+<context>
     <name>FriendsPanel</name>
     <message>
         <source>Add a friend</source>
@@ -4403,6 +4450,10 @@
         <source>All your hack-ROMs</source>
         <translation>你的全部改版 ROM</translation>
     </message>
+    <message>
+        <source>Every console together</source>
+        <translation>所有主机的游戏</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -5209,6 +5260,18 @@
     <message>
         <source>Deleting this profile asks the parent code.</source>
         <translation>删除此档案需要家长密码。</translation>
+    </message>
+    <message>
+        <source>No game has all of this. %1 changes the filters.</source>
+        <translation>没有同时符合这些条件的游戏。按 %1 更改筛选。</translation>
+    </message>
+    <message>
+        <source>Filter: %1</source>
+        <translation>筛选：%1</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>筛选</translation>
     </message>
 </context>
 <context>
@@ -8024,6 +8087,14 @@
     <message>
         <source>To pick up here</source>
         <translation>在此继续</translation>
+    </message>
+    <message>
+        <source>All hack-ROMs</source>
+        <translation>所有改版 ROM</translation>
+    </message>
+    <message>
+        <source>All games</source>
+        <translation>所有游戏</translation>
     </message>
 </context>
 <context>
