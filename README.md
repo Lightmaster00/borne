@@ -1,9 +1,11 @@
-<h1>
+<p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
     <img src="docs/assets/logo-light.svg" alt="Borne" height="56">
   </picture>
-</h1>
+</p>
+
+# Borne: your RomM library, from the couch
 
 A couch-friendly, controller-driven launcher for your [RomM](https://github.com/rommapp/romm) game
 library, on Linux (ChimeraOS, SteamOS or any desktop), macOS and Windows. Pick a game with the gamepad, and

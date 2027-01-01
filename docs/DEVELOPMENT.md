@@ -164,6 +164,7 @@ Each release holds:
 |---|---|
 | `Borne-linux-x86_64.tar.gz`, `Borne-macos-arm64.zip`, `Borne-windows-x86_64.zip` | first install (`./Borne/install.sh` on Linux) |
 | `Borne-linux-x86_64.AppImage`, `Borne-linux-x86_64.flatpak` | other ways to install on Linux (outside the in-app updates) |
+| `Borne-linux-x86_64.AppImage.zsync` | what AppImageUpdate reads to download only what changed in the AppImage |
 | `Borne-<platform>-<build>-core.tar.gz` | the programs and the package's root files |
 | `Borne-<platform>-<build>-ui.tar.gz` | views, fonts, sounds, translations, icon |
 | `Borne-<platform>-<build>-runtime.tar.gz` | Qt libraries, plugins and QML modules |

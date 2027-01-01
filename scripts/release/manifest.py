@@ -40,7 +40,7 @@ def mb(n):
     return f"{n / 1048576:.1f} MB"
 
 
-EXTRA = ["Borne-linux-x86_64.AppImage", "Borne-linux-x86_64.flatpak"]
+EXTRA = ["Borne-linux-x86_64.AppImage", "Borne-linux-x86_64.AppImage.zsync", "Borne-linux-x86_64.flatpak"]
 
 
 def changes(tag, channel):
@@ -113,7 +113,7 @@ def main():
               "  ```", "  tar xzf Borne-linux-x86_64.tar.gz && ./Borne/install.sh", "  ```",
               "  Borne is added to your applications menu and to Steam, with its artwork (on ChimeraOS it shows",
               "  after the next Steam session start; elsewhere Steam must be closed, or use Settings → Help → Add to Steam).",
-              "  Or `Borne-linux-x86_64.AppImage` (make it executable and run it; download the next one to update), or",
+              "  Or `Borne-linux-x86_64.AppImage` (make it executable and run it; AppImageUpdate updates it), or",
               "  `Borne-linux-x86_64.flatpak` (`flatpak install --user Borne-linux-x86_64.flatpak`; needs Flathub's KDE 6.10",
               "  runtime; updates with Flatpak).",
               "- **macOS** (Apple Silicon): download `Borne-macos-arm64.zip` and move `Borne.app` to Applications."

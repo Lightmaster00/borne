@@ -58,7 +58,7 @@ jobs:
       - uses: ./.github/actions/qt-linux
       # Ubuntu 24.04's libxcb-cursor asks for glibc 2.38: Borne on X11 did not start on an older
       # system for this one file. Ubuntu 22.04's are the same libraries. The three others are for
-      # the systems without them (lib/spare, scripts/package.sh).
+      # the systems without them (lib/spare, scripts/package.sh), and its libc is there to link with.
       - name: Small libraries of an older system
         run: |
           mkdir "$RUNNER_TEMP/older" && cd "$RUNNER_TEMP/older"
@@ -72,7 +72,13 @@ jobs:
           a0470edb237d52b71ad41f755c043164abed01423585ed5ea19525b3baaf84f7 main/libx/libxkbcommon/libxkbcommon0_1.4.0-1_amd64.deb
           e29c40fab6e0f055218aee4c7e60cd61ea82283229d7ac7ac02e226e92a5b0d5 main/libx/libxkbcommon/libxkbcommon-x11-0_1.4.0-1_amd64.deb
           4cf69af3ff6a60b63f9f6ea6e7d27471114c6bcbcf3f981f7b88f361029e5eb8 main/libx/libxcb/libxcb-xkb1_1.14-3ubuntu3_amd64.deb
+          ea9a27e0ebdd0cfc9c750d94f8074f3a35d1f97dcc77ae04c370fb498a6b6db2 main/g/glibc/libc6_2.35-0ubuntu3_amd64.deb
+          cc37cab5c60bcfe4bbf289a8002f369949a41ed46e8b51a0503a001099370c56 main/g/glibc/libc6-dev_2.35-0ubuntu3_amd64.deb
           DEBS
+          # The core is linked against this libc (scripts/package.sh); it runs with the system's.
+          mkdir libc && lib=$PWD/lib/x86_64-linux-gnu
+          echo "GROUP ( $lib/libc.so.6 $PWD/usr/lib/x86_64-linux-gnu/libc_nonshared.a AS_NEEDED ( $lib/ld-linux-x86-64.so.2 ) )" > libc/libc.so
+          echo "OLDER_LIBC=$PWD/libc" >> "$GITHUB_ENV"
           echo "OLDER_LIBS=$PWD/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
       - name: Package
         run: |
@@ -112,7 +118,9 @@ jobs:
           fresh = json.loads(subprocess.run(["out/Borne/bin/borne", "--part-hashes", d + "/Borne"], capture_output=True, text=True, check=True).stdout)
           assert ours == fresh, ("full archive differs from the parts", ours, fresh)
           PY
-      # The same package as an AppImage (one file to run; it does not update itself).
+      # The same package as an AppImage (one file to run). It does not update itself; AppImageUpdate
+      # reads in it where the next one is, and downloads only what changed
+      # (the .zsync file, published beside it).
       - name: AppImage
         run: |
           curl -sfL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
@@ -133,7 +141,12 @@ jobs:
           sudo apt-get install -y -q appstream desktop-file-utils
           desktop-file-validate AppDir/borne.desktop
           appstreamcli validate-tree --no-net AppDir
-          APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 ./appimagetool --no-appstream AppDir dist/Borne-linux-x86_64.AppImage
+          case "$GITHUB_REF" in refs/tags/v*) release=latest ;; *) release=dev ;; esac
+          next="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|$release|Borne-linux-x86_64.AppImage.zsync"
+          # The .zsync file is written in the current folder, and names the AppImage without its path.
+          (cd dist && APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 ../appimagetool --no-appstream -u "$next" ../AppDir Borne-linux-x86_64.AppImage)
+          dist/Borne-linux-x86_64.AppImage --appimage-updateinformation | grep -Fx "$next"
+          test -s dist/Borne-linux-x86_64.AppImage.zsync
           # What it holds runs: the core reads its own package from inside.
           (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/dist/Borne-linux-x86_64.AppImage" --appimage-extract >/dev/null)
           "$RUNNER_TEMP/squashfs-root/bin/borne" --part-hashes "$RUNNER_TEMP/squashfs-root" > /dev/null
@@ -400,7 +413,7 @@ jobs:
     # skipped (run 51213227867).
     if: >-
       always()
-      && needs.linux.result == 'success' && needs.flatpak.result == 'success' && needs.windows.result == 'success'
+      && needs.linux.result == 'success' && needs.older.result == 'success' && needs.flatpak.result == 'success' && needs.windows.result == 'success'
       && (github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && needs.macos.result == 'success'))
     runs-on: ubuntu-24.04
     permissions:
