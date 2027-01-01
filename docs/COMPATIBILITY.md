@@ -25,7 +25,7 @@ needs FUSE 3; it is not available in the Flatpak.
 
 | What | Archive | Flatpak | AppImage |
 |---|---|---|---|
-| Updates | By itself, by parts | With Flatpak | Download the next AppImage |
+| Updates | By itself, by parts | With Flatpak | With AppImageUpdate, or download the next one |
 | Emulators from Flathub | Yes | Yes, on the host (`flatpak-spawn`) | Yes |
 | Emulators Borne installs from their releases | Yes | Yes, in its sandbox | Yes |
 | Playing from the network (FUSE) | Yes | No | Yes |

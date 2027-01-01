@@ -10,7 +10,11 @@ set -euo pipefail
 QT="$1"; OUT="$2"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
-cargo build --release --manifest-path "$HERE/core/Cargo.toml"
+# $OLDER_LIBC: a folder whose libc.so is an older system's, to link the core against (release.yml).
+# Rust tries a few functions newer than Borne's oldest glibc: linked here they ask for that version,
+# and the older system complains at each start, though it does without them.
+RUSTFLAGS="${OLDER_LIBC:+-L native=$OLDER_LIBC }${RUSTFLAGS:-}" \
+  cargo build --release --manifest-path "$HERE/core/Cargo.toml"
 cmake -S "$HERE/ui/launcher" -B "$HERE/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$HERE/build" -j
 

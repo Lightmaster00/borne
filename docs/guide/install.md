@@ -30,7 +30,7 @@ To remove it: `~/.local/opt/Borne/install.sh --uninstall`. Your games, saves and
 
 | | Archive | Flatpak | AppImage |
 |---|---|---|---|
-| Updates | By itself, only what changed | With Flatpak | Download the next one |
+| Updates | By itself, only what changed | With Flatpak | With AppImageUpdate, or download the next one |
 | Added to Steam | Yes | No | Yes |
 | Playing without downloading | Yes | No | Yes |
 
