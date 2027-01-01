@@ -12,7 +12,7 @@ path = "src/main.rs"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 ureq = { version = "3", features = ["json", "platform-verifier"] }
 tiny_http = "0.12"
 tungstenite = "0.30"
@@ -28,8 +28,8 @@ xts-mode = "0.6"
 ctr = "0.10"
 zstd = "0.14"
 zip = { version = "9", default-features = false, features = ["deflate", "deflate64"] }
-sevenz-rust2 = { version = "0.27", default-features = false, features = ["util"] }
-quick-xml = "0.42"
+sevenz-rust2 = { version = "0.30", default-features = false, features = ["util"] }
+quick-xml = "0.43"
 crc32fast = "1"
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
@@ -43,7 +43,7 @@ libc = "0.2"
 
 # The same on Windows (src/sys/windows.rs), the hardware, Steam's folder and Escape during a game.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Devices_Bluetooth",
     "Win32_Foundation",
     "Win32_Media_Audio",
@@ -64,7 +64,7 @@ windows-sys = { version = "0.61", features = [
 
 # Borne virtual mount (games played from RomM without a download). Linux only.
 [target.'cfg(target_os = "linux")'.dependencies]
-fuser = { version = "0.19", default-features = false }
+fuser = { version = "0.23", default-features = false }
 x11rb = { version = "0.14", features = ["res"] }
 
 # Windows: Borne's icon embedded in borne.exe (build.rs).
