@@ -306,12 +306,24 @@ pub fn ds_id(rom: &Path) -> Option<(String, u32)> {
     Some((code, crc32fast::hash(&h)))
 }
 
-/// The cheats of one DS game in cheats.xml: the entry whose game ID is the game's (the CRC as
-/// stored, or its complement, which some tools write).
+/// The cheats of one DS game in a cheats.xml file, read straight from disk: the database runs
+/// to many megabytes and a game is looked up once, so the file is streamed tag by tag instead
+/// of being read whole into memory.
+pub fn ds_cheats_file(path: &Path, code: &str, crc: u32) -> Option<Vec<Cheat>> {
+    let f = std::fs::File::open(path).ok()?;
+    ds_cheats_reader(quick_xml::Reader::from_reader(std::io::BufReader::new(f)), code, crc)
+}
+
+/// The same lookup over an XML string, for the tests below: production reads a file.
+#[cfg(test)]
 pub fn ds_cheats(xml: &str, code: &str, crc: u32) -> Option<Vec<Cheat>> {
+    let cursor = std::io::Cursor::new(xml.as_bytes().to_vec());
+    ds_cheats_reader(quick_xml::Reader::from_reader(std::io::BufReader::new(cursor)), code, crc)
+}
+
+fn ds_cheats_reader<R: std::io::BufRead>(mut r: quick_xml::Reader<R>, code: &str, crc: u32) -> Option<Vec<Cheat>> {
     use quick_xml::events::Event;
     let ids = [format!("{code} {crc:08X}"), format!("{code} {:08X}", !crc)];
-    let mut r = quick_xml::Reader::from_str(xml);
     let mut path: Vec<String> = vec![];
     let mut text = String::new();
     let mut game_id = String::new();
@@ -319,8 +331,12 @@ pub fn ds_cheats(xml: &str, code: &str, crc: u32) -> Option<Vec<Cheat>> {
     let mut cheat_name = String::new();
     let mut cheat_codes = String::new();
     let mut out: Vec<Cheat> = vec![];
+    // Each tag is copied out of this buffer before the next one is read, so no part of the
+    // file is held in memory beyond the tag being read.
+    let mut buf = Vec::new();
     loop {
-        match r.read_event() {
+        buf.clear();
+        match r.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
                 let n = e.name().as_ref().to_lowercase();
                 if n == "game" {
@@ -393,8 +409,9 @@ fn game_cheats(app: &Shared, rom_id: i64) -> Result<(Vec<Cheat>, &'static str), 
             .filter(|m| Path::new(m).is_file())
             .ok_or("download the game first: its exact version is read from the file")?;
         let (code, crc) = ds_id(Path::new(&rom)).ok_or("this file is not a DS game")?;
-        let xml = std::fs::read_to_string(root(app).join("nds-cheats.xml")).unwrap_or_default();
-        if let Some(list) = ds_cheats(&xml, &code, crc).filter(|l| !l.is_empty()) {
+        // Streamed from the file: the database runs to many megabytes, and a game is looked up
+        // once, so it is never read whole.
+        if let Some(list) = ds_cheats_file(&root(app).join("nds-cheats.xml"), &code, crc).filter(|l| !l.is_empty()) {
             return Ok((list, "ds"));
         }
         // Not in DeadSkullzJr's list (or the list is not here): libretro's file for the game, its
@@ -410,8 +427,11 @@ fn game_cheats(app: &Shared, rom_id: i64) -> Result<(Vec<Cheat>, &'static str), 
                 .collect();
             return Ok((list, "libretro"));
         }
-        if xml.is_empty() {
-            return Err("the DS cheat database is not here yet".into());
+        // A database that is not here (or is empty) is an error; one that is here and simply
+        // has no entry for this version is not.
+        match std::fs::metadata(root(app).join("nds-cheats.xml")) {
+            Ok(m) if m.len() > 0 => {}
+            _ => return Err("the DS cheat database is not here yet".into()),
         }
         return Ok((vec![], "ds"));
     }
@@ -1010,6 +1030,30 @@ mod tests {
         assert_eq!(rev1, vec![Cheat { name: "Items — All items".into(), code: "94000130 FCFF0000+02000004 00000001".into() }]);
         assert_eq!(ds_cheats(xml, "IRBF", 0x11111111).unwrap()[0].name, "Money");
         assert!(ds_cheats(xml, "IRBF", 0x33333333).is_none());
+    }
+
+    /// The production path: the database is read from a file and streamed, and answers what the
+    /// string lookup answers, CRC and its complement included. A missing file is no cheats, not
+    /// a panic.
+    #[test]
+    fn ds_cheats_reads_the_database_from_a_file() {
+        let xml = r#"<codelist>
+          <game><gameid>IRBF 22222222</gameid><folder><name>Items</name>
+            <cheat><name>All items</name><codes>94000130 FCFF0000</codes></cheat></folder></game>
+          <game><gameid>IRBF 11111111</gameid><cheat><name>Money</name><codes>02000000 0000FFFF</codes></cheat></game>
+        </codelist>"#;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("cheats.xml");
+        std::fs::write(&path, xml).unwrap();
+        // The exact version, the same as the string lookup answers.
+        assert_eq!(ds_cheats_file(&path, "IRBF", 0x22222222).unwrap(), ds_cheats(xml, "IRBF", 0x22222222).unwrap());
+        assert_eq!(ds_cheats_file(&path, "IRBF", 0x22222222).unwrap()[0].name, "Items — All items");
+        // The complement of the CRC, which some tools write: the same game.
+        assert_eq!(ds_cheats_file(&path, "IRBF", !0x22222222).unwrap()[0].name, "Items — All items");
+        // The other version's cheats do not leak into this game's.
+        assert_eq!(ds_cheats_file(&path, "IRBF", 0x11111111).unwrap()[0].name, "Money");
+        // A missing or unreadable database is simply no cheats.
+        assert!(ds_cheats_file(&dir.path().join("absent.xml"), "IRBF", 1).is_none());
     }
 
     #[test]

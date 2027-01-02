@@ -335,22 +335,63 @@ fn fetch_manifest(channel: &str) -> Result<Manifest, String> {
     if !manifest.channel.is_empty() && manifest.channel != channel {
         return Err(format!("the manifest is for the {} channel, not {channel}: refused", manifest.channel));
     }
-    // Monotonic per channel, for this running Borne: a manifest older than one already seen is a
-    // replay or a downgrade, and is refused (an equal build is allowed: reinstalling one's own
-    // channel's latest is a thing the UI offers).
-    let mut seen = seen_builds();
-    if let Some(last) = seen.get(channel).filter(|last| manifest.build < **last) {
-        return Err(format!("the server offers build {last}, older than the build {manifest_build} already seen: refused", last = last, manifest_build = manifest.build));
-    }
-    seen.insert(channel.to_string(), manifest.build);
+    // Nothing here tracks what was seen: the build record is persistent (a setting, per channel)
+    // and `check` gates the manifest against it, so a replay is refused across restarts too.
     Ok(manifest)
 }
 
-/// The newest manifest build seen per channel, in this running Borne (downgrades refused).
-static SEEN_BUILDS: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, u64>>> = std::sync::OnceLock::new();
+/// The settings key holding the highest build a channel offered to this installation.
+fn max_build_key(channel: &str) -> String {
+    format!("update_max_build.{channel}")
+}
 
-fn seen_builds() -> std::sync::MutexGuard<'static, std::collections::HashMap<String, u64>> {
-    SEEN_BUILDS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner())
+/// The channel the installed build came from: recorded when an update is applied, and for a
+/// first run guessed from the version (a `-dev` version is a dev build).
+fn installed_channel(db: &crate::db::Db) -> String {
+    db.setting("update_installed_channel")
+        .unwrap_or_else(|| if VERSION.contains("-dev") { "dev".into() } else { "stable".into() })
+}
+
+/// Records that this channel offered `build`, the record the gate's floor reads.
+fn remember(db: &crate::db::Db, channel: &str, build: u64) {
+    let key = max_build_key(channel);
+    let last: u64 = db.setting(&key).and_then(|v| v.parse().ok()).unwrap_or(0);
+    if build > last {
+        db.set_setting(&key, &build.to_string());
+    }
+}
+
+/// What a fetched manifest may do, against the builds this installation already knows:
+/// `Update` (higher than anything the channel offered), `Reinstall` (the installed build itself,
+/// which the interface offers on purpose), `ChannelChange` (another channel's build, lower than
+/// the installed one but new to that channel — the deliberate dev → stable move).
+#[derive(Debug, PartialEq)]
+enum Verdict {
+    Update,
+    Reinstall,
+    ChannelChange,
+}
+
+/// The anti-rollback gate. A manifest older than the channel's record is a replay or a downgrade
+/// and is refused; nothing the caller passes in reopens it — `force` only decides whether an
+/// offered build is presented, it never reaches this function. The record is persisted per
+/// channel (a setting, so it survives restarts), and the installed build is the floor of its own
+/// channel even with no record yet.
+fn gate(db: &crate::db::Db, channel: &str, installed: u64, home: &str, m: &Manifest) -> Result<Verdict, String> {
+    let last: u64 = db.setting(&max_build_key(channel)).and_then(|v| v.parse().ok()).unwrap_or(0);
+    let floor = last.max(if channel == home { installed } else { 0 });
+    if m.build < floor {
+        return Err(format!(
+            "update refused: build {} is older than build {floor} the {channel} channel already offered (a replay or a downgrade is never installed, force included)",
+            m.build
+        ));
+    }
+    remember(db, channel, m.build);
+    Ok(match (m.build, channel == home) {
+        (b, _) if b == installed => Verdict::Reinstall,
+        (b, false) if b < installed => Verdict::ChannelChange,
+        _ => Verdict::Update,
+    })
 }
 
 fn unhex(s: &str) -> Option<Vec<u8>> {
@@ -389,7 +430,8 @@ pub fn release_page(app: &Shared) -> String {
 }
 
 /// Looks for a newer build on the chosen channel (background thread). `force` offers the
-/// channel's latest build even when it is not newer (reinstall, or move from dev to stable).
+/// channel's latest build even when it is not newer (reinstall, or move from dev to stable); it
+/// never reopens the anti-rollback gate, which refuses an older-than-record manifest either way.
 /// Works even where Borne cannot install itself: the build is then offered as a manual download.
 pub fn check(app: &Shared, force: bool) {
     if BUSY.swap(true, Ordering::SeqCst) {
@@ -408,7 +450,11 @@ pub fn check(app: &Shared, force: bool) {
             s.state = "checking".into();
             s.error = None;
         });
-        let result = fetch_manifest(&channel(&app));
+        let ch = channel(&app);
+        let result = fetch_manifest(&ch).and_then(|m| {
+            let home = installed_channel(&app.db);
+            gate(&app.db, &ch, build(), &home, &m).map(|_| m)
+        });
         set_state(&app, |s| {
             s.checked_at = Some(crate::db::now());
             match result {
@@ -459,6 +505,11 @@ pub fn download(app: &Shared) -> Result<(), String> {
         return Err(reason);
     }
     let manifest = get_state().available.ok_or("no update available")?;
+    // The gate again, against what the channel has accepted since: a pending manifest must never
+    // outlive its own anti-rollback record.
+    let ch = if manifest.channel.is_empty() { channel(app) } else { manifest.channel.clone() };
+    let home = installed_channel(&app.db);
+    gate(&app.db, &ch, build(), &home, &manifest)?;
     let asset = manifest.assets.get(&platform()).cloned().ok_or("no build for this platform")?;
     let pkg = package_dir().ok_or("installation folder not recognized")?;
     if BUSY.swap(true, Ordering::SeqCst) {
@@ -760,11 +811,19 @@ pub fn apply(app: &Shared) -> Result<(), String> {
     let staging = staging_dir(&pkg, m.build);
     let new_pkg = find_package(&staging).ok_or("the update does not contain Borne")?;
     let previous = parent.join(".borne-previous");
+    // The channel this build comes from, recorded so the gate's floor follows the installed
+    // build's own channel; written once the install succeeds, on both platforms.
+    let install_channel = if m.channel.is_empty() { channel(app) } else { m.channel.clone() };
+    let recorded = |app: &Shared| {
+        app.db.set_setting("update_installed_channel", &install_channel);
+        remember(&app.db, &install_channel, m.build);
+    };
     // Windows: the running programs' files are locked; the folders are swapped once this core has
     // quit, by a copy of the new one (`exec_new_core`, `finish_windows_swap`).
     if cfg!(windows) {
         *PENDING_SWAP.lock().unwrap_or_else(|e| e.into_inner()) = Some([pkg.clone(), new_pkg, previous, staging]);
         *INSTALLED_AT.lock().unwrap_or_else(|e| e.into_inner()) = Some(pkg);
+        recorded(app);
         app.db.log("update", &format!("updated to build {} ({}); restarting", m.build, m.version));
         RESTART.store(true, Ordering::SeqCst);
         return Ok(());
@@ -778,6 +837,7 @@ pub fn apply(app: &Shared) -> Result<(), String> {
     }
     let _ = std::fs::remove_dir_all(&staging);
     *INSTALLED_AT.lock().unwrap_or_else(|e| e.into_inner()) = Some(pkg.clone());
+    recorded(app);
     app.db.log("update", &format!("updated to build {} ({}); restarting", m.build, m.version));
     RESTART.store(true, Ordering::SeqCst);
     Ok(())
@@ -987,6 +1047,72 @@ mod tests {
         assert!(verify_manifest(inner, "").is_err());
         // Still read as a manifest by older builds (the extra key is ignored).
         assert_eq!(serde_json::from_str::<serde_json::Value>(&signed).unwrap()["build"], 12);
+    }
+
+    fn manifest(build: u64) -> Manifest {
+        Manifest {
+            version: format!("0.0.{build}"),
+            build,
+            channel: String::new(),
+            commit: String::new(),
+            date: String::new(),
+            notes: String::new(),
+            assets: Default::default(),
+        }
+    }
+
+    /// A manifest older than the channel's record is a replay or a downgrade, refused whatever
+    /// the interface asked; the installed build itself is a reinstall, which stays allowed.
+    #[test]
+    fn a_replay_or_downgrade_is_refused_and_the_record_persists() {
+        let db = crate::db::Db::memory();
+        // Installed from the stable channel at 100: 101 is an update, and its build is recorded.
+        assert_eq!(gate(&db, "stable", 100, "stable", &manifest(101)), Ok(Verdict::Update));
+        assert_eq!(db.setting(&max_build_key("stable")).unwrap(), "101");
+        // 90 is older than the record: refused, and `force` — which never reaches the gate —
+        // changes nothing.
+        let refused = gate(&db, "stable", 101, "stable", &manifest(90)).unwrap_err();
+        assert!(refused.contains("replay or a downgrade"), "{refused}");
+        // The installed build itself: a reinstall, which the interface offers on purpose.
+        assert_eq!(gate(&db, "stable", 101, "stable", &manifest(101)), Ok(Verdict::Reinstall));
+        // Nothing older than the record gets through, at any build number below it.
+        assert!(gate(&db, "stable", 101, "stable", &manifest(1)).is_err());
+    }
+
+    /// The record is a setting: a Borne restarted on the same database still refuses the old
+    /// manifest the in-memory record of the previous one would have forgotten.
+    #[test]
+    fn the_record_survives_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("borne.db");
+        {
+            let db = crate::db::Db::open(&path).unwrap();
+            gate(&db, "stable", 100, "stable", &manifest(101)).unwrap();
+        }
+        let db = crate::db::Db::open(&path).unwrap();
+        assert!(gate(&db, "stable", 101, "stable", &manifest(95)).is_err());
+        assert_eq!(gate(&db, "stable", 101, "stable", &manifest(101)), Ok(Verdict::Reinstall));
+    }
+
+    /// Each channel keeps its own record: moving to another channel is not a downgrade, but a
+    /// replay on a channel is, and the installed build's own channel never goes backwards.
+    #[test]
+    fn channels_keep_their_own_record() {
+        let db = crate::db::Db::memory();
+        // Installed from dev at 100 through the updater: the channel and the build are recorded.
+        db.set_setting("update_installed_channel", "dev");
+        remember(&db, "dev", 100);
+        assert_eq!(gate(&db, "dev", 100, "dev", &manifest(100)), Ok(Verdict::Reinstall));
+        // The user moves to the stable channel, whose latest is 90: a channel change, not a
+        // rollback — stable has its own record, empty so far.
+        assert_eq!(gate(&db, "stable", 100, "dev", &manifest(90)), Ok(Verdict::ChannelChange));
+        assert_eq!(db.setting(&max_build_key("stable")).unwrap(), "90");
+        db.set_setting("update_installed_channel", "stable");
+        // A replay of an older stable manifest, right after the move: refused.
+        assert!(gate(&db, "stable", 90, "stable", &manifest(80)).is_err());
+        // And dev never goes backwards, whatever the move was.
+        assert!(gate(&db, "dev", 90, "stable", &manifest(95)).is_err());
+        assert_eq!(gate(&db, "dev", 95, "stable", &manifest(105)), Ok(Verdict::Update));
     }
 
     #[test]
