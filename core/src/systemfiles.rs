@@ -194,6 +194,13 @@ pub fn add_url(app: &Shared, console: &str, item: &str, url: &str) -> Result<(),
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err("the link must start with http:// or https://".into());
     }
+    // A link to this machine's own services, or to a cloud metadata address, is not firmware:
+    // loopback and link-local addresses are refused before anything is fetched (the fetcher
+    // would answer with whatever they serve — and the link-local one with the machine's
+    // credentials).
+    if local_address(&url) {
+        return Err("this address cannot be used: it points to this machine or to its network's services".into());
+    }
     begin(app, console, item)?;
     let (app, console) = (app.clone(), console.to_string());
     std::thread::spawn(move || {
@@ -221,6 +228,25 @@ fn finish(app: &Shared, console: &str, item: &str, r: Result<(), String>) {
         app.db.log("system files", &format!("{console}/{item} added"));
     }
     set_task(app, json!({ "console": console, "item": item, "running": false, "error": r.err() }));
+}
+
+/// Whether a link points at this machine or its network's own services: the loopback (127./8,
+/// ::1), the link-local (169.254./16, fe80::/10 — where cloud machines keep their credentials)
+/// and "localhost". A LAN address (192.168., 10., a NAS at home) stays allowed: firmware is
+/// often hosted there.
+fn local_address(url: &str) -> bool {
+    let rest = url.split_once("://").map(|(_, r)| r).unwrap_or("");
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host = authority.rsplit_once('@').map(|(_, h)| h).unwrap_or(authority);
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    let host = host.split(':').next().unwrap_or(host).trim().to_ascii_lowercase();
+    if host == "localhost" || host == "localhost." {
+        return true;
+    }
+    host.parse::<std::net::IpAddr>().is_ok_and(|a| match a {
+        std::net::IpAddr::V4(v) => v.is_loopback() || v.is_link_local(),
+        std::net::IpAddr::V6(v) => v.is_loopback() || v.is_unicast_link_local(),
+    })
 }
 
 /// Same scheme, host and port: the RomM token only goes back to the server itself, never in
@@ -461,15 +487,12 @@ pub fn romm_candidates(app: &Shared, console: &str) -> Result<Value, String> {
 
 fn add_romm_now(app: &Shared, console: &str, it: &Item, firmware_id: i64, file_name: &str) -> Result<(), String> {
     let client = app.client().ok_or("no paired profile or server offline")?;
-    let d = dir(app, console, &it.id);
-    std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-    let tmp = d.join(".romm.download");
+    // Streamed straight into the store: no temp file, no copy of a gigabyte of firmware through
+    // the disk.
     client
-        .fetch_to_file(&format!("/api/firmware/{firmware_id}/content/{}", crate::romm::percent_encode(file_name)), &tmp, 8 << 30)
-        .map_err(|e| format!("RomM: {e}"))?;
-    let r = std::fs::File::open(&tmp).map_err(|e| e.to_string()).and_then(|f| store(app, console, it, file_name, f));
-    let _ = std::fs::remove_file(&tmp);
-    r
+        .fetch_stream(&format!("/api/firmware/{firmware_id}/content/{}", crate::romm::percent_encode(file_name)), 8 << 30)
+        .map_err(|e| format!("RomM: {e}"))
+        .and_then(|reader| store(app, console, it, file_name, reader))
 }
 
 /// Adds one of RomM's files to an item, in the background.

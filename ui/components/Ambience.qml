@@ -114,7 +114,9 @@ Item {
             opacity: amb.look.glow / 100 * (1.12 + 0.1 * drift)
             layer.enabled: true
             layer.effect: MultiEffect {
-                blurEnabled: true; blur: 1.0; blurMax: 64; blurMultiplier: 1 + amb.look.soft / 50
+                // The picture is tiny behind the glow: a 24-pixel kernel blurs it just as well
+                // as a 64's, at a fraction of the fill rate (the glow is redrawn every frame).
+                blurEnabled: true; blur: 1.0; blurMax: 24; blurMultiplier: 1 + amb.look.soft / 50
                 saturation: 0.25
                 maskEnabled: true; maskSource: glowMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0
             }

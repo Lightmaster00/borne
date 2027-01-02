@@ -264,14 +264,30 @@ pub fn status(app: &Shared) -> Value {
     })
 }
 
+/// Whether this build may take the test hooks that change where updates and emulator files come
+/// from (`BORNE_UPDATE_URL`, `BORNE_EMU_MIRROR`). A released Borne never does — the address is
+/// GitHub's, whatever the environment says. Debug builds and the cores the test scripts of this
+/// repository build with `BORNE_TEST_BUILD` may.
+pub fn test_hooks_allowed() -> bool {
+    cfg!(debug_assertions) || option_env!("BORNE_TEST_BUILD").is_some()
+}
+
 fn base() -> String {
-    std::env::var("BORNE_UPDATE_URL").unwrap_or_else(|_| DEFAULT_BASE.into()).trim_end_matches('/').to_string()
+    if test_hooks_allowed() {
+        if let Ok(u) = std::env::var("BORNE_UPDATE_URL") {
+            let u = u.trim().trim_end_matches('/');
+            if !u.is_empty() {
+                return u.to_string();
+            }
+        }
+    }
+    DEFAULT_BASE.into()
 }
 
 /// Packages are only fetched from where the manifest lives (GitHub releases of this project,
 /// or the test server given in BORNE_UPDATE_URL), over HTTPS for the real one.
 fn asset_url_allowed(url: &str) -> bool {
-    if std::env::var("BORNE_UPDATE_URL").is_ok() {
+    if test_hooks_allowed() && std::env::var("BORNE_UPDATE_URL").is_ok() {
         return url.starts_with(&format!("{}/", base()));
     }
     url.starts_with("https://github.com/Lightmaster00/borne/releases/download/")
@@ -313,7 +329,28 @@ fn fetch_manifest(channel: &str) -> Result<Manifest, String> {
     }
     let body = resp.body_mut().with_config().limit(1 << 20).read_to_vec().map_err(|e| e.to_string())?;
     verify_manifest(&body, option_env!("BORNE_UPDATE_PUBKEY").unwrap_or(""))?;
-    serde_json::from_slice(&body).map_err(|e| format!("unreadable update information ({e})"))
+    let manifest: Manifest = serde_json::from_slice(&body).map_err(|e| format!("unreadable update information ({e})"))?;
+    // The manifest must belong to the channel asked for: a stable Borne takes no dev manifest,
+    // even signed (its URL says where it came from, but the content signs for itself).
+    if !manifest.channel.is_empty() && manifest.channel != channel {
+        return Err(format!("the manifest is for the {} channel, not {channel}: refused", manifest.channel));
+    }
+    // Monotonic per channel, for this running Borne: a manifest older than one already seen is a
+    // replay or a downgrade, and is refused (an equal build is allowed: reinstalling one's own
+    // channel's latest is a thing the UI offers).
+    let mut seen = seen_builds();
+    if let Some(last) = seen.get(channel).filter(|last| manifest.build < **last) {
+        return Err(format!("the server offers build {last}, older than the build {manifest_build} already seen: refused", last = last, manifest_build = manifest.build));
+    }
+    seen.insert(channel.to_string(), manifest.build);
+    Ok(manifest)
+}
+
+/// The newest manifest build seen per channel, in this running Borne (downgrades refused).
+static SEEN_BUILDS: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, u64>>> = std::sync::OnceLock::new();
+
+fn seen_builds() -> std::sync::MutexGuard<'static, std::collections::HashMap<String, u64>> {
+    SEEN_BUILDS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner())
 }
 
 fn unhex(s: &str) -> Option<Vec<u8>> {
@@ -325,9 +362,11 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
 /// signed with it: `{"signature":"<hex>",` then the rest of the manifest, the signature made over
 /// that manifest without its first key (`{` and the rest). The parts' hashes are in the manifest,
 /// so nothing downloaded can be replaced without the key. A build made without it checks nothing.
+/// A build with no release key accepts no manifest at all: fail closed, so an official build can
+/// never end up checking nothing by a misconfigured CI.
 fn verify_manifest(body: &[u8], pubkey: &str) -> Result<(), String> {
     if pubkey.is_empty() {
-        return Ok(());
+        return Err("update refused: this build carries no release key".into());
     }
     let refused = || "update refused: its signature is missing or wrong".to_string();
     let rest = body.strip_prefix(br#"{"signature":""#).ok_or_else(refused)?;
@@ -794,8 +833,19 @@ pub fn exec_new_core() -> ! {
     crate::background::stop(&crate::paths::Paths::from_env());
     #[cfg(windows)]
     if let Some([pkg, new_pkg, previous, staging]) = PENDING_SWAP.lock().unwrap_or_else(|e| e.into_inner()).take() {
-        let helper = std::env::temp_dir().join(format!("borne-update-{}.exe", std::process::id()));
-        let copied = std::fs::copy(new_pkg.join("bin/borne.exe"), &helper);
+        // The helper lives in a private folder of a random name: %TEMP% is shared, and anything
+        // waiting there could be swapped for another program before it runs — it runs with this
+        // user's rights and moves folders around.
+        let dir = std::env::temp_dir().join(format!(
+            ".borne-update-{:016x}-{}",
+            {
+                use rand::RngExt;
+                rand::rng().random::<u64>()
+            },
+            std::process::id()
+        ));
+        let helper = dir.join(format!("borne-update-{}.exe", std::process::id()));
+        let copied = std::fs::create_dir_all(&dir).and_then(|_| std::fs::copy(new_pkg.join("bin/borne.exe"), &helper));
         let started = copied.and_then(|_| {
             std::process::Command::new(&helper)
                 .arg("--apply-update")
@@ -840,6 +890,39 @@ pub fn finish_windows_swap(args: &[String]) {
     else {
         return;
     };
+    // These four paths are arguments of a process anyone could start: before deleting or moving
+    // anything, every one of them must be a plain folder under the same absolute parent (the
+    // install folder's parent), named as Borne names them, never the drive's root, never under
+    // Windows, and never the folder this very helper lives in.
+    let name = |p: &PathBuf| p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+    let home_ok = |h: &PathBuf| {
+        h.is_absolute()
+            && !h.has_root()
+            && !name(h).eq_ignore_ascii_case("Windows")
+            && !name(h).eq_ignore_ascii_case("System32")
+            && !name(h).eq_ignore_ascii_case("Program Files")
+            && !name(h).eq_ignore_ascii_case("ProgramData")
+    };
+    let plain = |p: &PathBuf, home: &PathBuf| p.parent().is_some_and(|ph| ph == home) && !name(p).is_empty() && !name(p).starts_with('.');
+    let home = pkg.parent().cloned();
+    let swap_ok = home.as_ref().is_some_and(|h|
+        home_ok(h)
+            && plain(&pkg, h)
+            && plain(&new_pkg, h)
+            && name(&previous) == ".borne-previous"
+            && previous.parent().is_some_and(|ph| ph == h)
+            && name(&staging).starts_with(".borne-update-")
+            && staging.parent().is_some_and(|ph| ph == h)
+    );
+    let helper_home = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf()));
+    if !swap_ok || helper_home.as_ref().is_some_and(|h| h == &home) {
+        return;
+    }
+    // The old core's process: one that exists is enough (OpenProcess fails otherwise), but never
+    // zero and never this helper itself.
+    if pid == 0 || pid == std::process::id() {
+        return;
+    }
     unsafe {
         let h = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
         if !h.is_null() {
@@ -861,6 +944,10 @@ pub fn finish_windows_swap(args: &[String]) {
     let _ = std::fs::remove_dir_all(&staging);
     let rest = args.get(i + 6..).unwrap_or(&[]);
     let _ = std::process::Command::new(pkg.join("bin/borne.exe")).args(rest).spawn();
+    // The helper's own folder goes with it (best effort: a running image may not delete right away).
+    if let Some(home) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
+        let _ = std::fs::remove_dir_all(home);
+    }
 }
 
 /// Checks at startup, then every 6 hours, when automatic checks are on.
@@ -894,10 +981,10 @@ mod tests {
         let sig: String = k.sign(inner).to_bytes().iter().map(|b| format!("{b:02x}")).collect();
         let signed = format!(r#"{{"signature":"{sig}",{}"#, std::str::from_utf8(&inner[1..]).unwrap());
         assert!(verify_manifest(signed.as_bytes(), &pubkey).is_ok());
-        // Changed after signing, unsigned, or no key in this build.
+        // Changed after signing, unsigned, or no key in this build: all refused (fail closed).
         assert!(verify_manifest(signed.replace("12", "13").as_bytes(), &pubkey).is_err());
         assert!(verify_manifest(inner, &pubkey).is_err());
-        assert!(verify_manifest(inner, "").is_ok());
+        assert!(verify_manifest(inner, "").is_err());
         // Still read as a manifest by older builds (the extra key is ignored).
         assert_eq!(serde_json::from_str::<serde_json::Value>(&signed).unwrap()["build"], 12);
     }

@@ -55,6 +55,10 @@ CREATE TABLE IF NOT EXISTS games (
     seen_sync INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS games_platform ON games(platform_slug, sort_key);
+-- A console's games (the Store, a console's page), and a game found by its file's hash (the
+-- catalogue re-recognises an installed game after a server change).
+CREATE INDEX IF NOT EXISTS games_platform_id ON games(platform_id);
+CREATE INDEX IF NOT EXISTS games_sha1 ON games(sha1);
 CREATE TABLE IF NOT EXISTS local_games (
     rom_id INTEGER PRIMARY KEY,
     dir TEXT NOT NULL,
@@ -76,6 +80,8 @@ CREATE TABLE IF NOT EXISTS downloads (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
 );
+-- The download queue and its history, newest first per game.
+CREATE INDEX IF NOT EXISTS downloads_rom_state ON downloads(rom_id, state, id DESC);
 -- Per-profile play record of a game group: last played, time played, favourite.
 -- Each game session, dated: a child's time today, the year's statistics (play_stats keeps the
 -- totals since the first game).
@@ -198,6 +204,12 @@ fn migrate(conn: &Connection) -> rusqlite::Result<()> {
         conn.execute_batch("ALTER TABLE downloads ADD COLUMN rank INTEGER NOT NULL DEFAULT 0")?;
     }
     conn.execute_batch("CREATE INDEX IF NOT EXISTS games_group ON games(group_key)")?;
+    // Indexes added after the first release (an old database gets them at the next start).
+    conn.execute_batch(
+        "CREATE INDEX IF NOT EXISTS games_platform_id ON games(platform_id);
+         CREATE INDEX IF NOT EXISTS games_sha1 ON games(sha1);
+         CREATE INDEX IF NOT EXISTS downloads_rom_state ON downloads(rom_id, state, id DESC)",
+    )?;
     // Sources removed in later versions: LaunchBox (index and images), Wikidata / Wikipedia facts.
     conn.execute_batch(
         "DROP TABLE IF EXISTS lb_games; DROP TABLE IF EXISTS lb_names; DROP TABLE IF EXISTS lb_images;
@@ -575,7 +587,25 @@ impl Db {
         self.c().execute("UPDATE profiles SET name = ?2 WHERE id = ?1", params![id, name]).unwrap_or(0) > 0
     }
     pub fn delete_profile(&self, id: &str) -> bool {
-        self.c().execute("DELETE FROM profiles WHERE id = ?1", [id]).unwrap_or(0) > 0
+        let c = self.c();
+        if c.execute("DELETE FROM profiles WHERE id = ?1", [id]).unwrap_or(0) == 0 {
+            return false;
+        }
+        // Nothing of the profile is left behind: its friends, its sessions, its stats, its game
+        // notes, and the settings keyed by its name (saves waiting to go, play time queued, the
+        // netplay switch, a child's limits).
+        for sql in [
+            "DELETE FROM friends WHERE profile_id = ?1",
+            "DELETE FROM play_sessions WHERE profile_id = ?1",
+            "DELETE FROM play_stats WHERE profile_id = ?1",
+            "DELETE FROM game_prefs WHERE profile_id = ?1",
+        ] {
+            let _ = c.execute(sql, [id]);
+        }
+        for pat in [format!("savesync.{id}.%"), format!("playq.{id}"), format!("playing.{id}"), format!("kid.{id}"), format!("netplay.{id}")] {
+            let _ = c.execute("DELETE FROM settings WHERE key = ?1 OR key LIKE ?2", params![pat, pat]);
+        }
+        true
     }
     /// A profile brought back by a configuration backup (`backup.rs`): known, but to pair again —
     /// its token never left its machine.
@@ -874,6 +904,17 @@ impl Db {
         dir
     }
 
+    /// The folder a game is installed in, its entry left where it is: a deletion goes through
+    /// `remove_local` only once the disk has confirmed (an entry pointing at nothing would lose
+    /// the game's record while its files stay).
+    pub fn local_dir(&self, rom_id: i64) -> Option<String> {
+        self.c()
+            .query_row("SELECT dir FROM local_games WHERE rom_id = ?1", [rom_id], |r| r.get(0))
+            .optional()
+            .ok()
+            .flatten()
+    }
+
     pub fn group(&self, group_key: &str) -> Vec<GameRow> {
         let c = self.r();
         let mut st = c.prepare(&format!("{GAME_SELECT} WHERE g.group_key = ?1 ORDER BY g.rom_id")).unwrap();
@@ -1037,23 +1078,23 @@ impl Db {
         );
     }
 
-    /// Local midnight today, as Unix seconds (SQLite's own local time).
+    /// Local midnight today, as Unix seconds: the zone's own history (a daylight saving change
+    /// makes SQLite's own conversions — which know only the offset in force now — off by an
+    /// hour).
     #[cfg_attr(not(test), allow(dead_code))]
     pub fn local_midnight(&self) -> i64 {
-        self.r()
-            .query_row("SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER)", [], |r| r.get(0))
-            .unwrap_or(0)
+        crate::sys::local_midnight(crate::savesync::now())
     }
 
     /// Seconds a profile played today, since local midnight (a session begun yesterday counts
     /// for its part after midnight).
     pub fn played_today(&self, profile: &str) -> i64 {
+        let midnight = self.local_midnight();
         self.r()
             .query_row(
-                "SELECT COALESCE(SUM(MIN(seconds, started + seconds - midnight)), 0) FROM play_sessions,
-                   (SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER) AS midnight)
-                 WHERE profile_id = ?1 AND started + seconds > midnight",
-                params![profile],
+                "SELECT COALESCE(SUM(MIN(seconds, started + seconds - ?1)), 0) FROM play_sessions
+                 WHERE profile_id = ?2 AND started + seconds > ?1",
+                params![midnight, profile],
                 |r| r.get(0),
             )
             .unwrap_or(0)

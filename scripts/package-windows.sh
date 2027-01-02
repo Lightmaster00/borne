@@ -115,6 +115,9 @@ rm -f Borne-windows-x86_64.zip
 if command -v python3 >/dev/null 2>&1; then
   python3 -c "import shutil; shutil.make_archive('Borne-windows-x86_64', 'zip', root_dir='.', base_dir='Borne')"
 else
-  powershell -NoProfile -Command "Compress-Archive -Path '$PKG' -DestinationPath 'Borne-windows-x86_64.zip' -Force"
+  # PowerShell escapes a quote by doubling it: a path carrying one would otherwise end the
+  # string early (and run whatever follows).
+  pkg_ps="${PKG//\'/\'\'}"
+  powershell -NoProfile -Command "Compress-Archive -Path '$pkg_ps' -DestinationPath 'Borne-windows-x86_64.zip' -Force"
 fi
 echo "Package ready: $PKG"

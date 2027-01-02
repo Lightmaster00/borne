@@ -205,6 +205,11 @@ Item {
         if (!p) return ""
         return /^\d+$/.test(p) ? qsTr("%n player(s)", "", Number(p)) : qsTr("%1 players").arg(p)
     }
+    // Text from RomM shown as styled text (a studio's name, a summary): escaped, or a file named
+    // with markup would render as markup.
+    function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+    }
 
     // The table of facts: what RomM and the files say.
     readonly property var factRows: {
@@ -578,7 +583,7 @@ Item {
                     }
                     Text {
                         required property var modelData
-                        text: "<b>" + modelData[0] + "</b> " + modelData[1]
+                        text: "<b>" + page.esc(modelData[0]) + "</b> " + page.esc(modelData[1])
                         textFormat: Text.StyledText
                         color: Qt.rgba(1, 1, 1, 0.85)
                         font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold }

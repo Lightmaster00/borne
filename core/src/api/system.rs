@@ -14,6 +14,11 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         (Method::Post, ["api", "v1", "server"]) => {
             let body = body_json(&mut req);
+            // Changing where Borne fetches games from, and importing a backup: a child's profile
+            // must not move them (its parent's code, in {code}, when one is set).
+            if !crate::kids::unlocked(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             let typed = body["url"].as_str().unwrap_or("");
             if let Err(e) = romm::normalize_url(typed) {
                 return err(req, 400, &e);
@@ -32,7 +37,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
                         app.db.log("server", &format!("RomM server set: {} (version {version})", diag::redact_url(&url)));
                     }
                     app.set_online(true);
-                    ok(req, json!({ "url": url, "version": version }))
+                    // http for a host that is not this network's: the interface warns of it (the
+                    // pairing questions and the token would go in the clear over that network).
+                    ok(req, json!({ "url": url, "version": version, "insecure": crate::romm::plaintext_warning(&url) }))
                 }
                 Err(e) => err(req, 502, &e),
             }
@@ -115,10 +122,18 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         // Sleep, turn off, turn off after the downloads (power.rs).
         (Method::Get, ["api", "v1", "power"]) => ok(req, crate::power::view()),
-        (Method::Post, ["api", "v1", "power"]) => match crate::power::ask(app, body_json(&mut req)["action"].as_str().unwrap_or("")) {
-            Ok(()) => ok(req, crate::power::view()),
-            Err(e) => err(req, 400, &e),
-        },
+        (Method::Post, ["api", "v1", "power"]) => {
+            let body = body_json(&mut req);
+            // Putting the machine to sleep or off is the parent's: a child's profile asks with
+            // its parent's code ({code}) when one is set.
+            if !crate::kids::unlocked(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            match crate::power::ask(app, body["action"].as_str().unwrap_or("")) {
+                Ok(()) => ok(req, crate::power::view()),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         (Method::Get, ["api", "v1", "settings"]) => ok(req, settings(app)),
         (Method::Get, ["api", "v1", "update"]) => ok(req, update::status(app)),
         (Method::Post, ["api", "v1", "update", "check"]) => {
@@ -201,6 +216,11 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         (Method::Post, ["api", "v1", "backup", "import"]) => {
             let body = body_json(&mut req);
+            // A backup restores settings (and once more, the keys it must never carry): a child
+            // must not import one (its parent's code, in {code}, when one is set).
+            if !crate::kids::unlocked(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             let path = std::path::PathBuf::from(body["path"].as_str().unwrap_or(""));
             match std::fs::read(&path) {
                 Err(_) => err(req, 400, "this file cannot be found"),

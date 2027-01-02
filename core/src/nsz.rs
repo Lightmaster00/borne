@@ -122,7 +122,14 @@ fn read_ncz(f: &mut std::fs::File, e: &Entry) -> Result<Ncz, String> {
         });
     }
     sections.sort_by_key(|s| s.offset);
-    let mut size = sections.iter().map(|s| s.offset + s.size).max().unwrap_or(HEADER).max(HEADER);
+    // The header's numbers are the file's: they are combined with checked arithmetic, never
+    // overflowed (a damaged header must fail, not invent a size).
+    let mut size = sections
+        .iter()
+        .map(|s| s.offset.checked_add(s.size).unwrap_or(u64::MAX))
+        .max()
+        .unwrap_or(HEADER)
+        .max(HEADER);
     let mut data = f.stream_position().map_err(|x| x.to_string())?;
     let mut magic = [0u8; 8];
     f.read_exact(&mut magic).map_err(|x| bad(&x.to_string()))?;
@@ -134,7 +141,7 @@ fn read_ncz(f: &mut std::fs::File, e: &Entry) -> Result<Ncz, String> {
         if !(14..=32).contains(&exponent) || n > 1 << 24 {
             return Err(bad("its block list is damaged"));
         }
-        size = HEADER + u64le(&b[8..]);
+        size = HEADER.saturating_add(u64le(&b[8..]));
         let mut list = vec![0u8; n * 4];
         f.read_exact(&mut list).map_err(|x| bad(&x.to_string()))?;
         data = f.stream_position().map_err(|x| x.to_string())?;
@@ -148,7 +155,7 @@ fn read_ncz(f: &mut std::fs::File, e: &Entry) -> Result<Ncz, String> {
 /// The NCA's data after its header (decrypted), as it comes out of the compressed stream or blocks.
 fn plain<'a>(f: &'a mut std::fs::File, e: &Entry, z: &Ncz) -> Result<Box<dyn Read + 'a>, String> {
     f.seek(SeekFrom::Start(z.data)).map_err(|x| x.to_string())?;
-    let left = e.start + e.size - z.data;
+    let left = e.start.checked_add(e.size).and_then(|end| end.checked_sub(z.data)).ok_or_else(|| format!("{}: its size is damaged", e.name))?;
     let part = Part { f, left };
     match &z.blocks {
         // libzstd itself: nsz compresses with large windows (up to 2 GiB with --long) and may
@@ -182,7 +189,11 @@ impl Read for Blocks<'_> {
                 return Ok(0);
             }
             let want = self.block.min(self.left);
-            let mut raw = vec![0u8; self.sizes[self.next] as usize];
+            // The compressed block's own size comes from the file's header: a damaged one could
+            // ask for gigabytes of memory, so it is capped at the block size it compresses (a
+            // compressed block is never larger than what it holds).
+            let raw_size = (self.sizes[self.next] as u64).min(self.block) as usize;
+            let mut raw = vec![0u8; raw_size];
             self.part.read_exact(&mut raw)?;
             self.next += 1;
             self.buf = if raw.len() as u64 >= want {
@@ -192,11 +203,19 @@ impl Read for Blocks<'_> {
                 let mut d = vec![];
                 let mut z = zstd::stream::read::Decoder::new(&raw[..])?;
                 z.window_log_max(31)?;
-                z.read_to_end(&mut d)?;
+                // A decompressed block holds at most `want` bytes: one byte more and this part is
+                // a bomb (reading it all into memory would otherwise exhaust it).
+                let n = std::io::copy(&mut z.take(want + 1), &mut d)?;
+                if n > want {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        "a compressed block unpacks to more than its size: refused",
+                    ));
+                }
                 d.truncate(want as usize);
                 d
             };
-            self.left -= self.buf.len() as u64;
+            self.left = self.left.saturating_sub(self.buf.len() as u64);
             self.at = 0;
         }
         let n = out.len().min(self.buf.len() - self.at);

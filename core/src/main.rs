@@ -322,27 +322,18 @@ fn main() {
     }
     downloads::spawn_worker(app.clone());
     // The weekly configuration copy (the four last ones), never blocking the start.
-    {
-        let app = app.clone();
-        std::thread::spawn(move || backup::weekly(&app));
-    }
+    background(&app, "backup-weekly", |app| backup::weekly(app));
     stream::start(&app);
     update::start(&app);
     wake::watch(&app);
     // The save of a game that closed with Borne, and those RomM was not there for.
-    {
-        let app = app.clone();
-        std::thread::spawn(move || savesync::resume(&app));
-    }
+    background(&app, "savesync-resume", |app| savesync::resume(app));
     elsewhere::watch(&app);
-    {
-        let app = app.clone();
-        std::thread::spawn(move || {
-            screenscraper::cut_stored_hinges(&app);
-            screenscraper::trim_stored_spines(&app);
-            screenscraper::recut_cd_fronts(&app);
-        });
-    }
+    background(&app, "screenscraper-mend", |app| {
+        screenscraper::cut_stored_hinges(app);
+        screenscraper::trim_stored_spines(app);
+        screenscraper::recut_cd_fronts(app);
+    });
     emuinstall::set_http_cache(app.paths.root.join("cache/releases"));
     devmode::load(&app);
     emulators::migrate(&app);
@@ -365,20 +356,16 @@ fn main() {
 
     // A profile with friends listens from the start: a friend may invite at any time, and requests
     // still waiting are sent again. A profile without friends opens nothing on the network.
-    {
-        let app = app.clone();
-        std::thread::spawn(move || {
-            if let Some(p) = app.active_profile() {
-                if !app.db.friends_of(&p.id).is_empty() {
-                    let _ = netplay::serve(&app, &p.id);
-                }
+    background(&app, "netplay-serve", |app| {
+        if let Some(p) = app.active_profile() {
+            if !app.db.friends_of(&p.id).is_empty() {
+                let _ = netplay::serve(app, &p.id);
             }
-        });
-    }
+        }
+    });
 
     if !no_ui {
-        let app = app.clone();
-        std::thread::spawn(move || background::apply(&app));
+        background(&app, "background-apply", |app| background::apply(app));
     }
 
     if no_ui {
@@ -476,6 +463,23 @@ fn wait_ui(ui: &mut std::process::Child) -> std::io::Result<std::process::ExitSt
 /// The interface ended by the system's request (to quit), not by a crash.
 fn stopped_by_system(s: &std::process::ExitStatus) -> bool {
     sys::quit_asked() || sys::ended_by_signal(s)
+}
+
+/// A background thread: a panic in one of them (a database mid-migration, a file that moved)
+/// ends that task and is written to the log, never takes Borne down with it.
+fn background(app: &state::Shared, name: &'static str, f: impl FnOnce(&state::Shared) + Send + 'static) {
+    let app = app.clone();
+    if std::thread::Builder::new()
+        .name(name.into())
+        .spawn(move || {
+            if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&app))).is_err() {
+                logfile::write(name, "a background task failed (caught: Borne keeps running)");
+            }
+        })
+        .is_err()
+    {
+        logfile::write(name, "the thread could not be started");
+    }
 }
 
 /// The virtual mount stopped, without waiting more than two seconds for a read still under way

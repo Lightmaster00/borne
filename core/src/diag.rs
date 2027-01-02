@@ -172,6 +172,28 @@ pub fn diagnostics() -> Diagnostics {
     }
 }
 
+/// Removes every trace of where the games come from and who plays them: the server's address
+/// (host, port, path) and each profile's account name. A report made this way can be attached to
+/// a bug report as it is.
+fn scrub(text: &str, app: &crate::state::Shared) -> String {
+    let mut out = text.to_string();
+    if let Some(server) = app.server_url() {
+        // The address whole, and its host and port alone (a log line may carry one without the
+        // scheme, or a path after it).
+        for needle in [server.clone(), server.split_once("://").map(|(_, r)| r.split(['/', '?']).next().unwrap_or(r).to_string()).unwrap_or_default()] {
+            if needle.len() >= 4 {
+                out = out.replace(&needle, "[server]");
+            }
+        }
+    }
+    for p in app.db.profiles() {
+        if let Some(user) = p.romm_user.filter(|u| u.len() >= 3) {
+            out = out.replace(&user, "[account]");
+        }
+    }
+    out
+}
+
 /// Removes credentials typed into a server address (`https://user:pass@host`).
 pub fn redact_url(url: &str) -> String {
     match url.split_once("://") {
@@ -194,15 +216,18 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
     let _ = writeln!(r, "generated: {}", crate::db::now());
     let _ = writeln!(r, "version: {} (build {}, commit {})", crate::update::VERSION, crate::update::build(), crate::update::COMMIT);
     let _ = writeln!(r, "system: {} {}", std::env::consts::OS, std::env::consts::ARCH);
+    // The report is meant to be attached to a bug report: the server's address and any account
+    // name stay out of it — only whether one is set, and whether it answers.
     let server = app.server_url().unwrap_or_default();
-    let _ = writeln!(r, "server: {}", redact_url(&server));
+    let _ = writeln!(r, "server: {}", if server.is_empty() { "not set" } else { "set" });
     if !server.is_empty() {
         match crate::romm::Client::new(&server, None).heartbeat() {
             Ok(v) => {
                 let _ = writeln!(r, "server version: RomM {v}");
             }
             Err(e) => {
-                let _ = writeln!(r, "server check: {e}");
+                // The error can name the address it failed to reach: stripped of it.
+                let _ = writeln!(r, "server check: {}", redact_url(&e.to_string()));
             }
         }
     }
@@ -347,6 +372,10 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
         let _ = writeln!(r, "\n--- {} ---", p.strip_prefix(&app.paths.root).unwrap_or(&p).display());
         r.push_str(&tail(&p, 48 * 1024));
     }
+
+    // Whatever the report gathered (a log line, an emulator's output) can still name the server
+    // or an account: every address and every profile name is scrubbed from the whole of it.
+    let r = scrub(&r, app);
 
     let name = format!("borne-report-{}.txt", crate::db::now());
     let main = app.paths.reports().join(&name);

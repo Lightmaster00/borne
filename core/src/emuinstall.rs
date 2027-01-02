@@ -33,10 +33,16 @@ pub fn os() -> &'static str {
 }
 
 fn net(url: &str) -> String {
-    match std::env::var("BORNE_EMU_MIRROR") {
-        Ok(m) if !m.is_empty() => format!("{}/{}", m.trim_end_matches('/'), url.trim_start_matches("https://")),
-        _ => url.to_string(),
+    // Test hook only: a released Borne always fetches from the addresses it was built with,
+    // whatever the environment says.
+    if crate::update::test_hooks_allowed() {
+        if let Ok(m) = std::env::var("BORNE_EMU_MIRROR") {
+            if !m.trim().is_empty() {
+                return format!("{}/{}", m.trim().trim_end_matches('/'), url.trim_start_matches("https://"));
+            }
+        }
     }
+    url.to_string()
 }
 
 /// One connection pool for the emulators' downloads and release lists: made once, shared.
@@ -1055,9 +1061,15 @@ mod tests {
 
     #[test]
     fn mirror_rewrites_addresses() {
-        std::env::set_var("BORNE_EMU_MIRROR", "http://127.0.0.1:1");
-        assert_eq!(net("https://api.github.com/repos/x"), "http://127.0.0.1:1/api.github.com/repos/x");
-        std::env::remove_var("BORNE_EMU_MIRROR");
+        // The mirror is a test-build tool: it rewrites only when Borne was built saying so
+        // (BORNE_TEST_BUILD, as CI does) — a release build downloads from the address it is
+        // given, whatever the environment says.
+        if crate::update::test_hooks_allowed() {
+            std::env::set_var("BORNE_EMU_MIRROR", "http://127.0.0.1:1");
+            assert_eq!(net("https://api.github.com/repos/x"), "http://127.0.0.1:1/api.github.com/repos/x");
+            std::env::remove_var("BORNE_EMU_MIRROR");
+        }
+        assert_eq!(net("https://api.github.com/repos/x"), "https://api.github.com/repos/x");
     }
 
     #[test]

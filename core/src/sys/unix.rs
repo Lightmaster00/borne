@@ -81,7 +81,10 @@ pub fn link_or_copy(src: &Path, dst: &Path) -> std::io::Result<()> {
 /// A file only this user can read (0600, its folder 0700 is the caller's), written atomically.
 pub fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
     use std::os::unix::fs::OpenOptionsExt;
-    let tmp = path.with_extension("tmp");
+    // A name of its own: two writes at once (a save's token, a friend key) would otherwise
+    // share one temp file, and a file already there would be truncated before being written.
+    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("secret");
+    let tmp = path.with_file_name(format!("{stem}.{}.{}.tmp", std::process::id(), rand::random::<u32>()));
     {
         let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp)?;
         f.write_all(data)?;
@@ -222,4 +225,30 @@ pub fn ask_to_end(child: &Child) {
 pub fn ended_by_signal(status: &ExitStatus) -> bool {
     use std::os::unix::process::ExitStatusExt;
     matches!(status.signal(), Some(libc::SIGTERM) | Some(libc::SIGINT) | Some(libc::SIGHUP) | Some(libc::SIGKILL))
+}
+
+/// The epoch of local midnight on the day `epoch` falls on. The zone's own history is consulted
+/// (a daylight saving change makes a plain "now, minus today's hours" off by an hour, and
+/// SQLite's own conversions know only the offset in force now).
+pub fn local_midnight(epoch: i64) -> i64 {
+    let off_at = |e: i64| -> Option<i64> {
+        unsafe {
+            let mut lt: libc::tm = std::mem::zeroed();
+            (!libc::localtime_r(&(e as libc::time_t), &mut lt).is_null()).then_some(lt.tm_gmtoff as i64)
+        }
+    };
+    let Some(off) = off_at(epoch) else { return 0 };
+    let mut m = epoch + off;
+    m -= m.rem_euclid(86_400);
+    // The offset at that midnight may not be the one at `epoch` (the clocks changed since, at
+    // two in the morning most years): a few steps settle on the true midnight.
+    for _ in 0..4 {
+        let Some(o) = off_at(m) else { break };
+        let shift = (m + o).rem_euclid(86_400);
+        if shift == 0 {
+            return m;
+        }
+        m -= shift;
+    }
+    m
 }

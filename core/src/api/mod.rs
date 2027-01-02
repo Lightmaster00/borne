@@ -238,6 +238,25 @@ fn body_json(req: &mut Request) -> Value {
     serde_json::from_str(&s).unwrap_or(Value::Null)
 }
 
+/// The folders files are served from, canonicalized: rebuilt at most once a minute once a file
+/// under a folder missed at start has been asked for (they are made when the first game of their
+/// kind comes, long after Borne started).
+fn fresh_roots(app: &Shared) -> Vec<PathBuf> {
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<(std::time::Instant, Vec<PathBuf>)>> = std::sync::OnceLock::new();
+    let cell = CACHE.get_or_init(|| std::sync::Mutex::new((std::time::Instant::now(), Vec::new())));
+    let mut guard = cell.lock().unwrap_or_else(|e| e.into_inner());
+    if guard.1.is_empty() || guard.0.elapsed() > std::time::Duration::from_secs(60) {
+        let paths = &app.paths;
+        guard.1 =
+            [paths.covers(), paths.screenshots(), paths.videos(), paths.art(), paths.manuals(), app.resources.clone()]
+                .into_iter()
+                .filter_map(|r| r.canonicalize().ok())
+                .collect();
+        guard.0 = std::time::Instant::now();
+    }
+    guard.1.clone()
+}
+
 fn mime(path: &Path) -> &'static str {
     match path.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).as_deref() {
         Some("mp4") | Some("m4v") => "video/mp4",
@@ -268,10 +287,19 @@ fn parse_range(v: &str, size: u64) -> Option<(u64, u64)> {
     (start <= end && start < size).then_some((start, end))
 }
 
-fn serve_file(req: Request, raw: &str, roots: &[PathBuf]) -> Option<Request> {
+fn serve_file(req: Request, raw: &str, app: &Shared, roots: &[PathBuf]) -> Option<Request> {
     let Ok(path) = PathBuf::from(raw).canonicalize() else {
         let _ = req.respond(Response::empty(StatusCode(404)));
         return None;
+    };
+    // The folder a file is served from is one Borne made itself (covers, screenshots, videos,
+    // art, manuals, its own resources): a path outside those is refused, and the list is tried
+    // once more, canonicalized now, for a folder made after Borne started (the covers of a
+    // console never played before, the manuals of a game never downloaded before).
+    let roots = if roots.iter().any(|r| path.starts_with(r)) {
+        std::borrow::Cow::Borrowed(roots)
+    } else {
+        std::borrow::Cow::Owned(fresh_roots(app))
     };
     if !roots.iter().any(|r| path.starts_with(r)) {
         let _ = req.respond(Response::empty(StatusCode(403)));

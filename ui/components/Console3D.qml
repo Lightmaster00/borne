@@ -74,7 +74,9 @@ Item {
         environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Transparent
             antialiasingMode: SceneEnvironment.MSAA
-            antialiasingQuality: SceneEnvironment.High
+            // Two samples, not four: a console's edges are straight lines (the 4096 cap bounds
+            // the rest).
+            antialiasingQuality: SceneEnvironment.Medium
             lightProbe: Texture { source: "../brand/studio.ktx" }
             probeOrientation: Qt.vector3d(0, 190, 0)
             probeExposure: 0.75

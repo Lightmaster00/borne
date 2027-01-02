@@ -839,16 +839,24 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
     Ok(Outcome::Done)
 }
 
-/// Extracts a zip, refusing any entry that would escape the target directory ("zip slip").
+/// Extracts a zip, refusing any entry that would escape the target directory ("zip slip"), any
+/// symbolic link, and any archive that would unpack more than 32 times its own size (a zip bomb:
+/// the count is enforced while copying, not from what the entries claim, which a damaged or
+/// crafted archive can lie about).
 pub fn extract_zip(zip_path: &Path, out_dir: &Path, flag: &AtomicBool) -> Result<(), String> {
     let f = std::fs::File::open(zip_path).map_err(|e| e.to_string())?;
     let mut archive = zip::ZipArchive::new(f).map_err(|e| format!("unreadable archive: {e}"))?;
+    let packed = std::fs::metadata(zip_path).map(|m| m.len()).unwrap_or(0);
+    let mut room = packed.saturating_mul(32).max(64 << 20);
     std::fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
     for i in 0..archive.len() {
         if flag.load(Ordering::SeqCst) {
             return Ok(());
         }
-        let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
+        let entry = archive.by_index(i).map_err(|e| e.to_string())?;
+        if entry.is_symlink() {
+            return Err(format!("archive entry refused (a symbolic link): {}", entry.name().unwrap_or_default()));
+        }
         let rel = entry
             .enclosed_name()
             .and_then(|p| safe_relative(&p.to_string_lossy()))
@@ -862,7 +870,15 @@ pub fn extract_zip(zip_path: &Path, out_dir: &Path, flag: &AtomicBool) -> Result
             std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
         }
         let mut out = std::fs::File::create(&dest).map_err(|e| e.to_string())?;
-        std::io::copy(&mut entry, &mut out).map_err(|e| e.to_string())?;
+        // At most `room` bytes more, whatever the entry claims: one byte too many and the archive
+        // is a bomb (the file it started is removed by the caller on the error).
+        let bytes = std::io::copy(&mut entry.take(room + 1), &mut out).map_err(|e| e.to_string())?;
+        if bytes > room {
+            drop(out);
+            let _ = std::fs::remove_file(&dest);
+            return Err("the archive unpacks too much (a zip bomb?): refused".into());
+        }
+        room = room.saturating_sub(bytes);
     }
     Ok(())
 }
@@ -957,7 +973,8 @@ pub fn switch_kind(path: &Path) -> Option<&'static str> {
     let mut kind = None;
     for n in names {
         let Some(id) = n.strip_suffix(".tik").filter(|i| i.len() >= 16) else { continue };
-        let tid = u64::from_str_radix(&id[..16], 16).ok()?;
+        // A name is text: a multi-byte character straddling the 16th byte would panic a slice.
+        let tid = u64::from_str_radix(id.get(..16).unwrap_or(id), 16).ok()?;
         let k = match tid & 0xfff {
             0x000 => "base",
             0x800 => "update",
@@ -1002,7 +1019,7 @@ pub fn delete_local(app: &Shared, rom_id: i64) -> Result<(), String> {
     if crate::emulators::playing_rom() == Some(rom_id) {
         return Err("a game is running: quit it first".into());
     }
-    let dir = app.db.remove_local(rom_id).ok_or("game not installed")?;
+    let dir = app.db.local_dir(rom_id).ok_or("game not installed")?;
     let dir = PathBuf::from(dir);
     let lib = app.paths.library().canonicalize().map_err(|e| e.to_string())?;
     if let Ok(canon) = dir.canonicalize() {
@@ -1011,6 +1028,9 @@ pub fn delete_local(app: &Shared, rom_id: i64) -> Result<(), String> {
         }
         std::fs::remove_dir_all(&canon).map_err(|e| e.to_string())?;
     }
+    // The entry goes only once the disk confirmed: a deletion that failed halfway would
+    // otherwise leave files with no record.
+    app.db.remove_local(rom_id);
     app.db.log("library", &format!("game {rom_id} deleted locally"));
     app.emit(serde_json::json!({ "type": "library" }));
     Ok(())

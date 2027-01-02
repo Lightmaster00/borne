@@ -3,6 +3,19 @@
 use super::*;
 
 pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &Method, parts: &[&str], q: &str) -> Option<Request> {
+    // The routes that decide which program Borne runs (a child's profile must not point an
+    // emulator elsewhere or open developer mode): the parent's code, in {code}, when one is set.
+    let mut guard = None;
+    if matches!(
+        (method, parts),
+        (Method::Post, ["api", "v1", "emulators", _, "path"]) | (Method::Post, ["api", "v1", "dev", ..]) | (Method::Delete, ["api", "v1", "dev", ..])
+    ) {
+        let b = body_json(&mut req);
+        if !crate::kids::unlocked(app, b["code"].as_str()) {
+            return err(req, 403, "parent code needed");
+        }
+        guard = Some(b);
+    }
     match (method, parts) {
         (Method::Get, ["api", "v1", "system-files"]) => ok(req, crate::systemfiles::status(app)),
         (Method::Post, ["api", "v1", "system-files", console, item]) => {
@@ -131,7 +144,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         }
         (Method::Get, ["api", "v1", "emulators"]) => ok(req, crate::emulators::list(app)),
         (Method::Post, ["api", "v1", "emulators", id, "path"]) => {
-            let b = body_json(&mut req);
+            let b = guard.unwrap_or_else(|| body_json(&mut req));
             match crate::emulators::set_path(app, id, b["path"].as_str().unwrap_or_default()) {
                 Ok(()) => ok(req, crate::emulators::list(app)),
                 Err(e) => err(req, 400, &e),
@@ -154,7 +167,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         }
         // Developer mode (devmode.rs).
         (Method::Post, ["api", "v1", "dev"]) => {
-            let on = body_json(&mut req)["on"] == true;
+            let on = guard.unwrap_or_else(|| body_json(&mut req))["on"] == true;
             crate::devmode::set_on(app, on);
             app.db.log("developer", if on { "developer mode on" } else { "developer mode off" });
             app.emit(json!({ "type": "emulators" }));
@@ -169,7 +182,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             Err(e) => err(req, 400, &e),
         },
         (Method::Post, ["api", "v1", "dev", "args", id]) => {
-            let b = body_json(&mut req);
+            let b = guard.unwrap_or_else(|| body_json(&mut req));
             match crate::devmode::set_args(app, id, b["args"].as_str().unwrap_or("")) {
                 Ok(()) => ok(req, settings(app)),
                 Err(e) => err(req, 400, &e),
@@ -180,7 +193,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             Err(e) => err(req, 400, &e),
         },
         (Method::Post, ["api", "v1", "dev", "own"]) => {
-            let b = body_json(&mut req);
+            let b = guard.unwrap_or_else(|| body_json(&mut req));
             match crate::devmode::put_own(app, &b) {
                 Ok(o) => {
                     app.emit(json!({ "type": "emulators" }));
@@ -201,7 +214,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         }
         // One of a console's pictures, small (its settings show the choices as pictures).
         (Method::Get, ["api", "v1", "consoles", slug, "pic-preview", n]) => match crate::screenscraper::system_pic_preview(app, slug, n) {
-            Ok(path) => serve_file(req, &path.to_string_lossy(), roots),
+            Ok(path) => serve_file(req, &path.to_string_lossy(), app, roots),
             Err(e) => err(req, 404, &e),
         },
         _ => Some(req),

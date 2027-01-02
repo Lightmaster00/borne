@@ -312,20 +312,37 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                 // A game that did not start leaves the emulator on its own screen (an error
                 // window waiting for a mouse): closed at once, the error shown by Borne.
                 if !fails.is_empty() && !s.stopping && s.failure.is_none() && s.started.elapsed() < WATCH_START {
+                    use std::io::{Read, Seek, SeekFrom};
                     let files = std::iter::once(Some(log.clone())).chain(own.iter().map(|p| current_log(p, since))).flatten();
                     for file in files {
-                        let bytes = std::fs::read(&file).unwrap_or_default();
-                        let done = read.entry(file).or_insert(0);
-                        if bytes.len() < *done {
-                            *done = 0; // started again by the emulator
+                        let mut done = *read.entry(file.clone()).or_insert(0);
+                        let Some(len) = std::fs::metadata(&file).map(|m| m.len() as usize).ok() else { continue };
+                        if len < done {
+                            done = 0; // started again by the emulator
+                            read.insert(file.clone(), 0);
                         }
-                        if bytes.len() > *done {
-                            let start = done.saturating_sub(256);
-                            *done = bytes.len();
-                            if let Some(line) = failure_line(&String::from_utf8_lossy(&bytes[start..]), &fails) {
-                                s.failure = Some(line);
-                                break;
-                            }
+                        if len <= done {
+                            continue;
+                        }
+                        // Only what was written since the last look (a line may straddle the
+                        // boundary, hence the 256 back), and never the whole file: an emulator
+                        // that writes fast must not be read in full four times a second.
+                        let mut start = done.saturating_sub(256);
+                        if len - start > 8 << 20 {
+                            start = len - (8 << 20);
+                        }
+                        read.insert(file.clone(), len);
+                        let Ok(mut f) = std::fs::File::open(&file) else { continue };
+                        if f.seek(SeekFrom::Start(start as u64)).is_err() {
+                            continue;
+                        }
+                        let mut bytes = Vec::new();
+                        if f.read_to_end(&mut bytes).is_err() {
+                            continue;
+                        }
+                        if let Some(line) = failure_line(&String::from_utf8_lossy(&bytes), &fails) {
+                            s.failure = Some(line);
+                            break;
                         }
                     }
                     if s.failure.is_some() {

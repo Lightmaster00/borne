@@ -126,6 +126,8 @@ pub(super) fn command(
     };
     let config = if p.id == "retroarch" {
         let mut cheats = crate::cheats::retroarch_settings(app, rom_id, &e.name, rom);
+        // A netplay session (armed by netplay.rs): its password, and no public announce.
+        cheats.extend(crate::netplay::launch_config(rom_id));
         let crt = crate::emuinstall::crt_shader(app);
         // The console's frame around the picture, when chosen and the screen has bars to fill
         // (bezel.rs: off by itself on a 4:3 screen, under a CRT shader or a stretched picture).
@@ -496,7 +498,10 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
     for d in [&saves, &states, &shots] {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
-    let q = |p: &Path| p.to_string_lossy().replace('"', "");
+    // A config line is one line: a value carrying a quote or a newline (a name from RomM, a
+    // line typed in the settings) would end the line and start another setting. Both go.
+    let one = |v: &str| v.replace('"', "").chars().filter(|c| !c.is_control()).collect::<String>();
+    let q = |p: &Path| one(&p.to_string_lossy());
     let mut lines: Vec<(String, String)> = vec![
         ("video_fullscreen".into(), "true".into()),
         ("video_windowed_fullscreen".into(), "true".into()),
@@ -567,9 +572,13 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         lines.retain(|(key, _)| key != &k);
         lines.push((k, v));
     }
-    let text: String = lines.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
+    let text: String = lines.iter().map(|(k, v)| format!("{k} = \"{}\"\n", one(v))).collect();
     let path = base.join("retroarch.cfg");
     crate::paths::write_atomic(&path, text).map_err(|e| e.to_string())?;
+    // The config can carry the RetroAchievements password: from here on, only this user reads it.
+    if cfg!(unix) && lines.iter().any(|(k, _)| k == "cheevos_password") {
+        let _ = crate::sys::set_mode(&path, 0o600);
+    }
     Ok(path)
 }
 
@@ -909,7 +918,11 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     if p.id == "azahar" && rom.extension().map(|x| x.eq_ignore_ascii_case("cia")).unwrap_or(false) {
         let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
         // (On a Mac, the card it is installed on is the profile's own first.)
-        crate::savesync::claim(app, &profile, &p.id);
+        // The shared saves folder must be this profile's before anything reads or writes it.
+        if let Err(e) = crate::savesync::claim(app, &profile, &p.id) {
+            app.db.log("saves", &e);
+            return Err(e);
+        }
         rom = cia_installed(app, &profile, &found, &rom)?;
     }
     // A game on several discs: its playlist for an emulator that reads one, disc 1 for another
@@ -926,7 +939,12 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     let sync = Some((profile.clone(), system.clone(), p.id.clone(), rom.clone(), emu_name));
     // The previous game's save on its way to RomM first (the same game may be played again).
     drop(SAVING.lock().unwrap_or_else(|e| e.into_inner()));
-    crate::savesync::claim(app, &profile, &p.id);
+    // A game does not start over another profile's saves: on a Mac they are shared, and this
+    // profile would play — and send to its own account — another's.
+    if let Err(e) = crate::savesync::claim(app, &profile, &p.id) {
+        app.db.log("saves", &e);
+        return Err(e);
+    }
     crate::savesync::retry_pending(app);
     {
         let app = app.clone();

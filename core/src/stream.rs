@@ -114,6 +114,11 @@ pub fn link(app: &Shared, rom_id: i64) -> Result<PathBuf, String> {
     let detail = client.rom(rom_id).map_err(|e| e.to_string())?;
     let mut files = vec![];
     for f in detail.installable_files() {
+        // The size comes from the server: a negative one would cast to a vast u64 and turn every
+        // read into an endless fetch.
+        if f.file_size_bytes < 0 {
+            return Err(format!("file size refused: {}", f.file_name));
+        }
         let rel = relative_path(&detail, f).ok_or_else(|| format!("file path refused: {}", f.full_path))?;
         files.push((f.id, rel.to_string_lossy().into_owned(), f.file_name.clone(), f.file_size_bytes));
     }

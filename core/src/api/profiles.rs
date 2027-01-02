@@ -35,12 +35,13 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             }
         }
         (Method::Delete, ["api", "v1", "profiles", id]) => {
-            // From a child's profile, or a child's own: the parent code (`?code=`, Qt sends no body
-            // with a DELETE), or deleting it
-            // would be the way out of it.
+            // From a child's profile, or a child's own: the parent code (in the body, {code}), or
+            // deleting it would be the way out of it. A code in a query would end up in server
+            // logs and browser history; in the body it stays out of sight.
+            let body = body_json(&mut req);
             let child = |p: &str| crate::kids::limits(app, p).is_some();
             if (child(id) || app.active_profile().is_some_and(|a| child(&a.id)))
-                && !crate::kids::unlocked(app, super::query(q, "code").as_deref())
+                && !crate::kids::unlocked(app, body["code"].as_str())
             {
                 return err(req, 403, "parent code needed");
             }

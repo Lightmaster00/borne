@@ -65,6 +65,13 @@ fn import_allowed(db: &Db, key: &str) -> bool {
     if secret_key(key) || machine_key(key) || key.starts_with("netplay.") {
         return false;
     }
+    // Developer mode, custom emulator arguments and emulator paths are executable authority: a
+    // backup is a file anyone can edit, so restoring one must never smuggle a program to run
+    // (`dev.on`, `dev.custom`, `dev.args.*`) or a path to launch (`emu_path.*`) in. They live in
+    // `secrets/`'s neighborhood at most, and never come back from a file.
+    if key.starts_with("dev.") || key.starts_with("emu_path.") {
+        return false;
+    }
     // Whose Borne it is now stays: a child's profile is left with the code only.
     if key.starts_with("kid.") || key == "active_profile" {
         return db.setting(key).is_none();
@@ -180,13 +187,24 @@ pub fn import_bytes(db: &Db, data: &[u8]) -> Result<(), String> {
     if let Some(Value::Object(settings)) = domains.get("settings.json") {
         for (k, v) in settings {
             if import_allowed(db, k) {
-                if let Some(s) = v.as_str() {
+                if let Some(typed) = v.as_str() {
+                    // `romm_url` decides where every request goes: a backup that changes it must
+                    // carry a sane address (same normalization as when it was typed), never a
+                    // scheme-less trick or something ureq would read another way.
+                    let s = if k == "romm_url" {
+                        match crate::romm::normalize_url(typed) {
+                            Ok(norm) => norm,
+                            Err(_) => continue,
+                        }
+                    } else {
+                        typed.to_string()
+                    };
                     // A profile's token belongs to its server: another one asks to pair again, those
                     // the backup does not know too.
                     if k == "romm_url" && db.setting(k).is_some_and(|now| now != s) {
                         db.profiles().iter().for_each(|p| db.set_unpaired(&p.id));
                     }
-                    db.set_setting(k, s);
+                    db.set_setting(k, &s);
                 }
             }
         }

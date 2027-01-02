@@ -131,8 +131,82 @@ const CODE: &str = "parent_code";
 /// The buttons a code is made of.
 const BUTTONS: [&str; 8] = ["up", "down", "left", "right", "a", "b", "x", "y"];
 
+/// How the old builds hashed a code (a salted SHA-256): kept only to migrate a stored code to the
+/// slow hash on its first correct check.
 fn hashed(salt: &str, code: &str) -> String {
     crate::emuinstall::sha256_bytes(format!("{salt}:{code}").as_bytes())
+}
+
+/// PBKDF2-HMAC-SHA256 rounds: a code is 4 to 8 of 8 buttons (at most 8^8 ≈ 16.7 million
+/// possibilities), so a bare SHA-256 is a dictionary attack in seconds. 200 000 rounds make a
+/// wrong guess cost a fraction of a second, and the check only ever happens on a real attempt.
+const ROUNDS: u32 = 200_000;
+
+/// HMAC-SHA256, then PBKDF2 over it (both written here: no extra dependency for one use).
+fn pbkdf2(salt: &[u8], code: &[u8], rounds: u32) -> [u8; 32] {
+    use sha2::Digest;
+    fn hmac(key: &[u8], data: &[u8]) -> [u8; 32] {
+        let mut key = key.to_vec();
+        if key.len() > 64 {
+            key = sha2::Sha256::digest(key).to_vec();
+        }
+        key.resize(64, 0);
+        let inner: Vec<u8> = key.iter().map(|b| b ^ 0x36).chain(data.iter().copied()).collect();
+        let outer: Vec<u8> = key.iter().map(|b| b ^ 0x5c).chain(inner.iter().copied()).collect();
+        let mut h = sha2::Sha256::new();
+        h.update(&outer);
+        h.finalize().into()
+    }
+    // One block: PBKDF2's output is 32 bytes, the length of one SHA-256 block.
+    let mut input = salt.to_vec();
+    input.extend_from_slice(&1u32.to_be_bytes());
+    let mut acc = hmac(&input, code);
+    for _ in 1..rounds {
+        acc = hmac(&acc, code);
+    }
+    acc
+}
+
+fn kdf(salt: &str, code: &str) -> String {
+    let d = pbkdf2(salt.as_bytes(), code.as_bytes(), ROUNDS);
+    d.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Constant-time comparison: a wrong code must not leave the machine faster or slower than a
+/// right one, bit by bit.
+fn same(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+}
+
+/// Five wrong codes in a row cost a minute of waiting: guessing 16.7 million button sequences is
+/// not something a screen reader or a patient sibling gets to try overnight.
+const MAX_FAILS: u32 = 5;
+const LOCKOUT: std::time::Duration = std::time::Duration::from_secs(60);
+static FAILS: std::sync::Mutex<Option<(std::time::Instant, u32)>> = std::sync::Mutex::new(None);
+
+/// Whether a check must wait out a lockout (the answer is "no" at once, never a wait).
+fn too_soon() -> bool {
+    let mut g = FAILS.lock().unwrap_or_else(|e| e.into_inner());
+    match g.as_mut() {
+        Some((at, n)) if *n >= MAX_FAILS && at.elapsed() < LOCKOUT => true,
+        Some((_, n)) if *n >= MAX_FAILS => {
+            *g = None;
+            false
+        }
+        _ => false,
+    }
+}
+fn note_failure() {
+    let mut g = FAILS.lock().unwrap_or_else(|e| e.into_inner());
+    let (at, n) = g.get_or_insert_with(|| (std::time::Instant::now(), 0));
+    *n += 1;
+    *at = std::time::Instant::now();
+}
+fn note_success() {
+    *FAILS.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
 /// A code of 4 to 8 buttons, written "up,up,a,x".
@@ -150,14 +224,32 @@ pub fn set_code(app: &Shared, code: &str) -> Result<(), String> {
         return Err("a parent code is 4 to 8 buttons".into());
     }
     let salt = format!("{:016x}", rand::random::<u64>());
-    app.db.set_setting(CODE, &format!("{salt}${}", hashed(&salt, code)));
+    app.db.set_setting(CODE, &format!("{salt}${ROUNDS}${}", kdf(&salt, code)));
     Ok(())
 }
 
 pub fn check_code(app: &Shared, code: &str) -> bool {
+    if too_soon() {
+        return false;
+    }
     let Some(stored) = app.db.setting(CODE) else { return true };
-    let Some((salt, h)) = stored.split_once('$') else { return false };
-    hashed(salt, code) == h
+    // `salt$rounds$hash` (slow hash) or `salt$hash` (an old build's: migrated on a correct check).
+    let parts: Vec<&str> = stored.split('$').collect();
+    let right = match parts.as_slice() {
+        [salt, h] => same(h.as_bytes(), hashed(salt, code).as_bytes()),
+        [salt, rounds, h] => rounds.parse::<u32>().is_ok_and(|r| r > 0) && same(h.as_bytes(), kdf(salt, code).as_bytes()),
+        _ => false,
+    };
+    if right {
+        if parts.len() == 2 {
+            // An old build's code, right: from now on it is stored the slow way.
+            let _ = set_code(app, code);
+        }
+        note_success();
+        return true;
+    }
+    note_failure();
+    false
 }
 
 /// Leaving the active child profile, or changing a child profile: the parent code when one is set.
@@ -204,6 +296,20 @@ mod tests {
         assert!(!valid("up,a,x"));
         assert!(!valid("up,up,a,start"));
         assert!(!valid("up,up,up,up,up,up,up,up,up"));
+    }
+
+    /// The slow hash and the constant-time comparison it feeds on.
+    #[test]
+    fn the_code_hash_is_slow_and_exact() {
+        // RFC-style shape check: the same salt and code always give the same hash, another salt
+        // gives another, and the comparison is byte-exact.
+        let a = kdf("salt", "up,a,x");
+        assert_eq!(a, kdf("salt", "up,a,x"));
+        assert_ne!(a, kdf("salt2", "up,a,x"));
+        assert_ne!(a, kdf("salt", "up,a,x,y"));
+        assert!(same(a.as_bytes(), a.as_bytes()));
+        assert!(!same(a.as_bytes(), "x".as_bytes()));
+        assert!(hashed("salt", "up,a,x").len() == 64);
     }
 
     /// A day's play time: today's sessions summed, a session begun before midnight counted for

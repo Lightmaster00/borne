@@ -447,7 +447,9 @@ Item {
         environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Transparent
             antialiasingMode: SceneEnvironment.MSAA
-            antialiasingQuality: SceneEnvironment.High
+            // Two samples, not four: a case's edges are straight lines, and four cost twice the
+            // fill rate for little to see (the 4096 cap above bounds the rest).
+            antialiasingQuality: SceneEnvironment.Medium
             lightProbe: Texture { source: "../brand/studio.ktx" }
             probeExposure: 0.55
             probeOrientation: Qt.vector3d(0, 190, 0)

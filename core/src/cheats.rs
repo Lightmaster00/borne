@@ -487,11 +487,14 @@ pub fn retroarch_settings(app: &Shared, rom_id: i64, core_name: &str, rom: &Path
         return out;
     }
     let mut text = format!("cheats = {}\n", chosen.len());
+    // A .cht is line by line: a name or a code carrying a quote, a newline or any control
+    // character (a cheat downloaded from a site, a name from RomM) would write other lines.
+    let clean = |s: &str| s.replace('\"', "'").chars().filter(|c| !c.is_control()).collect::<String>();
     for (i, c) in chosen.iter().enumerate() {
         text += &format!(
             "cheat{i}_desc = \"{}\"\ncheat{i}_code = \"{}\"\ncheat{i}_enable = true\n",
-            c.name.replace('"', "'"),
-            c.code.replace('"', "")
+            clean(&c.name),
+            clean(&c.code)
         );
     }
     if std::fs::create_dir_all(file.parent().unwrap()).is_ok() && crate::paths::write_atomic(&file, text).is_ok() {
@@ -524,8 +527,12 @@ pub fn melonds_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path) -> R
     }
     let cheats = game_cheats(app, rom_id).map(|c| c.0).unwrap_or_default();
     let mut text = String::from("CAT Borne\n\n");
+    // Same as the .cht: the melonDS file is read line by line, and a control character in a name
+    // or a code would write lines of its own. A code's '+' signs are its own business (one code
+    // per line), kept.
+    let plain = |s: &str| s.chars().filter(|c| *c == '\n' || !c.is_control()).collect::<String>();
     for c in cheats.iter().filter(|c| on.contains(&c.name)) {
-        text += &format!("CHEAT {}\nON\n{}\n\n", c.name, c.code.split('+').collect::<Vec<_>>().join("\n"));
+        text += &format!("CHEAT {}\nON\n{}\n\n", plain(&c.name).replace('\n', " "), plain(&c.code).replace('+', "\n"));
     }
     crate::paths::write_atomic(&mch, text).map_err(|e| e.to_string())
 }
@@ -544,11 +551,25 @@ pub fn add_ps2_file(app: &Shared, group_key: &str, path: Option<&str>, url: Opti
     let dst = ps2_file(app, group_key);
     std::fs::create_dir_all(dst.parent().unwrap()).map_err(|e| e.to_string())?;
     let tmp = dst.with_extension("part");
+    // A .pnach is a few lines of text: the source is bounded before anything is copied or
+    // fetched, so a wrong path or link cannot fill the disk (and a .pnach is never megabytes).
+    const MAX: u64 = 4 << 20;
     match (path, url) {
         (Some(p), _) => {
+            let size = std::fs::metadata(p).map_err(|e| format!("{p}: {e}"))?.len();
+            if size > MAX {
+                return Err("this file is too large to be a cheat file (4 MB at most)".into());
+            }
             std::fs::copy(p, &tmp).map_err(|e| format!("{p}: {e}"))?;
         }
-        (None, Some(u)) => crate::emuinstall::fetch_file(u, &tmp)?,
+        (None, Some(u)) => {
+            crate::emuinstall::fetch_file(u, &tmp)?;
+            let size = std::fs::metadata(&tmp).map_err(|e| e.to_string())?.len();
+            if size > MAX {
+                let _ = std::fs::remove_file(&tmp);
+                return Err("this link points to a file too large to be a cheat file (4 MB at most)".into());
+            }
+        }
         _ => return Err("a file or a link expected".into()),
     }
     let small = std::fs::metadata(&tmp).map(|m| m.len() <= 4 << 20).unwrap_or(false);
@@ -769,9 +790,24 @@ pub fn switch_settings(app: &Shared, rom_id: i64, program: &str, data: &Path, ro
 
 /// The 6-character game ID of a GameCube or Wii disc image.
 pub fn disc_id(rom: &Path) -> Option<String> {
+    disc_id_at(rom, 0)
+}
+
+/// The same, through playlists: a playlist's first disc says the game, and a playlist may list
+/// another playlist (games split in several m3u files). The chain stops after a few links, and a
+/// file already read is never read twice: a cyclic .m3u must not recurse forever.
+pub fn disc_id_at(rom: &Path, depth: u32) -> Option<String> {
     // A game on several discs is given as a playlist: its first disc says the game.
     if rom.extension().is_some_and(|e| e.eq_ignore_ascii_case("m3u")) {
-        return crate::discs::read_playlist(rom).first().and_then(|d| disc_id(d));
+        if depth >= 8 {
+            return None;
+        }
+        for d in crate::discs::read_playlist(rom) {
+            if let Some(id) = disc_id_at(&d, depth + 1) {
+                return Some(id);
+            }
+        }
+        return None;
     }
     let mut f = std::fs::File::open(rom).ok()?;
     let mut head = vec![0u8; 0x8008];

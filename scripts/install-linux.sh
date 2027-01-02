@@ -13,6 +13,14 @@
 set -euo pipefail
 SRC="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 DEST="${BORNE_INSTALL_DIR:-$HOME/.local/opt/Borne}"
+# The folder is removed and replaced on every install: a BORNE_INSTALL_DIR pointing somewhere it
+# should not (a system directory, the home itself, a relative path) would take it with it.
+case "$DEST" in
+  /|/home|/root|/usr|/etc|/var|/bin|/sbin|/lib|/boot|/dev|/proc|/sys|/tmp|/opt|"$HOME")
+    echo "BORNE_INSTALL_DIR must not point at a system directory or the home itself."; exit 1 ;;
+  /*) ;;
+  *) echo "BORNE_INSTALL_DIR must be an absolute path."; exit 1 ;;
+esac
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 BIN="$HOME/.local/bin"
 

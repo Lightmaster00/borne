@@ -115,7 +115,9 @@ pub fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
     }
     let sealed = unsafe { std::slice::from_raw_parts(out.pbData, out.cbData as usize) }.to_vec();
     unsafe { LocalFree(out.pbData as *mut c_void) };
-    let tmp = path.with_extension("tmp");
+    // A name of its own: two writes at once would otherwise share one temp file.
+    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("secret");
+    let tmp = path.with_file_name(format!("{stem}.{}.{}.tmp", std::process::id(), rand::random::<u32>()));
     {
         let mut f = std::fs::File::create(&tmp)?;
         f.write_all(&sealed)?;
@@ -416,7 +418,7 @@ impl Group {
         if self.job.is_null() {
             return process_tree(self.root);
         }
-        // JOBOBJECT_BASIC_PROCESS_ID_LIST: two u32 counts, then the ids (usize each).
+        // JOBOBJECT_BASIC_PROCESS_ID_LIST: two u32 counts, then the ids (one machine word each).
         let mut buf = vec![0usize; 2 + 1024];
         let ok = unsafe {
             QueryInformationJobObject(
@@ -430,9 +432,16 @@ impl Group {
         if ok == 0 {
             return process_tree(self.root);
         }
-        let counts = buf[0] as u64;
-        let listed = (counts >> 32) as usize;
-        buf[1..1 + listed.min(1024)].iter().map(|&p| p as u32).collect()
+        // 64 bits: the two counts share one word (the second in its upper half) and the ids
+        // follow it. 32 bits: each count has its own word, and the ids follow those two.
+        let (listed, ids) = if cfg!(target_pointer_width = "64") {
+            let listed = ((buf[0] as u64 >> 32) as usize).min(1024);
+            (listed, &buf[1..1 + listed][..])
+        } else {
+            let listed = (buf[1] as usize).min(1024);
+            (listed, &buf[2..2 + listed][..])
+        };
+        ids.iter().map(|&p| p as u32).collect()
     }
 
     pub fn signal(&self, s: Signal) {
@@ -552,4 +561,79 @@ pub fn attach_console() {
 /// The user's home (`USERPROFILE`; `HOME` is often unset here).
 pub fn home() -> PathBuf {
     dirs::home_dir().unwrap_or_else(|| PathBuf::from(r"C:\"))
+}
+
+/// Days from the civil date, and back (Howard Hinnant's algorithms): the zone's own conversion
+/// below needs them to read an epoch's UTC fields without going through the zone.
+fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
+    let y = y - i64::from(m <= 2);
+    let era = (if y >= 0 { y } else { y - 399 }) / 400;
+    let yoe = y - era * 400;
+    let doy = (153 * (m + if m > 2 { 0 } else { 9 }) + 2) / 5 + d as i64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+fn civil_from_days(z: i64) -> (i64, u32, u32) {
+    let z = z + 719_468;
+    let era = (if z >= 0 { z } else { z - 146_096 }) / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (y + i64::from(m <= 2), m as u32, d as u32)
+}
+
+/// The epoch of local midnight on the day `epoch` falls on. The zone's own history is consulted
+/// (a daylight saving change makes a plain "now, minus today's hours" off by an hour, and
+/// SQLite's own conversions know only the offset in force now).
+pub fn local_midnight(epoch: i64) -> i64 {
+    use windows_sys::Win32::System::Time::{
+        SystemTimeToTzSpecificLocalTime, TzSpecificLocalTimeToSystemTime, SYSTEMTIME,
+    };
+    // The offset in force at an instant: its UTC fields to the zone's local time, and back.
+    let off_at = |e: i64| -> Option<i64> {
+        let days = e.div_euclid(86_400);
+        let secs = e.rem_euclid(86_400);
+        let (y, m, d) = civil_from_days(days);
+        let utc = SYSTEMTIME {
+            wYear: y as u16,
+            wMonth: m as u16,
+            wDay: d as u16,
+            wHour: (secs / 3600) as u16,
+            wMinute: (secs % 3600 / 60) as u16,
+            wSecond: (secs % 60) as u16,
+            ..Default::default()
+        };
+        unsafe {
+            let mut local = SYSTEMTIME::default();
+            if SystemTimeToTzSpecificLocalTime(std::ptr::null(), &utc, &mut local) == 0 {
+                return None;
+            }
+            let mut back = SYSTEMTIME::default();
+            if TzSpecificLocalTimeToSystemTime(std::ptr::null(), &local, &mut back) == 0 {
+                return None;
+            }
+            let back_days = days_from_civil(back.wYear as i64, back.wMonth as u32, back.wDay as u32);
+            let back_epoch = back_days * 86_400 + back.wHour as i64 * 3600 + back.wMinute as i64 * 60 + back.wSecond as i64;
+            Some(back_epoch - e)
+        }
+    };
+    let Some(off) = off_at(epoch) else { return 0 };
+    let mut m = epoch + off;
+    m -= m.rem_euclid(86_400);
+    // The offset at that midnight may not be the one at `epoch` (the clocks changed since, at
+    // two in the morning most years): a few steps settle on the true midnight.
+    for _ in 0..4 {
+        let Some(o) = off_at(m) else { break };
+        let shift = (m + o).rem_euclid(86_400);
+        if shift == 0 {
+            return m;
+        }
+        m -= shift;
+    }
+    m
 }

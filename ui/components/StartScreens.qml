@@ -57,7 +57,10 @@ Item {
                     if (start.win.coreError(xhr).indexOf("certificate") >= 0) start.setup.askCertificate(url, certificate ? err : "")
                     return
                 }
-                start.toasts.show(qsTr("Connected to RomM (%1).").arg(r.url), "ok")
+                if (r && r.insecure)
+                    start.toasts.show(qsTr("Connected over plain HTTP: this server is not on your local network, and anything sent to it (including your token) could be read. Use an https address."), "error")
+                else
+                    start.toasts.show(qsTr("Connected to RomM (%1).").arg(r.url), "ok")
                 start.win.showProfiles()
             })
         }

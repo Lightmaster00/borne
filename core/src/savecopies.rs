@@ -272,7 +272,9 @@ pub fn put_back(app: &Shared, profile: &str, rom_id: i64, time: i64) -> Result<V
     {
         let lock = savesync::alone(rom_id);
         let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
-        savesync::claim(app, profile, program);
+        if let Err(e) = savesync::claim(app, profile, program) {
+            app.db.log("saves", &e);
+        }
         let items = savesync::items(app, profile, system, program, rom);
         // All read before anything is replaced (keeping the save in place may let the oldest go).
         let mut ready = vec![];

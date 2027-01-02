@@ -102,7 +102,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         }
         (Method::Get, ["api", "v1", "systems", slug, "art", kind]) => {
             match app.db.media(&format!("system:{slug}"), kind).filter(|m| std::path::Path::new(&m.path).is_file()) {
-                Some(m) => serve_file(req, &m.path, roots),
+                Some(m) => serve_file(req, &m.path, app, roots),
                 None => err(req, 404, "no such image for this console"),
             }
         }

@@ -455,17 +455,20 @@ fn save_root(program: &str) -> Option<&'static str> {
 /// game, the saves there are set aside for the profile that last played (`profiles/<id>/stash/`)
 /// and the playing profile's own are put back, so a profile never sees, nor sends to its RomM
 /// account, another's saves.
-pub fn claim(app: &Shared, profile: &str, program: &str) {
-    let Some(rel) = save_root(program) else { return };
+pub fn claim(app: &Shared, profile: &str, program: &str) -> Result<(), String> {
+    let Some(rel) = save_root(program) else { return Ok(()) };
     let data = crate::emulators::data_dir(app, profile, program);
     if data.starts_with(app.paths.profiles()) {
-        return; // already per profile
+        return Ok(()); // already per profile
     }
+    // The shared folder is moved about: one profile at a time, never two at once.
+    let alone = alone_program(program);
+    let _alone = alone.lock().unwrap_or_else(|e| e.into_inner());
     let root = data.join(rel);
     let key = format!("saveowner.{program}");
     let owner = app.db.setting(&key);
     if owner.as_deref() == Some(profile) {
-        return;
+        return Ok(());
     }
     let stash = |p: &str| app.paths.profiles().join(p).join("stash").join(program);
     let moved = |from: &Path, to: &Path| -> Result<(), String> {
@@ -494,10 +497,10 @@ pub fn claim(app: &Shared, profile: &str, program: &str) {
     // Saves made before Borne knew whose they were belong to the profile playing now.
     if let Some(prev) = owner {
         if root.exists() {
-            if let Err(e) = moved(&root, &stash(&prev).join("saves")) {
-                app.db.log("saves", &format!("{program}: saves of another profile not set aside ({e}); not playing with them"));
-                return;
-            }
+            // The saves of another profile in the way: the game must not start over them (this
+            // profile would play, and send to its own account, another's saves). Said, not
+            // swallowed: the caller stops the start.
+            moved(&root, &stash(&prev).join("saves")).map_err(|e| format!("{program}: saves of another profile not set aside ({e})"))?;
         }
         let mine = stash(profile).join("saves");
         if mine.exists() {
@@ -509,6 +512,7 @@ pub fn claim(app: &Shared, profile: &str, program: &str) {
     }
     let _ = std::fs::create_dir_all(&root);
     app.db.set_setting(&key, profile);
+    Ok(())
 }
 
 fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
@@ -647,10 +651,11 @@ pub fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
-/// RomM's time ("2026-11-11T21:07:11Z" or with an offset) in seconds.
+/// RomM's time ("2026-11-11T21:07:11Z", with an offset, or with a space or a lower-case "t"
+/// between the date and the hour — some servers are not strict) in seconds.
 pub fn parse_time(s: &str) -> i64 {
     let s = s.trim();
-    let (date, time) = match s.split_once('T') {
+    let (date, time) = match s.split_once(['T', 't', ' ']) {
         Some(x) => x,
         None => return 0,
     };
@@ -708,7 +713,45 @@ pub fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
             crate::paths::write_atomic(dest, data).map_err(|e| e.to_string())
         }
     };
-    kept().map_err(|e| format!("{}: this device's copy could not be kept in the archive ({e}): not replaced", item.remote_name))
+    kept()?;
+    // The archive is a safety net, not a history: the 100 most recent copies per kind stay, the
+    // oldest go (a save replaced every session would otherwise fill the disk).
+    prune_archive(app, profile, item.kind);
+    Ok(())
+}
+
+/// The archive's oldest copies beyond the 100 most recent, per kind. An archive entry is a file
+/// named `<name>.<time>`: sorted by that time, not by the file's own date (a copy keeps neither).
+fn prune_archive(app: &Shared, profile: &str, kind: &str) {
+    const KEEP: usize = 100;
+    let dir = app.paths.profiles().join(profile).join("archive").join(kind);
+    let Ok(rd) = std::fs::read_dir(&dir) else { return };
+    let mut entries: Vec<(i64, PathBuf)> = rd
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let time = name.rsplit('.').next()?.parse().ok()?;
+            Some((time, e.path()))
+        })
+        .collect();
+    if entries.len() <= KEEP {
+        return;
+    }
+    entries.sort();
+    for (_, path) in entries.iter().take(entries.len() - KEEP) {
+        let _ = std::fs::remove_file(path);
+    }
+    // A save archived more than a month ago and never touched since: its folder goes too, so the
+    // archive cannot grow without end (the 100 most recent copies of each stay).
+    let old = now() - 31 * 86_400;
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        for e in rd.flatten().filter(|e| e.path().is_dir()) {
+            let mtime = e.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs() as i64);
+            if mtime.is_some_and(|m| m < old) {
+                let _ = std::fs::remove_dir_all(e.path());
+            }
+        }
+    }
 }
 
 fn empty_dirs(dir: &Path) -> Vec<PathBuf> {
@@ -864,7 +907,9 @@ pub fn pull(
     }
     let lock = alone(rom_id);
     let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
-    let client = app.client().ok_or("offline")?;
+    // The profile's own client: its saves come from and go to its account, never to the one
+    // shown on screen (a game played as a child pulls its own saves, not the parent's).
+    let client = app.client_for(profile).ok_or("offline")?;
     let dev = device(app, profile);
     let saves = client.assets_for("saves", rom_id, dev.as_deref()).map_err(|e| e.to_string())?;
     let mut list: Vec<(Item, Value)> = vec![];
@@ -910,6 +955,14 @@ pub fn alone(rom_id: i64) -> std::sync::Arc<std::sync::Mutex<()>> {
     type Locks = std::sync::Mutex<std::collections::HashMap<i64, std::sync::Arc<std::sync::Mutex<()>>>>;
     static LOCKS: std::sync::OnceLock<Locks> = std::sync::OnceLock::new();
     LOCKS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner()).entry(rom_id).or_default().clone()
+}
+
+/// The same for a program's shared save folder, which `claim` moves about: one claim at a time,
+/// or two profiles starting a game at once would each move the other's saves.
+fn alone_program(program: &str) -> std::sync::Arc<std::sync::Mutex<()>> {
+    type Locks = std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<std::sync::Mutex<()>>>>;
+    static LOCKS: std::sync::OnceLock<Locks> = std::sync::OnceLock::new();
+    LOCKS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner()).entry(program.to_string()).or_default().clone()
 }
 
 /// RomM's save states of a game that this emulator can read: another core's would not load.
@@ -968,10 +1021,11 @@ fn take_picture(app: &Shared, client: &crate::romm::Client, profile: &str, it: &
     let shot = &remote["screenshot"];
     let own = shot["file_name"].as_str() == Some(&format!("{}.png", it.remote_name));
     let tmp = app.paths.profiles().join(profile).join(".download-picture");
-    // The old one shows another moment: gone, whatever comes.
-    let _ = std::fs::remove_file(&picture);
+    // The new one first: the old picture is gone only once the new one is in its place, so a
+    // download that fails leaves the state with a picture rather than without.
     if let Some(id) = shot["id"].as_i64().filter(|_| own) {
         if client.fetch_to_file(&format!("/api/screenshots/{id}/content"), &tmp, 32 << 20).is_ok() {
+            let _ = std::fs::remove_file(&picture);
             let _ = std::fs::rename(&tmp, &picture);
         }
     }
@@ -1081,7 +1135,7 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
             }
             app.db.set_setting(&key, &v.to_string());
         };
-        let Some(client) = app.client() else {
+        let Some(client) = app.client_for(profile) else {
             keep(json!({}));
             waiting = Some("RomM unreachable".into());
             continue;
@@ -1189,11 +1243,34 @@ pub fn conflicts(app: &Shared, profile: &str, rom_id: Option<i64>) -> Vec<Value>
 /// device's copy replaces RomM's (RomM's archived here first), or RomM's replaces this one (this
 /// one archived). Returns what is still waiting.
 pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Result<Vec<Value>, String> {
-    let client = app.client().ok_or("RomM unreachable")?;
-    let dev = device(app, profile);
+    // The game's saves are settled one at a time: not taken from RomM while a game still sends
+    // its own, and not twice by two answers at once.
+    let client = app.client_for(profile).ok_or("RomM unreachable")?;
     let prefix = format!("savesync.{profile}.{rom_id}.");
     let mut push_again: Option<(String, String, String, String)> = None;
-    for (key, v) in app.db.settings_with_prefix(&prefix) {
+    // The choices are settled one at a time, and not while a game still sends its own. The lock
+    // is held for the choices only: `push`, below, takes it itself.
+    {
+        let lock = alone(rom_id);
+        let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
+        resolve_choices(app, &client, profile, &prefix, choices, &mut push_again)?;
+    }
+    if let Some((system, program, rom, emu)) = push_again {
+        push(app, profile, rom_id, &system, &program, Path::new(&rom), &emu)?;
+    }
+    Ok(conflicts(app, profile, Some(rom_id)))
+}
+
+fn resolve_choices(
+    app: &Shared,
+    client: &crate::romm::Client,
+    profile: &str,
+    prefix: &str,
+    choices: &Value,
+    push_again: &mut Option<(String, String, String, String)>,
+) -> Result<(), String> {
+    let dev = device(app, profile);
+    for (key, v) in app.db.settings_with_prefix(prefix) {
         let Ok(v) = serde_json::from_str::<Value>(&v) else { continue };
         let c = &v["conflict"];
         let (Some(name), Some(choice)) = (c["name"].as_str(), c["name"].as_str().and_then(|n| choices[n].as_str())) else { continue };
@@ -1216,7 +1293,7 @@ pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Res
                 n["pending"] = json!(true);
                 n["remote"] = json!(remote_time);
                 app.db.set_setting(&key, &n.to_string());
-                push_again = Some((system.into(), program.into(), rom.into(), emu.into()));
+                *push_again = Some((system.into(), program.into(), rom.into(), emu.into()));
             }
             "there" if remote_id > 0 => {
                 take(app, &client, profile, &it, remote_id, dev.as_deref())?;
@@ -1226,10 +1303,7 @@ pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Res
             _ => {}
         }
     }
-    if let Some((system, program, rom, emu)) = push_again {
-        push(app, profile, rom_id, &system, &program, Path::new(&rom), &emu)?;
-    }
-    Ok(conflicts(app, profile, Some(rom_id)))
+    Ok(())
 }
 
 fn playing_key(profile: &str) -> String {
@@ -1285,18 +1359,37 @@ pub fn resume(app: &Shared) {
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
     let start = std::time::Instant::now();
-    while !app.client().is_some_and(|c| c.heartbeat().is_ok()) && start.elapsed().as_secs() < 120 {
-        std::thread::sleep(std::time::Duration::from_secs(5));
+    // Patience for RomM to answer (at home it does at once; away from home it is worth a few
+    // tries) — but a start must not wait on it for long.
+    while start.elapsed().as_secs() < 90 {
+        let answers = app
+            .db
+            .profiles()
+            .into_iter()
+            .find(|p| p.paired)
+            .and_then(|p| app.client_for(&p.id))
+            .is_some_and(|c| c.heartbeat().is_ok());
+        if answers {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
     }
     retry_pending(app);
 }
 
-/// Sends what is still waiting (RomM was unreachable, a game closed with Borne), for the active
-/// profile.
+/// Sends what is still waiting (RomM was unreachable, a game closed with Borne), for every
+/// profile: a game closed with Borne under one profile is sent under its own token, whichever
+/// profile is shown on screen now.
 pub fn retry_pending(app: &Shared) {
-    let Some(p) = app.active_profile() else { return };
-    send_interrupted(app, &p.id);
-    let prefix = format!("savesync.{}.", p.id);
+    let profiles: Vec<String> = app.db.profiles().into_iter().map(|p| p.id).collect();
+    for id in profiles {
+        retry_profile(app, &id);
+    }
+}
+
+fn retry_profile(app: &Shared, id: &str) {
+    send_interrupted(app, id);
+    let prefix = format!("savesync.{id}.");
     let mut done = std::collections::HashSet::new();
     for (k, v) in app.db.settings_with_prefix(&prefix) {
         let Ok(v) = serde_json::from_str::<Value>(&v) else { continue };
@@ -1312,8 +1405,8 @@ pub fn retry_pending(app: &Shared) {
         else {
             continue;
         };
-        crate::savecopies::mend(app, &p.id, rom_id, system, program, Path::new(rom));
-        match push(app, &p.id, rom_id, system, program, Path::new(rom), emu) {
+        crate::savecopies::mend(app, id, rom_id, system, program, Path::new(rom));
+        match push(app, id, rom_id, system, program, Path::new(rom), emu) {
             Ok(n) if n > 0 => app.db.log("saves", &format!("game {rom_id}: {n} waiting file(s) sent")),
             Err(e) => app.db.log("saves", &format!("game {rom_id}: {e}")),
             _ => {}

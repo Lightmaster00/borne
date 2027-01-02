@@ -130,7 +130,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
         }
         (Method::Get, ["file"]) => match query(q, "path") {
-            Some(p) => serve_file(req, &p, roots),
+            Some(p) => serve_file(req, &p, app, roots),
             None => {
                 let _ = req.respond(Response::empty(StatusCode(400)));
                 None

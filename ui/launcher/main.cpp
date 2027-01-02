@@ -8,6 +8,7 @@
 #include <QDirIterator>
 #include <QEvent>
 #include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QFontDatabase>
 #include <QClipboard>
@@ -178,6 +179,10 @@ private:
 // change (a hash of their names and contents).
 static void dropStaleQmlCache(const QString &ui)
 {
+    // The stamp follows what the files are — where they are, how big, when they last changed —
+    // not their contents: reading every interface file at every start is a second of disk the
+    // window does not need to wait on, and a package update changes a file's size or date all
+    // the same.
     QCryptographicHash h(QCryptographicHash::Sha1);
     QDirIterator it(ui, {QStringLiteral("*.qml"), QStringLiteral("*.js"), QStringLiteral("*.mjs"), QStringLiteral("qmldir")},
                     QDir::Files, QDirIterator::Subdirectories);
@@ -186,11 +191,10 @@ static void dropStaleQmlCache(const QString &ui)
         files << it.next();
     files.sort();
     for (const QString &f : files) {
-        QFile file(f);
-        if (!file.open(QIODevice::ReadOnly))
-            continue;
+        const QFileInfo info(f);
         h.addData(f.toUtf8());
-        h.addData(file.readAll());
+        h.addData(QByteArray::number(info.size()));
+        h.addData(QByteArray::number(info.lastModified().toSecsSinceEpoch()));
     }
     const QString stamp = QString::fromLatin1(h.result().toHex());
     QSettings settings;

@@ -38,7 +38,7 @@ PY
 }
 
 build_core() {  # <build number> <version> <output binary>
-  BORNE_BUILD="$1" BORNE_VERSION="$2" BORNE_COMMIT=test cargo build --release -q --manifest-path "$HERE/core/Cargo.toml"
+  BORNE_BUILD="$1" BORNE_VERSION="$2" BORNE_COMMIT=test BORNE_TEST_BUILD=1 cargo build --release -q --manifest-path "$HERE/core/Cargo.toml"
   cp "$HERE/core/target/release/borne" "$3"
 }
 

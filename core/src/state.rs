@@ -94,6 +94,19 @@ impl App {
         self.server_url().map(|u| romm::Client::new(&u, None))
     }
 
+    /// The client of a profile, paired or not: what waits for one profile goes out under its own
+    /// token, never under the profile shown on screen (a game played as a child, sent as the
+    /// parent's account, would land in the wrong gallery).
+    pub fn client_for(&self, profile: &str) -> Option<romm::Client> {
+        let url = self.server_url()?;
+        let p = self.db.profiles().into_iter().find(|p| p.id == profile)?;
+        if !p.paired {
+            return None;
+        }
+        let token = secrets::load(&self.paths, &p.id)?;
+        Some(romm::Client::new(&url, Some(token)))
+    }
+
     pub fn wake_downloads(&self) {
         let (lock, cv) = &self.dl_wake;
         *lock.lock().unwrap_or_else(|e| e.into_inner()) = true;

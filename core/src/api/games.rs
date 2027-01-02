@@ -3,6 +3,18 @@
 use super::*;
 
 pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &Method, parts: &[&str], q: &str) -> Option<Request> {
+    // A child's profile sees only the games its age allows: every route of a game (page, facts,
+    // pictures, download, play, cheats, save states, …) asks first, so no corner of a game's page
+    // is left open to a child. An unknown id falls through to the routes' own 404.
+    if parts.len() > 3 && parts[..3] == ["api", "v1", "games"] {
+        if let Ok(rom_id) = parts[3].parse::<i64>() {
+            if let Some(g) = app.db.game(rom_id) {
+                if !crate::kids::may_play(app, g.rom_id) {
+                    return err(req, 403, "this game is not for this profile");
+                }
+            }
+        }
+    }
     match (method, parts) {
         // A game group in or out of the active profile's favourites: {on}.
         (Method::Post, ["api", "v1", "games", id, "favourite"]) => {
@@ -273,7 +285,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         (Method::Get, ["api", "v1", "games", id, "achievements", key, "badge"]) => {
             let locked = query(q, "locked").as_deref() == Some("1");
             match id.parse::<i64>().ok().map(|i| crate::achievements::badge(app, i, key, locked)) {
-                Some(Ok(p)) => serve_file(req, &p.to_string_lossy(), &[p.parent().map(Path::to_path_buf).unwrap_or_default()]),
+                // The badge lives in the badges folder, made by Borne: that folder is what
+                // serves, never the file's own parent (which would serve any path badge() returned).
+                Some(Ok(p)) => serve_file(req, &p.to_string_lossy(), app, &[app.paths.root.join("media").join("badges")]),
                 Some(Err(e)) => err(req, 404, &e),
                 None => err(req, 400, "invalid identifier"),
             }
@@ -317,7 +331,12 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         },
         (Method::Get, ["api", "v1", "games", id, "states", name, "picture"]) => {
             match id.parse::<i64>().ok().and_then(|i| crate::emulators::state_picture(app, i, &percent_decode(name))) {
-                Some(p) => serve_file(req, &p.to_string_lossy(), &[p.parent().map(Path::to_path_buf).unwrap_or_default()]),
+                // A state's picture: the profile's states folder serves it, never the file's own
+                // parent.
+                Some(p) => {
+                    let profile = app.active_profile().map(|p| p.id).unwrap_or_default();
+                    serve_file(req, &p.to_string_lossy(), app, &[app.paths.profiles().join(profile).join("states")])
+                }
                 None => err(req, 404, "no picture"),
             }
         }
@@ -470,7 +489,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         // The game's box for one region, small (the cover settings show the choices as pictures).
         (Method::Get, ["api", "v1", "games", id, "box-preview", region]) => match id.parse::<i64>().ok().and_then(|i| app.db.game(i)) {
             Some(g) => match crate::screenscraper::box_preview(app, &g.group_key, region) {
-                Ok(path) => serve_file(req, &path.to_string_lossy(), roots),
+                Ok(path) => serve_file(req, &path.to_string_lossy(), app, roots),
                 Err(e) => err(req, 404, &e),
             },
             None => err(req, 404, "unknown game"),
@@ -490,7 +509,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         (Method::Get, ["api", "v1", "games", id, "art", _, kind]) | (Method::Get, ["api", "v1", "games", id, "art", kind]) => {
             match id.parse::<i64>() {
                 Ok(rom_id) if ART_KINDS.contains(kind) => match art(app, rom_id, kind) {
-                    Ok(path) => serve_file(req, &path.to_string_lossy(), roots),
+                    Ok(path) => serve_file(req, &path.to_string_lossy(), app, roots),
                     Err(e) => err(req, 404, &e),
                 },
                 _ => err(req, 400, "invalid identifier"),
@@ -498,7 +517,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         }
         (Method::Get, ["api", "v1", "games", id, "screenshots", n]) => match (id.parse::<i64>(), n.parse::<usize>()) {
             (Ok(rom_id), Ok(n)) if n < 8 => match screenshot(app, rom_id, n) {
-                Ok(path) => serve_file(req, &path.to_string_lossy(), roots),
+                Ok(path) => serve_file(req, &path.to_string_lossy(), app, roots),
                 Err(e) => err(req, 404, &e),
             },
             _ => err(req, 400, "invalid identifier"),

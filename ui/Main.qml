@@ -71,6 +71,14 @@ Window {
     // The alerts held back during a game are shown on the return to Borne.
     onGameModeChanged: if (!gameMode) flushBatteryAlerts()
 
+    // A game starting (DevTools' game-mode test, or any launch): the interface's videos step
+    // aside so the game gets the decoder and the GPU's memory. The visible bindings hide the
+    // rest; the video players are the only thing still holding a picture.
+    function releaseResources() {
+        pageTrailer = ""
+        bgVideo = ""
+    }
+
     // ---------- Pads' batteries ----------
     function loadPads() {
         api("GET", "/api/v1/pads", null, function (p) {
@@ -1467,7 +1475,8 @@ Window {
         })
     }
     function deleteProfile(p, code) {
-        api("DELETE", "/api/v1/profiles/" + p.id + (code ? "?code=" + encodeURIComponent(code) : ""), null, function (r, err, xhr) {
+        // The parent code goes in the body, never in the URL (where a server log would keep it).
+        api("DELETE", "/api/v1/profiles/" + p.id, code ? { code: code } : {}, function (r, err, xhr) {
             if (err && coreError(xhr) === "parent code needed") {
                 askParentCode(qsTr("Deleting this profile asks the parent code."), function (c) { if (c) win.deleteProfile(p, c) })
                 return

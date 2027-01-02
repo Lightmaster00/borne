@@ -109,17 +109,25 @@ pub fn new_pictures(dirs: &[PathBuf], since: SystemTime) -> Vec<PathBuf> {
     found.into_iter().map(|(_, p)| p).collect()
 }
 
-/// Sends the active profile's waiting sessions and screenshots. One at a time across threads.
+/// Sends every profile's waiting sessions and screenshots, each under its own token: what a
+/// profile played goes to its own account, whichever profile is shown on screen. One at a time.
 pub fn flush(app: &Shared) {
     static BUSY: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let Ok(_busy) = BUSY.try_lock() else { return };
-    let Some(p) = app.active_profile() else { return };
-    let Some(client) = app.client() else { return };
+    let profiles: Vec<String> = app.db.profiles().into_iter().map(|p| p.id).collect();
+    for id in profiles {
+        flush_profile(app, &id);
+    }
+}
+
+fn flush_profile(app: &Shared, id: &str) {
+    let Some(p) = app.db.profiles().into_iter().find(|p| &p.id == id) else { return };
+    let Some(client) = app.client_for(id) else { return };
     let device = p.device_id.clone().filter(|d| !d.is_empty());
 
     // Play sessions, by batches of 100 (RomM's limit). Sent or refused as invalid: dropped;
     // RomM out of reach: kept for next time. RomM skips one it already has (same start).
-    let key = queue_key(&p.id);
+    let key = queue_key(id);
     let mut q: Vec<Value> = app.db.setting(&key).and_then(|v| serde_json::from_str(&v).ok()).unwrap_or_default();
     let read = q.clone();
     while !q.is_empty() {

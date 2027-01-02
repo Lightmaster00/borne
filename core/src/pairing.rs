@@ -19,11 +19,16 @@ pub fn start(app: &Shared, profile_id: &str) -> Result<PairingState, String> {
     let name = format!("Borne – {} ({})", hostname(), profile.name);
     let init = client.device_init(&identifier, &name).map_err(|e| e.to_string())?;
 
+    // The path comes from the server and is shown for the user to open: one starting with `//`
+    // (or carrying a scheme) would send the browser to another host, so only a plain path is
+    // joined, and anything else leaves the address alone.
+    let vpath = init.verification_path_complete.trim();
+    let vpath = if vpath.starts_with('/') && !vpath.starts_with("//") && !vpath.contains(':') { vpath } else { "" };
     let state = PairingState {
         profile_id: profile.id.clone(),
         state: "waiting".into(),
         user_code: init.user_code.clone(),
-        verification_url: format!("{}{}", client.base, init.verification_path_complete),
+        verification_url: format!("{}{vpath}", client.base),
         expires_at: db::now() + init.expires_in as i64,
         error: None,
     };

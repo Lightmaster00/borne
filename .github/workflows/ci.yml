@@ -41,6 +41,10 @@ jobs:
       - name: Rust lints
         run: cargo clippy --release --all-targets --manifest-path core/Cargo.toml -- -D warnings
       - name: Unit tests
+        # BORNE_TEST_BUILD: a test build may take the network test hooks (BORNE_UPDATE_URL,
+        # BORNE_EMU_MIRROR) that released builds never do.
+        env:
+          BORNE_TEST_BUILD: "1"
         run: cargo test --release --manifest-path core/Cargo.toml
       - uses: ./.github/actions/qt-linux
       - name: QML syntax
@@ -103,6 +107,8 @@ jobs:
       - name: Rust lints
         run: cargo clippy --release --all-targets --manifest-path core/Cargo.toml -- -D warnings
       - name: Unit tests
+        env:
+          BORNE_TEST_BUILD: "1"
         run: cargo test --release --manifest-path core/Cargo.toml
       # A RomM behind Caddy with a certificate made at home, its authority added to Windows: Borne
       # has to trust it as the browser does, and to keep the https address http leads to (#57).
@@ -130,6 +136,7 @@ jobs:
           for ($i = 0; $i -lt 60 -and -not (Test-Path $root); $i++) { Start-Sleep 1 }
           Start-Sleep 3
           # Unknown to Windows: refused, then trusted with the file chosen in Borne.
+          $env:BORNE_TEST_BUILD = "1"
           $env:BORNE_TEST_HOME_SERVER = "romm.home"
           $env:BORNE_TEST_HOME_CERTIFICATE = $root
           cargo test --release --manifest-path core/Cargo.toml -- --ignored --nocapture a_home_certificate_is_trusted

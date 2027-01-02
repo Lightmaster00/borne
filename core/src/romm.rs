@@ -330,6 +330,15 @@ pub fn connect(
 /// http:// or https://, both are tried.
 fn find(typed: &str, agents: &Agents) -> Result<(String, String)> {
     let url = normalize_url(typed).map_err(RommError::Parse)?;
+    // An http address typed for a machine that is not this one's network: https is tried first,
+    // so a server that could speak it never has to send the pairing questions in the clear. A
+    // local address (a home server on the LAN) keeps http: there, https would only add trouble.
+    if let Some(secure) = https_first(&url) {
+        let found = Client::with(&secure, None, agents.clone()).heartbeat_at();
+        if found.is_ok() || matches!(&found, Err(RommError::Offline(e)) if e.contains(NOT_TRUSTED)) {
+            return found;
+        }
+    }
     let first = Client::with(&url, None, agents.clone()).heartbeat_at();
     if typed.contains("://") || first.is_ok() {
         return first;
@@ -341,6 +350,28 @@ fn find(typed: &str, agents: &Agents) -> Result<(String, String)> {
         Err(_) => first,
         found => found,
     }
+}
+
+/// The https address of an http one, for a host that is not local (None for http already, or for
+/// a local address: 127./10./192.168./172.16-31., ::1, fd00::/8, .local, localhost, the link-local
+/// 169.254.).
+fn https_first(url: &str) -> Option<String> {
+    let rest = url.strip_prefix("http://")?;
+    let host_port = rest.split('/').next().unwrap_or("");
+    let host = host_port.rsplit_once('@').map(|(_, h)| h).unwrap_or(host_port);
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    let host = host.split(':').next().unwrap_or(host).to_ascii_lowercase();
+    let local = host == "localhost" || host.ends_with(".local") || host.parse::<std::net::IpAddr>().is_ok_and(|a| match a {
+        std::net::IpAddr::V4(v) => v.is_loopback() || v.is_private() || v.is_link_local(),
+        std::net::IpAddr::V6(v) => v.is_loopback() || v.is_unique_local() || v.is_unicast_link_local(),
+    });
+    (!local).then(|| url.replacen("http://", "https://", 1))
+}
+
+/// Whether the kept address is http for a machine that is not local: the interface warns of it
+/// (the pairing questions, the token, would go in the clear over that network).
+pub fn plaintext_warning(url: &str) -> bool {
+    https_first(url).is_some()
 }
 
 /// A transfer read with patience, not without end: a connection gone without a word (the Wi-Fi
@@ -870,6 +901,18 @@ impl Client {
 
     /// Downloads a server asset (a trailer…) to `dest`, at most `limit` bytes.
     pub fn fetch_to_file(&self, path: &str, dest: &std::path::Path, limit: u64) -> Result<u64> {
+        let mut reader = self.fetch_stream(path, limit)?;
+        let mut out = std::fs::File::create(dest).map_err(|e| RommError::Parse(e.to_string()))?;
+        std::io::copy(&mut reader, &mut out).map_err(|e| match e.kind() {
+            std::io::ErrorKind::TimedOut => RommError::Offline(e.to_string()),
+            _ => RommError::Parse(e.to_string()),
+        })
+    }
+
+    /// Downloads a server asset as a reader, at most `limit` bytes: the caller streams it where
+    /// it needs it, instead of a copy through a file of its own (a gigabyte of firmware would
+    /// otherwise be written to the disk and read back for nothing).
+    pub fn fetch_stream(&self, path: &str, limit: u64) -> Result<Steady> {
         let (url, own) = self.resolve(path)?;
         let mut req = if own { &self.dl } else { &Agents::system().dl }.get(encode_url(&url));
         if let Some(a) = self.auth().filter(|_| own) {
@@ -880,12 +923,7 @@ impl Client {
         if !(200..300).contains(&code) {
             return Err(status_error(code, ""));
         }
-        let mut reader = Steady::new(resp.into_body().into_with_config().limit(limit).reader());
-        let mut out = std::fs::File::create(dest).map_err(|e| RommError::Parse(e.to_string()))?;
-        std::io::copy(&mut reader, &mut out).map_err(|e| match e.kind() {
-            std::io::ErrorKind::TimedOut => RommError::Offline(e.to_string()),
-            _ => RommError::Parse(e.to_string()),
-        })
+        Ok(Steady::new(resp.into_body().into_with_config().limit(limit).reader()))
     }
 
     /// Opens a game file stream starting at byte `from` (resume).
@@ -925,13 +963,13 @@ impl Client {
                 .and_then(|h| h.to_str().ok())
                 .and_then(|s| s.rsplit('/').next())
                 .and_then(|s| s.parse().ok())
-                .unwrap_or(file.file_size_bytes as u64)
+                .unwrap_or_else(|| file.file_size_bytes.max(0) as u64)
         } else {
             resp.headers()
                 .get("content-length")
                 .and_then(|h| h.to_str().ok())
                 .and_then(|s| s.parse().ok())
-                .unwrap_or(file.file_size_bytes as u64)
+                .unwrap_or_else(|| file.file_size_bytes.max(0) as u64)
         };
         let reader = resp.into_body().into_reader();
         Ok((Steady::new(reader), total, resumed))
