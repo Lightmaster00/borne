@@ -1285,7 +1285,7 @@ fn resolve_choices(
         match choice {
             "here" => {
                 if remote_id > 0 {
-                    archive_remote(app, &client, profile, &it, remote_id)?;
+                    archive_remote(app, client, profile, &it, remote_id)?;
                 }
                 let mut n = v.clone();
                 n["conflict"] = Value::Null;
@@ -1296,7 +1296,7 @@ fn resolve_choices(
                 *push_again = Some((system.into(), program.into(), rom.into(), emu.into()));
             }
             "there" if remote_id > 0 => {
-                take(app, &client, profile, &it, remote_id, dev.as_deref())?;
+                take(app, client, profile, &it, remote_id, dev.as_deref())?;
                 app.db.set_setting(&key, &json!({ "hash": hash(&it), "remote": remote_time }).to_string());
                 app.db.log("saves", &format!("{name}: RomM's copy kept, this device's archived"));
             }

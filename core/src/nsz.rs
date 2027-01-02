@@ -126,7 +126,7 @@ fn read_ncz(f: &mut std::fs::File, e: &Entry) -> Result<Ncz, String> {
     // overflowed (a damaged header must fail, not invent a size).
     let mut size = sections
         .iter()
-        .map(|s| s.offset.checked_add(s.size).unwrap_or(u64::MAX))
+        .map(|s| s.offset.saturating_add(s.size))
         .max()
         .unwrap_or(HEADER)
         .max(HEADER);

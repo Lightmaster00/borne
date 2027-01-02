@@ -322,12 +322,12 @@ fn main() {
     }
     downloads::spawn_worker(app.clone());
     // The weekly configuration copy (the four last ones), never blocking the start.
-    background(&app, "backup-weekly", |app| backup::weekly(app));
+    background(&app, "backup-weekly", backup::weekly);
     stream::start(&app);
     update::start(&app);
     wake::watch(&app);
     // The save of a game that closed with Borne, and those RomM was not there for.
-    background(&app, "savesync-resume", |app| savesync::resume(app));
+    background(&app, "savesync-resume", savesync::resume);
     elsewhere::watch(&app);
     background(&app, "screenscraper-mend", |app| {
         screenscraper::cut_stored_hinges(app);
@@ -365,7 +365,7 @@ fn main() {
     });
 
     if !no_ui {
-        background(&app, "background-apply", |app| background::apply(app));
+        background(&app, "background-apply", background::apply);
     }
 
     if no_ui {

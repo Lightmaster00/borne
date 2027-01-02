@@ -121,7 +121,7 @@ pub fn flush(app: &Shared) {
 }
 
 fn flush_profile(app: &Shared, id: &str) {
-    let Some(p) = app.db.profiles().into_iter().find(|p| &p.id == id) else { return };
+    let Some(p) = app.db.profiles().into_iter().find(|p| p.id == id) else { return };
     let Some(client) = app.client_for(id) else { return };
     let device = p.device_id.clone().filter(|d| !d.is_empty());
 
