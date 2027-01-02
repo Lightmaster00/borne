@@ -109,12 +109,18 @@ pub fn new_pictures(dirs: &[PathBuf], since: SystemTime) -> Vec<PathBuf> {
     found.into_iter().map(|(_, p)| p).collect()
 }
 
-/// Sends the active profile's waiting sessions and screenshots. One at a time across threads.
+/// Sends every profile's waiting sessions and screenshots, each under its own token: what a
+/// profile played goes to its own account, whichever profile is shown on screen. One at a time.
 pub fn flush(app: &Shared) {
     static BUSY: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let Ok(_busy) = BUSY.try_lock() else { return };
-    let Some(p) = app.active_profile() else { return };
-    let Some(client) = app.client() else { return };
+    for p in app.db.profiles() {
+        flush_profile(app, &p);
+    }
+}
+
+fn flush_profile(app: &Shared, p: &crate::db::Profile) {
+    let Some(client) = app.client_for(&p.id) else { return };
     let device = p.device_id.clone().filter(|d| !d.is_empty());
 
     // Play sessions, by batches of 100 (RomM's limit). Sent or refused as invalid: dropped;

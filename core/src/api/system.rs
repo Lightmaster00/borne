@@ -205,15 +205,12 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             let dest = match body["path"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
                 Some(p) => {
                     let candidate = std::path::PathBuf::from(p);
-                    let parent_ok = candidate
-                        .parent()
-                        .and_then(|par| par.canonicalize().ok())
-                        .is_some_and(|par| {
-                            [app.paths.root.canonicalize().ok(), crate::sys::home().canonicalize().ok()]
-                                .into_iter()
-                                .flatten()
-                                .any(|allowed| par.starts_with(&allowed))
-                        });
+                    let parent_ok = candidate.parent().and_then(|par| par.canonicalize().ok()).is_some_and(|par| {
+                        [app.paths.root.canonicalize().ok(), crate::sys::home().canonicalize().ok()]
+                            .into_iter()
+                            .flatten()
+                            .any(|allowed| par.starts_with(&allowed))
+                    });
                     if !candidate.is_absolute()
                         || !parent_ok
                         || candidate.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("zip")) != Some(true)

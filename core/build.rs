@@ -23,6 +23,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=BORNE_SS_DEV_ID");
     println!("cargo:rerun-if-env-changed=BORNE_SS_DEV_PASSWORD");
     println!("cargo:rerun-if-env-changed=BORNE_UPDATE_PUBKEY");
+    println!("cargo:rerun-if-env-changed=BORNE_TEST_BUILD");
     let id = std::env::var("BORNE_SS_DEV_ID").unwrap_or_default();
     let password = std::env::var("BORNE_SS_DEV_PASSWORD").unwrap_or_default();
     let mut seed =

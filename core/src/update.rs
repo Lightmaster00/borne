@@ -264,19 +264,27 @@ pub fn status(app: &Shared) -> Value {
     })
 }
 
+/// Whether this build may take the test hooks that change where updates and emulator files come
+/// from (`BORNE_UPDATE_URL`, `BORNE_EMU_MIRROR`). Released builds never do — only debug builds
+/// and builds compiled with `BORNE_TEST_BUILD` (as CI / update test scripts do).
+pub fn test_hooks_allowed() -> bool {
+    cfg!(debug_assertions) || option_env!("BORNE_TEST_BUILD").is_some()
+}
+
 fn update_url_override() -> Option<String> {
-    #[cfg(any(debug_assertions, test))]
-    {
-        std::env::var("BORNE_UPDATE_URL").ok()
+    if test_hooks_allowed() {
+        if let Ok(u) = std::env::var("BORNE_UPDATE_URL") {
+            let u = u.trim().trim_end_matches('/');
+            if !u.is_empty() {
+                return Some(u.to_string());
+            }
+        }
     }
-    #[cfg(not(any(debug_assertions, test)))]
-    {
-        None
-    }
+    None
 }
 
 fn base() -> String {
-    update_url_override().unwrap_or_else(|| DEFAULT_BASE.into()).trim_end_matches('/').to_string()
+    update_url_override().unwrap_or_else(|| DEFAULT_BASE.into())
 }
 
 /// Packages are only fetched from where the manifest lives (GitHub releases of this project,
@@ -388,7 +396,7 @@ pub fn check(app: &Shared, force: bool) {
         let max_key = format!("update_max_build.{ch}");
         let max_seen: u64 = app.db.setting(&max_key).and_then(|v| v.parse().ok()).unwrap_or(0).max(build());
         let result = fetch_manifest(&ch).and_then(|m| {
-            if !force && m.build < max_seen {
+            if m.build < max_seen {
                 return Err("update refused: older build than previously seen (replay/downgrade)".into());
             }
             if m.build > max_seen {

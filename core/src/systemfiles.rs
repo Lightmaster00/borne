@@ -272,9 +272,7 @@ pub(crate) fn check_ssrf(url: &str, allow_same_as: Option<&str>) -> Result<(), S
     }
     let port: u16 = if url.starts_with("https://") { 443 } else { 80 };
     let is_blocked_ip = |ip: std::net::IpAddr| match ip {
-        std::net::IpAddr::V4(v4) => {
-            v4.is_loopback() || v4.is_link_local() || v4.is_unspecified() || v4.is_multicast() || v4.is_broadcast()
-        }
+        std::net::IpAddr::V4(v4) => v4.is_loopback() || v4.is_link_local() || v4.is_unspecified() || v4.is_multicast() || v4.is_broadcast(),
         std::net::IpAddr::V6(v6) => {
             v6.is_loopback()
                 || v6.is_unspecified()

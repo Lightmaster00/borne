@@ -33,10 +33,12 @@ pub fn os() -> &'static str {
 }
 
 fn net(url: &str) -> String {
-    #[cfg(any(debug_assertions, test))]
-    if let Ok(m) = std::env::var("BORNE_EMU_MIRROR") {
-        if !m.is_empty() {
-            return format!("{}/{}", m.trim_end_matches('/'), url.trim_start_matches("https://"));
+    if crate::update::test_hooks_allowed() {
+        if let Ok(m) = std::env::var("BORNE_EMU_MIRROR") {
+            let m = m.trim().trim_end_matches('/');
+            if !m.is_empty() {
+                return format!("{m}/{}", url.trim_start_matches("https://"));
+            }
         }
     }
     url.to_string()
@@ -177,19 +179,15 @@ fn latest_from(spec: &Value) -> Result<(String, String, Option<String>), String>
                     {
                         let url = a["browser_download_url"].as_str().ok_or("no download address")?.to_string();
                         let name = a["name"].as_str().unwrap_or("");
-                        let digest = a["digest"]
-                            .as_str()
-                            .and_then(|d| d.strip_prefix("sha256:"))
-                            .map(String::from)
-                            .or_else(|| {
-                                let sum_name = format!("{name}.sha256");
-                                r["assets"]
-                                    .as_array()?
-                                    .iter()
-                                    .find(|s| s["name"].as_str() == Some(sum_name.as_str()))
-                                    .and_then(|s| s["browser_download_url"].as_str())
-                                    .and_then(fetch_sha256_sidecar)
-                            });
+                        let digest = a["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).map(String::from).or_else(|| {
+                            let sum_name = format!("{name}.sha256");
+                            r["assets"]
+                                .as_array()?
+                                .iter()
+                                .find(|s| s["name"].as_str() == Some(sum_name.as_str()))
+                                .and_then(|s| s["browser_download_url"].as_str())
+                                .and_then(fetch_sha256_sidecar)
+                        });
                         return Ok((r["tag_name"].as_str().unwrap_or("?").to_string(), url, digest));
                     }
                 }
@@ -213,15 +211,13 @@ fn latest_from(spec: &Value) -> Result<(String, String, Option<String>), String>
                     let url = l["direct_asset_url"].as_str().or(l["url"].as_str()).ok_or("no download address")?.to_string();
                     let name = l["name"].as_str().unwrap_or("");
                     let sum_name = format!("{name}.sha256");
-                    let digest = r["assets"]["links"]
-                        .as_array()
-                        .and_then(|links| {
-                            links
-                                .iter()
-                                .find(|s| s["name"].as_str() == Some(sum_name.as_str()))
-                                .and_then(|s| s["direct_asset_url"].as_str().or(s["url"].as_str()))
-                                .and_then(fetch_sha256_sidecar)
-                        });
+                    let digest = r["assets"]["links"].as_array().and_then(|links| {
+                        links
+                            .iter()
+                            .find(|s| s["name"].as_str() == Some(sum_name.as_str()))
+                            .and_then(|s| s["direct_asset_url"].as_str().or(s["url"].as_str()))
+                            .and_then(fetch_sha256_sidecar)
+                    });
                     return Ok((r["tag_name"].as_str().unwrap_or("?").to_string(), url, digest));
                 }
             }
@@ -1149,9 +1145,12 @@ mod tests {
 
     #[test]
     fn mirror_rewrites_addresses() {
-        std::env::set_var("BORNE_EMU_MIRROR", "http://127.0.0.1:1");
-        assert_eq!(net("https://api.github.com/repos/x"), "http://127.0.0.1:1/api.github.com/repos/x");
-        std::env::remove_var("BORNE_EMU_MIRROR");
+        if crate::update::test_hooks_allowed() {
+            std::env::set_var("BORNE_EMU_MIRROR", "http://127.0.0.1:1");
+            assert_eq!(net("https://api.github.com/repos/x"), "http://127.0.0.1:1/api.github.com/repos/x");
+            std::env::remove_var("BORNE_EMU_MIRROR");
+        }
+        assert_eq!(net("https://api.github.com/repos/x"), "https://api.github.com/repos/x");
     }
 
     #[test]

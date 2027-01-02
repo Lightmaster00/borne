@@ -269,8 +269,9 @@ fn parse_range(v: &str, size: u64) -> Option<(u64, u64)> {
 }
 
 /// The fixed set of directories `serve_file` may ever serve from, re-canonicalized on demand so
-/// folders created after startup (`manuals/`, `art/`, `videos/`, `media/badges/`, `profiles/`)
-/// become reachable without widening the allowlist.
+/// folders created after startup (`manuals/`, `art/`, `videos/`, `media/`) become reachable
+/// without widening the allowlist (profile directories are intentionally excluded so files such
+/// as `retroarch.cfg` cannot be served).
 pub(super) fn allowed_roots(app: &Shared) -> Vec<PathBuf> {
     [
         app.paths.covers(),
@@ -279,7 +280,6 @@ pub(super) fn allowed_roots(app: &Shared) -> Vec<PathBuf> {
         app.paths.art(),
         app.paths.manuals(),
         app.paths.root.join("media"),
-        app.paths.profiles(),
         app.resources.clone(),
     ]
     .into_iter()

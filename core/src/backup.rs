@@ -62,12 +62,7 @@ fn machine_key(key: &str) -> bool {
 /// (`netplay.<profile>`) never comes back at all — its parent turns it on again with the code.
 /// A backup is a file anyone can edit: restoring one must never loosen what a parent decided.
 fn import_allowed(db: &Db, key: &str) -> bool {
-    if secret_key(key)
-        || machine_key(key)
-        || key.starts_with("netplay.")
-        || key.starts_with("dev.")
-        || key.starts_with("emu_path.")
-    {
+    if secret_key(key) || machine_key(key) || key.starts_with("netplay.") || key.starts_with("dev.") || key.starts_with("emu_path.") {
         return false;
     }
     // Whose Borne it is now stays: a child's profile is left with the code only.

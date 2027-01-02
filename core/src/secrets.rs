@@ -13,9 +13,11 @@ use crate::paths::Paths;
 fn path(paths: &Paths, profile_id: &str, suffix: &str) -> std::path::PathBuf {
     let safe_id: String = profile_id.chars().filter(|c| c.is_ascii_alphanumeric()).take(64).collect();
     let safe_suffix: String = suffix.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').take(64).collect();
-    paths
-        .secrets()
-        .join(format!("{}.{}", if safe_id.is_empty() { "_" } else { &safe_id }, if safe_suffix.is_empty() { "secret" } else { &safe_suffix }))
+    paths.secrets().join(format!(
+        "{}.{}",
+        if safe_id.is_empty() { "_" } else { &safe_id },
+        if safe_suffix.is_empty() { "secret" } else { &safe_suffix }
+    ))
 }
 
 pub fn store(paths: &Paths, profile_id: &str, token: &str) -> std::io::Result<()> {

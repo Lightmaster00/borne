@@ -313,6 +313,7 @@ fn single_line(s: &str) -> String {
 
 /// The cheats of one DS game in cheats.xml: the entry whose game ID is the game's (the CRC as
 /// stored, or its complement, which some tools write).
+#[cfg(test)]
 pub fn ds_cheats(xml: &str, code: &str, crc: u32) -> Option<Vec<Cheat>> {
     ds_cheats_reader(quick_xml::Reader::from_str(xml), code, crc)
 }

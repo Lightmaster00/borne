@@ -563,7 +563,8 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
     // Netplay hardening: never announce Borne sessions in RetroArch's public lobby, never open
     // UPnP/NAT ports or MITM relays, and require a session password — Borne carries netplay over
     // its own authenticated tunnel.
-    let netplay_pw = crate::netplay::session_password().unwrap_or_else(|| format!("{:016x}{:016x}", rand::random::<u64>(), rand::random::<u64>()));
+    let netplay_pw =
+        crate::netplay::session_password().unwrap_or_else(|| format!("{:016x}{:016x}", rand::random::<u64>(), rand::random::<u64>()));
     lines.push(("netplay_public_announce".into(), "false".into()));
     lines.push(("netplay_use_mitm_server".into(), "false".into()));
     lines.push(("netplay_nat_traversal".into(), "false".into()));

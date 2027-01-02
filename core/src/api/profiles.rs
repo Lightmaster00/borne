@@ -39,9 +39,7 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             // in the URL query string), or deleting it would be the way out of it.
             let body = body_json(&mut req);
             let child = |p: &str| crate::kids::limits(app, p).is_some();
-            if (child(id) || app.active_profile().is_some_and(|a| child(&a.id)))
-                && !crate::kids::unlocked(app, body["code"].as_str())
-            {
+            if (child(id) || app.active_profile().is_some_and(|a| child(&a.id))) && !crate::kids::unlocked(app, body["code"].as_str()) {
                 return err(req, 403, "parent code needed");
             }
             // The profile's saves (profiles/<id> directory) are kept on disk; its token and its

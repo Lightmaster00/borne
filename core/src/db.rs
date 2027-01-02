@@ -783,7 +783,8 @@ impl Db {
     /// a download cut, Borne closed before the end of the first sync.
     pub fn covers_missing(&self) -> Vec<(i64, String, String)> {
         let c = self.r();
-        let Ok(mut st) = c.prepare("SELECT rom_id, cover_remote, cover_stamp, cover_local FROM games WHERE cover_remote IS NOT NULL") else {
+        let Ok(mut st) = c.prepare("SELECT rom_id, cover_remote, cover_stamp, cover_local FROM games WHERE cover_remote IS NOT NULL")
+        else {
             return vec![];
         };
         let rows: Vec<(i64, String, Option<String>, Option<String>)> = st
@@ -1053,9 +1054,7 @@ impl Db {
     pub fn media_rows(&self) -> Vec<(String, String, String)> {
         let c = self.r();
         let Ok(mut st) = c.prepare("SELECT group_key, kind, path FROM media") else { return vec![] };
-        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
-            .map(|rows| rows.filter_map(Result::ok).collect())
-            .unwrap_or_default()
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     pub fn cover_paths(&self) -> Vec<String> {
         let c = self.r();
@@ -1093,9 +1092,7 @@ impl Db {
         let Ok(mut st) = c.prepare("SELECT group_key, MIN(platform_slug), MIN(platform_name) FROM games GROUP BY group_key") else {
             return vec![];
         };
-        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
-            .map(|rows| rows.filter_map(Result::ok).collect())
-            .unwrap_or_default()
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
 
     /// Counts for the personal tabs (Installed, Favourites, Recent) in SQL without loading every
@@ -1280,9 +1277,7 @@ impl Db {
     /// Single-game status lookup.
     pub fn game_status(&self, profile: &str, group_key: &str) -> String {
         self.r()
-            .query_row("SELECT status FROM game_status WHERE profile_id = ?1 AND group_key = ?2", params![profile, group_key], |r| {
-                r.get(0)
-            })
+            .query_row("SELECT status FROM game_status WHERE profile_id = ?1 AND group_key = ?2", params![profile, group_key], |r| r.get(0))
             .optional()
             .ok()
             .flatten()
@@ -1307,9 +1302,7 @@ impl Db {
     pub fn statuses(&self, profile: &str) -> HashMap<String, String> {
         let c = self.r();
         let Ok(mut st) = c.prepare("SELECT group_key, status FROM game_status WHERE profile_id = ?1") else { return HashMap::new() };
-        st.query_map([profile], |r| Ok((r.get(0)?, r.get(1)?)))
-            .map(|rows| rows.filter_map(Result::ok).collect())
-            .unwrap_or_default()
+        st.query_map([profile], |r| Ok((r.get(0)?, r.get(1)?))).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     pub fn set_status(&self, profile: &str, group_key: &str, status: &str) {
         let c = self.c();

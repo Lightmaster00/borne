@@ -37,11 +37,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                     let prefs = app.active_profile().map(|p| app.db.game_pref(&p.id, &g.group_key)).unwrap_or((None, None));
                     let mut game = library::version_json(&g);
                     // The profile's record of the game: favourite, last played, time played.
-                    let (last, secs, fav) =
-                        app.active_profile().map(|p| app.db.play_stat(&p.id, &g.group_key)).unwrap_or((None, 0, false));
+                    let (last, secs, fav) = app.active_profile().map(|p| app.db.play_stat(&p.id, &g.group_key)).unwrap_or((None, 0, false));
                     game["favourite"] = json!(fav);
-                    game["status"] =
-                        json!(app.active_profile().map(|p| app.db.game_status(&p.id, &g.group_key)).unwrap_or_default());
+                    game["status"] = json!(app.active_profile().map(|p| app.db.game_status(&p.id, &g.group_key)).unwrap_or_default());
                     game["last_played"] = json!(last);
                     game["play_seconds"] = json!(secs);
                     game["missing"] = json!(app.db.game_extra(g.rom_id).is_some_and(|e| catalog::is_missing(&e)));
@@ -325,7 +323,11 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         },
         (Method::Get, ["api", "v1", "games", id, "states", name, "picture"]) => {
             match id.parse::<i64>().ok().and_then(|i| crate::emulators::state_picture(app, i, &percent_decode(name))) {
-                Some(p) => serve_file(req, &p.to_string_lossy(), roots),
+                Some(p) => {
+                    let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
+                    let state_roots: Vec<PathBuf> = app.paths.profiles().join(profile).join("states").canonicalize().into_iter().collect();
+                    serve_file(req, &p.to_string_lossy(), &state_roots)
+                }
                 None => err(req, 404, "no picture"),
             }
         }
