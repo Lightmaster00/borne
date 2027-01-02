@@ -60,7 +60,7 @@ Item {
             tools.diag.vramTest = { running: true, before: "…", during: "…", after: "…", freed: "…" }
             vram(function (before) {
                 tools.win.gameMode = true
-                Qt.callLater(function () { tools.win.releaseResources() })
+                Qt.callLater(function () { if (typeof gc === "function") gc() })
                 gmTimer.step = 1; gmTimer.before = before; gmTimer.restart()
             })
         }

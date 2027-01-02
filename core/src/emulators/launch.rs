@@ -560,6 +560,16 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
             lines.push(("input_joypad_driver".into(), "udev".into()));
         }
     }
+    // Netplay hardening: never announce Borne sessions in RetroArch's public lobby, never open
+    // UPnP/NAT ports or MITM relays, and require a session password — Borne carries netplay over
+    // its own authenticated tunnel.
+    let netplay_pw = crate::netplay::session_password().unwrap_or_else(|| format!("{:016x}{:016x}", rand::random::<u64>(), rand::random::<u64>()));
+    lines.push(("netplay_public_announce".into(), "false".into()));
+    lines.push(("netplay_use_mitm_server".into(), "false".into()));
+    lines.push(("netplay_nat_traversal".into(), "false".into()));
+    lines.push(("netplay_allow_slaves".into(), "false".into()));
+    lines.push(("netplay_password".into(), netplay_pw.clone()));
+    lines.push(("netplay_spectate_password".into(), netplay_pw));
     // The profile's RetroAchievements account (achievements.rs), then per-console and per-game
     // settings chosen in Borne on top (see game_settings).
     lines.extend(crate::achievements::retroarch_lines(app, profile));
@@ -567,8 +577,17 @@ pub(super) fn retroarch_config(app: &Shared, profile: &str, system: &str, cheats
         lines.retain(|(key, _)| key != &k);
         lines.push((k, v));
     }
-    let text: String = lines.iter().map(|(k, v)| format!("{k} = \"{v}\"\n")).collect();
+    let text: String = lines
+        .iter()
+        .map(|(k, v)| {
+            let safe_v = v.replace(['\r', '\n'], " ").replace('"', "");
+            format!("{k} = \"{safe_v}\"\n")
+        })
+        .collect();
     let path = base.join("retroarch.cfg");
+    #[cfg(unix)]
+    crate::sys::write_private(&path, text.as_bytes()).map_err(|e| e.to_string())?;
+    #[cfg(not(unix))]
     crate::paths::write_atomic(&path, text).map_err(|e| e.to_string())?;
     Ok(path)
 }
@@ -755,6 +774,9 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     let _started = Started;
     forget_waiting();
     let rom_id = switch_base_version(app, rom_id);
+    if !crate::kids::may_play(app, rom_id) {
+        return Err("this game is not for this profile".into());
+    }
     let g = app.db.game(rom_id).ok_or("unknown game")?;
     // A child profile's daily time, used up: no game until tomorrow.
     let budget = app.active_profile().and_then(|p| crate::kids::time_left(app, &p.id));
@@ -909,7 +931,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     if p.id == "azahar" && rom.extension().map(|x| x.eq_ignore_ascii_case("cia")).unwrap_or(false) {
         let profile = app.active_profile().map(|p| p.id).unwrap_or_else(|| "default".into());
         // (On a Mac, the card it is installed on is the profile's own first.)
-        crate::savesync::claim(app, &profile, &p.id);
+        crate::savesync::claim(app, &profile, &p.id)?;
         rom = cia_installed(app, &profile, &found, &rom)?;
     }
     // A game on several discs: its playlist for an emulator that reads one, disc 1 for another
@@ -926,7 +948,7 @@ pub fn play_from(app: &Shared, rom_id: i64, state: Option<&str>, saves: &Value) 
     let sync = Some((profile.clone(), system.clone(), p.id.clone(), rom.clone(), emu_name));
     // The previous game's save on its way to RomM first (the same game may be played again).
     drop(SAVING.lock().unwrap_or_else(|e| e.into_inner()));
-    crate::savesync::claim(app, &profile, &p.id);
+    crate::savesync::claim(app, &profile, &p.id)?;
     crate::savesync::retry_pending(app);
     {
         let app = app.clone();

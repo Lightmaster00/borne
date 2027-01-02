@@ -306,12 +306,27 @@ pub fn ds_id(rom: &Path) -> Option<(String, u32)> {
     Some((code, crc32fast::hash(&h)))
 }
 
+/// Strips CR/LF/control characters so cheat descriptions/codes cannot inject lines into configs.
+fn single_line(s: &str) -> String {
+    s.chars().map(|c| if c == '\r' || c == '\n' || c.is_control() { ' ' } else { c }).collect()
+}
+
 /// The cheats of one DS game in cheats.xml: the entry whose game ID is the game's (the CRC as
 /// stored, or its complement, which some tools write).
 pub fn ds_cheats(xml: &str, code: &str, crc: u32) -> Option<Vec<Cheat>> {
+    ds_cheats_reader(quick_xml::Reader::from_str(xml), code, crc)
+}
+
+/// Streaming variant reading `nds-cheats.xml` from disk without loading the whole file into RAM.
+pub fn ds_cheats_file(path: &Path, code: &str, crc: u32) -> Option<Vec<Cheat>> {
+    let f = std::fs::File::open(path).ok()?;
+    ds_cheats_reader(quick_xml::Reader::from_reader(std::io::BufReader::new(f)), code, crc)
+}
+
+fn ds_cheats_reader<R: std::io::BufRead>(mut r: quick_xml::Reader<R>, code: &str, crc: u32) -> Option<Vec<Cheat>> {
     use quick_xml::events::Event;
     let ids = [format!("{code} {crc:08X}"), format!("{code} {:08X}", !crc)];
-    let mut r = quick_xml::Reader::from_str(xml);
+    let mut buf = Vec::with_capacity(1024);
     let mut path: Vec<String> = vec![];
     let mut text = String::new();
     let mut game_id = String::new();
@@ -320,9 +335,10 @@ pub fn ds_cheats(xml: &str, code: &str, crc: u32) -> Option<Vec<Cheat>> {
     let mut cheat_codes = String::new();
     let mut out: Vec<Cheat> = vec![];
     loop {
-        match r.read_event() {
+        buf.clear();
+        match r.read_event_into(&mut buf) {
             Ok(Event::Start(e)) => {
-                let n = e.name().as_ref().to_lowercase();
+                let n = String::from_utf8_lossy(e.name().as_ref().as_bytes()).to_lowercase();
                 if n == "game" {
                     game_id.clear();
                     out.clear();
@@ -336,9 +352,9 @@ pub fn ds_cheats(xml: &str, code: &str, crc: u32) -> Option<Vec<Cheat>> {
                 text.clear();
             }
             Ok(Event::Text(t)) => text.push_str(&t.xml10_content()),
-            Ok(Event::GeneralRef(r)) => match r.resolve_char_ref() {
+            Ok(Event::GeneralRef(ref_ev)) => match ref_ev.resolve_char_ref() {
                 Ok(Some(c)) => text.push(c),
-                _ => text.push_str(quick_xml::escape::resolve_predefined_entity(&r).unwrap_or("")),
+                _ => text.push_str(quick_xml::escape::resolve_predefined_entity(&ref_ev).unwrap_or("")),
             },
             Ok(Event::CData(t)) => text.push_str(&t),
             Ok(Event::End(_)) => {
@@ -393,8 +409,8 @@ fn game_cheats(app: &Shared, rom_id: i64) -> Result<(Vec<Cheat>, &'static str), 
             .filter(|m| Path::new(m).is_file())
             .ok_or("download the game first: its exact version is read from the file")?;
         let (code, crc) = ds_id(Path::new(&rom)).ok_or("this file is not a DS game")?;
-        let xml = std::fs::read_to_string(root(app).join("nds-cheats.xml")).unwrap_or_default();
-        if let Some(list) = ds_cheats(&xml, &code, crc).filter(|l| !l.is_empty()) {
+        let xml_path = root(app).join("nds-cheats.xml");
+        if let Some(list) = ds_cheats_file(&xml_path, &code, crc).filter(|l| !l.is_empty()) {
             return Ok((list, "ds"));
         }
         // Not in DeadSkullzJr's list (or the list is not here): libretro's file for the game, its
@@ -410,7 +426,7 @@ fn game_cheats(app: &Shared, rom_id: i64) -> Result<(Vec<Cheat>, &'static str), 
                 .collect();
             return Ok((list, "libretro"));
         }
-        if xml.is_empty() {
+        if !xml_path.is_file() {
             return Err("the DS cheat database is not here yet".into());
         }
         return Ok((vec![], "ds"));
@@ -490,8 +506,8 @@ pub fn retroarch_settings(app: &Shared, rom_id: i64, core_name: &str, rom: &Path
     for (i, c) in chosen.iter().enumerate() {
         text += &format!(
             "cheat{i}_desc = \"{}\"\ncheat{i}_code = \"{}\"\ncheat{i}_enable = true\n",
-            c.name.replace('"', "'"),
-            c.code.replace('"', "")
+            single_line(&c.name).replace('"', "'"),
+            single_line(&c.code).replace('"', "")
         );
     }
     if std::fs::create_dir_all(file.parent().unwrap()).is_ok() && crate::paths::write_atomic(&file, text).is_ok() {
@@ -525,7 +541,8 @@ pub fn melonds_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path) -> R
     let cheats = game_cheats(app, rom_id).map(|c| c.0).unwrap_or_default();
     let mut text = String::from("CAT Borne\n\n");
     for c in cheats.iter().filter(|c| on.contains(&c.name)) {
-        text += &format!("CHEAT {}\nON\n{}\n\n", c.name, c.code.split('+').collect::<Vec<_>>().join("\n"));
+        let code_lines: Vec<String> = c.code.split('+').map(single_line).collect();
+        text += &format!("CHEAT {}\nON\n{}\n\n", single_line(&c.name), code_lines.join("\n"));
     }
     crate::paths::write_atomic(&mch, text).map_err(|e| e.to_string())
 }
@@ -541,19 +558,32 @@ fn ps2_file(app: &Shared, group_key: &str) -> PathBuf {
 
 /// Keeps the .pnach given for this game (a path on the computer, or a link).
 pub fn add_ps2_file(app: &Shared, group_key: &str, path: Option<&str>, url: Option<&str>) -> Result<usize, String> {
+    const MAX_PNACH: u64 = 4 << 20;
     let dst = ps2_file(app, group_key);
     std::fs::create_dir_all(dst.parent().unwrap()).map_err(|e| e.to_string())?;
     let tmp = dst.with_extension("part");
     match (path, url) {
         (Some(p), _) => {
-            std::fs::copy(p, &tmp).map_err(|e| format!("{p}: {e}"))?;
+            let meta = std::fs::metadata(p).map_err(|e| format!("{p}: {e}"))?;
+            if !meta.is_file() || meta.len() > MAX_PNACH {
+                return Err("this file is too large (4 MB at most)".into());
+            }
+            let src = std::fs::File::open(p).map_err(|e| format!("{p}: {e}"))?;
+            let mut out = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
+            let n = std::io::copy(&mut src.take(MAX_PNACH + 1), &mut out).map_err(|e| format!("{p}: {e}"))?;
+            if n > MAX_PNACH {
+                let _ = std::fs::remove_file(&tmp);
+                return Err("this file is too large (4 MB at most)".into());
+            }
         }
-        (None, Some(u)) => crate::emuinstall::fetch_file(u, &tmp)?,
+        (None, Some(u)) => {
+            crate::systemfiles::check_ssrf(u, app.server_url().as_deref())?;
+            crate::emuinstall::fetch_file_limited(u, &tmp, MAX_PNACH)?;
+        }
         _ => return Err("a file or a link expected".into()),
     }
-    let small = std::fs::metadata(&tmp).map(|m| m.len() <= 4 << 20).unwrap_or(false);
     let text = match std::fs::read_to_string(&tmp) {
-        Ok(t) if small => t,
+        Ok(t) => t,
         _ => {
             let _ = std::fs::remove_file(&tmp);
             return Err("not a text file".into());
@@ -623,7 +653,7 @@ pub fn ps2_settings(app: &Shared, rom_id: i64, data: &Path, rom: &Path, group_ke
         app.db.log("play", &format!("PCSX2: this edition refuses {language}, let through ({crc:08X})"));
     }
     for c in parse_pnach(&text).into_iter().filter(|c| on.contains(&c.name)) {
-        out += &format!("// {}\n{}", c.name, c.code);
+        out += &format!("// {}\n{}", single_line(&c.name), c.code);
     }
     let dir = data.join("PCSX2/cheats");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -699,9 +729,9 @@ fn switch_cheat_files(app: &Shared, tid: &str) -> Vec<(String, String)> {
         .collect();
     let mut out = vec![];
     for n in names {
-        let Ok(mut e) = z.by_name(&n) else { continue };
+        let Ok(e) = z.by_name(&n) else { continue };
         let mut text = String::new();
-        if e.read_to_string(&mut text).is_ok() {
+        if e.take(4 << 20).read_to_string(&mut text).is_ok() {
             let bid = Path::new(&n).file_stem().map(|s| s.to_string_lossy().to_uppercase()).unwrap_or_default();
             out.push((bid, text));
         }
@@ -769,9 +799,17 @@ pub fn switch_settings(app: &Shared, rom_id: i64, program: &str, data: &Path, ro
 
 /// The 6-character game ID of a GameCube or Wii disc image.
 pub fn disc_id(rom: &Path) -> Option<String> {
+    disc_id_depth(rom, 0)
+}
+
+fn disc_id_depth(rom: &Path, depth: u8) -> Option<String> {
     // A game on several discs is given as a playlist: its first disc says the game.
+    // Bounded depth prevents infinite recursion on cyclic .m3u playlists.
     if rom.extension().is_some_and(|e| e.eq_ignore_ascii_case("m3u")) {
-        return crate::discs::read_playlist(rom).first().and_then(|d| disc_id(d));
+        if depth >= 4 {
+            return None;
+        }
+        return crate::discs::read_playlist(rom).first().and_then(|d| disc_id_depth(d, depth + 1));
     }
     let mut f = std::fs::File::open(rom).ok()?;
     let mut head = vec![0u8; 0x8008];
@@ -840,7 +878,7 @@ pub fn dolphin_settings(app: &Shared, rom_id: i64, userdir: &Path, rom: &Path) -
         let names: Vec<&Cheat> = list.iter().filter(|c| c.code == section && on.contains(&c.name)).collect();
         text += &format!("[{section}_Enabled]\n");
         for c in names {
-            text += &format!("${}\n", c.name);
+            text += &format!("${}\n", single_line(&c.name));
         }
     }
     std::fs::create_dir_all(file.parent().unwrap()).map_err(|e| e.to_string())?;

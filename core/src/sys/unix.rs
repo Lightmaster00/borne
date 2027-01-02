@@ -81,9 +81,10 @@ pub fn link_or_copy(src: &Path, dst: &Path) -> std::io::Result<()> {
 /// A file only this user can read (0600, its folder 0700 is the caller's), written atomically.
 pub fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
     use std::os::unix::fs::OpenOptionsExt;
-    let tmp = path.with_extension("tmp");
+    let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "secret".into());
+    let tmp = path.with_file_name(format!(".{file_name}.{}.{:016x}.tmp", std::process::id(), rand::random::<u64>()));
     {
-        let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp)?;
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
         f.write_all(data)?;
         f.sync_all()?;
     }

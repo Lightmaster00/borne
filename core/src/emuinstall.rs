@@ -33,10 +33,20 @@ pub fn os() -> &'static str {
 }
 
 fn net(url: &str) -> String {
-    match std::env::var("BORNE_EMU_MIRROR") {
-        Ok(m) if !m.is_empty() => format!("{}/{}", m.trim_end_matches('/'), url.trim_start_matches("https://")),
-        _ => url.to_string(),
+    #[cfg(any(debug_assertions, test))]
+    if let Ok(m) = std::env::var("BORNE_EMU_MIRROR") {
+        if !m.is_empty() {
+            return format!("{}/{}", m.trim_end_matches('/'), url.trim_start_matches("https://"));
+        }
     }
+    url.to_string()
+}
+
+/// Fetches a `.sha256` sidecar file and returns the 64-char hex digest if valid.
+fn fetch_sha256_sidecar(url: &str) -> Option<String> {
+    let text = get_text(url).ok()?;
+    let tok = text.split_whitespace().next()?;
+    (tok.len() == 64 && tok.bytes().all(|b| b.is_ascii_hexdigit())).then(|| tok.to_ascii_lowercase())
 }
 
 /// One connection pool for the emulators' downloads and release lists: made once, shared.
@@ -166,7 +176,21 @@ fn latest_from(spec: &Value) -> Result<(String, String, Option<String>), String>
                         .find(|a| a["name"].as_str().map(|n| asset_fits(spec, n)).unwrap_or(false))
                     {
                         let url = a["browser_download_url"].as_str().ok_or("no download address")?.to_string();
-                        return Ok((r["tag_name"].as_str().unwrap_or("?").to_string(), url, None));
+                        let name = a["name"].as_str().unwrap_or("");
+                        let digest = a["digest"]
+                            .as_str()
+                            .and_then(|d| d.strip_prefix("sha256:"))
+                            .map(String::from)
+                            .or_else(|| {
+                                let sum_name = format!("{name}.sha256");
+                                r["assets"]
+                                    .as_array()?
+                                    .iter()
+                                    .find(|s| s["name"].as_str() == Some(sum_name.as_str()))
+                                    .and_then(|s| s["browser_download_url"].as_str())
+                                    .and_then(fetch_sha256_sidecar)
+                            });
+                        return Ok((r["tag_name"].as_str().unwrap_or("?").to_string(), url, digest));
                     }
                 }
                 last = format!("no build for this system in {repo}'s releases");
@@ -187,7 +211,18 @@ fn latest_from(spec: &Value) -> Result<(String, String, Option<String>), String>
                     .find(|l| l["name"].as_str().map(|n| asset_fits(spec, n)).unwrap_or(false))
                 {
                     let url = l["direct_asset_url"].as_str().or(l["url"].as_str()).ok_or("no download address")?.to_string();
-                    return Ok((r["tag_name"].as_str().unwrap_or("?").to_string(), url, None));
+                    let name = l["name"].as_str().unwrap_or("");
+                    let sum_name = format!("{name}.sha256");
+                    let digest = r["assets"]["links"]
+                        .as_array()
+                        .and_then(|links| {
+                            links
+                                .iter()
+                                .find(|s| s["name"].as_str() == Some(sum_name.as_str()))
+                                .and_then(|s| s["direct_asset_url"].as_str().or(s["url"].as_str()))
+                                .and_then(fetch_sha256_sidecar)
+                        });
+                    return Ok((r["tag_name"].as_str().unwrap_or("?").to_string(), url, digest));
                 }
             }
             Err(format!("no build for this system in {project}'s releases"))
@@ -214,7 +249,9 @@ fn latest_from(spec: &Value) -> Result<(String, String, Option<String>), String>
                 let v = v.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(".");
                 let listing = get_text(&format!("https://buildbot.libretro.com/stable/{v}/{dir}/")).unwrap_or_default();
                 if listing.contains(&format!("{name}\"")) || listing.contains(&format!("/{name}")) {
-                    return Ok((v.clone(), format!("https://buildbot.libretro.com/stable/{v}/{file}"), None));
+                    let url = format!("https://buildbot.libretro.com/stable/{v}/{file}");
+                    let digest = fetch_sha256_sidecar(&format!("{url}.sha256"));
+                    return Ok((v.clone(), url, digest));
                 }
             }
             Err("no RetroArch build for this computer on the buildbot".into())
@@ -463,7 +500,9 @@ fn run(app: &Shared, program: &str, cores: &[String]) -> Result<Value, String> {
             set_task(app, json!({ "id": program, "running": true, "step": "core", "core": c, "received": 0, "total": 0 }));
             let r = (|| {
                 let tmp = root(app).join(format!("{c}.zip.part"));
-                download(app, program, &pattern.replace("{core}", c), &tmp, None)?;
+                let core_url = pattern.replace("{core}", c);
+                let digest = fetch_sha256_sidecar(&format!("{core_url}.sha256"));
+                download(app, program, &core_url, &tmp, digest.as_deref())?;
                 let out = root(app).join(format!("{c}.unpack"));
                 let _ = std::fs::remove_dir_all(&out);
                 unzip(&tmp, &out)?;
@@ -615,6 +654,11 @@ fn download(app: &Shared, program: &str, url: &str, dest: &Path, sha256: Option<
 
 /// A plain download (databases): https only, at most 512 MB.
 pub fn fetch_file(url: &str, dest: &Path) -> Result<(), String> {
+    fetch_file_limited(url, dest, 512 << 20)
+}
+
+/// A plain download with an explicit byte limit (https only).
+pub fn fetch_file_limited(url: &str, dest: &Path, max_bytes: u64) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err("refused: not an https address".into());
     }
@@ -628,11 +672,22 @@ pub fn fetch_file(url: &str, dest: &Path) -> Result<(), String> {
     if r.status().as_u16() != 200 {
         return Err(format!("download answered {}", r.status().as_u16()));
     }
+    if let Some(cl) = r.headers().get("content-length").and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<u64>().ok()) {
+        if cl > max_bytes {
+            return Err("file exceeds maximum allowed size".into());
+        }
+    }
     if let Some(p) = dest.parent() {
         std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
     }
     let mut out = std::fs::File::create(dest).map_err(|e| e.to_string())?;
-    std::io::copy(&mut r.body_mut().with_config().limit(512 << 20).reader(), &mut out).map_err(|e| format!("download interrupted: {e}"))?;
+    let n = std::io::copy(&mut r.body_mut().with_config().limit(max_bytes + 1).reader().take(max_bytes + 1), &mut out)
+        .map_err(|e| format!("download interrupted: {e}"))?;
+    if n > max_bytes {
+        drop(out);
+        let _ = std::fs::remove_file(dest);
+        return Err("file exceeds maximum allowed size".into());
+    }
     Ok(())
 }
 
@@ -682,12 +737,15 @@ fn unzip(zip_path: &Path, out: &Path) -> Result<(), String> {
     let f = std::fs::File::open(zip_path).map_err(|e| e.to_string())?;
     let mut a = zip::ZipArchive::new(f).map_err(|e| format!("unreadable archive: {e}"))?;
     std::fs::create_dir_all(out).map_err(|e| e.to_string())?;
+    const MAX_EMU_ZIP: u64 = 8 << 30;
+    let mut extracted_total: u64 = 0;
     for i in 0..a.len() {
-        let mut e = a.by_index(i).map_err(|e| e.to_string())?;
+        let e = a.by_index(i).map_err(|e| e.to_string())?;
+        let entry_name = e.name().unwrap_or_default().into_owned();
         let rel = e
             .enclosed_name()
             .and_then(|p| crate::downloads::safe_relative(&p.to_string_lossy()))
-            .ok_or_else(|| format!("archive entry refused: {}", e.name().unwrap_or_default()))?;
+            .ok_or_else(|| format!("archive entry refused: {entry_name}"))?;
         let dest = out.join(rel);
         if e.is_dir() {
             std::fs::create_dir_all(&dest).map_err(|e| e.to_string())?;
@@ -699,17 +757,24 @@ fn unzip(zip_path: &Path, out: &Path) -> Result<(), String> {
         let mode = e.unix_mode().unwrap_or(0o644);
         if mode & 0o170000 == 0o120000 {
             let mut target = String::new();
-            e.read_to_string(&mut target).map_err(|e| e.to_string())?;
+            e.take(4096).read_to_string(&mut target).map_err(|e| e.to_string())?;
             // Inside the archive only: no absolute target, no way up (with either separator:
             // Windows reads `..\` too), no drive.
             if target.starts_with(['/', '\\']) || target.contains(':') || target.split(['/', '\\']).any(|c| c == "..") {
-                return Err(format!("archive link refused: {}", e.name().unwrap_or_default()));
+                return Err(format!("archive link refused: {entry_name}"));
             }
             let _ = crate::sys::symlink(Path::new(&target), &dest);
             continue;
         }
+        let remaining = MAX_EMU_ZIP.saturating_sub(extracted_total);
         let mut w = std::fs::File::create(&dest).map_err(|e| e.to_string())?;
-        std::io::copy(&mut e, &mut w).map_err(|e| e.to_string())?;
+        let n = std::io::copy(&mut e.take(remaining + 1), &mut w).map_err(|e| e.to_string())?;
+        if n > remaining {
+            drop(w);
+            let _ = std::fs::remove_file(&dest);
+            return Err("emulator archive exceeds maximum extracted size".into());
+        }
+        extracted_total += n;
         crate::sys::apply_archive_mode(&dest, Some(mode));
     }
     Ok(())
@@ -877,8 +942,15 @@ fn find_program(out: &Path, hint: Option<&str>) -> Result<PathBuf, String> {
             .ok_or("no program in the download")?;
         return Ok((*pick).clone());
     };
-    set_exec(appimage);
     let dir = appimage.parent().unwrap().to_path_buf();
+    let run = dir.join("squashfs-root/AppRun");
+    // Prefer extracting the embedded SquashFS directly with `unsquashfs` instead of executing an
+    // untrusted AppImage binary with `--appimage-extract`.
+    if extract_appimage_squashfs(appimage, &dir.join("squashfs-root")) && run.exists() {
+        let _ = std::fs::remove_file(appimage);
+        return Ok(run);
+    }
+    set_exec(appimage);
     let st = std::process::Command::new(appimage)
         .arg("--appimage-extract")
         .current_dir(&dir)
@@ -886,13 +958,35 @@ fn find_program(out: &Path, hint: Option<&str>) -> Result<PathBuf, String> {
         .stderr(std::process::Stdio::null())
         .status()
         .map_err(|e| format!("the AppImage could not be opened: {e}"))?;
-    let run = dir.join("squashfs-root/AppRun");
     if st.success() && run.exists() {
         let _ = std::fs::remove_file(appimage);
         return Ok(run);
     }
     // Some AppImages cannot be extracted: started as they are (FUSE needed).
     Ok(appimage.clone())
+}
+
+/// Finds the SquashFS superblock (`hsqs`) embedded after the ELF runtime of a Type-2 AppImage
+/// and extracts it with `unsquashfs` without executing the AppImage binary.
+fn extract_appimage_squashfs(appimage: &Path, dest: &Path) -> bool {
+    let Ok(mut f) = std::fs::File::open(appimage) else { return false };
+    let mut buf = vec![0u8; 2 << 20];
+    let Ok(n) = f.read(&mut buf) else { return false };
+    let slice = &buf[..n];
+    // Skip the ELF header (at least 4096 bytes) and locate the SquashFS magic "hsqs".
+    let Some(pos) = slice.get(4096..).and_then(|s| s.windows(4).position(|w| w == b"hsqs")).map(|p| p + 4096) else {
+        return false;
+    };
+    let _ = std::fs::remove_dir_all(dest);
+    std::process::Command::new("unsquashfs")
+        .args(["-no-progress", "-f", "-o", &pos.to_string(), "-d"])
+        .arg(dest)
+        .arg(appimage)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
 }
 
 // ---------- the library's emulators ----------

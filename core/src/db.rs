@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS games (
     seen_sync INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS games_platform ON games(platform_slug, sort_key);
+CREATE INDEX IF NOT EXISTS games_platform_id ON games(platform_id);
+CREATE INDEX IF NOT EXISTS games_sha1 ON games(sha1);
 CREATE TABLE IF NOT EXISTS local_games (
     rom_id INTEGER PRIMARY KEY,
     dir TEXT NOT NULL,
@@ -76,6 +78,7 @@ CREATE TABLE IF NOT EXISTS downloads (
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
 );
+CREATE INDEX IF NOT EXISTS downloads_rom_state ON downloads(rom_id, state, id DESC);
 -- Per-profile play record of a game group: last played, time played, favourite.
 -- Each game session, dated: a child's time today, the year's statistics (play_stats keeps the
 -- totals since the first game).
@@ -197,7 +200,12 @@ fn migrate(conn: &Connection) -> rusqlite::Result<()> {
     if !dcols.iter().any(|c| c == "rank") {
         conn.execute_batch("ALTER TABLE downloads ADD COLUMN rank INTEGER NOT NULL DEFAULT 0")?;
     }
-    conn.execute_batch("CREATE INDEX IF NOT EXISTS games_group ON games(group_key)")?;
+    conn.execute_batch(
+        "CREATE INDEX IF NOT EXISTS games_group ON games(group_key);
+         CREATE INDEX IF NOT EXISTS games_platform_id ON games(platform_id);
+         CREATE INDEX IF NOT EXISTS games_sha1 ON games(sha1);
+         CREATE INDEX IF NOT EXISTS downloads_rom_state ON downloads(rom_id, state, id DESC);",
+    )?;
     // Sources removed in later versions: LaunchBox (index and images), Wikidata / Wikipedia facts.
     conn.execute_batch(
         "DROP TABLE IF EXISTS lb_games; DROP TABLE IF EXISTS lb_names; DROP TABLE IF EXISTS lb_images;
@@ -350,13 +358,17 @@ pub struct Download {
 const GAME_SELECT: &str = "SELECT g.rom_id, g.platform_slug, g.platform_name, g.name, g.fs_name, g.fs_size, g.multi_file,
     g.summary, g.year, g.genres, g.regions, g.players, g.sha1, g.cover_remote, g.cover_local, g.cover_stamp, g.video_remote,
     g.updated_at, l.status, l.dir, l.main_file,
-    (SELECT state FROM downloads d WHERE d.rom_id = g.rom_id AND d.state NOT IN ('done','cancelled') ORDER BY d.id DESC LIMIT 1),
-    (SELECT received FROM downloads d WHERE d.rom_id = g.rom_id AND d.state NOT IN ('done','cancelled') ORDER BY d.id DESC LIMIT 1),
-    (SELECT total FROM downloads d WHERE d.rom_id = g.rom_id AND d.state NOT IN ('done','cancelled') ORDER BY d.id DESC LIMIT 1),
-    (SELECT error FROM downloads d WHERE d.rom_id = g.rom_id AND d.state NOT IN ('done','cancelled') ORDER BY d.id DESC LIMIT 1),
-    g.languages, g.revision, g.group_key, (SELECT 1 FROM linked_games k WHERE k.rom_id = g.rom_id),
+    d.state, d.received, d.total, d.error,
+    g.languages, g.revision, g.group_key, k.rom_id,
     json_extract(g.extra, '$.release')
-    FROM games g LEFT JOIN local_games l ON l.rom_id = g.rom_id";
+    FROM games g
+    LEFT JOIN local_games l ON l.rom_id = g.rom_id
+    LEFT JOIN linked_games k ON k.rom_id = g.rom_id
+    LEFT JOIN downloads d ON d.id = (
+        SELECT d2.id FROM downloads d2
+        WHERE d2.rom_id = g.rom_id AND d2.state NOT IN ('done','cancelled')
+        ORDER BY d2.id DESC LIMIT 1
+    )";
 
 fn game_from_row(r: &rusqlite::Row) -> rusqlite::Result<GameRow> {
     let status: Option<String> = r.get(18)?;
@@ -482,8 +494,8 @@ impl Db {
     // ---------- settings ----------
     pub fn settings_with_prefix(&self, prefix: &str) -> Vec<(String, String)> {
         let c = self.r();
-        let mut st = c.prepare("SELECT key, value FROM settings WHERE substr(key, 1, length(?1)) = ?1").unwrap();
-        st.query_map([prefix], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT key, value FROM settings WHERE substr(key, 1, length(?1)) = ?1") else { return vec![] };
+        st.query_map([prefix], |r| Ok((r.get(0)?, r.get(1)?))).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     pub fn setting(&self, key: &str) -> Option<String> {
         self.r().query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0)).optional().ok().flatten()
@@ -502,14 +514,8 @@ impl Db {
     /// The friends of a profile: [{peer, state}], most recent first.
     pub fn friends_of(&self, profile_id: &str) -> Vec<(String, String)> {
         let c = self.r();
-        let out: Vec<(String, String)> = c
-            .prepare("SELECT peer, state FROM friends WHERE profile_id = ?1 ORDER BY created_at DESC")
-            .unwrap()
-            .query_map([profile_id], |r| Ok((r.get(0)?, r.get(1)?)))
-            .unwrap()
-            .filter_map(Result::ok)
-            .collect();
-        out
+        let Ok(mut st) = c.prepare("SELECT peer, state FROM friends WHERE profile_id = ?1 ORDER BY created_at DESC") else { return vec![] };
+        st.query_map([profile_id], |r| Ok((r.get(0)?, r.get(1)?))).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     pub fn friend_state(&self, profile_id: &str, peer: &str) -> Option<String> {
         self.r()
@@ -537,9 +543,39 @@ impl Db {
     // ---------- profiles ----------
     pub fn profiles(&self) -> Vec<Profile> {
         let c = self.r();
-        let mut st = c.prepare("SELECT id, name, romm_user, paired, device_id, last_used_at FROM profiles ORDER BY created_at").unwrap();
-        let list: Vec<Profile> = st
-            .query_map([], |r| {
+        let Ok(mut st) = c.prepare(
+            "SELECT p.id, p.name, p.romm_user, p.paired, p.device_id, p.last_used_at, s.value
+             FROM profiles p LEFT JOIN settings s ON s.key = 'kid.' || p.id
+             ORDER BY p.created_at",
+        ) else {
+            return vec![];
+        };
+        st.query_map([], |r| {
+            let kid_raw: Option<String> = r.get(6)?;
+            let kid = kid_raw.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(serde_json::Value::Null);
+            Ok(Profile {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                romm_user: r.get(2)?,
+                paired: r.get::<_, i64>(3)? != 0,
+                device_id: r.get(4)?,
+                last_used_at: r.get(5)?,
+                kid,
+            })
+        })
+        .map(|rows| rows.filter_map(Result::ok).collect())
+        .unwrap_or_default()
+    }
+    pub fn profile(&self, id: &str) -> Option<Profile> {
+        let c = self.r();
+        c.query_row(
+            "SELECT p.id, p.name, p.romm_user, p.paired, p.device_id, p.last_used_at, s.value
+             FROM profiles p LEFT JOIN settings s ON s.key = 'kid.' || p.id
+             WHERE p.id = ?1",
+            [id],
+            |r| {
+                let kid_raw: Option<String> = r.get(6)?;
+                let kid = kid_raw.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(serde_json::Value::Null);
                 Ok(Profile {
                     id: r.get(0)?,
                     name: r.get(1)?,
@@ -547,25 +583,13 @@ impl Db {
                     paired: r.get::<_, i64>(3)? != 0,
                     device_id: r.get(4)?,
                     last_used_at: r.get(5)?,
-                    kid: serde_json::Value::Null,
+                    kid,
                 })
-            })
-            .unwrap()
-            .filter_map(Result::ok)
-            .collect();
-        // Read once the connection is free (`setting` takes it again).
-        drop(st);
-        drop(c);
-        list.into_iter()
-            .map(|mut p| {
-                p.kid =
-                    self.setting(&format!("kid.{}", p.id)).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(serde_json::Value::Null);
-                p
-            })
-            .collect()
-    }
-    pub fn profile(&self, id: &str) -> Option<Profile> {
-        self.profiles().into_iter().find(|p| p.id == id)
+            },
+        )
+        .optional()
+        .ok()
+        .flatten()
     }
     pub fn add_profile(&self, id: &str, name: &str) -> rusqlite::Result<()> {
         self.c().execute("INSERT INTO profiles(id, name, created_at) VALUES (?1, ?2, ?3)", params![id, name, now()])?;
@@ -575,7 +599,45 @@ impl Db {
         self.c().execute("UPDATE profiles SET name = ?2 WHERE id = ?1", params![id, name]).unwrap_or(0) > 0
     }
     pub fn delete_profile(&self, id: &str) -> bool {
-        self.c().execute("DELETE FROM profiles WHERE id = ?1", [id]).unwrap_or(0) > 0
+        let mut c = self.c();
+        let Ok(tx) = c.transaction() else { return false };
+        let deleted = tx.execute("DELETE FROM profiles WHERE id = ?1", [id]).unwrap_or(0) > 0;
+        if deleted {
+            for table in ["friends", "play_stats", "play_sessions", "game_status", "romm_outbox", "game_prefs"] {
+                let _ = tx.execute(&format!("DELETE FROM {table} WHERE profile_id = ?1"), [id]);
+            }
+            for exact in [
+                format!("kid.{id}"),
+                format!("netplay.{id}"),
+                format!("ra.{id}"),
+                format!("playing.{id}"),
+                format!("playq.{id}"),
+                format!("romm_collections.{id}"),
+                format!("favourites_joined.{id}"),
+                format!("favourites_denied.{id}"),
+            ] {
+                let _ = tx.execute("DELETE FROM settings WHERE key = ?1", [exact]);
+            }
+            for prefix in [format!("savesync.{id}."), format!("edition.{id}."), format!("cheats.{id}.")] {
+                let _ = tx.execute("DELETE FROM settings WHERE substr(key, 1, length(?1)) = ?1", [prefix]);
+            }
+        }
+        let _ = tx.commit();
+        deleted
+    }
+
+    /// Clears cached catalog and server-bound state when switching to a different RomM server so
+    /// numeric `rom_id`s from the previous server never collide with the new one.
+    pub fn reset_for_new_server(&self) {
+        let mut c = self.c();
+        let Ok(tx) = c.transaction() else { return };
+        for table in ["platforms", "games", "local_games", "linked_games", "linked_files", "downloads", "romm_outbox"] {
+            let _ = tx.execute(&format!("DELETE FROM {table}"), []);
+        }
+        for prefix in ["savesync.", "edition.", "netcache.", "playing.", "romm_collections.", "favourites_joined.", "favourites_denied."] {
+            let _ = tx.execute("DELETE FROM settings WHERE substr(key, 1, length(?1)) = ?1", [prefix]);
+        }
+        let _ = tx.commit();
     }
     /// A profile brought back by a configuration backup (`backup.rs`): known, but to pair again —
     /// its token never left its machine.
@@ -624,14 +686,14 @@ impl Db {
 
     pub fn platforms(&self) -> Vec<Platform> {
         let c = self.r();
-        let mut st = c
-            .prepare(
-                "SELECT p.id, p.slug, p.name,
-                    (SELECT COUNT(*) FROM games g WHERE g.platform_id = p.id),
-                    (SELECT COUNT(*) FROM games g JOIN local_games l ON l.rom_id = g.rom_id WHERE g.platform_id = p.id AND l.status = 'ok')
-                 FROM platforms p ORDER BY p.name",
-            )
-            .unwrap();
+        let Ok(mut st) = c.prepare(
+            "SELECT p.id, p.slug, p.name,
+                (SELECT COUNT(*) FROM games g WHERE g.platform_id = p.id),
+                (SELECT COUNT(*) FROM games g JOIN local_games l ON l.rom_id = g.rom_id WHERE g.platform_id = p.id AND l.status = 'ok')
+             FROM platforms p ORDER BY p.name",
+        ) else {
+            return vec![];
+        };
         st.query_map([], |r| {
             Ok(Platform {
                 id: r.get(0)?,
@@ -641,10 +703,8 @@ impl Db {
                 local_count: r.get(4)?,
             })
         })
-        .unwrap()
-        .filter_map(Result::ok)
-        .filter(|p| p.rom_count > 0)
-        .collect()
+        .map(|rows| rows.filter_map(Result::ok).filter(|p| p.rom_count > 0).collect())
+        .unwrap_or_default()
     }
 
     /// Stores a batch of games; returns the games whose cover must be (re)downloaded.
@@ -723,9 +783,13 @@ impl Db {
     /// a download cut, Borne closed before the end of the first sync.
     pub fn covers_missing(&self) -> Vec<(i64, String, String)> {
         let c = self.r();
-        let mut st = c.prepare("SELECT rom_id, cover_remote, cover_stamp, cover_local FROM games WHERE cover_remote IS NOT NULL").unwrap();
-        let rows: Vec<(i64, String, Option<String>, Option<String>)> =
-            st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect();
+        let Ok(mut st) = c.prepare("SELECT rom_id, cover_remote, cover_stamp, cover_local FROM games WHERE cover_remote IS NOT NULL") else {
+            return vec![];
+        };
+        let rows: Vec<(i64, String, Option<String>, Option<String>)> = st
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .map(|r| r.filter_map(Result::ok).collect())
+            .unwrap_or_default();
         rows.into_iter()
             .filter(|(_, remote, stamp, local)| stamp.as_ref() != Some(remote) || !local.as_ref().is_some_and(|p| Path::new(p).exists()))
             .map(|(id, remote, _, _)| (id, remote.clone(), remote))
@@ -760,8 +824,8 @@ impl Db {
     /// The group of every game.
     pub fn groups_of_games(&self) -> HashMap<i64, String> {
         let c = self.r();
-        let mut st = c.prepare("SELECT rom_id, group_key FROM games").unwrap();
-        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT rom_id, group_key FROM games") else { return HashMap::new() };
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
 
     /// The listing a game was last seen in.
@@ -828,8 +892,10 @@ impl Db {
         }
         sql += " ORDER BY g.sort_key, g.rom_id";
         let c = self.r();
-        let mut st = c.prepare(&sql).unwrap();
-        st.query_map(rusqlite::params_from_iter(args.iter()), game_from_row).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare(&sql) else { return vec![] };
+        st.query_map(rusqlite::params_from_iter(args.iter()), game_from_row)
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
 
     /// The games of the catalog (every console).
@@ -860,8 +926,10 @@ impl Db {
     }
     pub fn local_games(&self) -> Vec<(i64, String, String, String)> {
         let c = self.r();
-        let mut st = c.prepare("SELECT rom_id, dir, main_file, status FROM local_games").unwrap();
-        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT rom_id, dir, main_file, status FROM local_games") else { return vec![] };
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
     pub fn set_local_status(&self, rom_id: i64, status: &str) {
         let _ = self.c().execute("UPDATE local_games SET status = ?2 WHERE rom_id = ?1", params![rom_id, status]);
@@ -876,18 +944,20 @@ impl Db {
 
     pub fn group(&self, group_key: &str) -> Vec<GameRow> {
         let c = self.r();
-        let mut st = c.prepare(&format!("{GAME_SELECT} WHERE g.group_key = ?1 ORDER BY g.rom_id")).unwrap();
-        st.query_map([group_key], game_from_row).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare(&format!("{GAME_SELECT} WHERE g.group_key = ?1 ORDER BY g.rom_id")) else { return vec![] };
+        st.query_map([group_key], game_from_row).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
 
     /// Every game's versions, by group, in one query: the library lists two thousand games
     /// without a query per game (`group` for one).
     pub fn groups_all(&self) -> HashMap<String, Vec<GameRow>> {
         let c = self.r();
-        let mut st = c.prepare(&format!("{GAME_SELECT} ORDER BY g.rom_id")).unwrap();
+        let Ok(mut st) = c.prepare(&format!("{GAME_SELECT} ORDER BY g.rom_id")) else { return HashMap::new() };
         let mut out: HashMap<String, Vec<GameRow>> = HashMap::new();
-        for g in st.query_map([], game_from_row).unwrap().filter_map(Result::ok) {
-            out.entry(g.group_key.clone()).or_default().push(g);
+        if let Ok(rows) = st.query_map([], game_from_row) {
+            for g in rows.filter_map(Result::ok) {
+                out.entry(g.group_key.clone()).or_default().push(g);
+            }
         }
         out
     }
@@ -895,18 +965,24 @@ impl Db {
     /// Every game's metadata for the game page (`game_extra` for one), in one query.
     pub fn extras_all(&self) -> HashMap<i64, String> {
         let c = self.r();
-        let mut st = c.prepare("SELECT rom_id, extra FROM games WHERE extra IS NOT NULL").unwrap();
-        st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT rom_id, extra FROM games WHERE extra IS NOT NULL") else { return HashMap::new() };
+        st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
 
     // ---------- game media (case scans, cartridge, logo) ----------
     /// Every group's media, in one query (the library; `media_of` for one).
     pub fn media_all(&self) -> HashMap<String, Vec<MediaRow>> {
         let c = self.r();
-        let mut st = c.prepare("SELECT kind, path, w, h, stamp, group_key FROM media ORDER BY group_key, kind").unwrap();
+        let Ok(mut st) = c.prepare("SELECT kind, path, w, h, stamp, group_key FROM media ORDER BY group_key, kind") else {
+            return HashMap::new();
+        };
         let mut out: HashMap<String, Vec<MediaRow>> = HashMap::new();
-        for (k, m) in st.query_map([], |r| Ok((r.get::<_, String>(5)?, media_from_row(r)?))).unwrap().filter_map(Result::ok) {
-            out.entry(k).or_default().push(m);
+        if let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, String>(5)?, media_from_row(r)?))) {
+            for (k, m) in rows.filter_map(Result::ok) {
+                out.entry(k).or_default().push(m);
+            }
         }
         out
     }
@@ -919,8 +995,8 @@ impl Db {
     }
     pub fn media_of(&self, group_key: &str) -> Vec<MediaRow> {
         let c = self.r();
-        let mut st = c.prepare("SELECT kind, path, w, h, stamp FROM media WHERE group_key = ?1").unwrap();
-        st.query_map([group_key], media_from_row).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT kind, path, w, h, stamp FROM media WHERE group_key = ?1") else { return vec![] };
+        st.query_map([group_key], media_from_row).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     pub fn set_media(&self, group_key: &str, kind: &str, path: &str, w: u32, h: u32, stamp: &str) {
         let _ = self.c().execute(
@@ -934,19 +1010,28 @@ impl Db {
     pub fn ss_record(&self, group_key: &str) -> Option<String> {
         self.r().query_row("SELECT json FROM ss_records WHERE group_key = ?1", [group_key], |r| r.get(0)).optional().ok().flatten()
     }
+    pub fn ss_records_all(&self) -> HashMap<String, String> {
+        let c = self.r();
+        let Ok(mut st) = c.prepare("SELECT group_key, json FROM ss_records") else { return HashMap::new() };
+        st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
+    }
     pub fn set_ss_record(&self, group_key: &str, json: &str) {
         let _ = self.c().execute("INSERT OR REPLACE INTO ss_records (group_key, json) VALUES (?1, ?2)", rusqlite::params![group_key, json]);
     }
     pub fn ss_record_keys(&self) -> Vec<String> {
         let c = self.r();
-        let mut st = c.prepare("SELECT group_key FROM ss_records").unwrap();
-        st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT group_key FROM ss_records") else { return vec![] };
+        st.query_map([], |r| r.get(0)).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     /// Forgets every media file (they are fetched again at the next sync).
     pub fn clear_media(&self) -> Vec<String> {
         let c = self.c();
-        let paths: Vec<String> =
-            c.prepare("SELECT path FROM media").unwrap().query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect();
+        let paths: Vec<String> = c
+            .prepare("SELECT path FROM media")
+            .and_then(|mut st| st.query_map([], |r| r.get(0)).map(|rows| rows.filter_map(Result::ok).collect()))
+            .unwrap_or_default();
         let _ = c.execute("DELETE FROM media", []);
         paths
     }
@@ -961,19 +1046,23 @@ impl Db {
     // ---------- disk hygiene (see hygiene.rs) ----------
     pub fn rom_ids(&self) -> std::collections::HashSet<i64> {
         let c = self.r();
-        let mut st = c.prepare("SELECT rom_id FROM games").unwrap();
-        st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT rom_id FROM games") else { return Default::default() };
+        st.query_map([], |r| r.get(0)).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     /// Every media row: its game group, kind and file.
     pub fn media_rows(&self) -> Vec<(String, String, String)> {
         let c = self.r();
-        let mut st = c.prepare("SELECT group_key, kind, path FROM media").unwrap();
-        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT group_key, kind, path FROM media") else { return vec![] };
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
     pub fn cover_paths(&self) -> Vec<String> {
         let c = self.r();
-        let mut st = c.prepare("SELECT cover_local FROM games WHERE cover_local IS NOT NULL AND cover_local <> ''").unwrap();
-        st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT cover_local FROM games WHERE cover_local IS NOT NULL AND cover_local <> ''") else {
+            return vec![];
+        };
+        st.query_map([], |r| r.get(0)).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     /// Forgets ScreenScraper's records of game groups no longer in the catalog.
     pub fn prune_ss_records(&self) -> usize {
@@ -995,14 +1084,54 @@ impl Db {
     }
     pub fn group_keys(&self) -> Vec<String> {
         let c = self.r();
-        let mut st = c.prepare("SELECT DISTINCT group_key FROM games").unwrap();
-        st.query_map([], |r| r.get(0)).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT DISTINCT group_key FROM games") else { return vec![] };
+        st.query_map([], |r| r.get(0)).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
     }
     /// One row per game (group): its key, console slug and console name.
     pub fn groups_with_platform(&self) -> Vec<(String, String, String)> {
         let c = self.r();
-        let mut st = c.prepare("SELECT group_key, MIN(platform_slug), MIN(platform_name) FROM games GROUP BY group_key").unwrap();
-        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT group_key, MIN(platform_slug), MIN(platform_name) FROM games GROUP BY group_key") else {
+            return vec![];
+        };
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
+    }
+
+    /// Counts for the personal tabs (Installed, Favourites, Recent) in SQL without loading every
+    /// game row into memory.
+    pub fn tab_counts(&self, profile: Option<&str>) -> (i64, i64, i64) {
+        let c = self.r();
+        let local: i64 = c
+            .query_row(
+                "SELECT COUNT(DISTINCT g.group_key) FROM games g
+                 LEFT JOIN local_games l ON l.rom_id = g.rom_id
+                 LEFT JOIN linked_games k ON k.rom_id = g.rom_id
+                 WHERE l.status = 'ok' OR k.rom_id IS NOT NULL",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap_or(0);
+        let Some(p) = profile else { return (local, 0, 0) };
+        let fav: i64 = c
+            .query_row(
+                "SELECT COUNT(DISTINCT ps.group_key) FROM play_stats ps
+                 WHERE ps.profile_id = ?1 AND ps.favourite <> 0
+                   AND EXISTS (SELECT 1 FROM games g WHERE g.group_key = ps.group_key)",
+                [p],
+                |r| r.get(0),
+            )
+            .unwrap_or(0);
+        let recent: i64 = c
+            .query_row(
+                "SELECT COUNT(DISTINCT ps.group_key) FROM play_stats ps
+                 WHERE ps.profile_id = ?1 AND ps.last_played IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM games g WHERE g.group_key = ps.group_key)",
+                [p],
+                |r| r.get(0),
+            )
+            .unwrap_or(0);
+        (local, fav, recent)
     }
 
     // ---------- per-profile game preferences ----------
@@ -1037,9 +1166,24 @@ impl Db {
         );
     }
 
-    /// Local midnight today, as Unix seconds (SQLite's own local time).
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// Local midnight today, as Unix seconds, DST-accurate (avoids SQLite's ±1h DST offset on
+    /// transition days).
     pub fn local_midnight(&self) -> i64 {
+        #[cfg(unix)]
+        {
+            let ts = now() as libc::time_t;
+            let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+            if !unsafe { libc::localtime_r(&ts, &mut tm) }.is_null() {
+                tm.tm_hour = 0;
+                tm.tm_min = 0;
+                tm.tm_sec = 0;
+                tm.tm_isdst = -1;
+                let mid = unsafe { libc::mktime(&mut tm) };
+                if mid >= 0 {
+                    return mid as i64;
+                }
+            }
+        }
         self.r()
             .query_row("SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER)", [], |r| r.get(0))
             .unwrap_or(0)
@@ -1048,12 +1192,12 @@ impl Db {
     /// Seconds a profile played today, since local midnight (a session begun yesterday counts
     /// for its part after midnight).
     pub fn played_today(&self, profile: &str) -> i64 {
+        let midnight = self.local_midnight();
         self.r()
             .query_row(
-                "SELECT COALESCE(SUM(MIN(seconds, started + seconds - midnight)), 0) FROM play_sessions,
-                   (SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER) AS midnight)
-                 WHERE profile_id = ?1 AND started + seconds > midnight",
-                params![profile],
+                "SELECT COALESCE(SUM(MIN(seconds, started + seconds - ?2)), 0) FROM play_sessions
+                 WHERE profile_id = ?1 AND started + seconds > ?2",
+                params![profile, midnight],
                 |r| r.get(0),
             )
             .unwrap_or(0)
@@ -1070,7 +1214,9 @@ impl Db {
         ) else {
             return vec![];
         };
-        st.query_map(params![profile], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect()
+        st.query_map(params![profile], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
 
     /// One year's time per game (group) and per console, most played first: (key, seconds,
@@ -1085,7 +1231,9 @@ impl Db {
         )) else {
             return vec![];
         };
-        st.query_map(params![profile, year], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap().filter_map(Result::ok).collect()
+        st.query_map(params![profile, year], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
 
     #[cfg(test)]
@@ -1115,11 +1263,53 @@ impl Db {
             .unwrap_or_default()
     }
 
+    /// Single-game lookup for `play_stats` (avoids loading all games' stats on a single game page).
+    pub fn play_stat(&self, profile: &str, group_key: &str) -> (Option<i64>, i64, bool) {
+        self.r()
+            .query_row(
+                "SELECT last_played, seconds, favourite FROM play_stats WHERE profile_id = ?1 AND group_key = ?2",
+                params![profile, group_key],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)? != 0)),
+            )
+            .optional()
+            .ok()
+            .flatten()
+            .unwrap_or((None, 0, false))
+    }
+
+    /// Single-game status lookup.
+    pub fn game_status(&self, profile: &str, group_key: &str) -> String {
+        self.r()
+            .query_row("SELECT status FROM game_status WHERE profile_id = ?1 AND group_key = ?2", params![profile, group_key], |r| {
+                r.get(0)
+            })
+            .optional()
+            .ok()
+            .flatten()
+            .unwrap_or_default()
+    }
+
+    /// Single-game preference lookup.
+    pub fn game_pref(&self, profile_id: &str, group_key: &str) -> (Option<i64>, Option<String>) {
+        self.r()
+            .query_row(
+                "SELECT rom_id, emu_language FROM game_prefs WHERE profile_id = ?1 AND group_key = ?2",
+                params![profile_id, group_key],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+            .ok()
+            .flatten()
+            .unwrap_or((None, None))
+    }
+
     /// group key → where the profile is with the game.
     pub fn statuses(&self, profile: &str) -> HashMap<String, String> {
         let c = self.r();
-        let mut st = c.prepare("SELECT group_key, status FROM game_status WHERE profile_id = ?1").unwrap();
-        st.query_map([profile], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT group_key, status FROM game_status WHERE profile_id = ?1") else { return HashMap::new() };
+        st.query_map([profile], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
     pub fn set_status(&self, profile: &str, group_key: &str, status: &str) {
         let c = self.c();
@@ -1138,11 +1328,12 @@ impl Db {
     }
     pub fn outbox(&self, profile: &str) -> Vec<Outgoing> {
         let c = self.r();
-        let mut st = c.prepare("SELECT group_key, kind, value, rom_id FROM romm_outbox WHERE profile_id = ?1 ORDER BY rowid").unwrap();
+        let Ok(mut st) = c.prepare("SELECT group_key, kind, value, rom_id FROM romm_outbox WHERE profile_id = ?1 ORDER BY rowid") else {
+            return vec![];
+        };
         st.query_map([profile], |r| Ok(Outgoing { group_key: r.get(0)?, kind: r.get(1)?, value: r.get(2)?, rom_id: r.get(3)? }))
-            .unwrap()
-            .filter_map(Result::ok)
-            .collect()
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
     /// Sent. A word changed meanwhile stays, to send in its turn.
     pub fn outbox_done(&self, profile: &str, o: &Outgoing) {
@@ -1155,20 +1346,20 @@ impl Db {
     /// Every profile's version and language choices, for a configuration backup.
     pub fn all_game_prefs(&self) -> Vec<(String, String, Option<i64>, Option<String>)> {
         let c = self.r();
-        let out: Vec<(String, String, Option<i64>, Option<String>)> = c
-            .prepare("SELECT profile_id, group_key, rom_id, emu_language FROM game_prefs")
-            .unwrap()
-            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
-            .unwrap()
-            .filter_map(Result::ok)
-            .collect();
-        out
+        let Ok(mut st) = c.prepare("SELECT profile_id, group_key, rom_id, emu_language FROM game_prefs") else { return vec![] };
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
 
     pub fn game_prefs(&self, profile_id: &str) -> std::collections::HashMap<String, (Option<i64>, Option<String>)> {
         let c = self.r();
-        let mut st = c.prepare("SELECT group_key, rom_id, emu_language FROM game_prefs WHERE profile_id = ?1").unwrap();
-        st.query_map([profile_id], |r| Ok((r.get::<_, String>(0)?, (r.get(1)?, r.get(2)?)))).unwrap().filter_map(Result::ok).collect()
+        let Ok(mut st) = c.prepare("SELECT group_key, rom_id, emu_language FROM game_prefs WHERE profile_id = ?1") else {
+            return Default::default();
+        };
+        st.query_map([profile_id], |r| Ok((r.get::<_, String>(0)?, (r.get(1)?, r.get(2)?))))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
     pub fn set_game_pref(&self, profile_id: &str, group_key: &str, rom_id: Option<Option<i64>>, lang: Option<Option<&str>>) {
         let c = self.c();
@@ -1218,12 +1409,12 @@ impl Db {
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     pub fn linked_files(&self) -> Vec<LinkedFile> {
         let c = self.r();
-        let mut st = c
-            .prepare(
-                "SELECT f.file_id, f.rom_id, COALESCE(g.platform_slug, 'unknown'), f.rel_path, f.file_name, f.size
-                 FROM linked_files f LEFT JOIN games g ON g.rom_id = f.rom_id ORDER BY f.rom_id, f.rel_path",
-            )
-            .unwrap();
+        let Ok(mut st) = c.prepare(
+            "SELECT f.file_id, f.rom_id, COALESCE(g.platform_slug, 'unknown'), f.rel_path, f.file_name, f.size
+             FROM linked_files f LEFT JOIN games g ON g.rom_id = f.rom_id ORDER BY f.rom_id, f.rel_path",
+        ) else {
+            return vec![];
+        };
         st.query_map([], |r| {
             Ok(LinkedFile {
                 file_id: r.get(0)?,
@@ -1234,9 +1425,8 @@ impl Db {
                 size: r.get(5)?,
             })
         })
-        .unwrap()
-        .filter_map(Result::ok)
-        .collect()
+        .map(|rows| rows.filter_map(Result::ok).collect())
+        .unwrap_or_default()
     }
 
     // ---------- downloads ----------
@@ -1278,14 +1468,10 @@ impl Db {
     /// The last log lines of a kind, newest first (for a shareable report).
     pub fn logs_of_kind(&self, kind: &str, limit: usize) -> Vec<(i64, String)> {
         let c = self.r();
-        let out: Vec<(i64, String)> = c
-            .prepare("SELECT ts, message FROM oplog WHERE kind = ?1 ORDER BY rowid DESC LIMIT ?2")
-            .unwrap()
-            .query_map(rusqlite::params![kind, limit as i64], |r| Ok((r.get(0)?, r.get(1)?)))
-            .unwrap()
-            .filter_map(Result::ok)
-            .collect();
-        out
+        let Ok(mut st) = c.prepare("SELECT ts, message FROM oplog WHERE kind = ?1 ORDER BY rowid DESC LIMIT ?2") else { return vec![] };
+        st.query_map(rusqlite::params![kind, limit as i64], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map(|rows| rows.filter_map(Result::ok).collect())
+            .unwrap_or_default()
     }
 
     pub fn update_download(&self, id: i64, state: &str, received: i64, total: i64, error: Option<&str>) {
@@ -1317,18 +1503,18 @@ impl Db {
     /// and failed ones, then the finished ones of the last hour, the latest first.
     pub fn downloads(&self) -> Vec<Download> {
         let c = self.r();
-        let mut st = c
-            .prepare(
-                "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error, d.error_kind
-                 FROM downloads d LEFT JOIN games g ON g.rom_id = d.rom_id
-                 WHERE d.state NOT IN ('done','cancelled') OR d.updated_at > ?1
-                 ORDER BY CASE WHEN d.state IN ('downloading','verifying','extracting') THEN 0 WHEN d.state = 'queued' THEN 1
-                               WHEN d.state IN ('done','cancelled') THEN 3 ELSE 2 END,
-                          CASE WHEN d.state = 'queued' THEN d.rank ELSE 0 END,
-                          CASE WHEN d.state IN ('downloading','verifying','extracting','queued') THEN d.id ELSE -d.id END
-                 LIMIT 50",
-            )
-            .unwrap();
+        let Ok(mut st) = c.prepare(
+            "SELECT d.id, d.rom_id, COALESCE(g.name, '?'), d.state, d.received, d.total, d.error, d.error_kind
+             FROM downloads d LEFT JOIN games g ON g.rom_id = d.rom_id
+             WHERE d.state NOT IN ('done','cancelled') OR d.updated_at > ?1
+             ORDER BY CASE WHEN d.state IN ('downloading','verifying','extracting') THEN 0 WHEN d.state = 'queued' THEN 1
+                           WHEN d.state IN ('done','cancelled') THEN 3 ELSE 2 END,
+                      CASE WHEN d.state = 'queued' THEN d.rank ELSE 0 END,
+                      CASE WHEN d.state IN ('downloading','verifying','extracting','queued') THEN d.id ELSE -d.id END
+             LIMIT 50",
+        ) else {
+            return vec![];
+        };
         st.query_map([now() - 3600], |r| {
             Ok(Download {
                 id: r.get(0)?,
@@ -1341,9 +1527,8 @@ impl Db {
                 error_kind: r.get(7)?,
             })
         })
-        .unwrap()
-        .filter_map(Result::ok)
-        .collect()
+        .map(|rows| rows.filter_map(Result::ok).collect())
+        .unwrap_or_default()
     }
 }
 

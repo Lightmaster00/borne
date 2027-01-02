@@ -14,6 +14,9 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         (Method::Post, ["api", "v1", "server"]) => {
             let body = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             let typed = body["url"].as_str().unwrap_or("");
             if let Err(e) = romm::normalize_url(typed) {
                 return err(req, 400, &e);
@@ -23,11 +26,14 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
             match romm::connect(&app.paths, typed, certificate) {
                 Ok((url, version)) => {
                     if app.server_url().as_deref() != Some(url.as_str()) {
-                        // Tokens belong to one server: switching servers requires pairing again.
+                        // Tokens and numeric rom_ids belong to one server: switching servers
+                        // requires pairing again and clears the previous server's catalog/state
+                        // so numeric IDs never collide with a new or reinstalled RomM instance.
                         for p in app.db.profiles() {
                             secrets::delete(&app.paths, &p.id);
                             app.db.set_unpaired(&p.id);
                         }
+                        app.db.reset_for_new_server();
                         app.db.set_setting("romm_url", &url);
                         app.db.log("server", &format!("RomM server set: {} (version {version})", diag::redact_url(&url)));
                     }
@@ -115,10 +121,16 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         // Sleep, turn off, turn off after the downloads (power.rs).
         (Method::Get, ["api", "v1", "power"]) => ok(req, crate::power::view()),
-        (Method::Post, ["api", "v1", "power"]) => match crate::power::ask(app, body_json(&mut req)["action"].as_str().unwrap_or("")) {
-            Ok(()) => ok(req, crate::power::view()),
-            Err(e) => err(req, 400, &e),
-        },
+        (Method::Post, ["api", "v1", "power"]) => {
+            let body = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            match crate::power::ask(app, body["action"].as_str().unwrap_or("")) {
+                Ok(()) => ok(req, crate::power::view()),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         (Method::Get, ["api", "v1", "settings"]) => ok(req, settings(app)),
         (Method::Get, ["api", "v1", "update"]) => ok(req, update::status(app)),
         (Method::Post, ["api", "v1", "update", "check"]) => {
@@ -191,7 +203,25 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         (Method::Post, ["api", "v1", "backup", "export"]) => {
             let body = body_json(&mut req);
             let dest = match body["path"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
-                Some(p) => std::path::PathBuf::from(p),
+                Some(p) => {
+                    let candidate = std::path::PathBuf::from(p);
+                    let parent_ok = candidate
+                        .parent()
+                        .and_then(|par| par.canonicalize().ok())
+                        .is_some_and(|par| {
+                            [app.paths.root.canonicalize().ok(), crate::sys::home().canonicalize().ok()]
+                                .into_iter()
+                                .flatten()
+                                .any(|allowed| par.starts_with(&allowed))
+                        });
+                    if !candidate.is_absolute()
+                        || !parent_ok
+                        || candidate.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("zip")) != Some(true)
+                    {
+                        return err(req, 400, "backup destination must be a .zip file inside the home or Borne folder");
+                    }
+                    candidate
+                }
                 None => app.paths.root.join(crate::backup::file_name(crate::db::now())),
             };
             match crate::backup::export_to(&app.db, &dest) {
@@ -201,13 +231,21 @@ pub(super) fn route(mut req: Request, app: &Shared, _roots: &[PathBuf], method: 
         }
         (Method::Post, ["api", "v1", "backup", "import"]) => {
             let body = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             let path = std::path::PathBuf::from(body["path"].as_str().unwrap_or(""));
-            match std::fs::read(&path) {
-                Err(_) => err(req, 400, "this file cannot be found"),
-                Ok(bytes) => match crate::backup::import_bytes(&app.db, &bytes) {
-                    Ok(()) => ok(req, json!({ "ok": true })),
-                    Err(e) => err(req, 400, &e),
+            const MAX_BACKUP_FILE: u64 = 32 << 20;
+            match std::fs::metadata(&path) {
+                Ok(m) if m.is_file() && m.len() <= MAX_BACKUP_FILE => match std::fs::read(&path) {
+                    Err(_) => err(req, 400, "this file cannot be found"),
+                    Ok(bytes) => match crate::backup::import_bytes(&app.db, &bytes) {
+                        Ok(()) => ok(req, json!({ "ok": true })),
+                        Err(e) => err(req, 400, &e),
+                    },
                 },
+                Ok(m) if m.len() > MAX_BACKUP_FILE => err(req, 400, "this backup file is too large"),
+                _ => err(req, 400, "this file cannot be found"),
             }
         }
         // The screen's shape as the interface sees it: the console frames need to know when there

@@ -69,12 +69,12 @@ pub fn extract_external(archive: &Path, out: &Path, none: &str) -> Result<(), St
         (
             if rar { "unrar" } else { "unzip" },
             if rar {
-                vec!["x".into(), "-o+".into(), "-idq".into(), a.clone(), format!("{o}/")]
+                vec!["x".into(), "-o+".into(), "-idq".into(), "--".into(), a.clone(), format!("{o}/")]
             } else {
-                vec!["-o".into(), "-q".into(), a.clone(), "-d".into(), o.clone()]
+                vec!["-o".into(), "-q".into(), "-d".into(), o.clone(), "--".into(), a.clone()]
             },
         ),
-        ("7z", vec!["x".into(), "-y".into(), format!("-o{o}"), a.clone()]),
+        ("7z", vec!["x".into(), "-y".into(), format!("-o{o}"), "--".into(), a.clone()]),
     ];
     let mut last = none.to_string();
     for (tool, args) in tries {
@@ -839,16 +839,24 @@ fn download(app: &Shared, id: i64, rom_id: i64, flag: &AtomicBool) -> Result<Out
     Ok(Outcome::Done)
 }
 
-/// Extracts a zip, refusing any entry that would escape the target directory ("zip slip").
+/// Maximum total bytes extracted from a single zip archive (protects against zip bombs).
+const MAX_ZIP_EXTRACT: u64 = 64 << 30;
+
+/// Extracts a zip, refusing any entry that would escape the target directory ("zip slip"),
+/// symbolic links, or archives exceeding the total extraction budget.
 pub fn extract_zip(zip_path: &Path, out_dir: &Path, flag: &AtomicBool) -> Result<(), String> {
     let f = std::fs::File::open(zip_path).map_err(|e| e.to_string())?;
     let mut archive = zip::ZipArchive::new(f).map_err(|e| format!("unreadable archive: {e}"))?;
     std::fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
+    let mut extracted_total: u64 = 0;
     for i in 0..archive.len() {
         if flag.load(Ordering::SeqCst) {
             return Ok(());
         }
-        let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
+        let entry = archive.by_index(i).map_err(|e| e.to_string())?;
+        if entry.is_symlink() || entry.unix_mode().is_some_and(|m| (m & 0o170000) == 0o120000) {
+            return Err(format!("archive symlink refused: {}", entry.name().unwrap_or_default()));
+        }
         let rel = entry
             .enclosed_name()
             .and_then(|p| safe_relative(&p.to_string_lossy()))
@@ -861,8 +869,15 @@ pub fn extract_zip(zip_path: &Path, out_dir: &Path, flag: &AtomicBool) -> Result
         if let Some(p) = dest.parent() {
             std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
         }
+        let remaining = MAX_ZIP_EXTRACT.saturating_sub(extracted_total);
         let mut out = std::fs::File::create(&dest).map_err(|e| e.to_string())?;
-        std::io::copy(&mut entry, &mut out).map_err(|e| e.to_string())?;
+        let n = std::io::copy(&mut entry.take(remaining + 1), &mut out).map_err(|e| e.to_string())?;
+        if n > remaining {
+            drop(out);
+            let _ = std::fs::remove_file(&dest);
+            return Err("archive exceeds maximum extracted size (zip bomb refused)".into());
+        }
+        extracted_total += n;
     }
     Ok(())
 }
@@ -956,8 +971,8 @@ pub fn switch_kind(path: &Path) -> Option<&'static str> {
     let names = pfs0_names(path)?;
     let mut kind = None;
     for n in names {
-        let Some(id) = n.strip_suffix(".tik").filter(|i| i.len() >= 16) else { continue };
-        let tid = u64::from_str_radix(&id[..16], 16).ok()?;
+        let Some(id) = n.strip_suffix(".tik").and_then(|i| i.get(..16)) else { continue };
+        let tid = u64::from_str_radix(id, 16).ok()?;
         let k = match tid & 0xfff {
             0x000 => "base",
             0x800 => "update",
@@ -1002,8 +1017,10 @@ pub fn delete_local(app: &Shared, rom_id: i64) -> Result<(), String> {
     if crate::emulators::playing_rom() == Some(rom_id) {
         return Err("a game is running: quit it first".into());
     }
-    let dir = app.db.remove_local(rom_id).ok_or("game not installed")?;
-    let dir = PathBuf::from(dir);
+    let Some(g) = app.db.game(rom_id).filter(|g| g.local_state == "local") else {
+        return Err("game not installed".into());
+    };
+    let dir = PathBuf::from(g.local_dir.as_deref().unwrap_or_default());
     let lib = app.paths.library().canonicalize().map_err(|e| e.to_string())?;
     if let Ok(canon) = dir.canonicalize() {
         if !canon.starts_with(&lib) || canon == lib {
@@ -1011,6 +1028,7 @@ pub fn delete_local(app: &Shared, rom_id: i64) -> Result<(), String> {
         }
         std::fs::remove_dir_all(&canon).map_err(|e| e.to_string())?;
     }
+    let _ = app.db.remove_local(rom_id);
     app.db.log("library", &format!("game {rom_id} deleted locally"));
     app.emit(serde_json::json!({ "type": "library" }));
     Ok(())

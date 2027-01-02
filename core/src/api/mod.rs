@@ -268,6 +268,25 @@ fn parse_range(v: &str, size: u64) -> Option<(u64, u64)> {
     (start <= end && start < size).then_some((start, end))
 }
 
+/// The fixed set of directories `serve_file` may ever serve from, re-canonicalized on demand so
+/// folders created after startup (`manuals/`, `art/`, `videos/`, `media/badges/`, `profiles/`)
+/// become reachable without widening the allowlist.
+pub(super) fn allowed_roots(app: &Shared) -> Vec<PathBuf> {
+    [
+        app.paths.covers(),
+        app.paths.screenshots(),
+        app.paths.videos(),
+        app.paths.art(),
+        app.paths.manuals(),
+        app.paths.root.join("media"),
+        app.paths.profiles(),
+        app.resources.clone(),
+    ]
+    .into_iter()
+    .filter_map(|r| r.canonicalize().ok())
+    .collect()
+}
+
 fn serve_file(req: Request, raw: &str, roots: &[PathBuf]) -> Option<Request> {
     let Ok(path) = PathBuf::from(raw).canonicalize() else {
         let _ = req.respond(Response::empty(StatusCode(404)));
@@ -397,7 +416,7 @@ pub(crate) fn set_console_model(app: &Shared, slug: &str, body: &Value) -> Resul
     std::fs::rename(&tmp, &target).map_err(|e| e.to_string())
 }
 
-/// Width / height of a cover file on disk (header only, remembered).
+/// Width / height of a cover file on disk (header only, remembered, bounded).
 fn cover_ratio(path: &str) -> Option<f64> {
     static CACHE: std::sync::Mutex<Option<std::collections::HashMap<String, (std::time::SystemTime, f64)>>> = std::sync::Mutex::new(None);
     let mtime = std::fs::metadata(path).and_then(|m| m.modified()).ok()?;
@@ -410,6 +429,9 @@ fn cover_ratio(path: &str) -> Option<f64> {
     }
     let (w, h) = image::image_dimensions(path).ok()?;
     let r = w as f64 / h.max(1) as f64;
+    if map.len() >= 4096 {
+        map.clear();
+    }
     map.insert(path.to_string(), (mtime, r));
     Some(r)
 }
@@ -495,7 +517,7 @@ fn art(app: &Shared, rom_id: i64, kind: &str) -> Result<PathBuf, String> {
     Ok(path)
 }
 
-fn handle(req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
+fn handle(req: Request, app: &Shared, token: &str, _roots: &[PathBuf]) {
     let url = req.url().to_string();
     let Some(rest) = url.strip_prefix(&format!("/{token}/")) else {
         let _ = req.respond(Response::empty(StatusCode(404)));
@@ -506,13 +528,14 @@ fn handle(req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
     let q = q.to_string();
     let parts: Vec<&str> = route.split('/').collect();
     let method = req.method().clone();
+    let roots = allowed_roots(app);
 
     // Each domain's routes in turn; the first that knows the route answers.
     let routes: [Route; 7] =
         [system::route, profiles::route, browse::route, games::route, consoles::route, screenscraper::route, debug::route];
     let mut req = req;
     for r in routes {
-        match r(req, app, roots, &method, &parts, &q) {
+        match r(req, app, &roots, &method, &parts, &q) {
             Some(back) => req = back,
             None => return,
         }
@@ -524,23 +547,30 @@ fn handle(req: Request, app: &Shared, token: &str, roots: &[PathBuf]) {
 pub fn start(app: Shared, token: String) -> std::io::Result<u16> {
     let server = Server::http("127.0.0.1:0").map_err(|e| std::io::Error::other(e.to_string()))?;
     let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(0);
-    // Only covers and bundled resources are served: nothing else from the disk.
-    let roots: Vec<PathBuf> =
-        [app.paths.covers(), app.paths.screenshots(), app.paths.videos(), app.paths.art(), app.paths.manuals(), app.resources.clone()]
-            .into_iter()
-            .filter_map(|r| r.canonicalize().ok())
-            .collect();
+    let roots = allowed_roots(&app);
     let server = std::sync::Arc::new(server);
     // Files (covers, art, videos read from the disk) come by the hundred when the home opens:
-    // a fixed set of workers serves them. Anything else (a sync started, a video fetched from
-    // RomM, a search on ScreenScraper) can take long: it gets its own thread, so it never holds
-    // the covers back.
+    // a fixed set of workers serves them, and a second bounded pool serves API requests so a
+    // flood of requests cannot spawn unbounded threads or exhaust memory.
     const FILE_WORKERS: usize = 12;
-    let (tx, rx) = std::sync::mpsc::channel::<Request>();
-    let rx = std::sync::Arc::new(std::sync::Mutex::new(rx));
+    const API_WORKERS: usize = 24;
+    let (file_tx, file_rx) = std::sync::mpsc::sync_channel::<Request>(512);
+    let file_rx = std::sync::Arc::new(std::sync::Mutex::new(file_rx));
     for n in 0..FILE_WORKERS {
-        let (rx, app, token, roots) = (rx.clone(), app.clone(), token.clone(), roots.clone());
+        let (rx, app, token, roots) = (file_rx.clone(), app.clone(), token.clone(), roots.clone());
         std::thread::Builder::new().name(format!("borne-files-{n}")).spawn(move || loop {
+            let req = match rx.lock().unwrap_or_else(|e| e.into_inner()).recv() {
+                Ok(r) => r,
+                Err(_) => return,
+            };
+            serve(req, &app, &token, &roots);
+        })?;
+    }
+    let (api_tx, api_rx) = std::sync::mpsc::sync_channel::<Request>(128);
+    let api_rx = std::sync::Arc::new(std::sync::Mutex::new(api_rx));
+    for n in 0..API_WORKERS {
+        let (rx, app, token, roots) = (api_rx.clone(), app.clone(), token.clone(), roots.clone());
+        std::thread::Builder::new().name(format!("borne-api-{n}")).spawn(move || loop {
             let req = match rx.lock().unwrap_or_else(|e| e.into_inner()).recv() {
                 Ok(r) => r,
                 Err(_) => return,
@@ -551,12 +581,10 @@ pub fn start(app: Shared, token: String) -> std::io::Result<u16> {
     let file_prefix = format!("/{token}/file?");
     std::thread::Builder::new().name("borne-http".into()).spawn(move || {
         for req in server.incoming_requests() {
-            if req.url().starts_with(&file_prefix) {
-                let _ = tx.send(req);
-                continue;
+            let tx = if req.url().starts_with(&file_prefix) { &file_tx } else { &api_tx };
+            if let Err(std::sync::mpsc::TrySendError::Full(req)) = tx.try_send(req) {
+                let _ = req.respond(Response::empty(StatusCode(503)));
             }
-            let (app, token, roots) = (app.clone(), token.clone(), roots.clone());
-            std::thread::spawn(move || serve(req, &app, &token, &roots));
         }
     })?;
     Ok(port)

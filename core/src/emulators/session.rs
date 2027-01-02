@@ -314,17 +314,22 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                 if !fails.is_empty() && !s.stopping && s.failure.is_none() && s.started.elapsed() < WATCH_START {
                     let files = std::iter::once(Some(log.clone())).chain(own.iter().map(|p| current_log(p, since))).flatten();
                     for file in files {
-                        let bytes = std::fs::read(&file).unwrap_or_default();
+                        let Ok(mut f) = std::fs::File::open(&file) else { continue };
+                        let len = f.metadata().map(|m| m.len() as usize).unwrap_or(0);
                         let done = read.entry(file).or_insert(0);
-                        if bytes.len() < *done {
+                        if len < *done {
                             *done = 0; // started again by the emulator
                         }
-                        if bytes.len() > *done {
+                        if len > *done {
+                            use std::io::{Read, Seek, SeekFrom};
                             let start = done.saturating_sub(256);
-                            *done = bytes.len();
-                            if let Some(line) = failure_line(&String::from_utf8_lossy(&bytes[start..]), &fails) {
-                                s.failure = Some(line);
-                                break;
+                            let mut bytes = Vec::with_capacity((len - start).min(65536));
+                            if f.seek(SeekFrom::Start(start as u64)).is_ok() && f.read_to_end(&mut bytes).is_ok() {
+                                *done = start + bytes.len();
+                                if let Some(line) = failure_line(&String::from_utf8_lossy(&bytes), &fails) {
+                                    s.failure = Some(line);
+                                    break;
+                                }
                             }
                         }
                     }
@@ -455,16 +460,19 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                 // A netplay session goes with the game: the friend is told, both sides close.
                 crate::netplay::session_ended(rom_id);
                 // Recently played and time played, for the library's "Recent" tab and sorting.
-                // One that crashed once it ran was played all the same (a child's daily time too).
+                // Always attributed to the profile that actually played, not the one currently on
+                // screen. One that crashed once it ran was played all the same (a child's daily
+                // time too).
+                let player_profile = sync.as_ref().map(|(p, ..)| p.clone()).or_else(|| app.active_profile().map(|p| p.id));
                 if error.is_none() || played >= RUNS_AFTER.as_secs() {
-                    if let (Some(p), Some(g)) = (app.active_profile(), app.db.game(rom_id)) {
-                        app.db.record_play(&p.id, &g.group_key, played as i64);
-                        app.db.record_session(&p.id, &g.group_key, &g.platform_slug, played as i64);
+                    if let (Some(pid), Some(g)) = (player_profile.as_deref(), app.db.game(rom_id)) {
+                        app.db.record_play(pid, &g.group_key, played as i64);
+                        app.db.record_session(pid, &g.group_key, &g.platform_slug, played as i64);
                     }
                 }
                 // The play time and the screenshots taken, for RomM (sent on their own thread).
-                if let Some(p) = app.active_profile() {
-                    crate::playlog::record(&app, &p.id, rom_id, &program_id, played);
+                if let Some(pid) = player_profile.as_deref() {
+                    crate::playlog::record(&app, pid, rom_id, &program_id, played);
                 }
                 app.emit(json!({ "type": "session", "session": { "running": false, "rom_id": rom_id, "seconds": played, "error": error, "saving": sync.is_some() } }));
                 let (mut mended, mut edition) = (None, Value::Null);
@@ -491,7 +499,8 @@ pub(super) fn follow(app: Shared, log: PathBuf, own: Vec<PathBuf>, kept: Vec<Pat
                     app.db.log("saves", &format!("{name}: {n}"));
                 }
                 // A save RomM refused (changed on another device meanwhile): the player chooses.
-                let conflicts = app.active_profile().map(|p| crate::savesync::conflicts(&app, &p.id, Some(rom_id))).unwrap_or_default();
+                let conflicts =
+                    player_profile.as_deref().map(|pid| crate::savesync::conflicts(&app, pid, Some(rom_id))).unwrap_or_default();
                 app.emit(json!({ "type": "saves", "rom_id": rom_id, "note": save_note, "conflicts": conflicts, "mended": mended, "edition": edition }));
                 return;
             }

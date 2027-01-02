@@ -3,6 +3,14 @@
 use super::*;
 
 pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &Method, parts: &[&str], q: &str) -> Option<Request> {
+    // Centralize parental age restrictions across every /api/v1/games/<id>/* route.
+    if let ["api", "v1", "games", id, ..] = parts {
+        if let Ok(rom_id) = id.parse::<i64>() {
+            if !crate::kids::may_play(app, rom_id) {
+                return err(req, 403, "this game is not for this profile");
+            }
+        }
+    }
     match (method, parts) {
         // A game group in or out of the active profile's favourites: {on}.
         (Method::Post, ["api", "v1", "games", id, "favourite"]) => {
@@ -26,14 +34,14 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
                 Some(g) => {
                     let versions = app.db.group(&g.group_key);
                     crate::screenscraper::sharpen(app, &g.group_key);
-                    let prefs = app.active_profile().and_then(|p| app.db.game_prefs(&p.id).remove(&g.group_key)).unwrap_or((None, None));
+                    let prefs = app.active_profile().map(|p| app.db.game_pref(&p.id, &g.group_key)).unwrap_or((None, None));
                     let mut game = library::version_json(&g);
                     // The profile's record of the game: favourite, last played, time played.
                     let (last, secs, fav) =
-                        app.active_profile().and_then(|p| app.db.play_stats(&p.id).get(&g.group_key).cloned()).unwrap_or((None, 0, false));
+                        app.active_profile().map(|p| app.db.play_stat(&p.id, &g.group_key)).unwrap_or((None, 0, false));
                     game["favourite"] = json!(fav);
                     game["status"] =
-                        json!(app.active_profile().and_then(|p| app.db.statuses(&p.id).remove(&g.group_key)).unwrap_or_default());
+                        json!(app.active_profile().map(|p| app.db.game_status(&p.id, &g.group_key)).unwrap_or_default());
                     game["last_played"] = json!(last);
                     game["play_seconds"] = json!(secs);
                     game["missing"] = json!(app.db.game_extra(g.rom_id).is_some_and(|e| catalog::is_missing(&e)));
@@ -273,7 +281,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         (Method::Get, ["api", "v1", "games", id, "achievements", key, "badge"]) => {
             let locked = query(q, "locked").as_deref() == Some("1");
             match id.parse::<i64>().ok().map(|i| crate::achievements::badge(app, i, key, locked)) {
-                Some(Ok(p)) => serve_file(req, &p.to_string_lossy(), &[p.parent().map(Path::to_path_buf).unwrap_or_default()]),
+                Some(Ok(p)) => serve_file(req, &p.to_string_lossy(), roots),
                 Some(Err(e)) => err(req, 404, &e),
                 None => err(req, 400, "invalid identifier"),
             }
@@ -317,7 +325,7 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         },
         (Method::Get, ["api", "v1", "games", id, "states", name, "picture"]) => {
             match id.parse::<i64>().ok().and_then(|i| crate::emulators::state_picture(app, i, &percent_decode(name))) {
-                Some(p) => serve_file(req, &p.to_string_lossy(), &[p.parent().map(Path::to_path_buf).unwrap_or_default()]),
+                Some(p) => serve_file(req, &p.to_string_lossy(), roots),
                 None => err(req, 404, "no picture"),
             }
         }
@@ -624,12 +632,13 @@ pub(super) fn screenshot(app: &Shared, rom_id: i64, n: usize) -> Result<PathBuf,
     if n >= shots.len() {
         return ss_shots(app, rom_id).get(n - shots.len()).map(PathBuf::from).ok_or_else(|| "no such screenshot".to_string());
     }
+    let remote = &shots[n];
     let dir = app.paths.screenshots();
-    let path = dir.join(format!("{rom_id}-{n}.img"));
+    let rev = crc32fast::hash(remote.as_bytes());
+    let path = dir.join(format!("{rom_id}-{n}-{rev:08x}.img"));
     if path.is_file() {
         return Ok(path);
     }
-    let remote = &shots[n];
     let client = app.client().ok_or("offline")?;
     let bytes = client.fetch_bytes(remote, 20 * 1024 * 1024).map_err(|e| e.to_string())?;
     if !catalog::looks_like_image(&bytes) {
@@ -660,7 +669,8 @@ pub(super) fn trailer(app: &Shared, rom_id: i64) -> Result<PathBuf, String> {
         .filter(|e| ["mp4", "m4v", "webm", "mkv"].contains(&e.as_str()))
         .unwrap_or_else(|| "mp4".into());
     let dir = app.paths.videos();
-    let path = dir.join(format!("{rom_id}.{ext}"));
+    let rev = crc32fast::hash(remote.as_bytes());
+    let path = dir.join(format!("{rom_id}-{rev:08x}.{ext}"));
     if path.is_file() {
         return Ok(path);
     }
@@ -696,7 +706,8 @@ pub(super) fn manual(app: &Shared, rom_id: i64) -> Result<Value, String> {
         _ => return Err("this manual's format cannot be shown".into()),
     };
     let dir = app.paths.manuals();
-    let path = dir.join(format!("{rom_id}.{ext}"));
+    let rev = crc32fast::hash(remote.as_bytes());
+    let path = dir.join(format!("{rom_id}-{rev:08x}.{ext}"));
     if !path.is_file() {
         let client = app.client().ok_or("offline")?;
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;

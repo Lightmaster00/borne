@@ -195,7 +195,7 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
     let _ = writeln!(r, "version: {} (build {}, commit {})", crate::update::VERSION, crate::update::build(), crate::update::COMMIT);
     let _ = writeln!(r, "system: {} {}", std::env::consts::OS, std::env::consts::ARCH);
     let server = app.server_url().unwrap_or_default();
-    let _ = writeln!(r, "server: {}", redact_url(&server));
+    let _ = writeln!(r, "server: {}", if server.is_empty() { "not set" } else { "<redacted>" });
     if !server.is_empty() {
         match crate::romm::Client::new(&server, None).heartbeat() {
             Ok(v) => {
@@ -346,6 +346,28 @@ pub fn export_report(app: &crate::state::Shared) -> Result<Vec<PathBuf>, String>
     for (_, p) in logs.into_iter().take(12) {
         let _ = writeln!(r, "\n--- {} ---", p.strip_prefix(&app.paths.root).unwrap_or(&p).display());
         r.push_str(&tail(&p, 48 * 1024));
+    }
+
+    // Scrub RomM server URL and account/profile names from the report before writing.
+    if !server.is_empty() {
+        r = r.replace(&server, "<romm-server>");
+        let redacted = redact_url(&server);
+        if !redacted.is_empty() {
+            r = r.replace(&redacted, "<romm-server>");
+        }
+        if let Some(host) = server.split("://").nth(1).and_then(|s| s.split('/').next()) {
+            if host.len() >= 4 {
+                r = r.replace(host, "<romm-host>");
+            }
+        }
+    }
+    for p in &profiles {
+        if let Some(u) = p.romm_user.as_deref().filter(|u| u.len() >= 3) {
+            r = r.replace(u, "<account>");
+        }
+        if p.name.len() >= 3 {
+            r = r.replace(&p.name, "<profile>");
+        }
     }
 
     let name = format!("borne-report-{}.txt", crate::db::now());

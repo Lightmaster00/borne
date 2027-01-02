@@ -74,10 +74,11 @@ unset HTTPS_PROXY HTTP_PROXY https_proxy http_proxy
 api() { grep -ao 'API http://[^ ]*' "$WORK/core.log" | tail -1 | cut -d' ' -f2; }
 for _ in $(seq 1 40); do [ -n "$(api)" ] && break; sleep 0.25; done
 API=$(api); [ -n "$API" ] || fail "the core did not start"
-state() { curl -sf "$API/api/v1/update" | python3 -c 'import json,sys; print(json.load(sys.stdin)["update"]["state"])'; }
+CURL_OPTS=(--connect-timeout 5 --max-time 30)
+state() { curl "${CURL_OPTS[@]}" -sf "$API/api/v1/update" | python3 -c 'import json,sys; print(json.load(sys.stdin)["update"]["state"])'; }
 wait_state() { for _ in $(seq 1 120); do [ "$(state)" = "$1" ] && return 0; sleep 0.5; done; return 1; }
 
-curl -sf "$API/api/v1/hello" | grep -q '"build":100' || fail "installed build"
+curl "${CURL_OPTS[@]}" -sf "$API/api/v1/hello" | grep -q '"build":100' || fail "installed build"
 ok "installed build 100"
 curl -sf -X POST "$API/api/v1/settings" -H 'Content-Type: application/json' -d '{"update_channel":"dev"}' >/dev/null
 curl -sf -X POST "$API/api/v1/update/check" >/dev/null

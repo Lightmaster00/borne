@@ -380,7 +380,20 @@ pub fn localize(app: &Shared, v: &mut Value, lang: &str) {
 /// The library's listing: the title and description in the interface language, and every
 /// region's title (`alt_names`, for the search), from one reading of the record. (A record is
 /// tens of kilobytes: read once a game, not once a field; and one at a time, not all held.)
+#[allow(dead_code)]
 pub fn localize_listing(app: &Shared, v: &mut Value, lang: &str) {
+    let Some(key) = v["group_key"].as_str().map(str::to_string) else { return };
+    let raw = app.db.ss_record(&key);
+    localize_listing_raw(raw.as_deref(), v, lang);
+}
+
+/// Same as `localize_listing`, using a preloaded `ss_records` map to avoid N+1 DB queries.
+pub fn localize_listing_with(records: &std::collections::HashMap<String, String>, v: &mut Value, lang: &str) {
+    let raw = v["group_key"].as_str().and_then(|k| records.get(k)).map(String::as_str);
+    localize_listing_raw(raw, v, lang);
+}
+
+fn localize_listing_raw(raw: Option<&str>, v: &mut Value, lang: &str) {
     // Only its titles and descriptions: the rest (the media list, most of it) is skipped, not
     // built.
     #[derive(serde::Deserialize)]
@@ -394,8 +407,7 @@ pub fn localize_listing(app: &Shared, v: &mut Value, lang: &str) {
         #[serde(default)]
         synopsis: Value,
     }
-    let Some(key) = v["group_key"].as_str().map(str::to_string) else { return };
-    let light = app.db.ss_record(&key).and_then(|r| serde_json::from_str::<Light>(&r).ok());
+    let light = raw.and_then(|r| serde_json::from_str::<Light>(r).ok());
     let Some(rec) = light.map(|l| json!({ "jeu": { "noms": l.jeu.noms, "synopsis": l.jeu.synopsis } })) else {
         v["alt_names"] = json!("");
         return;
@@ -809,6 +821,10 @@ pub fn choose_system_pic(app: &Shared, slug: &str, choice: &Value) -> Result<(),
         let p = std::path::Path::new(path.trim());
         if !p.is_absolute() || !p.is_file() {
             return Err("this path is not a file".into());
+        }
+        let meta = std::fs::metadata(p).map_err(|e| e.to_string())?;
+        if meta.len() > 30 * 1024 * 1024 {
+            return Err("this picture is too large (30 MB at most)".into());
         }
         let bytes = std::fs::read(p).map_err(|e| e.to_string())?;
         if bytes.len() > 30 * 1024 * 1024 {

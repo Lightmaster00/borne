@@ -447,7 +447,7 @@ Item {
         environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Transparent
             antialiasingMode: SceneEnvironment.MSAA
-            antialiasingQuality: SceneEnvironment.High
+            antialiasingQuality: SceneEnvironment.Medium
             lightProbe: Texture { source: "../brand/studio.ktx" }
             probeExposure: 0.55
             probeOrientation: Qt.vector3d(0, 190, 0)

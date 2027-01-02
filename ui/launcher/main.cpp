@@ -8,6 +8,7 @@
 #include <QDirIterator>
 #include <QEvent>
 #include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QFontDatabase>
 #include <QClipboard>
@@ -173,26 +174,28 @@ private:
 };
 
 // Qt keeps the interface's compiled QML (~/.cache/Borne/qmlcache) and trusts it while a source
-// file keeps its date. Updates used to give every file the same date in every version: the old
-// interface kept running over a new core. The cache is dropped whenever the interface's files
-// change (a hash of their names and contents).
+// file keeps its date. Instead of reading and SHA-1 hashing every QML/JS file synchronously at
+// startup, compute a fast stamp from a build manifest file if present, or from the launcher
+// binary and Main.qml metadata (size + mtime) plus the Qt version.
 static void dropStaleQmlCache(const QString &ui)
 {
-    QCryptographicHash h(QCryptographicHash::Sha1);
-    QDirIterator it(ui, {QStringLiteral("*.qml"), QStringLiteral("*.js"), QStringLiteral("*.mjs"), QStringLiteral("qmldir")},
-                    QDir::Files, QDirIterator::Subdirectories);
-    QStringList files;
-    while (it.hasNext())
-        files << it.next();
-    files.sort();
-    for (const QString &f : files) {
-        QFile file(f);
-        if (!file.open(QIODevice::ReadOnly))
-            continue;
-        h.addData(f.toUtf8());
-        h.addData(file.readAll());
+    QString stamp;
+    QFile manifest(ui + QStringLiteral("/.qml-stamp"));
+    if (manifest.open(QIODevice::ReadOnly)) {
+        stamp = QString::fromUtf8(manifest.readAll()).trimmed();
     }
-    const QString stamp = QString::fromLatin1(h.result().toHex());
+    if (stamp.isEmpty()) {
+        const QFileInfo exeInfo(QCoreApplication::applicationFilePath());
+        const QFileInfo mainInfo(ui + QStringLiteral("/Main.qml"));
+        QCryptographicHash h(QCryptographicHash::Sha1);
+        h.addData(QByteArray::fromRawData(qVersion(), static_cast<int>(strlen(qVersion()))));
+        h.addData(exeInfo.absoluteFilePath().toUtf8());
+        h.addData(QByteArray::number(exeInfo.size()));
+        h.addData(QByteArray::number(exeInfo.lastModified().toMSecsSinceEpoch()));
+        h.addData(QByteArray::number(mainInfo.size()));
+        h.addData(QByteArray::number(mainInfo.lastModified().toMSecsSinceEpoch()));
+        stamp = QString::fromLatin1(h.result().toHex());
+    }
     QSettings settings;
     if (settings.value(QStringLiteral("ui/qmlStamp")).toString() == stamp)
         return;

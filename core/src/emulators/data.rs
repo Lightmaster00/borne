@@ -81,6 +81,8 @@ pub fn ini_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String>
     let text = std::fs::read_to_string(path).unwrap_or_default();
     let mut lines: Vec<String> = text.lines().map(String::from).collect();
     for (section, key, value) in values {
+        let safe = |s: &str| s.replace(['\r', '\n'], " ");
+        let (section, key, value) = (safe(section), safe(key), safe(value));
         let header = format!("[{section}]");
         let start = lines.iter().position(|l| l.trim() == header);
         let start = match start {
@@ -95,7 +97,7 @@ pub fn ini_set(path: &Path, values: &[(&str, &str, &str)]) -> Result<(), String>
         };
         let end = lines[start + 1..].iter().position(|l| l.trim_start().starts_with('[')).map(|i| start + 1 + i).unwrap_or(lines.len());
         let line = format!("{key} = {value}");
-        let same = |l: &String| l.split('=').next().map(|k| k.trim() == *key).unwrap_or(false);
+        let same = |l: &String| l.split('=').next().map(|k| k.trim() == key.as_str()).unwrap_or(false);
         match lines[start + 1..end].iter().position(same) {
             Some(i) => {
                 let at = start + 1 + i;

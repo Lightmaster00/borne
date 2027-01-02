@@ -115,9 +115,10 @@ pub fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
     }
     let sealed = unsafe { std::slice::from_raw_parts(out.pbData, out.cbData as usize) }.to_vec();
     unsafe { LocalFree(out.pbData as *mut c_void) };
-    let tmp = path.with_extension("tmp");
+    let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "secret".into());
+    let tmp = path.with_file_name(format!(".{file_name}.{}.{:016x}.tmp", std::process::id(), rand::random::<u64>()));
     {
-        let mut f = std::fs::File::create(&tmp)?;
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;
         f.write_all(&sealed)?;
         f.sync_all()?;
     }
@@ -416,23 +417,28 @@ impl Group {
         if self.job.is_null() {
             return process_tree(self.root);
         }
-        // JOBOBJECT_BASIC_PROCESS_ID_LIST: two u32 counts, then the ids (usize each).
-        let mut buf = vec![0usize; 2 + 1024];
+        // JOBOBJECT_BASIC_PROCESS_ID_LIST: two u32 counts (8 bytes), then usize process IDs.
+        #[repr(C)]
+        struct PidList {
+            assigned: u32,
+            listed: u32,
+            ids: [usize; 1024],
+        }
+        let mut list: PidList = unsafe { std::mem::zeroed() };
         let ok = unsafe {
             QueryInformationJobObject(
                 self.job,
                 JobObjectBasicProcessIdList,
-                buf.as_mut_ptr() as *mut c_void,
-                (buf.len() * std::mem::size_of::<usize>()) as u32,
+                &mut list as *mut PidList as *mut c_void,
+                std::mem::size_of::<PidList>() as u32,
                 std::ptr::null_mut(),
             )
         };
         if ok == 0 {
             return process_tree(self.root);
         }
-        let counts = buf[0] as u64;
-        let listed = (counts >> 32) as usize;
-        buf[1..1 + listed.min(1024)].iter().map(|&p| p as u32).collect()
+        let n = (list.listed as usize).min(list.ids.len());
+        list.ids[..n].iter().map(|&p| p as u32).collect()
     }
 
     pub fn signal(&self, s: Signal) {

@@ -114,6 +114,9 @@ pub fn link(app: &Shared, rom_id: i64) -> Result<PathBuf, String> {
     let detail = client.rom(rom_id).map_err(|e| e.to_string())?;
     let mut files = vec![];
     for f in detail.installable_files() {
+        if f.file_size_bytes < 0 {
+            return Err("invalid file size from RomM".into());
+        }
         let rel = relative_path(&detail, f).ok_or_else(|| format!("file path refused: {}", f.full_path))?;
         files.push((f.id, rel.to_string_lossy().into_owned(), f.file_name.clone(), f.file_size_bytes));
     }
@@ -269,9 +272,11 @@ mod imp {
             let mut path = game_path;
             for (i, c) in comps.iter().enumerate() {
                 if i + 1 == comps.len() {
-                    let ino = FILE_INO + f.file_id as u64;
-                    tree.files
-                        .insert(ino, FileNode { file_id: f.file_id, rom_id: f.rom_id, name: f.file_name.clone(), size: f.size as u64 });
+                    let ino = FILE_INO + f.file_id.max(0) as u64;
+                    tree.files.insert(
+                        ino,
+                        FileNode { file_id: f.file_id, rom_id: f.rom_id, name: f.file_name.clone(), size: f.size.max(0) as u64 },
+                    );
                     tree.parents.insert(ino, parent);
                     tree.dirs.get_mut(&parent).unwrap().insert(c.clone(), ino);
                 } else {
@@ -399,11 +404,19 @@ mod imp {
             Ok(client)
         }
 
+        fn block_lock(&self, file_id: i64, block: u64) -> FileLock {
+            let mut map = self.locks.lock().unwrap_or_else(|e| e.into_inner());
+            if map.len() >= 2048 {
+                map.retain(|_, v| Arc::strong_count(v) > 1);
+            }
+            map.entry((file_id, block)).or_default().clone()
+        }
+
         /// Bytes `s..e` of one block of a file: from the cache (only what is asked is read), else
         /// the whole block from RomM, kept in the cache.
         fn block(&self, f: &FileNode, block: u64, s: usize, e: usize) -> Result<Vec<u8>, String> {
             let path = self.block_path(f.rom_id, f.file_id, block);
-            let lock = self.locks.lock().unwrap_or_else(|e| e.into_inner()).entry((f.file_id, block)).or_default().clone();
+            let lock = self.block_lock(f.file_id, block);
             let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
             if let Ok(mut file) = std::fs::File::open(&path) {
                 use std::io::{Read, Seek, SeekFrom};
@@ -411,6 +424,8 @@ mod imp {
                 let (s, e) = (s.min(len), e.min(len));
                 let mut out = vec![0u8; e - s];
                 if file.seek(SeekFrom::Start(s as u64)).is_ok() && file.read_exact(&mut out).is_ok() {
+                    // Refresh mtime so LRU eviction works on Linux mounts with noatime/relatime.
+                    let _ = std::fs::OpenOptions::new().write(true).open(&path).and_then(|w| w.set_modified(SystemTime::now()));
                     return Ok(out);
                 }
             }
@@ -447,7 +462,7 @@ mod imp {
             if block * BLOCK >= f.size || self.block_path(f.rom_id, f.file_id, block).exists() {
                 return;
             }
-            let lock = self.locks.lock().unwrap_or_else(|e| e.into_inner()).entry((f.file_id, block)).or_default().clone();
+            let lock = self.block_lock(f.file_id, block);
             let me = Fs {
                 app: self.app.clone(),
                 tree: self.tree.clone(),
@@ -479,7 +494,9 @@ mod imp {
                 let p = e.path();
                 match e.metadata() {
                     Ok(m) if m.is_dir() => stack.push(p),
-                    Ok(m) => blocks.push((m.accessed().or_else(|_| m.modified()).unwrap_or(UNIX_EPOCH), m.len(), p)),
+                    // Use mtime (refreshed on cache hits) instead of atime, which is rarely
+                    // updated on Linux (relatime/noatime).
+                    Ok(m) => blocks.push((m.modified().unwrap_or(UNIX_EPOCH), m.len(), p)),
                     Err(_) => {}
                 }
             }

@@ -324,7 +324,9 @@ fn main() {
     // The weekly configuration copy (the four last ones), never blocking the start.
     {
         let app = app.clone();
-        std::thread::spawn(move || backup::weekly(&app));
+        std::thread::spawn(move || {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| backup::weekly(&app)));
+        });
     }
     stream::start(&app);
     update::start(&app);
@@ -332,15 +334,19 @@ fn main() {
     // The save of a game that closed with Borne, and those RomM was not there for.
     {
         let app = app.clone();
-        std::thread::spawn(move || savesync::resume(&app));
+        std::thread::spawn(move || {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| savesync::resume(&app)));
+        });
     }
     elsewhere::watch(&app);
     {
         let app = app.clone();
         std::thread::spawn(move || {
-            screenscraper::cut_stored_hinges(&app);
-            screenscraper::trim_stored_spines(&app);
-            screenscraper::recut_cd_fronts(&app);
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                screenscraper::cut_stored_hinges(&app);
+                screenscraper::trim_stored_spines(&app);
+                screenscraper::recut_cd_fronts(&app);
+            }));
         });
     }
     emuinstall::set_http_cache(app.paths.root.join("cache/releases"));
@@ -368,11 +374,13 @@ fn main() {
     {
         let app = app.clone();
         std::thread::spawn(move || {
-            if let Some(p) = app.active_profile() {
-                if !app.db.friends_of(&p.id).is_empty() {
-                    let _ = netplay::serve(&app, &p.id);
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                if let Some(p) = app.active_profile() {
+                    if !app.db.friends_of(&p.id).is_empty() {
+                        let _ = netplay::serve(&app, &p.id);
+                    }
                 }
-            }
+            }));
         });
     }
 

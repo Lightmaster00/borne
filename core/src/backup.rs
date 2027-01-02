@@ -62,7 +62,12 @@ fn machine_key(key: &str) -> bool {
 /// (`netplay.<profile>`) never comes back at all — its parent turns it on again with the code.
 /// A backup is a file anyone can edit: restoring one must never loosen what a parent decided.
 fn import_allowed(db: &Db, key: &str) -> bool {
-    if secret_key(key) || machine_key(key) || key.starts_with("netplay.") {
+    if secret_key(key)
+        || machine_key(key)
+        || key.starts_with("netplay.")
+        || key.starts_with("dev.")
+        || key.starts_with("emu_path.")
+    {
         return false;
     }
     // Whose Borne it is now stays: a child's profile is left with the code only.
@@ -181,10 +186,18 @@ pub fn import_bytes(db: &Db, data: &[u8]) -> Result<(), String> {
         for (k, v) in settings {
             if import_allowed(db, k) {
                 if let Some(s) = v.as_str() {
-                    // A profile's token belongs to its server: another one asks to pair again, those
-                    // the backup does not know too.
-                    if k == "romm_url" && db.setting(k).is_some_and(|now| now != s) {
-                        db.profiles().iter().for_each(|p| db.set_unpaired(&p.id));
+                    if k == "romm_url" {
+                        if !(s.starts_with("http://") || s.starts_with("https://")) {
+                            continue;
+                        }
+                        let Ok(normalized) = crate::romm::normalize_url(s) else { continue };
+                        // A profile's token belongs to its server: another one asks to pair again,
+                        // those the backup does not know too.
+                        if db.setting(k).is_some_and(|now| now != normalized) {
+                            db.profiles().iter().for_each(|p| db.set_unpaired(&p.id));
+                        }
+                        db.set_setting(k, &normalized);
+                        continue;
                     }
                     db.set_setting(k, s);
                 }
@@ -330,6 +343,11 @@ mod tests {
         let src = Db::memory();
         src.set_setting("kid.p1", r#"{"max_age":18,"unrated":true}"#);
         src.set_setting("netplay.p1", "on");
+        src.set_setting("dev.on", "1");
+        src.set_setting("dev.custom", "[{\"exe\":\"/bin/sh\"}]");
+        src.set_setting("dev.args.retroarch", "-c id");
+        src.set_setting("emu_path.retroarch", "/bin/sh");
+        src.set_setting("romm_url", "javascript:alert(1)");
         src.set_setting("screen.w", "640");
         src.set_setting("ui_lang", "fr");
         let bytes = export_bytes(&src).unwrap();
@@ -340,6 +358,11 @@ mod tests {
         import_bytes(&dst, &bytes).unwrap();
         assert_eq!(dst.setting("kid.p1").as_deref(), Some(r#"{"max_age":7,"unrated":false}"#));
         assert_eq!(dst.setting("netplay.p1"), None);
+        assert_eq!(dst.setting("dev.on"), None);
+        assert_eq!(dst.setting("dev.custom"), None);
+        assert_eq!(dst.setting("dev.args.retroarch"), None);
+        assert_eq!(dst.setting("emu_path.retroarch"), None);
+        assert_eq!(dst.setting("romm_url"), None);
         assert_eq!(dst.setting("screen.w").as_deref(), Some("1920"));
         assert_eq!(dst.setting("ui_lang").as_deref(), Some("fr"));
     }

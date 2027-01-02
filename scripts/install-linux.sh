@@ -13,6 +13,19 @@
 set -euo pipefail
 SRC="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 DEST="${BORNE_INSTALL_DIR:-$HOME/.local/opt/Borne}"
+# Validate BORNE_INSTALL_DIR before any rm -rf: must be an absolute path, no '..' segments,
+# and never a root/system/home directory itself.
+case "$DEST" in
+  ""|"/"|"$HOME"|"$HOME/"|/usr|/usr/*|/bin|/sbin|/etc|/var|/opt|/lib|/lib64|/boot|/dev|/proc|/sys|*"/.."*|*"../"*)
+    echo "Refused unsafe BORNE_INSTALL_DIR: $DEST" >&2
+    exit 1
+    ;;
+  /*) ;;
+  *)
+    echo "BORNE_INSTALL_DIR must be an absolute path: $DEST" >&2
+    exit 1
+    ;;
+esac
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 BIN="$HOME/.local/bin"
 

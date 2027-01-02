@@ -264,14 +264,25 @@ pub fn status(app: &Shared) -> Value {
     })
 }
 
+fn update_url_override() -> Option<String> {
+    #[cfg(any(debug_assertions, test))]
+    {
+        std::env::var("BORNE_UPDATE_URL").ok()
+    }
+    #[cfg(not(any(debug_assertions, test)))]
+    {
+        None
+    }
+}
+
 fn base() -> String {
-    std::env::var("BORNE_UPDATE_URL").unwrap_or_else(|_| DEFAULT_BASE.into()).trim_end_matches('/').to_string()
+    update_url_override().unwrap_or_else(|| DEFAULT_BASE.into()).trim_end_matches('/').to_string()
 }
 
 /// Packages are only fetched from where the manifest lives (GitHub releases of this project,
-/// or the test server given in BORNE_UPDATE_URL), over HTTPS for the real one.
+/// or the test server given in BORNE_UPDATE_URL in debug/test builds), over HTTPS for the real one.
 fn asset_url_allowed(url: &str) -> bool {
-    if std::env::var("BORNE_UPDATE_URL").is_ok() {
+    if update_url_override().is_some() {
         return url.starts_with(&format!("{}/", base()));
     }
     url.starts_with("https://github.com/Lightmaster00/borne/releases/download/")
@@ -313,7 +324,11 @@ fn fetch_manifest(channel: &str) -> Result<Manifest, String> {
     }
     let body = resp.body_mut().with_config().limit(1 << 20).read_to_vec().map_err(|e| e.to_string())?;
     verify_manifest(&body, option_env!("BORNE_UPDATE_PUBKEY").unwrap_or(""))?;
-    serde_json::from_slice(&body).map_err(|e| format!("unreadable update information ({e})"))
+    let manifest: Manifest = serde_json::from_slice(&body).map_err(|e| format!("unreadable update information ({e})"))?;
+    if manifest.channel != channel {
+        return Err("update refused: manifest channel mismatch".into());
+    }
+    Ok(manifest)
 }
 
 fn unhex(s: &str) -> Option<Vec<u8>> {
@@ -321,13 +336,13 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok()).collect()
 }
 
-/// A build made with the release key (BORNE_UPDATE_PUBKEY, Ed25519, hex) takes only manifests
-/// signed with it: `{"signature":"<hex>",` then the rest of the manifest, the signature made over
-/// that manifest without its first key (`{` and the rest). The parts' hashes are in the manifest,
-/// so nothing downloaded can be replaced without the key. A build made without it checks nothing.
+/// A build takes only manifests signed with the release key (BORNE_UPDATE_PUBKEY, Ed25519, hex):
+/// `{"signature":"<hex>",` then the rest of the manifest, the signature made over that manifest
+/// without its first key (`{` and the rest). The parts' hashes are in the manifest, so nothing
+/// downloaded can be replaced without the key. Fail-closed when no key is compiled in.
 fn verify_manifest(body: &[u8], pubkey: &str) -> Result<(), String> {
     if pubkey.is_empty() {
-        return Ok(());
+        return Err("update refused: no release key in this build".into());
     }
     let refused = || "update refused: its signature is missing or wrong".to_string();
     let rest = body.strip_prefix(br#"{"signature":""#).ok_or_else(refused)?;
@@ -369,7 +384,18 @@ pub fn check(app: &Shared, force: bool) {
             s.state = "checking".into();
             s.error = None;
         });
-        let result = fetch_manifest(&channel(&app));
+        let ch = channel(&app);
+        let max_key = format!("update_max_build.{ch}");
+        let max_seen: u64 = app.db.setting(&max_key).and_then(|v| v.parse().ok()).unwrap_or(0).max(build());
+        let result = fetch_manifest(&ch).and_then(|m| {
+            if !force && m.build < max_seen {
+                return Err("update refused: older build than previously seen (replay/downgrade)".into());
+            }
+            if m.build > max_seen {
+                app.db.set_setting(&max_key, &m.build.to_string());
+            }
+            Ok(m)
+        });
         set_state(&app, |s| {
             s.checked_at = Some(crate::db::now());
             match result {
@@ -794,8 +820,11 @@ pub fn exec_new_core() -> ! {
     crate::background::stop(&crate::paths::Paths::from_env());
     #[cfg(windows)]
     if let Some([pkg, new_pkg, previous, staging]) = PENDING_SWAP.lock().unwrap_or_else(|e| e.into_inner()).take() {
-        let helper = std::env::temp_dir().join(format!("borne-update-{}.exe", std::process::id()));
-        let copied = std::fs::copy(new_pkg.join("bin/borne.exe"), &helper);
+        let dir_name = format!("borne-upd-{}-{:016x}", std::process::id(), rand::random::<u64>());
+        let private_dir = std::env::temp_dir().join(dir_name);
+        let created = std::fs::create_dir(&private_dir);
+        let helper = private_dir.join("borne-update.exe");
+        let copied = created.and_then(|_| std::fs::copy(new_pkg.join("bin/borne.exe"), &helper));
         let started = copied.and_then(|_| {
             std::process::Command::new(&helper)
                 .arg("--apply-update")
@@ -806,7 +835,10 @@ pub fn exec_new_core() -> ! {
         });
         match started {
             Ok(_) => std::process::exit(0),
-            Err(e) => crate::logfile::write("update", &format!("cannot start the update: {e}")),
+            Err(e) => {
+                let _ = std::fs::remove_dir_all(&private_dir);
+                crate::logfile::write("update", &format!("cannot start the update: {e}"));
+            }
         }
         std::process::exit(1);
     }
@@ -840,6 +872,19 @@ pub fn finish_windows_swap(args: &[String]) {
     else {
         return;
     };
+    if pid == 0 || pid == std::process::id() {
+        return;
+    }
+    let Some(parent) = pkg.parent().and_then(|p| p.canonicalize().ok()) else { return };
+    let prev_parent = previous.parent().and_then(|p| p.canonicalize().ok());
+    let staging_parent = staging.parent().and_then(|p| p.canonicalize().ok());
+    let prev_ok = previous.file_name().and_then(|n| n.to_str()) == Some(".borne-previous") && prev_parent.as_ref() == Some(&parent);
+    let staging_ok = staging.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(".borne-update-"))
+        && staging_parent.as_ref() == Some(&parent);
+    let new_ok = staging.canonicalize().ok().zip(new_pkg.canonicalize().ok()).is_some_and(|(s, n)| n.starts_with(&s));
+    if !prev_ok || !staging_ok || !new_ok {
+        return;
+    }
     unsafe {
         let h = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
         if !h.is_null() {
@@ -894,10 +939,10 @@ mod tests {
         let sig: String = k.sign(inner).to_bytes().iter().map(|b| format!("{b:02x}")).collect();
         let signed = format!(r#"{{"signature":"{sig}",{}"#, std::str::from_utf8(&inner[1..]).unwrap());
         assert!(verify_manifest(signed.as_bytes(), &pubkey).is_ok());
-        // Changed after signing, unsigned, or no key in this build.
+        // Changed after signing, unsigned, or no key in this build (fail-closed).
         assert!(verify_manifest(signed.replace("12", "13").as_bytes(), &pubkey).is_err());
         assert!(verify_manifest(inner, &pubkey).is_err());
-        assert!(verify_manifest(inner, "").is_ok());
+        assert!(verify_manifest(inner, "").is_err());
         // Still read as a manifest by older builds (the extra key is ignored).
         assert_eq!(serde_json::from_str::<serde_json::Value>(&signed).unwrap()["build"], 12);
     }

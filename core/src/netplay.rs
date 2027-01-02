@@ -202,7 +202,14 @@ async fn listen_tunnel(conn: iroh::endpoint::Connection, host_port: u16) -> std:
     let port = listener.local_addr()?.port();
     tokio::spawn(async move {
         loop {
-            let Ok((sock, _)) = listener.accept().await else { break };
+            let sock = tokio::select! {
+                _ = conn.closed() => break,
+                res = listener.accept() => match res {
+                    Ok((sock, _)) => sock,
+                    Err(_) => break,
+                }
+            };
+            let _ = sock.set_nodelay(true);
             let conn = conn.clone();
             tokio::spawn(async move {
                 // One stream per connection: the request at its head, the tunnel's bytes after it
@@ -235,6 +242,20 @@ struct Launch {
 }
 
 static LAUNCH: Mutex<Option<(i64, Launch)>> = Mutex::new(None);
+static SESSION_PW: Mutex<Option<String>> = Mutex::new(None);
+
+/// Derives a symmetric RetroArch netplay password from the authenticated iroh session so only
+/// the two peers in this session can join the host's local RetroArch port.
+fn set_session_password(a: &str, b: &str) {
+    let mut keys = [a, b];
+    keys.sort();
+    let h = crate::emuinstall::sha256_bytes(format!("borne-netplay:{}:{}", keys[0], keys[1]).as_bytes());
+    *SESSION_PW.lock().unwrap_or_else(|e| e.into_inner()) = Some(h[..32].to_string());
+}
+
+pub fn session_password() -> Option<String> {
+    SESSION_PW.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
 
 fn arm_launch(game: i64, launch: Launch) {
     *LAUNCH.lock().unwrap_or_else(|e| e.into_inner()) = Some((game, launch));
@@ -412,7 +433,7 @@ async fn wait_running(app: &Shared, game: i64, started: Result<Result<serde_json
     let start = std::time::Instant::now();
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(2)).await;
-        if crate::emulators::session()["running"] == true {
+        if crate::emulators::playing_rom() == Some(game) {
             return true;
         }
         if start.elapsed() > std::time::Duration::from_secs(1800) {
@@ -429,19 +450,20 @@ async fn wait_running(app: &Shared, game: i64, started: Result<Result<serde_json
 async fn serve_pipes(conn: iroh::endpoint::Connection, port: u16) {
     loop {
         let Ok((send, mut recv)) = conn.accept_bi().await else { break };
-        match recv_frame(&mut recv).await {
-            Ok(Msg::Pipe { .. }) => {
+        match tokio::time::timeout(std::time::Duration::from_secs(30), recv_frame(&mut recv)).await {
+            Ok(Ok(Msg::Pipe { .. })) => {
                 tokio::spawn(async move {
                     // The host's emulator may still be opening its game: the friend's waits.
                     for _ in 0..60 {
                         if let Ok(sock) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
+                            let _ = sock.set_nodelay(true);
                             return pipe(sock, send, recv).await;
                         }
                         tokio::time::sleep(std::time::Duration::from_millis(500)).await;
                     }
                 });
             }
-            Ok(Msg::Bye { .. }) => break,
+            Ok(Ok(Msg::Bye { .. })) => break,
             _ => {}
         }
     }
@@ -451,6 +473,8 @@ async fn serve_pipes(conn: iroh::endpoint::Connection, port: u16) {
 /// (the game may still be downloading — it starts by itself once ready), the friend is told the
 /// port (`Ready`), and every tunnel request then joins that port until the session ends.
 async fn host_session(app: Shared, conn: iroh::endpoint::Connection, game: i64) {
+    let me = app.active_profile().and_then(|p| crate::friends::identity(&app, &p.id).ok()).unwrap_or_default();
+    set_session_password(&me, &remote_key(&conn));
     arm_launch(game, Launch { host_port: Some(HOST_PORT), connect_port: None });
     // The emulator starts on its own thread: `play` is the interface's one, saves and all.
     let app2 = app.clone();
@@ -504,6 +528,8 @@ async fn join_session(app: Shared, conn: iroh::endpoint::Connection, rom_id: i64
             return;
         }
     };
+    let me = app.active_profile().and_then(|p| crate::friends::identity(&app, &p.id).ok()).unwrap_or_default();
+    set_session_password(&me, &remote_key(&conn));
     arm_launch(rom_id, Launch { host_port: None, connect_port: Some(local) });
     let app2 = app.clone();
     let started = tokio::task::spawn_blocking(move || crate::emulators::play(&app2, rom_id)).await;
@@ -664,13 +690,13 @@ async fn handle(app: Shared, profile: String, conn: iroh::endpoint::Connection) 
         conn.close(0u8.into(), b"blocked");
         return;
     }
-    let (mut send, mut recv) = match conn.accept_bi().await {
-        Ok(s) => s,
-        Err(_) => return,
+    let (mut send, mut recv) = match tokio::time::timeout(std::time::Duration::from_secs(30), conn.accept_bi()).await {
+        Ok(Ok(s)) => s,
+        _ => return,
     };
-    let msg = match recv_msg(&mut recv).await {
-        Ok(m) => m,
-        Err(_) => return,
+    let msg = match tokio::time::timeout(std::time::Duration::from_secs(30), recv_msg(&mut recv)).await {
+        Ok(Ok(m)) => m,
+        _ => return,
     };
     match msg {
         Msg::Invite { game, name, sha1, emu, from } => {

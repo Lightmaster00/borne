@@ -21,7 +21,6 @@
 
 use crate::state::Shared;
 use serde_json::{json, Value};
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -455,17 +454,19 @@ fn save_root(program: &str) -> Option<&'static str> {
 /// game, the saves there are set aside for the profile that last played (`profiles/<id>/stash/`)
 /// and the playing profile's own are put back, so a profile never sees, nor sends to its RomM
 /// account, another's saves.
-pub fn claim(app: &Shared, profile: &str, program: &str) {
-    let Some(rel) = save_root(program) else { return };
+pub fn claim(app: &Shared, profile: &str, program: &str) -> Result<(), String> {
+    static CLAIM_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = CLAIM_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(rel) = save_root(program) else { return Ok(()) };
     let data = crate::emulators::data_dir(app, profile, program);
     if data.starts_with(app.paths.profiles()) {
-        return; // already per profile
+        return Ok(()); // already per profile
     }
     let root = data.join(rel);
     let key = format!("saveowner.{program}");
     let owner = app.db.setting(&key);
     if owner.as_deref() == Some(profile) {
-        return;
+        return Ok(());
     }
     let stash = |p: &str| app.paths.profiles().join(p).join("stash").join(program);
     let moved = |from: &Path, to: &Path| -> Result<(), String> {
@@ -495,8 +496,9 @@ pub fn claim(app: &Shared, profile: &str, program: &str) {
     if let Some(prev) = owner {
         if root.exists() {
             if let Err(e) = moved(&root, &stash(&prev).join("saves")) {
-                app.db.log("saves", &format!("{program}: saves of another profile not set aside ({e}); not playing with them"));
-                return;
+                let msg = format!("{program}: saves of another profile not set aside ({e}); not playing with them");
+                app.db.log("saves", &msg);
+                return Err(msg);
             }
         }
         let mine = stash(profile).join("saves");
@@ -509,6 +511,7 @@ pub fn claim(app: &Shared, profile: &str, program: &str) {
     }
     let _ = std::fs::create_dir_all(&root);
     app.db.set_setting(&key, profile);
+    Ok(())
 }
 
 fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
@@ -647,10 +650,10 @@ pub fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
-/// RomM's time ("2026-11-11T21:07:11Z" or with an offset) in seconds.
+/// RomM's time ("2026-11-11T21:07:11Z", space or lowercase 't' separator, or with an offset) in seconds.
 pub fn parse_time(s: &str) -> i64 {
     let s = s.trim();
-    let (date, time) = match s.split_once('T') {
+    let (date, time) = match s.split_once(['T', 't', ' ']) {
         Some(x) => x,
         None => return 0,
     };
@@ -659,7 +662,7 @@ pub fn parse_time(s: &str) -> i64 {
         return 0;
     }
     let (clock, offset) = {
-        let t = time.trim_end_matches('Z');
+        let t = time.trim_end_matches(['Z', 'z']);
         match t.rfind(['+', '-']) {
             Some(i) if i > 0 => {
                 let off = &t[i..];
@@ -686,6 +689,53 @@ pub fn parse_time(s: &str) -> i64 {
     days * 86400 + (c[0] as i64) * 3600 + (c[1] as i64) * 60 + c.get(2).copied().unwrap_or(0.0) as i64 - offset
 }
 
+/// Prunes old save archives in `dir`: keeps at most 20 copies per item prefix and caps the
+/// folder at 256 MiB (oldest files removed first).
+fn prune_archive(dir: &Path) {
+    const MAX_ARCHIVE_BYTES: u64 = 256 << 20;
+    const MAX_PER_PREFIX: usize = 20;
+    let mut entries: Vec<(std::time::SystemTime, u64, String, PathBuf)> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let p = e.path();
+            let m = e.metadata().ok()?;
+            if !m.is_file() {
+                return None;
+            }
+            let name = p.file_name()?.to_string_lossy().into_owned();
+            let prefix = name.rsplit_once('.').map(|(a, _)| a.to_string()).unwrap_or(name);
+            Some((m.modified().unwrap_or(UNIX_EPOCH), m.len(), prefix, p))
+        })
+        .collect();
+    entries.sort_by_key(|e| e.0);
+    // Keep at most MAX_PER_PREFIX per item prefix (oldest removed first).
+    let mut counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    for (_, _, prefix, _) in &entries {
+        *counts.entry(prefix.clone()).or_insert(0) += 1;
+    }
+    let mut kept = Vec::with_capacity(entries.len());
+    for (t, len, prefix, p) in entries {
+        let c = counts.get_mut(&prefix).unwrap();
+        if *c > MAX_PER_PREFIX {
+            let _ = std::fs::remove_file(&p);
+            *c -= 1;
+        } else {
+            kept.push((t, len, p));
+        }
+    }
+    let mut total: u64 = kept.iter().map(|e| e.1).sum();
+    for (_, len, p) in kept {
+        if total <= MAX_ARCHIVE_BYTES {
+            break;
+        }
+        if std::fs::remove_file(&p).is_ok() {
+            total = total.saturating_sub(len);
+        }
+    }
+}
+
 /// Copies a local file or folder to the profile's archive before it is replaced. An error (a full
 /// disk): it is not to be replaced.
 pub fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
@@ -701,12 +751,18 @@ pub fn archive(app: &Shared, profile: &str, item: &Item) -> Result<(), String> {
             time += 1;
         }
         let dest = at(time);
+        let tmp = dir.join(format!(".{}.{}.part", item.remote_name.replace(['/', '\\'], "_"), time));
         if item.folder {
-            crate::paths::write_atomic(dest, zip_dir(&item.local)?).map_err(|e| e.to_string())
+            zip_dir_to_file(&item.local, &tmp)?;
         } else {
-            let data = std::fs::read(&item.local).map_err(|e| e.to_string())?;
-            crate::paths::write_atomic(dest, data).map_err(|e| e.to_string())
+            std::fs::copy(&item.local, &tmp).map_err(|e| e.to_string())?;
         }
+        if let Err(e) = std::fs::rename(&tmp, &dest) {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e.to_string());
+        }
+        prune_archive(&dir);
+        Ok(())
     };
     kept().map_err(|e| format!("{}: this device's copy could not be kept in the archive ({e}): not replaced", item.remote_name))
 }
@@ -724,6 +780,24 @@ fn empty_dirs(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
+pub fn zip_dir_to_file(dir: &Path, dest: &Path) -> Result<(), String> {
+    let file = std::fs::File::create(dest).map_err(|e| e.to_string())?;
+    let mut z = zip::ZipWriter::new(std::io::BufWriter::new(file));
+    let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+    // A folder a game made and left empty is part of its save too.
+    for d in empty_dirs(dir) {
+        z.add_directory(d.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/"), opts).map_err(|e| e.to_string())?;
+    }
+    for f in walk(dir) {
+        let rel = f.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/");
+        z.start_file(rel, opts).map_err(|e| e.to_string())?;
+        let mut src = std::fs::File::open(&f).map_err(|e| e.to_string())?;
+        std::io::copy(&mut src, &mut z).map_err(|e| e.to_string())?;
+    }
+    z.finish().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 pub fn zip_dir(dir: &Path) -> Result<Vec<u8>, String> {
     let mut buf = std::io::Cursor::new(vec![]);
     {
@@ -736,7 +810,8 @@ pub fn zip_dir(dir: &Path) -> Result<Vec<u8>, String> {
         for f in walk(dir) {
             let rel = f.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/");
             z.start_file(rel, opts).map_err(|e| e.to_string())?;
-            z.write_all(&std::fs::read(&f).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+            let mut src = std::fs::File::open(&f).map_err(|e| e.to_string())?;
+            std::io::copy(&mut src, &mut z).map_err(|e| e.to_string())?;
         }
         z.finish().map_err(|e| e.to_string())?;
     }
@@ -864,7 +939,7 @@ pub fn pull(
     }
     let lock = alone(rom_id);
     let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
-    let client = app.client().ok_or("offline")?;
+    let client = app.client_for(profile).ok_or("offline")?;
     let dev = device(app, profile);
     let saves = client.assets_for("saves", rom_id, dev.as_deref()).map_err(|e| e.to_string())?;
     let mut list: Vec<(Item, Value)> = vec![];
@@ -909,7 +984,11 @@ pub fn pull(
 pub fn alone(rom_id: i64) -> std::sync::Arc<std::sync::Mutex<()>> {
     type Locks = std::sync::Mutex<std::collections::HashMap<i64, std::sync::Arc<std::sync::Mutex<()>>>>;
     static LOCKS: std::sync::OnceLock<Locks> = std::sync::OnceLock::new();
-    LOCKS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner()).entry(rom_id).or_default().clone()
+    let mut map = LOCKS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    if map.len() > 256 {
+        map.retain(|_, v| std::sync::Arc::strong_count(v) > 1);
+    }
+    map.entry(rom_id).or_default().clone()
 }
 
 /// RomM's save states of a game that this emulator can read: another core's would not load.
@@ -968,12 +1047,16 @@ fn take_picture(app: &Shared, client: &crate::romm::Client, profile: &str, it: &
     let shot = &remote["screenshot"];
     let own = shot["file_name"].as_str() == Some(&format!("{}.png", it.remote_name));
     let tmp = app.paths.profiles().join(profile).join(".download-picture");
-    // The old one shows another moment: gone, whatever comes.
-    let _ = std::fs::remove_file(&picture);
+    // Only replace the local thumbnail once the new one has downloaded successfully; remove it
+    // only when RomM explicitly has no matching screenshot for this state.
     if let Some(id) = shot["id"].as_i64().filter(|_| own) {
         if client.fetch_to_file(&format!("/api/screenshots/{id}/content"), &tmp, 32 << 20).is_ok() {
             let _ = std::fs::rename(&tmp, &picture);
+        } else {
+            let _ = std::fs::remove_file(&tmp);
         }
+    } else {
+        let _ = std::fs::remove_file(&picture);
     }
 }
 
@@ -1081,7 +1164,7 @@ pub fn push(app: &Shared, profile: &str, rom_id: i64, system: &str, program: &st
             }
             app.db.set_setting(&key, &v.to_string());
         };
-        let Some(client) = app.client() else {
+        let Some(client) = app.client_for(profile) else {
             keep(json!({}));
             waiting = Some("RomM unreachable".into());
             continue;
@@ -1189,41 +1272,47 @@ pub fn conflicts(app: &Shared, profile: &str, rom_id: Option<i64>) -> Vec<Value>
 /// device's copy replaces RomM's (RomM's archived here first), or RomM's replaces this one (this
 /// one archived). Returns what is still waiting.
 pub fn resolve(app: &Shared, profile: &str, rom_id: i64, choices: &Value) -> Result<Vec<Value>, String> {
-    let client = app.client().ok_or("RomM unreachable")?;
+    let client = app.client_for(profile).ok_or("RomM unreachable")?;
     let dev = device(app, profile);
     let prefix = format!("savesync.{profile}.{rom_id}.");
     let mut push_again: Option<(String, String, String, String)> = None;
-    for (key, v) in app.db.settings_with_prefix(&prefix) {
-        let Ok(v) = serde_json::from_str::<Value>(&v) else { continue };
-        let c = &v["conflict"];
-        let (Some(name), Some(choice)) = (c["name"].as_str(), c["name"].as_str().and_then(|n| choices[n].as_str())) else { continue };
-        let (Some(system), Some(program), Some(rom), Some(emu)) =
-            (v["system"].as_str(), v["program"].as_str(), v["rom"].as_str(), v["emulator"].as_str())
-        else {
-            continue;
-        };
-        let Some(it) = items(app, profile, system, program, Path::new(rom)).into_iter().find(|i| i.remote_name == name) else { continue };
-        let remote_id = c["remote_id"].as_i64().unwrap_or(0);
-        let remote_time = c["there"].as_i64().unwrap_or(0);
-        match choice {
-            "here" => {
-                if remote_id > 0 {
-                    archive_remote(app, &client, profile, &it, remote_id)?;
+    {
+        let lock = alone(rom_id);
+        let _alone = lock.lock().unwrap_or_else(|e| e.into_inner());
+        for (key, v) in app.db.settings_with_prefix(&prefix) {
+            let Ok(v) = serde_json::from_str::<Value>(&v) else { continue };
+            let c = &v["conflict"];
+            let (Some(name), Some(choice)) = (c["name"].as_str(), c["name"].as_str().and_then(|n| choices[n].as_str())) else { continue };
+            let (Some(system), Some(program), Some(rom), Some(emu)) =
+                (v["system"].as_str(), v["program"].as_str(), v["rom"].as_str(), v["emulator"].as_str())
+            else {
+                continue;
+            };
+            let Some(it) = items(app, profile, system, program, Path::new(rom)).into_iter().find(|i| i.remote_name == name) else {
+                continue;
+            };
+            let remote_id = c["remote_id"].as_i64().unwrap_or(0);
+            let remote_time = c["there"].as_i64().unwrap_or(0);
+            match choice {
+                "here" => {
+                    if remote_id > 0 {
+                        archive_remote(app, &client, profile, &it, remote_id)?;
+                    }
+                    let mut n = v.clone();
+                    n["conflict"] = Value::Null;
+                    n["force"] = json!(true);
+                    n["pending"] = json!(true);
+                    n["remote"] = json!(remote_time);
+                    app.db.set_setting(&key, &n.to_string());
+                    push_again = Some((system.into(), program.into(), rom.into(), emu.into()));
                 }
-                let mut n = v.clone();
-                n["conflict"] = Value::Null;
-                n["force"] = json!(true);
-                n["pending"] = json!(true);
-                n["remote"] = json!(remote_time);
-                app.db.set_setting(&key, &n.to_string());
-                push_again = Some((system.into(), program.into(), rom.into(), emu.into()));
+                "there" if remote_id > 0 => {
+                    take(app, &client, profile, &it, remote_id, dev.as_deref())?;
+                    app.db.set_setting(&key, &json!({ "hash": hash(&it), "remote": remote_time }).to_string());
+                    app.db.log("saves", &format!("{name}: RomM's copy kept, this device's archived"));
+                }
+                _ => {}
             }
-            "there" if remote_id > 0 => {
-                take(app, &client, profile, &it, remote_id, dev.as_deref())?;
-                app.db.set_setting(&key, &json!({ "hash": hash(&it), "remote": remote_time }).to_string());
-                app.db.log("saves", &format!("{name}: RomM's copy kept, this device's archived"));
-            }
-            _ => {}
         }
     }
     if let Some((system, program, rom, emu)) = push_again {
@@ -1284,9 +1373,17 @@ pub fn resume(app: &Shared) {
     while pid > 0 && crate::sys::group_alive(pid) && start.elapsed().as_secs() < 30 {
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
+    // Check briefly if RomM is reachable; if away from home, bail quickly instead of stalling 5s
+    // per pending game.
+    let Some(client) = app.client_for(&p.id) else { return };
     let start = std::time::Instant::now();
-    while !app.client().is_some_and(|c| c.heartbeat().is_ok()) && start.elapsed().as_secs() < 120 {
-        std::thread::sleep(std::time::Duration::from_secs(5));
+    let mut reachable = client.heartbeat().is_ok();
+    while !reachable && start.elapsed().as_secs() < 15 {
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        reachable = client.heartbeat().is_ok();
+    }
+    if !reachable {
+        return;
     }
     retry_pending(app);
 }

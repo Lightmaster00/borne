@@ -84,8 +84,15 @@ impl App {
 
     /// RomM client authenticated with the active profile's token.
     pub fn client(&self) -> Option<romm::Client> {
+        let p = self.active_profile()?;
+        self.client_for(&p.id)
+    }
+
+    /// RomM client authenticated with a specific profile's token (used by background save sync
+    /// so saves always go to the profile that played, even if another profile is now active).
+    pub fn client_for(&self, profile_id: &str) -> Option<romm::Client> {
         let url = self.server_url()?;
-        let p = self.active_profile().filter(|p| p.paired)?;
+        let p = self.db.profile(profile_id).filter(|p| p.paired)?;
         let token = secrets::load(&self.paths, &p.id)?;
         Some(romm::Client::new(&url, Some(token)))
     }

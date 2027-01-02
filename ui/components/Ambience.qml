@@ -113,8 +113,9 @@ Item {
             y: lights.height * (0.42 + 0.015 * drift) - height / 2
             opacity: amb.look.glow / 100 * (1.12 + 0.1 * drift)
             layer.enabled: true
+            layer.textureSize: Qt.size(Math.min(256, Math.max(64, Math.round(width / 4))), Math.min(256, Math.max(64, Math.round(height / 4))))
             layer.effect: MultiEffect {
-                blurEnabled: true; blur: 1.0; blurMax: 64; blurMultiplier: 1 + amb.look.soft / 50
+                blurEnabled: true; blur: 1.0; blurMax: 32; blurMultiplier: 1 + amb.look.soft / 50
                 saturation: 0.25
                 maskEnabled: true; maskSource: glowMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0
             }
@@ -201,7 +202,8 @@ Item {
         component Still: Image {
             property bool front: false
             anchors.centerIn: parent
-            width: parent.width * (1.04 + 0.04 * stillLayer.drift); height: parent.height * (1.04 + 0.04 * stillLayer.drift)
+            width: parent.width; height: parent.height
+            scale: 1.04 + 0.04 * stillLayer.drift
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize.width: 1920

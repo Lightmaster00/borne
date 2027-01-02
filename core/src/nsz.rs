@@ -51,7 +51,10 @@ fn entries(f: &mut std::fs::File) -> Result<Vec<Entry>, String> {
             let at = u32le(&e[16..]) as usize;
             let raw = names.get(at..).ok_or("the package's header is damaged")?;
             let end = raw.iter().position(|&c| c == 0).unwrap_or(raw.len());
-            Ok(Entry { name: String::from_utf8_lossy(&raw[..end]).into_owned(), start: data + u64le(e), size: u64le(&e[8..]) })
+            let start = data.checked_add(u64le(e)).ok_or("the package's header is damaged")?;
+            let size = u64le(&e[8..]);
+            let _ = start.checked_add(size).ok_or("the package's header is damaged")?;
+            Ok(Entry { name: String::from_utf8_lossy(&raw[..end]).into_owned(), start, size })
         })
         .collect()
 }
@@ -122,7 +125,11 @@ fn read_ncz(f: &mut std::fs::File, e: &Entry) -> Result<Ncz, String> {
         });
     }
     sections.sort_by_key(|s| s.offset);
-    let mut size = sections.iter().map(|s| s.offset + s.size).max().unwrap_or(HEADER).max(HEADER);
+    let mut size = HEADER;
+    for s in &sections {
+        let end = s.offset.checked_add(s.size).ok_or_else(|| bad("section size overflow"))?;
+        size = size.max(end);
+    }
     let mut data = f.stream_position().map_err(|x| x.to_string())?;
     let mut magic = [0u8; 8];
     f.read_exact(&mut magic).map_err(|x| bad(&x.to_string()))?;
@@ -131,11 +138,12 @@ fn read_ncz(f: &mut std::fs::File, e: &Entry) -> Result<Ncz, String> {
         f.read_exact(&mut b).map_err(|x| bad(&x.to_string()))?;
         let exponent = b[3] as u32;
         let n = u32le(&b[4..]) as usize;
-        if !(14..=32).contains(&exponent) || n > 1 << 24 {
+        if !(14..=26).contains(&exponent) || n > 1 << 24 {
             return Err(bad("its block list is damaged"));
         }
-        size = HEADER + u64le(&b[8..]);
-        let mut list = vec![0u8; n * 4];
+        size = HEADER.checked_add(u64le(&b[8..])).ok_or_else(|| bad("block size overflow"))?;
+        let list_len = n.checked_mul(4).ok_or_else(|| bad("its block list is damaged"))?;
+        let mut list = vec![0u8; list_len];
         f.read_exact(&mut list).map_err(|x| bad(&x.to_string()))?;
         data = f.stream_position().map_err(|x| x.to_string())?;
         Some((1u64 << exponent, list.chunks(4).map(u32le).collect()))
@@ -148,7 +156,8 @@ fn read_ncz(f: &mut std::fs::File, e: &Entry) -> Result<Ncz, String> {
 /// The NCA's data after its header (decrypted), as it comes out of the compressed stream or blocks.
 fn plain<'a>(f: &'a mut std::fs::File, e: &Entry, z: &Ncz) -> Result<Box<dyn Read + 'a>, String> {
     f.seek(SeekFrom::Start(z.data)).map_err(|x| x.to_string())?;
-    let left = e.start + e.size - z.data;
+    let entry_end = e.start.checked_add(e.size).ok_or_else(|| format!("{}: entry size overflow", e.name))?;
+    let left = entry_end.checked_sub(z.data).ok_or_else(|| format!("{}: truncated NCZ", e.name))?;
     let part = Part { f, left };
     match &z.blocks {
         // libzstd itself: nsz compresses with large windows (up to 2 GiB with --long) and may
@@ -159,10 +168,14 @@ fn plain<'a>(f: &'a mut std::fs::File, e: &Entry, z: &Ncz) -> Result<Box<dyn Rea
             Ok(Box::new(d))
         }
         Some((block, sizes)) => {
-            Ok(Box::new(Blocks { part, sizes: sizes.clone(), next: 0, block: *block, left: z.size - HEADER, buf: vec![], at: 0 }))
+            let body_left = z.size.checked_sub(HEADER).ok_or_else(|| format!("{}: invalid NCZ size", e.name))?;
+            Ok(Box::new(Blocks { part, sizes: sizes.clone(), next: 0, block: *block, left: body_left, buf: vec![], at: 0 }))
         }
     }
 }
+
+/// Maximum size of a single NCZBLOCK allocation (64 MiB).
+const MAX_NCZ_BLOCK: u64 = 64 << 20;
 
 /// NCZBLOCK data: each block compressed on its own, or stored as it is when compressing it did
 /// not make it smaller.
@@ -182,21 +195,27 @@ impl Read for Blocks<'_> {
                 return Ok(0);
             }
             let want = self.block.min(self.left);
-            let mut raw = vec![0u8; self.sizes[self.next] as usize];
+            let comp_len = self.sizes[self.next] as u64;
+            if want > MAX_NCZ_BLOCK || comp_len > MAX_NCZ_BLOCK {
+                return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "NCZ block exceeds size limit"));
+            }
+            let mut raw = vec![0u8; comp_len as usize];
             self.part.read_exact(&mut raw)?;
             self.next += 1;
             self.buf = if raw.len() as u64 >= want {
                 raw.truncate(want as usize);
                 raw
             } else {
-                let mut d = vec![];
+                let mut d = Vec::with_capacity(want as usize);
                 let mut z = zstd::stream::read::Decoder::new(&raw[..])?;
-                z.window_log_max(31)?;
-                z.read_to_end(&mut d)?;
-                d.truncate(want as usize);
+                z.window_log_max(27)?;
+                z.take(want + 1).read_to_end(&mut d)?;
+                if d.len() as u64 > want {
+                    return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "NCZ block expanded beyond declared size"));
+                }
                 d
             };
-            self.left -= self.buf.len() as u64;
+            self.left = self.left.saturating_sub(self.buf.len() as u64);
             self.at = 0;
         }
         let n = out.len().min(self.buf.len() - self.at);
@@ -239,7 +258,7 @@ fn unpack_ncz(f: &mut std::fs::File, e: &Entry, z: &Ncz, out: &mut impl Write, f
     let mut src = plain(f, e, z)?;
     let mut pos = HEADER;
     for s in &z.sections {
-        let end = s.offset + s.size;
+        let end = s.offset.checked_add(s.size).ok_or_else(|| format!("{}: section overflow", e.name))?;
         if end <= pos {
             continue;
         }

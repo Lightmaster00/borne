@@ -130,9 +130,62 @@ pub fn may_play(app: &Shared, rom_id: i64) -> bool {
 const CODE: &str = "parent_code";
 /// The buttons a code is made of.
 const BUTTONS: [&str; 8] = ["up", "down", "left", "right", "a", "b", "x", "y"];
+/// Slow KDF iteration count for the parent code (salted iterated SHA-256).
+const KDF_ROUNDS: u32 = 200_000;
 
-fn hashed(salt: &str, code: &str) -> String {
+fn hashed_v1(salt: &str, code: &str) -> String {
     crate::emuinstall::sha256_bytes(format!("{salt}:{code}").as_bytes())
+}
+
+fn hashed_v2(salt: &str, code: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let mut buf = Sha256::digest(format!("borne-parent-v2:{salt}:{code}").as_bytes());
+    let salt_bytes = salt.as_bytes();
+    for i in 0..KDF_ROUNDS {
+        let mut h = Sha256::new();
+        h.update(buf);
+        h.update(salt_bytes);
+        h.update(i.to_le_bytes());
+        buf = h.finalize();
+    }
+    buf.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn ct_eq(a: &str, b: &str) -> bool {
+    let (ab, bb) = (a.as_bytes(), b.as_bytes());
+    if ab.len() != bb.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in ab.iter().zip(bb.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+static CODE_FAILURES: std::sync::Mutex<(u32, Option<std::time::Instant>)> = std::sync::Mutex::new((0, None));
+
+/// Rate limiting for parent code attempts: after 5 consecutive failures, enforce an exponential
+/// backoff (up to 60 s) before another attempt is accepted.
+fn rate_limited() -> bool {
+    let g = CODE_FAILURES.lock().unwrap_or_else(|e| e.into_inner());
+    let (count, last) = *g;
+    if count < 5 {
+        return false;
+    }
+    let Some(t) = last else { return false };
+    let wait = std::time::Duration::from_secs((1u64 << (count - 5).min(6)).min(60));
+    t.elapsed() < wait
+}
+
+fn record_code_result(ok: bool) {
+    let mut g = CODE_FAILURES.lock().unwrap_or_else(|e| e.into_inner());
+    if ok {
+        *g = (0, None);
+    } else {
+        g.0 = g.0.saturating_add(1);
+        g.1 = Some(std::time::Instant::now());
+    }
 }
 
 /// A code of 4 to 8 buttons, written "up,up,a,x".
@@ -149,20 +202,41 @@ pub fn set_code(app: &Shared, code: &str) -> Result<(), String> {
     if !valid(code) {
         return Err("a parent code is 4 to 8 buttons".into());
     }
-    let salt = format!("{:016x}", rand::random::<u64>());
-    app.db.set_setting(CODE, &format!("{salt}${}", hashed(&salt, code)));
+    let salt = format!("{:016x}{:016x}", rand::random::<u64>(), rand::random::<u64>());
+    app.db.set_setting(CODE, &format!("v2${salt}${}", hashed_v2(&salt, code)));
     Ok(())
 }
 
 pub fn check_code(app: &Shared, code: &str) -> bool {
     let Some(stored) = app.db.setting(CODE) else { return true };
-    let Some((salt, h)) = stored.split_once('$') else { return false };
-    hashed(salt, code) == h
+    if rate_limited() {
+        return false;
+    }
+    let ok = if let Some(rest) = stored.strip_prefix("v2$") {
+        rest.split_once('$').is_some_and(|(salt, h)| ct_eq(&hashed_v2(salt, code), h))
+    } else if let Some((salt, h)) = stored.split_once('$') {
+        let matched = ct_eq(&hashed_v1(salt, code), h);
+        if matched {
+            // Transparently upgrade legacy single-SHA-256 hash to slow v2 KDF.
+            let _ = set_code(app, code);
+        }
+        matched
+    } else {
+        false
+    };
+    record_code_result(ok);
+    ok
 }
 
 /// Leaving the active child profile, or changing a child profile: the parent code when one is set.
 pub fn unlocked(app: &Shared, code: Option<&str>) -> bool {
     !has_code(app) || code.map(|c| check_code(app, c)).unwrap_or(false)
+}
+
+/// Admin and destructive actions: allowed freely outside a child profile, or with the parent code
+/// when a child profile is active.
+pub fn admin_allowed(app: &Shared, code: Option<&str>) -> bool {
+    active(app).is_none() || unlocked(app, code)
 }
 
 #[cfg(test)]

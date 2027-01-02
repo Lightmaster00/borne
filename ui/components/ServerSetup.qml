@@ -22,6 +22,17 @@ Item {
     signal cancelled()
 
     function reset(url) { kb.text = url || initial; error = ""; busy = false }
+    function isInsecureRemote(url) {
+        var u = (url || "").trim().toLowerCase()
+        if (u.indexOf("http://") !== 0) return false
+        var host = u.slice(7).split("/")[0].split(":")[0]
+        if (!host) return false
+        if (host === "localhost" || host === "127.0.0.1" || host === "[::1]"
+            || host.indexOf("192.168.") === 0 || host.indexOf("10.") === 0
+            || /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+            || host.endsWith(".local") || host.endsWith(".lan")) return false
+        return true
+    }
     function handle(a) { if (!busy) kb.handle(a) }
     function typeText(t) { if (!busy) kb.typeText(t) }
     function backspace() { if (!busy) kb.backspace() }
@@ -70,6 +81,14 @@ Item {
                   : ""
             color: setup.theme.accentInk
             font { family: setup.theme.fontFamily; pixelSize: 18; weight: Font.DemiBold }
+        }
+        Text {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            visible: setup.isInsecureRemote(kb.text)
+            text: qsTr("Warning: HTTP sends credentials in clear text over the network. Use https:// for non-local servers.")
+            color: setup.theme.warn || setup.theme.bad
+            font { family: setup.theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
         }
         Text {
             width: parent.width

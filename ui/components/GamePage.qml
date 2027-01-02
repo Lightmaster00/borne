@@ -578,7 +578,8 @@ Item {
                     }
                     Text {
                         required property var modelData
-                        text: "<b>" + modelData[0] + "</b> " + modelData[1]
+                        function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
+                        text: "<b>" + esc(modelData[0]) + "</b> " + esc(modelData[1])
                         textFormat: Text.StyledText
                         color: Qt.rgba(1, 1, 1, 0.85)
                         font { family: page.theme.fontFamily; pixelSize: 17; weight: Font.DemiBold }

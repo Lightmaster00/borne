@@ -330,16 +330,17 @@ pub fn connect(
 /// http:// or https://, both are tried.
 fn find(typed: &str, agents: &Agents) -> Result<(String, String)> {
     let url = normalize_url(typed).map_err(RommError::Parse)?;
-    let first = Client::with(&url, None, agents.clone()).heartbeat_at();
-    if typed.contains("://") || first.is_ok() {
-        return first;
+    if typed.contains("://") {
+        return Client::with(&url, None, agents.clone()).heartbeat_at();
     }
-    let secure = Client::with(&url.replacen("http://", "https://", 1), None, agents.clone()).heartbeat_at();
+    // No scheme typed: try HTTPS first so credentials and tokens stay encrypted when available.
+    let https_url = url.replacen("http://", "https://", 1);
+    let secure = Client::with(&https_url, None, agents.clone()).heartbeat_at();
     match secure {
-        // Its certificate is what is wrong: worth more than http's "connection refused".
+        Ok(found) => Ok(found),
+        // Certificate error on HTTPS: report it instead of silently downgrading to cleartext HTTP.
         Err(RommError::Offline(e)) if e.contains(NOT_TRUSTED) => Err(RommError::Offline(e)),
-        Err(_) => first,
-        found => found,
+        Err(_) => Client::with(&url, None, agents.clone()).heartbeat_at(),
     }
 }
 

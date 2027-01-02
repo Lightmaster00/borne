@@ -132,6 +132,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         (Method::Get, ["api", "v1", "emulators"]) => ok(req, crate::emulators::list(app)),
         (Method::Post, ["api", "v1", "emulators", id, "path"]) => {
             let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             match crate::emulators::set_path(app, id, b["path"].as_str().unwrap_or_default()) {
                 Ok(()) => ok(req, crate::emulators::list(app)),
                 Err(e) => err(req, 400, &e),
@@ -154,33 +157,61 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         }
         // Developer mode (devmode.rs).
         (Method::Post, ["api", "v1", "dev"]) => {
-            let on = body_json(&mut req)["on"] == true;
+            let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            let on = b["on"] == true;
             crate::devmode::set_on(app, on);
             app.db.log("developer", if on { "developer mode on" } else { "developer mode off" });
             app.emit(json!({ "type": "emulators" }));
             ok(req, settings(app))
         }
-        (Method::Post, ["api", "v1", "dev", "pick"]) => match crate::systemfiles::pick_file("Choose the emulator program") {
-            Ok(path) => ok(req, json!({ "path": path })),
-            Err(e) => err(req, 400, &e),
-        },
-        (Method::Post, ["api", "v1", "dev", "open", id]) => match crate::emulators::open_ui(app, id) {
-            Ok(s) => ok(req, s),
-            Err(e) => err(req, 400, &e),
-        },
+        (Method::Post, ["api", "v1", "dev", "pick"]) => {
+            let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            match crate::systemfiles::pick_file("Choose the emulator program") {
+                Ok(path) => ok(req, json!({ "path": path })),
+                Err(e) => err(req, 400, &e),
+            }
+        }
+        (Method::Post, ["api", "v1", "dev", "open", id]) => {
+            let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            match crate::emulators::open_ui(app, id) {
+                Ok(s) => ok(req, s),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         (Method::Post, ["api", "v1", "dev", "args", id]) => {
             let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             match crate::devmode::set_args(app, id, b["args"].as_str().unwrap_or("")) {
                 Ok(()) => ok(req, settings(app)),
                 Err(e) => err(req, 400, &e),
             }
         }
-        (Method::Post, ["api", "v1", "dev", "undo", id]) => match crate::devmode::undo(app, id) {
-            Ok(n) => ok(req, json!({ "restored": n, "settings": settings(app) })),
-            Err(e) => err(req, 400, &e),
-        },
+        (Method::Post, ["api", "v1", "dev", "undo", id]) => {
+            let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            match crate::devmode::undo(app, id) {
+                Ok(n) => ok(req, json!({ "restored": n, "settings": settings(app) })),
+                Err(e) => err(req, 400, &e),
+            }
+        }
         (Method::Post, ["api", "v1", "dev", "own"]) => {
             let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             match crate::devmode::put_own(app, &b) {
                 Ok(o) => {
                     app.emit(json!({ "type": "emulators" }));
@@ -190,6 +221,10 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             }
         }
         (Method::Delete, ["api", "v1", "dev", "own", id]) => {
+            let b = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, b["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
             crate::devmode::remove_own(app, id);
             app.emit(json!({ "type": "emulators" }));
             ok(req, settings(app))

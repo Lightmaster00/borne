@@ -686,8 +686,9 @@ Window {
             const patch = { dl_state: m.state === "done" || m.state === "cancelled" ? "" : m.state, dl_received: m.received || 0,
                             dl_total: m.total || 0, dl_error: CoreText.tr(m.error || "") }
             for (const k in patch) libModel.setProperty(i, k, patch[k])
-            const r = rows.slice()
-            if (r[i]) { r[i] = Object.assign({}, r[i], patch); rows = r }
+            // Mutate in place instead of reassigning `rows`, which would trigger a full relayout()
+            // and JSON.stringify() across thousands of games on every 250 ms progress tick.
+            if (rows[i]) Object.assign(rows[i], patch)
         }
         // Installed: the game moves from the Store to My library.
         if (m.state === "done") libReload.restart()
@@ -1467,7 +1468,7 @@ Window {
         })
     }
     function deleteProfile(p, code) {
-        api("DELETE", "/api/v1/profiles/" + p.id + (code ? "?code=" + encodeURIComponent(code) : ""), null, function (r, err, xhr) {
+        api("POST", "/api/v1/profiles/" + p.id + "/delete", code ? { code: code } : {}, function (r, err, xhr) {
             if (err && coreError(xhr) === "parent code needed") {
                 askParentCode(qsTr("Deleting this profile asks the parent code."), function (c) { if (c) win.deleteProfile(p, c) })
                 return

@@ -18,6 +18,9 @@ pub fn start(app: &Shared, profile_id: &str) -> Result<PairingState, String> {
     let identifier = format!("borne:{}:{}", machine_id(&app.paths), profile.id);
     let name = format!("Borne – {} ({})", hostname(), profile.name);
     let init = client.device_init(&identifier, &name).map_err(|e| e.to_string())?;
+    if !init.verification_path_complete.starts_with('/') || init.verification_path_complete.starts_with("//") {
+        return Err("invalid verification path from RomM".into());
+    }
 
     let state = PairingState {
         profile_id: profile.id.clone(),

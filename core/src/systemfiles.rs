@@ -147,7 +147,11 @@ fn md5_of(p: &Path) -> Option<String> {
         h.update(&buf[..n]);
     }
     let m: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
-    CACHE.lock().unwrap_or_else(|e| e.into_inner()).insert(key, m.clone());
+    let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    if cache.len() >= 1024 {
+        cache.clear();
+    }
+    cache.insert(key, m.clone());
     Some(m)
 }
 
@@ -169,12 +173,25 @@ pub fn remove(app: &Shared, console: &str, item: &str) -> Result<(), String> {
 
 // ---------- adding ----------
 
+fn max_size_for(it: &Item) -> u64 {
+    match it.kind.as_str() {
+        "keys" => 1 << 20,
+        "firmware-nca" => 2 << 30,
+        "pup" => 1 << 30,
+        _ => it.size.map(|s| s.max(1 << 20)).unwrap_or(512 << 20),
+    }
+}
+
 /// Adds a file from the computer, in the background (firmware archives are large).
 pub fn add_path(app: &Shared, console: &str, item: &str, path: &str) -> Result<(), String> {
     let it = items(console).into_iter().find(|i| i.id == item).ok_or("unknown file")?;
     let src = PathBuf::from(path.trim());
     if !src.is_absolute() || !src.is_file() {
         return Err("this file cannot be found".into());
+    }
+    let max = max_size_for(&it);
+    if std::fs::metadata(&src).map(|m| m.len()).unwrap_or(u64::MAX) > max {
+        return Err("this file is too large".into());
     }
     begin(app, console, item)?;
     let (app, console) = (app.clone(), console.to_string());
@@ -234,7 +251,56 @@ fn same_host(a: &str, b: &str) -> bool {
     origin(a).is_some() && origin(a) == origin(b)
 }
 
+/// Rejects loopback, link-local, unspecified, and multicast targets to prevent SSRF.
+pub(crate) fn check_ssrf(url: &str, allow_same_as: Option<&str>) -> Result<(), String> {
+    if let Some(server) = allow_same_as {
+        if same_host(url, server) {
+            return Ok(());
+        }
+    }
+    let rest = url.split_once("://").map(|(_, r)| r).unwrap_or("");
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host_port = authority.rsplit('@').next().unwrap_or("");
+    let host = if let Some(h) = host_port.strip_prefix('[') {
+        h.split(']').next().unwrap_or("")
+    } else {
+        host_port.split(':').next().unwrap_or("")
+    };
+    let lower = host.to_ascii_lowercase();
+    if lower.is_empty() || lower == "localhost" || lower.ends_with(".localhost") || lower.ends_with(".local") {
+        return Err("refused: local network address".into());
+    }
+    let port: u16 = if url.starts_with("https://") { 443 } else { 80 };
+    let is_blocked_ip = |ip: std::net::IpAddr| match ip {
+        std::net::IpAddr::V4(v4) => {
+            v4.is_loopback() || v4.is_link_local() || v4.is_unspecified() || v4.is_multicast() || v4.is_broadcast()
+        }
+        std::net::IpAddr::V6(v6) => {
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || (v6.segments()[0] & 0xffc0) == 0xfe80
+                || v6.to_ipv4_mapped().is_some_and(|v4| v4.is_loopback() || v4.is_link_local() || v4.is_unspecified())
+        }
+    };
+    if let Ok(ip) = host.parse::<std::net::IpAddr>() {
+        if is_blocked_ip(ip) {
+            return Err("refused: loopback or link-local address".into());
+        }
+        return Ok(());
+    }
+    if let Ok(addrs) = std::net::ToSocketAddrs::to_socket_addrs(&(host, port)) {
+        for a in addrs {
+            if is_blocked_ip(a.ip()) {
+                return Err("refused: address resolves to loopback or link-local".into());
+            }
+        }
+    }
+    Ok(())
+}
+
 fn fetch(app: &Shared, url: &str) -> Result<(String, Box<dyn Read + Send>), String> {
+    check_ssrf(url, app.server_url().as_deref())?;
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .http_status_as_error(false)
         .tls_config(crate::romm::tls())
@@ -302,14 +368,19 @@ fn safe_name(name: &str) -> String {
 }
 
 /// Checks and keeps a file for an item.
-fn store(app: &Shared, console: &str, it: &Item, name: &str, mut src: impl Read) -> Result<(), String> {
+fn store(app: &Shared, console: &str, it: &Item, name: &str, src: impl Read) -> Result<(), String> {
     let d = dir(app, console, &it.id);
     std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
     let name = safe_name(name);
     let tmp = d.join(format!("{name}.part"));
+    let max = max_size_for(it);
     let mut out = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
-    let size = std::io::copy(&mut src, &mut out).map_err(|e| format!("the file could not be read: {e}"))?;
+    let size = std::io::copy(&mut src.take(max + 1), &mut out).map_err(|e| format!("the file could not be read: {e}"))?;
     drop(out);
+    if size > max {
+        let _ = std::fs::remove_file(&tmp);
+        return Err("this file is too large".into());
+    }
     let r = check_and_place(&d, it, &name, &tmp, size);
     let _ = std::fs::remove_file(&tmp);
     r
@@ -337,16 +408,28 @@ fn check_and_place(d: &Path, it: &Item, name: &str, tmp: &Path, size: u64) -> Re
             let staging = d.join(".new");
             let _ = std::fs::remove_dir_all(&staging);
             std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
+            const MAX_FW_EXTRACT: u64 = 2 << 30;
+            let mut extracted: u64 = 0;
             let mut n = 0;
             for i in 0..z.len() {
-                let mut e = z.by_index(i).map_err(|e| e.to_string())?;
+                let e = z.by_index(i).map_err(|e| e.to_string())?;
+                if e.is_symlink() || e.unix_mode().is_some_and(|m| (m & 0o170000) == 0o120000) {
+                    let _ = std::fs::remove_dir_all(&staging);
+                    return Err("archive symlink refused".into());
+                }
                 let entry = e.name().map_err(|e| e.to_string())?.into_owned();
                 let base = entry.rsplit('/').next().unwrap_or("").to_string();
                 if e.is_dir() || !base.to_lowercase().ends_with(".nca") {
                     continue;
                 }
+                let remaining = MAX_FW_EXTRACT.saturating_sub(extracted);
                 let mut w = std::fs::File::create(staging.join(safe_name(&base))).map_err(|e| e.to_string())?;
-                std::io::copy(&mut e, &mut w).map_err(|e| e.to_string())?;
+                let written = std::io::copy(&mut e.take(remaining + 1), &mut w).map_err(|e| e.to_string())?;
+                if written > remaining {
+                    let _ = std::fs::remove_dir_all(&staging);
+                    return Err("firmware archive exceeds maximum extracted size".into());
+                }
+                extracted += written;
                 n += 1;
             }
             if n == 0 {
@@ -463,11 +546,14 @@ fn add_romm_now(app: &Shared, console: &str, it: &Item, firmware_id: i64, file_n
     let client = app.client().ok_or("no paired profile or server offline")?;
     let d = dir(app, console, &it.id);
     std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-    let tmp = d.join(".romm.download");
+    let name = safe_name(file_name);
+    let tmp = d.join(format!(".{name}.romm.part"));
+    let max = max_size_for(it);
     client
-        .fetch_to_file(&format!("/api/firmware/{firmware_id}/content/{}", crate::romm::percent_encode(file_name)), &tmp, 8 << 30)
+        .fetch_to_file(&format!("/api/firmware/{firmware_id}/content/{}", crate::romm::percent_encode(file_name)), &tmp, max)
         .map_err(|e| format!("RomM: {e}"))?;
-    let r = std::fs::File::open(&tmp).map_err(|e| e.to_string()).and_then(|f| store(app, console, it, file_name, f));
+    let size = std::fs::metadata(&tmp).map(|m| m.len()).unwrap_or(0);
+    let r = check_and_place(&d, it, &name, &tmp, size);
     let _ = std::fs::remove_file(&tmp);
     r
 }

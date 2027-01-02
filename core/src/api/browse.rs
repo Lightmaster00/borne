@@ -109,13 +109,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         // How many games each personal tab holds (Installed, Favourites, Recent), so the UI
         // shows only the tabs that have something.
         (Method::Get, ["api", "v1", "library", "tabs"]) => {
-            use std::collections::HashSet;
-            let all: HashSet<String> = app.db.games(None, None, false).into_iter().map(|g| g.group_key).collect();
-            let local: HashSet<String> = app.db.games(None, None, true).into_iter().map(|g| g.group_key).collect();
-            let stats = app.active_profile().map(|p| app.db.play_stats(&p.id)).unwrap_or_default();
-            let fav = stats.iter().filter(|(k, v)| v.2 && all.contains(*k)).count();
-            let recent = stats.iter().filter(|(k, v)| v.0.is_some() && all.contains(*k)).count();
-            ok(req, json!({ "local": local.len(), "fav": fav, "recent": recent }))
+            let pid = app.active_profile().map(|p| p.id);
+            let (local, fav, recent) = app.db.tab_counts(pid.as_deref());
+            ok(req, json!({ "local": local, "fav": fav, "recent": recent }))
         }
         (Method::Get, ["api", "v1", "library"]) => {
             let platform = query(q, "platform");
@@ -143,8 +139,9 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
             let mut list = library::groups(rows, &prefs, &glang);
             // Titles in the interface language (ScreenScraper), the list ordered on them: by their
             // first three letters, then by release date (library::shelf_order).
+            let ss_records = app.db.ss_records_all();
             for v in list.iter_mut() {
-                crate::screenscraper::localize_listing(app, v, &lang);
+                crate::screenscraper::localize_listing_with(&ss_records, v, &lang);
             }
             library::shelf_order(&mut list);
             // The profile's record: favourites, recently played; then the tab, filter and order
@@ -229,7 +226,13 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         (Method::Get, ["api", "v1", "downloads"]) => ok(req, json!(app.db.downloads())),
         // Several games at once: {roms: [ids]}.
         (Method::Post, ["api", "v1", "downloads"]) => {
-            let roms: Vec<i64> = body_json(&mut req)["roms"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
+            let roms: Vec<i64> = body_json(&mut req)["roms"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_i64)
+                .filter(|id| crate::kids::may_play(app, *id))
+                .collect();
             match downloads::enqueue_all(app, &roms) {
                 Ok(queued) => {
                     queued.iter().for_each(|id| super::games::choose_version(app, *id));
@@ -250,7 +253,11 @@ pub(super) fn route(mut req: Request, app: &Shared, roots: &[PathBuf], method: &
         // What the installed games take; {roms} deleted from this device.
         (Method::Get, ["api", "v1", "storage"]) => ok(req, downloads::storage(app)),
         (Method::Post, ["api", "v1", "storage", "delete"]) => {
-            let roms: Vec<i64> = body_json(&mut req)["roms"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
+            let body = body_json(&mut req);
+            if !crate::kids::admin_allowed(app, body["code"].as_str()) {
+                return err(req, 403, "parent code needed");
+            }
+            let roms: Vec<i64> = body["roms"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
             let (mut deleted, mut error) = (vec![], Value::Null);
             for id in roms {
                 match downloads::delete_local(app, id) {
